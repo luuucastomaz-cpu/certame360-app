@@ -178,9 +178,35 @@ footer{color:#737373;border-top:1px solid #262626}
 .zona-svg{cursor:pointer}
 .zona-svg:hover{opacity:.75}
 .suporte-fab{position:fixed;right:18px;bottom:18px;z-index:55;background:#3ECF8E;color:#0B1F16;border:0;border-radius:99px;padding:12px 18px;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+
+/* ===== Tema claro vidro + setores com cor e símbolo ===== */
+:root{--canvas:#F7F8FA;--ink:#0A1428;--ink2:#5B6577;--hair:#E6E9F0;--orange:#F59E0B;--navy:#FFFFFF;--stone:#EEF1F6;--c-comercial:#F59E0B;--c-engenharia:#2563EB;--c-financeiro:#16A34A;--c-juridico:#7C3AED;--c-administrativo:#0D9488;--c-gestao:#475569;--c-plataforma:#0A1428}
+body{background:linear-gradient(160deg,#FFFFFF 0%,#F3F6FB 55%,#EEF3FA 100%)}
+.panel,.kpi,.side-card,.modal-card{background:rgba(255,255,255,.62)!important;backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border:1px solid rgba(255,255,255,.85)!important;box-shadow:0 8px 30px rgba(10,20,40,.08),inset 0 1px 0 rgba(255,255,255,.9);border-radius:16px}
+.sidebar{background:rgba(255,255,255,.72)!important;backdrop-filter:blur(16px);border-right:1px solid rgba(10,20,40,.08)}
+.sidebar button{color:#0A1428!important}
+.sidebar button.on,.sidebar button.active{background:rgba(245,158,11,.14)!important;color:#0A1428!important}
+.sb-sec{color:#8A94A6!important}
+.topbar{background:rgba(255,255,255,.7)!important;backdrop-filter:blur(14px);border-bottom:1px solid rgba(10,20,40,.08)}
+.row{border-bottom:1px solid rgba(10,20,40,.06)!important}
+.tbl-head{color:#8A94A6!important;border-bottom:1px solid rgba(10,20,40,.1)!important}
+.barra{background:rgba(10,20,40,.08)}
+input,select,textarea{background:rgba(255,255,255,.8)!important;color:#0A1428!important;border:1px solid rgba(10,20,40,.14)!important}
+.tag{background:rgba(10,20,40,.06);color:#33415C}
+.btn{background:#F59E0B;color:#fff}
+.btn-soft{background:rgba(255,255,255,.7)!important;color:#0A1428!important;border:1px solid rgba(10,20,40,.14)}
+.marca-agua{position:fixed;inset:0;pointer-events:none;z-index:0;display:flex;align-items:center;justify-content:center;gap:6vw;opacity:.05}
+.marca-agua img{width:min(34vw,420px);height:auto}
+.marca-agua .empresa-ma{font-size:min(9vw,110px);font-weight:900;letter-spacing:.04em;color:#0A1428;text-align:center;line-height:1}
+.marca-agua .empresa-ma small{display:block;font-size:min(2.4vw,26px);font-weight:700;letter-spacing:.34em;color:#F59E0B;margin-top:8px}
+.layout,.sb-content,main{position:relative;z-index:1}
+.setor-ic{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;margin-right:9px;vertical-align:middle;color:#fff}
+.setor-ic svg{width:15px;height:15px}
+.sb-sec .setor-ic{width:20px;height:20px;border-radius:6px;margin-right:7px}
 </style>
 </head>
 <body>
+<div class="marca-agua" aria-hidden="true"><img src="icone.png" alt=""><div class="empresa-ma">ROTA<small>ENGENHARIA E AEROPORTOS</small></div></div>
 <div id="login">
  <div class="card">
   <div style="background:#0E1626;border-radius:10px;padding:14px 10px;margin-bottom:14px"><img class="login-logo" src="logo.png" alt="Certame360 — Licitações de ponta a ponta" onerror="this.parentNode.style.display='none'"></div>
@@ -766,7 +792,7 @@ async function render(){
  $('p-rec').textContent=fmt(rec);
  const fases=[...new Set(d.licitacoes.map(l=>l.fase).filter(Boolean))];
  $('lic-fase').innerHTML='<option value="">Todas as fases</option>'+fases.map(f=>`<option>${f}</option>`).join('');
- renderLic(); renderPrazos(); renderObras(); renderFin(); renderNoticias(); renderSetores(); renderPlataforma(); renderDash(); renderModulosSidebar();
+ renderLic(); renderPrazos(); renderObras(); renderFin(); renderNoticias(); renderSetores(); renderPlataforma(); renderDash(); renderModulosSidebar().then(aplicarSetores); aplicarSetores();
 }
 function renderLic(){
  const q=($('lic-q').value||'').toLowerCase(), f=$('lic-fase').value;
@@ -1626,6 +1652,23 @@ async function pncpTriagem(i){
  const it=(window._pncp||[])[i]; if(!it||!PERFIL||!PERFIL.empresa_id) return;
  const ok=await rest('/indicacoes',{method:'POST',body:{empresa_id:PERFIL.empresa_id,titulo:(it.title||it.description||'Edital PNCP').slice(0,200),orgao:it.orgao_nome||'',link:it.item_url||'',objeto:it.description||'',status:'em_triagem'}});
  if(ok){ alert('Edital enviado para triagem.'); await load(); render(); }
+}
+
+const SETOR_META={
+ 'Comercial':{c:'#F59E0B',i:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>'},
+ 'Engenharia':{c:'#2563EB',i:'<path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'},
+ 'Financeiro':{c:'#16A34A',i:'<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 7v10M15 9.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 1-3 2.2 0 3 6 1.6 6 4 0 1.2-1.3 2.3-3 2.3-1.4 0-2.6-.6-3.2-1.7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>'},
+ 'Jurídico':{c:'#7C3AED',i:'<path d="M12 3v18M5 7h14M7 7l-3 6a3.5 3.5 0 0 0 6 0L7 7zm10 0l-3 6a3.5 3.5 0 0 0 6 0l-3-6zM8 21h8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'},
+ 'Administrativo':{c:'#0D9488',i:'<path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="19" cy="17" r="2.4" stroke="currentColor" stroke-width="2" fill="none"/>'},
+ 'Gestão':{c:'#475569',i:'<circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9L19 19M19 5l-2.1 2.1M7.1 16.9L5 19" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>'},
+ 'Projeto':{c:'#0A1428',i:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z" stroke="currentColor" stroke-width="2" fill="none"/>'},
+ 'Operação':{c:'#F59E0B',i:'<path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/>'},
+ 'Plataforma':{c:'#0A1428',i:'<rect x="3" y="4" width="18" height="13" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'},
+ 'Referência':{c:'#64748B',i:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4z" stroke="currentColor" stroke-width="2" fill="none"/>'}
+};
+function setorIc(nome){ const m=SETOR_META[nome]||SETOR_META['Gestão']; return `<span class="setor-ic" style="background:${m.c}"><svg viewBox="0 0 24 24">${m.i}</svg></span>`; }
+function aplicarSetores(){
+ document.querySelectorAll('.sb-sec').forEach(el=>{ const nome=el.textContent.trim(); if(SETOR_META[nome]&&!el.dataset.ic){ el.dataset.ic=1; el.innerHTML=setorIc(nome)+nome; el.style.color=SETOR_META[nome].c; } });
 }
 /* ---------- Suporte ---------- */
 function abrirSuporte(){ const s=$('suporte'); s.classList.remove('hidden'); s.style.display='flex'; }
