@@ -842,6 +842,19 @@ body.na-empresa .sidebar{top:76px!important;height:calc(100vh - 76px)!important}
  .rail .btn{white-space:nowrap}
  .rail-util{overflow-x:auto;flex-wrap:nowrap!important}
 }
+
+#view-empresa .rail{position:static!important;margin:0 0 16px!important}
+.sb-content{scroll-padding-top:90px}
+
+@media(max-width:900px){
+ .topo-empresa{display:flex!important;align-items:center;gap:8px;flex-wrap:nowrap!important}
+ #btn-voltar-empresas{white-space:nowrap!important;font-size:12px!important;height:32px!important;padding:0 10px!important;flex:0 0 auto}
+ .topo-empresa img{height:28px!important;flex:0 0 auto}
+ .topo-empresa .te-nome,.topo-empresa .te-sub{display:none!important}
+ .central-topo{display:none!important}
+ .top-actions .user-chip .uc-info,.user-chip span:not(.avatar){display:none!important}
+ header.topbar .brand span{display:none!important}
+}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
@@ -1575,14 +1588,14 @@ function montarCentralTopo(){ montarRail(); const h=document.querySelector('.her
 async function enviarTarefa(){
   const txt=$('tarefa-txt').value.trim(); if(!txt){alert('Escreva a tarefa.');return}
   const dest=$('tarefa-dest').value, prio='normal';
-  const {error}=await sb.from('tarefas_agentes').insert({empresa_id:'572a46b2-ba42-480d-9e01-980ef671fb49',titulo:txt.slice(0,120),descricao:txt,destino:dest,prioridade:prio,status:'pendente',autor:'Lucas'});
-  if(error){alert('Não consegui registrar: '+error.message);return}
+  const r=await sb('/rest/v1/tarefas_agentes',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify({empresa_id:'572a46b2-ba42-480d-9e01-980ef671fb49',titulo:txt.slice(0,120),descricao:txt,destino:dest,prioridade:prio,status:'pendente',autor:'Lucas'})});
+  if(r.status<200||r.status>=300){alert('Não consegui registrar: '+sbErro(r.data,'erro '+r.status));return}
   $('tarefa-txt').value=''; carregarTarefas();
 }
 async function carregarTarefas(){
   const host=$('chat-op'); if(!host) return;
-  const {data,error}=await sb.from('tarefas_agentes').select('*').order('created_at',{ascending:false}).limit(12);
-  if(error){host.innerHTML='<p style="color:#64748B;font-size:13px">Canal de tarefas em ativação.</p>';return}
+  const data=await rest('/rest/v1/tarefas_agentes?select=*&order=created_at.desc&limit=12');
+  if(!data){host.innerHTML='<p style="color:#64748B;font-size:13px">Canal de tarefas em ativação.</p>';return}
   if(!data.length){host.innerHTML='<p style="color:#64748B;font-size:13px">Nenhuma tarefa delegada ainda.</p>';return}
   const cor={pendente:'#DC2626',em_andamento:'#D97706',concluida:'#16A34A',aguardando_lucas:'#7C3AED'};
   host.innerHTML=data.slice().reverse().map(t=>'<div style="align-self:flex-end;max-width:85%;background:#0A1428;color:#fff;border-radius:14px 14px 4px 14px;padding:9px 12px;font-size:13.5px">'+esc(t.descricao||t.titulo)+'<div style="font-size:11px;opacity:.75;margin-top:3px">para '+esc(t.destino)+' · '+esc(t.status.replace('_',' '))+'</div></div>'+(t.retorno?'<div style="align-self:flex-start;max-width:85%;background:rgba(255,255,255,.75);border:1px solid #E2E8F0;border-radius:14px 14px 14px 4px;padding:9px 12px;font-size:13.5px">'+esc(t.retorno)+'<div style="font-size:11px;color:#64748B;margin-top:3px">'+esc(t.destino)+'</div></div>':'')).join(''); host.scrollTop=host.scrollHeight;
@@ -1590,8 +1603,8 @@ async function carregarTarefas(){
 
 async function carregarPropostas(){
   const host=$('propostas-lista'); if(!host) return;
-  const {data,error}=await sb.from('propostas_certame').select('*').order('created_at');
-  if(error){host.innerHTML='<p style="color:#64748B;font-size:13px">Gestão de propostas em ativação.</p>';return}
+  const data=await rest('/rest/v1/propostas_certame?select=*&order=created_at.asc');
+  if(!data){host.innerHTML='<p style="color:#64748B;font-size:13px">Gestão de propostas em ativação.</p>';return}
   const hoje=new Date();
   const stCor={enviada:'#D97706',negociacao:'#7C3AED',aceita:'#16A34A',recusada:'#DC2626',vencida:'#DC2626'};
   host.innerHTML=data.map(p=>{
@@ -1611,7 +1624,8 @@ async function carregarPropostas(){
   }).join('')||'<p style="color:#64748B;font-size:13px">Nenhuma proposta registrada.</p>';
 }
 async function mudarStatusProposta(id,st){
-  const {error}=await sb.from('propostas_certame').update({status:st,updated_at:new Date().toISOString()}).eq('id',id);
+  const r=await sb('/rest/v1/propostas_certame?id=eq.'+id,{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({status:st,updated_at:new Date().toISOString()})});
+  const error=(r.status<200||r.status>=300)?{message:sbErro(r.data,'erro '+r.status)}:null;
   if(error){alert('Não consegui atualizar: '+error.message);return}
   carregarPropostas();
 }
