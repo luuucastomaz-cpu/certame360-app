@@ -298,7 +298,8 @@ footer{color:#737373;border-top:1px solid #262626}
     <button data-tab="logs"><span class="sb-dot"></span>Logs</button>
     <button data-tab="relatorios"><span class="sb-dot"></span>Relatórios</button>
     <button data-tab="config"><span class="sb-dot"></span>Configurações</button>
-    <div class="sb-sec">Referência</div>
+    <div id="sb-modulos"></div>
+   <div class="sb-sec">Referência</div>
     <button data-tab="noticias"><span class="sb-dot"></span>Notícias e leis</button>
    </aside>
    <div class="sb-content">
@@ -337,7 +338,14 @@ footer{color:#737373;border-top:1px solid #262626}
     <div class="tbl-head"><span>Licitação</span><span>Status</span></div><div id="lic-list"></div>
     <h3 style="margin:20px 0 4px">Indicações em triagem</h3>
     <div class="tbl-head"><span>Indicação</span><span>Status</span></div><div id="ind-list"></div>
-    <div class="panel" style="margin-top:16px">
+    
+    <div class="panel" style="margin-bottom:14px">
+     <h3 style="margin:0 0 4px">Buscar oportunidades no PNCP</h3>
+     <p class="d" style="margin:0 0 12px">Busca oficial em tempo real nos editais publicados. Ao encontrar um edital, envie para triagem com um clique.</p>
+     <div style="display:flex;gap:10px;flex-wrap:wrap"><input id="pncp-q" placeholder="Ex.: pavimentação, ponte, aeroporto…" style="flex:1;min-width:220px"><button class="btn" style="height:44px" onclick="buscarPNCP()">Buscar no PNCP</button></div>
+     <div id="pncp-res" style="margin-top:12px"></div>
+    </div>
+<div class="panel" style="margin-top:16px">
      <h3 style="margin:0 0 6px">Indicar uma licitação</h3>
      <p style="color:var(--ink2);font-size:13px;margin:0 0 12px">Viu um edital que quer disputar? Indique aqui: a equipe Certame360 faz a triagem e retorna com a recomendação.</p>
      <div style="display:grid;gap:8px">
@@ -493,6 +501,24 @@ footer{color:#737373;border-top:1px solid #262626}
     <p id="cert-sub" style="color:var(--ink2);font-size:13px;margin:6px 0 0"></p>
    </div>
    <div id="cert-conteudo"></div>
+  </div>
+
+  <div id="view-modulo" class="hidden">
+   <button class="btn btn-soft" style="height:36px;margin-bottom:12px" onclick="voltarModulo()">← Voltar</button>
+   <h2 id="mod-titulo" style="margin:0 0 4px"></h2>
+   <p id="mod-sub" class="d" style="margin:0 0 14px"></p>
+   <div id="mod-kpis" class="kpis" style="margin-top:0"></div>
+   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:14px">
+    <div class="panel"><h3 style="margin:0 0 10px">Por situação</h3><div id="mod-chart"></div></div>
+    <div class="panel"><h3 style="margin:0 0 10px">Prazos próximos</h3><div id="mod-prazos"></div></div>
+   </div>
+   <div class="panel">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+     <input id="mod-busca" placeholder="Buscar neste módulo…" oninput="renderModuloLista()" style="flex:1;min-width:200px">
+     <select id="mod-filtro" onchange="renderModuloLista()" style="max-width:220px"></select>
+    </div>
+    <div id="mod-lista"></div>
+   </div>
   </div>
   <button class="suporte-fab hidden" id="btn-suporte" onclick="abrirSuporte()">Suporte</button>
   <div id="suporte" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:65;display:flex;align-items:flex-end;justify-content:center" onclick="if(event.target===this)fecharSuporte()">
@@ -740,7 +766,7 @@ async function render(){
  $('p-rec').textContent=fmt(rec);
  const fases=[...new Set(d.licitacoes.map(l=>l.fase).filter(Boolean))];
  $('lic-fase').innerHTML='<option value="">Todas as fases</option>'+fases.map(f=>`<option>${f}</option>`).join('');
- renderLic(); renderPrazos(); renderObras(); renderFin(); renderNoticias(); renderSetores(); renderPlataforma(); renderDash();
+ renderLic(); renderPrazos(); renderObras(); renderFin(); renderNoticias(); renderSetores(); renderPlataforma(); renderDash(); renderModulosSidebar();
 }
 function renderLic(){
  const q=($('lic-q').value||'').toLowerCase(), f=$('lic-fase').value;
@@ -1542,6 +1568,64 @@ async function abrirContrato(id){
  <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Ficha do contrato</h3>${Object.entries(con).filter(([k])=>!['id','empresa_id','id_origem','licitacao_id','orgao_id'].includes(k)).map(([k,v])=>campo(k,v)).join('')}</div>
  <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Financeiro do contrato</h3>${lan.slice(0,20).map(r=>linhaGen('lancamentos',r,r.descricao||'',fmt(r.valor)+' · '+fmtD(r.vencimento),r.status)).join('')||'<p class="d">Sem lançamentos vinculados.</p>'}</div>
  <div class="panel"><h3 style="margin:0 0 10px">Documentos do contrato</h3>${docs.map(d=>linhaGen('documentos',d,d.nome||'',fmtD(d.created_at),d.categoria||'')).join('')||'<p class="d">Sem documentos vinculados.</p>'}</div>`;
+}
+
+/* ---------- Módulos do Portal Rota ---------- */
+let MODS_CACHE=null, MOD_ATUAL=null;
+async function carregarMods(){ if(MODS_CACHE) return MODS_CACHE; const r=await fetch('modulos.json?v=1'); MODS_CACHE=await r.json(); return MODS_CACHE; }
+function voltarModulo(){ $('view-modulo').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); }
+async function abrirModulo(nome){
+ const mods=await carregarMods(); const m=mods[nome]; if(!m) return;
+ MOD_ATUAL={nome,...m};
+ $('view-empresa').classList.add('hidden'); $('view-modulo').classList.remove('hidden'); window.scrollTo(0,0);
+ $('mod-titulo').textContent=m.titulo;
+ $('mod-sub').textContent=m.setor+' · '+m.rows.length+' registros';
+ const st={}; m.rows.forEach(r=>{const s=r.status||'Sem situação'; st[s]=(st[s]||0)+1;});
+ const totalValor=m.rows.reduce((s,r)=>s+(+r.valor||+r.preco||0),0);
+ const hoje=new Date(); const venc=m.rows.filter(r=>(r.prazo||r.vencimento||r.validade)&&new Date(r.prazo||r.vencimento||r.validade)<hoje&&!/conclu|aprov|entreg|pago/i.test(r.status||''));
+ $('mod-kpis').innerHTML=`<div class="kpi"><b class="num">${m.rows.length}</b><span>registros</span></div><div class="kpi"><b class="num">${Object.keys(st).length}</b><span>situações</span></div>${totalValor?`<div class="kpi"><b class="num">${fmt(totalValor)}</b><span>valor total</span></div>`:''}<div class="kpi ${venc.length?'alert':''}"><b class="num">${venc.length}</b><span>com prazo vencido</span></div>`;
+ const maxS=Math.max(1,...Object.values(st));
+ $('mod-chart').innerHTML=Object.entries(st).sort((a,b)=>b[1]-a[1]).map(([s,n])=>barraH(s,n,maxS,'#3ECF8E',`document.getElementById('mod-filtro').value='${s.replace(/'/g,"\'")}';renderModuloLista()`)).join('');
+ const prox=m.rows.filter(r=>r.prazo||r.vencimento||r.validade).sort((a,b)=>String(a.prazo||a.vencimento||a.validade).localeCompare(String(b.prazo||b.vencimento||b.validade))).slice(0,6);
+ $('mod-prazos').innerHTML=prox.map(r=>{const d=Math.ceil((new Date(r.prazo||r.vencimento||r.validade)-hoje)/86400000);return `<div class="row"><div><div class="t">${(r.nome||r.titulo||r.numero||'Registro').slice(0,70)}</div><div class="d">${fmtD(r.prazo||r.vencimento||r.validade)}</div></div><span class="tag ${d<0?'red':d<=7?'gold':''}">${d<0?Math.abs(d)+'d vencido':d+'d'}</span></div>`;}).join('')||'<p class="d">Sem prazos neste módulo.</p>';
+ $('mod-filtro').innerHTML='<option value="">Todas as situações</option>'+Object.keys(st).map(s=>`<option>${s}</option>`).join('');
+ $('mod-busca').value=''; renderModuloLista();
+}
+function renderModuloLista(){
+ const m=MOD_ATUAL; if(!m) return;
+ const q=($('mod-busca').value||'').toLowerCase(); const f=$('mod-filtro').value;
+ const rows=m.rows.filter(r=>(!f||r.status===f)&&(!q||JSON.stringify(r).toLowerCase().includes(q)));
+ $('mod-lista').innerHTML=rows.slice(0,120).map((r,i)=>`<div class="row" style="cursor:pointer" onclick="detalheMod(${m.rows.indexOf(r)})"><div><div class="t">${(r.nome||r.titulo||r.numero||r.assunto||'Registro').slice(0,90)}</div><div class="d">${[r.tipo,r.responsavel,r.cliente,r.fornecedor,r.prazo?fmtD(r.prazo):'',r.vencimento?fmtD(r.vencimento):''].filter(Boolean).join(' · ')}</div></div>${r.valor?`<b>${fmt(r.valor)}</b>`:''}${r.status?`<span class="tag">${r.status}</span>`:''}</div>`).join('')||'<p class="d">Nenhum registro.</p>';
+}
+function detalheMod(i){
+ const r=MOD_ATUAL.rows[i]; if(!r) return;
+ $('det-titulo').textContent=r.nome||r.titulo||r.numero||MOD_ATUAL.titulo;
+ $('det-corpo').innerHTML=Object.entries(r).map(([k,v])=>campo(k,v)).join('');
+ $('det-acoes').innerHTML='';
+ $('modal-det').classList.remove('hidden');
+}
+async function renderModulosSidebar(){
+ const mods=await carregarMods();
+ const grupos={};
+ Object.entries(mods).forEach(([k,m])=>{(grupos[m.setor]=grupos[m.setor]||[]).push([k,m]);});
+ const el=$('sb-modulos'); if(!el) return;
+ el.innerHTML=Object.entries(grupos).map(([setor,itens])=>`<div class="sb-sec">${setor}</div>`+itens.map(([k,m])=>`<button onclick="abrirModulo('${k}')">${m.titulo} · ${m.rows.length}</button>`).join('')).join('');
+}
+
+async function buscarPNCP(){
+ const q=$('pncp-q').value.trim(); if(!q) return;
+ $('pncp-res').innerHTML='<p class="d">Buscando no PNCP…</p>';
+ try{
+  const u='https://pncp.gov.br/api/search/?q='+encodeURIComponent(q)+'&tipos_documento=edital&ordenacao=-data&pagina=1&tam_pagina=10';
+  const r=await fetch(u); const j=await r.json(); const items=j.items||[];
+  window._pncp=items;
+  $('pncp-res').innerHTML=items.length?items.map((it,i)=>`<div class="row"><div><div class="t">${(it.title||it.description||'Edital').slice(0,110)}</div><div class="d">${it.orgao_nome||''} · ${it.uf||''} · publicado ${fmtD(it.data_publicacao_pncp||it.createdAt)}</div></div><button class="btn btn-soft" style="height:34px" onclick="pncpTriagem(${i})">Enviar p/ triagem</button></div>`).join(''):'<p class="d">Nenhum edital encontrado para esse termo.</p>';
+ }catch(e){ $('pncp-res').innerHTML='<p class="d">Não foi possível consultar o PNCP agora. Tente novamente.</p>'; }
+}
+async function pncpTriagem(i){
+ const it=(window._pncp||[])[i]; if(!it||!PERFIL||!PERFIL.empresa_id) return;
+ const ok=await rest('/indicacoes',{method:'POST',body:{empresa_id:PERFIL.empresa_id,titulo:(it.title||it.description||'Edital PNCP').slice(0,200),orgao:it.orgao_nome||'',link:it.item_url||'',objeto:it.description||'',status:'em_triagem'}});
+ if(ok){ alert('Edital enviado para triagem.'); await load(); render(); }
 }
 /* ---------- Suporte ---------- */
 function abrirSuporte(){ const s=$('suporte'); s.classList.remove('hidden'); s.style.display='flex'; }
