@@ -725,6 +725,11 @@ main.wrap{max-width:none!important}
 
 /* ===== Logo da empresa no topo ===== */
 .te-nome{display:none!important}
+
+/* ===== Identidade da empresa só dentro do dashboard dela ===== */
+body:has(#view-empresas:not(.hidden)) #central-topo{display:none!important}
+body:has(#view-empresas:not(.hidden)) .topo-empresa{display:none!important}
+body:has(#view-empresas:not(.hidden)) .brand{display:flex!important}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
