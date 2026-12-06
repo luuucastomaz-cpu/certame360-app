@@ -128,7 +128,7 @@ footer{padding:24px;text-align:center;color:var(--ink2);font-size:13px}
   </form>
 
   <!-- CADASTRO: nome, empresa, e-mail -> código -> senha -->
-  <form id="cadastro-form" class="hidden">
+  <form id="cadastro-form" class="hidden" novalidate>
    <div id="cad-step1">
     <label for="cad-nome">Nome completo</label>
     <input id="cad-nome" type="text" required placeholder="Seu nome" autocomplete="name">
@@ -506,7 +506,7 @@ function voltarEmpresas(){ $('view-empresa').classList.add('hidden'); $('view-em
     const u=data||{}; const m=u.user_metadata||{};
     const pend=JSON.parse(localStorage.getItem('c360-cadastro')||'null');
     cadPendente=pend||{nome:m.nome||'', empresa:m.empresa||'', email:u.email||''};
-    authTab(false); $('cad-step1').classList.add('hidden'); $('cad-step2').classList.add('hidden'); $('cad-step3').classList.remove('hidden'); $('cad-senha').focus();
+    $('cad-nome').value=cadPendente.nome||''; $('cad-empresa').value=cadPendente.empresa||''; $('cad-email').value=cadPendente.email||''; authTab(false); $('cad-step1').classList.add('hidden'); $('cad-step2').classList.add('hidden'); $('cad-step3').classList.remove('hidden'); $('cad-senha').focus();
     showMsg('cad-msg','E-mail confirmado. Agora defina sua senha para concluir o cadastro.','ok');
     return;
   }
