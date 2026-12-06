@@ -722,6 +722,9 @@ header{background:rgba(255,255,255,.72)!important;backdrop-filter:blur(16px) sat
 #central-topo h2{line-height:1.15!important;padding:2px 0}
 #central-topo .ho-pills{margin-left:auto!important}
 main.wrap{max-width:none!important}
+
+/* ===== Logo da empresa no topo ===== */
+.te-nome{display:none!important}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
@@ -784,7 +787,7 @@ main.wrap{max-width:none!important}
 <div id="app">
  <header><div class="wrap nav">
   <div class="brand"><img src="icone.png" alt="Certame360" onerror="this.style.display='none'"><span>Certame360<small>Licitações de ponta a ponta</small></span></div>
-  <div class="topo-empresa"><button id="btn-voltar-empresas" class="btn btn-soft" style="height:36px;margin-right:4px" onclick="voltarEmpresas()">← Painel de empresas</button><span class="te-marca" id="te-marca">R</span><span><span class="te-nome" id="te-nome">Rota Engenharia e Aeroportos</span><span class="te-sub">Portal operado pela Certame360</span></span></div>
+  <div class="topo-empresa"><button id="btn-voltar-empresas" class="btn btn-soft" style="height:36px;margin-right:4px" onclick="voltarEmpresas()">← Painel de empresas</button><img src="rota-logo.png" alt="Rota Engenharia e Aeroportos" style="height:46px;width:auto;display:block"><span><span class="te-nome" id="te-nome">Rota Engenharia e Aeroportos</span><span class="te-sub">Portal operado pela Certame360</span></span></div>
   <div class="topo-dir">
    <button class="topo-acao" onclick="abrirBusca()" title="Buscar (Ctrl+K)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
    <button class="topo-acao" onclick="abrirNotificacoes()" title="Notificações: obrigações e prazos"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7M10 20a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="topo-badge" id="topo-vencidas" style="display:none"></span></button>
