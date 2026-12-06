@@ -604,6 +604,14 @@ body.na-empresa .rail{top:132px!important}
 body.na-empresa .sb-content{padding-top:196px!important}
 body.na-empresa .sidebar{top:132px!important;height:calc(100vh - 132px)!important}
 @media(max-width:760px){body.na-empresa .sb-content{padding-top:250px!important}body.na-empresa .rail{top:190px!important}}
+
+/* ===== Sem listas: tudo em cards ===== */
+.panel:has(> .row),div:has(> .row){display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:14px}
+.panel .row,#view-modulo .row,#dash-contratos .row,#cidade-lic .row{display:flex;flex-direction:column;align-items:flex-start;gap:8px;background:#fff;border:1px solid #E3E9F2;border-radius:16px;padding:18px;min-height:165px;box-shadow:0 6px 18px rgba(10,20,40,.06);margin:0;transition:transform .22s ease,box-shadow .22s ease}
+.panel .row:hover,#view-modulo .row:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(10,20,40,.12)}
+.panel .row .t,#view-modulo .row .t{font-size:15px;line-height:1.35}
+#busca-resultados .row{display:flex;flex-direction:row;min-height:0;padding:10px 12px;box-shadow:none}
+.tbl-head{display:none!important}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
@@ -1304,7 +1312,8 @@ function renderDash(){ montarCentralTopo();
  <div class="dcard" onclick="irTab('administrativo')"><div class="dc-top"><span class="dc-ic" style="background:#16A34A">${setorIc('financeiro')}</span><span><span class="dc-tit">Financeiro</span><br><span class="dc-sub">fluxo da operação</span></span></div><div class="dc-num" style="font-size:30px">${fmt(aReceber)}</div><div class="dc-det">a receber<br>${fmt(aPagar)} a pagar no período</div><div class="dc-bar"><i style="width:${aReceber+aPagar?Math.round(aReceber/(aReceber+aPagar)*100):50}%;background:#16A34A"></i></div></div>`;
  const cont={}; lic.forEach(l=>cont[l.fase]=(cont[l.fase]||0)+1);
  const maxF=Math.max(1,...Object.values(cont));
- $('dash-funil').innerHTML=Object.entries(cont).sort((a,b)=>b[1]-a[1]).map(([f,n])=>barraH(f,n,maxF,'#3ECF8E',`filtrarFase('${f}')`)).join('');
+ const FCOR={'Triagem':'#F59E0B','Em preparação':'#3B82F6','Sessão':'#8B5CF6','Proposta enviada':'#06B6D4','Recurso':'#F97316','Vencida':'#22C55E','Perdida':'#EF4444','Desistência':'#64748B','Não participar':'#94A3B8'};
+ $('dash-funil').innerHTML=Object.entries(cont).sort((a,b)=>b[1]-a[1]).map(([f,n])=>barraH(f,n,maxF,FCOR[f]||'#3ECF8E',`filtrarFase('${f}')`)).join('');
  const emDia=obr.filter(o=>!/conclu|pago/i.test(o.status||'')&&o.vencimento&&new Date(o.vencimento)>=hoje).length;
  const concl=obr.filter(o=>/conclu|pago/i.test(o.status||'')).length;
  $('dash-obrig').innerHTML=donut([{r:'Vencidas',v:venc.length,c:'#F87171'},{r:'Em dia',v:emDia,c:'#F5B13D'},{r:'Concluídas',v:concl,c:'#3ECF8E'}]);
@@ -1331,7 +1340,9 @@ function renderSetores(){
  const R=D.raw||{};
  const fases=['Triagem','Em preparação','Sessão','Proposta enviada','Recurso','Vencida','Perdida','Desistência','Não participar'];
  const cont={}; (R.licitacoes||[]).forEach(l=>cont[l.fase]=(cont[l.fase]||0)+1);
- $('funil').innerHTML=fases.filter(f=>cont[f]).map(f=>`<button class="btn btn-soft" style="height:36px" onclick="filtrarFase('${f}')">${f} · ${cont[f]}</button>`).join('');
+ const FC={'Triagem':'f-triagem','Em preparação':'f-preparacao','Sessão':'f-sessao','Proposta enviada':'f-proposta','Recurso':'f-recurso','Vencida':'f-vencida','Perdida':'f-perdida','Desistência':'f-desistencia','Não participar':'f-nao'};
+ $('funil').className='trilho';
+ $('funil').innerHTML=fases.filter(f=>cont[f]).map(f=>`<button class="fase ${FC[f]||''}" onclick="filtrarFase('${f}')"><b>${cont[f]}</b><span>${f}</span></button>`).join('');
  $('ind-list').innerHTML=(R.indicacoes||[]).map(r=>linhaGen('indicacoes',r,r.titulo||'',(r.orgao||'')+' · '+fmtD(r.created_at),r.status)).join('')||'<p class="d">Nenhuma indicação ainda.</p>';
  $('org-list').innerHTML=(R.orgaos||[]).slice(0,40).map(r=>linhaGen('orgaos',r,r.nome||r.codigo||'',(r.uf||'')+' '+(r.tipo||''))).join('')||'<p class="d">Sem órgãos.</p>';
  $('contrato-list').innerHTML='<div class="card-grid">'+(R.contratos||[]).map(r=>{ const ob=(D.obras||[]).find(o=>String(o.contrato||'')===String(r.numero||r.codigo||'')); return `<div class="sq-card" onclick="abrirContrato('${r.id}')"><div class="sq-top"><span class="sq-code">${r.numero||r.codigo||'Contrato'}</span><span class="tag ${tagCls(r.status)}" title="${r.status||''}">${(r.status||'—').length>30?(r.status||'').slice(0,30)+'…':(r.status||'—')}</span></div><div class="sq-title">${r.titulo||r.contraparte||''}</div><div class="sq-meta"><b>${fmt(r.valor_atual||r.valor)}</b> · vigência até ${fmtD(r.vigencia_fim)}</div><div class="sq-foot"><span>${ob?'Obra ativa vinculada':'Contrato'}</span><span>Abrir contrato →</span></div></div>`;}).join('')+'</div>'||'<p class="d">Sem contratos.</p>';
