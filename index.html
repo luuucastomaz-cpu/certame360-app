@@ -824,17 +824,29 @@ body:has(#view-empresas:not(.hidden)) .brand{display:flex!important}
  </div></header>
  <main class="wrap">
   <div id="view-empresas">
+   <div style="display:grid;grid-template-columns:216px minmax(0,1fr);gap:18px;align-items:start">
+   <aside class="panel" style="padding:14px;position:sticky;top:88px">
+    <div style="font-weight:800;font-size:12px;letter-spacing:.08em;color:#8A5A00;margin:2px 6px 10px">GESTÃO CERTAME360</div>
+    <nav style="display:flex;flex-direction:column;gap:4px">
+     <button class="btn btn-soft" style="justify-content:flex-start" onclick="document.getElementById('sec-inicio').scrollIntoView({behavior:'smooth'})">🏠 Início</button>
+     <button class="btn btn-soft" style="justify-content:flex-start" onclick="document.getElementById('sec-propostas').scrollIntoView({behavior:'smooth'})">📄 Propostas</button>
+     <button class="btn btn-soft" style="justify-content:flex-start" onclick="document.getElementById('sec-contratos').scrollIntoView({behavior:'smooth'})">🤝 Contratos das empresas</button>
+     <button class="btn btn-soft" style="justify-content:flex-start" onclick="document.getElementById('sec-empresas').scrollIntoView({behavior:'smooth'})">🏢 Empresas</button>
+     <button class="btn btn-soft" style="justify-content:flex-start" onclick="document.getElementById('sec-financeiro').scrollIntoView({behavior:'smooth'})">💰 Financeiro Certame360</button>
+    </nav>
+   </aside>
+   <div>
    <p class="eyebrow">Diretoria Certame360</p>
    <h2>Painel de empresas</h2>
    <p class="sub" style="margin-top:6px">Entre no portal de cada cliente para verificar licitações, prazos, obras e financeiro.</p>
-   <div style="display:grid;grid-template-columns:1.05fr .95fr;gap:14px;margin:0 0 22px;align-items:start">
+   <div id="sec-inicio"></div><div style="display:grid;grid-template-columns:1.05fr .95fr;gap:14px;margin:0 0 22px;align-items:start">
     <div class="panel" style="padding:16px;display:flex;flex-direction:column;height:460px">
      <h3 style="margin:0 0 2px">Conversa com a operação</h3>
      <p style="color:#64748B;font-size:12.5px;margin:0 0 10px">Delibere aqui: Muse executa nas rotinas, Claude na sincronização. O retorno volta nesta conversa.</p>
      <div id="chat-op" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px"></div>
      <div style="display:flex;gap:8px;margin-top:10px">
       <select id="tarefa-dest" style="border:1px solid #E2E8F0;border-radius:10px;padding:8px 10px;font:inherit;font-size:13px"><option value="muse">Muse</option><option value="claude">Claude</option><option value="equipe">Equipe</option></select>
-      <input id="tarefa-txt" placeholder="Escreva a tarefa ou informação…" style="flex:1;border:1px solid #E2E8F0;border-radius:10px;padding:9px 12px;font:inherit;font-size:13.5px" onkeydown="if(event.key==='Enter')enviarTarefa()">
+      <input id="tarefa-txt" placeholder="Escreva a tarefa ou informação…" style="flex:1;min-width:220px;border:1px solid #E2E8F0;border-radius:10px;padding:9px 12px;font:inherit;font-size:13.5px" onkeydown="if(event.key==='Enter')enviarTarefa()">
       <button class="btn btn-dark" onclick="enviarTarefa()">Enviar</button>
      </div>
     </div>
@@ -844,8 +856,15 @@ body:has(#view-empresas:not(.hidden)) .brand{display:flex!important}
     </div>
    </div>
    <div id="minha-central" style="margin:18px 0 22px"></div>
-   <h3 style="margin:4px 0 12px">Propostas Certame360</h3>
+   <h3 id="sec-propostas" style="margin:4px 0 12px">Propostas Certame360</h3>
    <div id="propostas-lista" class="mc-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:22px"></div>
+   <h3 id="sec-contratos" style="margin:4px 0 12px">Contratos das empresas</h3>
+   <div class="mc-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:22px">
+    <div class="mc-card" style="border-top:5px solid #16A34A;cursor:default;text-align:left"><b style="font-size:19px;color:#0A1428">Rota Engenharia e Aeroportos</b><span>Cliente ativo · assessoria completa</span><small>Mensalidade do modelo + êxito de 2,5% sobre o recebido</small><small style="color:#16A34A;font-weight:700">Em operação no Portal</small></div>
+    <div class="mc-card" style="border-top:5px solid #D97706;cursor:default;text-align:left"><b style="font-size:19px;color:#0A1428">Merun Filmes</b><span>Proposta 002/2026 enviada</span><small>Contrato nasce ao aceitar a proposta</small><small style="color:#DC2626;font-weight:700">Validade até 09/12/2026</small></div>
+    <div class="mc-card" style="border-top:5px solid #D97706;cursor:default;text-align:left"><b style="font-size:19px;color:#0A1428">Merun Labs</b><span>Proposta 003/2026 enviada</span><small>Contrato nasce ao aceitar a proposta</small><small style="color:#DC2626;font-weight:700">Validade até 09/12/2026</small></div>
+   </div>
+   <h3 id="sec-empresas" style="margin:4px 0 12px">Empresas</h3>
    <div class="grid">
     <div class="emp">
      <span class="badge">CLIENTE ATIVO</span>
@@ -867,6 +886,13 @@ body:has(#view-empresas:not(.hidden)) .brand{display:flex!important}
    </div>
   </div>
 
+  <h3 id="sec-financeiro" style="margin:18px 0 12px">Financeiro Certame360</h3>
+   <div class="mc-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:22px">
+    <div class="mc-card" style="border-top:5px solid #16A34A;cursor:default;text-align:left"><b style="font-size:19px;color:#0A1428">Êxito acumulado</b><span>2,5% sobre o efetivamente recebido</span><small>Apurado por cliente no livro de êxito</small></div>
+    <div class="mc-card" style="border-top:5px solid #0891B2;cursor:default;text-align:left"><b style="font-size:19px;color:#0A1428">Mensalidades</b><span>Assessoria + plataforma por cliente</span><small>Desconto de pontualidade de 10%</small></div>
+    <div class="mc-card" style="border-top:5px solid #7C3AED;cursor:default;text-align:left"><b style="font-size:19px;color:#0A1428">Produtos digitais</b><span>Kiwify · kits e diagnóstico</span><small>Vendas e repasses acompanhados à parte</small></div>
+   </div>
+   </div></div>
   <div id="view-empresa" class="hidden">
    
 
@@ -1532,6 +1558,8 @@ function renderAgenda(){
   const grupos={}; ev.forEach(e=>{ const k=e.data.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'}); (grupos[k]=grupos[k]||[]).push(e); });
   host.innerHTML=Object.keys(grupos).map(k=>'<div style="margin-bottom:10px"><div style="font-weight:800;font-size:12.5px;text-transform:uppercase;color:#475569;margin-bottom:5px">'+k+'</div>'+grupos[k].map(e=>'<div style="display:flex;gap:8px;align-items:center;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.6);border-left:4px solid '+corEvento(e.tipo)+';margin-bottom:5px;font-size:13px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(e.txt)+'</span><b style="color:'+corEvento(e.tipo)+';font-size:11px;text-transform:uppercase">'+e.tipo+'</b></div>').join('')+'</div>').join('');
 }
+
+function renderTelaNeutra(){ try{renderMinhaCentral();}catch(e){} try{renderCalendario();}catch(e){} try{renderAgenda();}catch(e){} try{carregarPropostas();}catch(e){} try{carregarTarefas();}catch(e){} }
 function renderMinhaCentral(){ renderCalendario(); renderAgenda(); carregarPropostas(); carregarTarefas();
   const host=$('minha-central'); if(!host||!D) return;
   const hoje=new Date(); hoje.setHours(0,0,0,0);
@@ -2617,7 +2645,7 @@ async function indicarLicitacao(){
 }
 function abrirEmpresa(){ try{localStorage.setItem('c360_empresa','rota');}catch(e){} const ma=document.getElementById('marca-agua'); if(ma) ma.classList.remove('hidden'); topoEmpresa('Rota Engenharia e Aeroportos'); abrirEmpresaX(); }
 function abrirEmpresaX(){ $('view-empresas').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); window.scrollTo(0,0); }
-function voltarEmpresas(){ try{localStorage.removeItem('c360_empresa');}catch(e){} const ma=document.getElementById('marca-agua'); if(ma) ma.classList.add('hidden'); document.body.classList.remove('na-empresa'); $('view-empresa').classList.add('hidden'); $('view-empresas').classList.remove('hidden'); window.scrollTo(0,0); }
+function voltarEmpresas(){ setTimeout(renderTelaNeutra,80); try{localStorage.removeItem('c360_empresa');}catch(e){} const ma=document.getElementById('marca-agua'); if(ma) ma.classList.add('hidden'); document.body.classList.remove('na-empresa'); $('view-empresa').classList.add('hidden'); $('view-empresas').classList.remove('hidden'); window.scrollTo(0,0); }
 (async()=>{ try{
   const h=new URLSearchParams(location.hash.slice(1));
   if(h.get('access_token')){
