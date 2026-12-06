@@ -423,6 +423,13 @@ body,.t,.panel,.row,td,th{color:#111111}
 .tag{font-weight:700}
 .row .t{color:#111111;font-weight:600}
 input::placeholder,textarea::placeholder{color:#9AA3B2}
+
+.map-box svg{max-width:100%;height:auto;display:block;margin:0 auto}
+#busca-overlay>div{width:min(640px,92vw)}
+.topo-user .tu-papel{display:block}
+.row .t,.obra-card .t{color:#111111!important}
+.tbl td{color:#111111}
+input,select,textarea{background:#fff!important;color:#111111!important}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
@@ -523,13 +530,7 @@ input::placeholder,textarea::placeholder{color:#9AA3B2}
    
    <p class="eyebrow">Portal do cliente</p>
    <h2>Rota Engenharia e Aeroportos</h2>
-   <div class="kpis">
-    <div class="kpi"><b class="num" id="p-lic">–</b><span>licitações no funil</span></div>
-    <div class="kpi"><b class="num" id="p-sessao">–</b><span>em sessão</span></div>
-    <div class="kpi alert"><b class="num" id="p-venc">–</b><span>obrigações vencidas</span></div>
-    <div class="kpi"><b class="num" id="p-obras">–</b><span>obras</span></div>
-    <div class="kpi"><b class="num" id="p-rec">–</b><span>medições a receber (estimado)</span></div>
-   </div>
+   
    <div class="layout">
    
    <nav class="rail" id="rail">
@@ -567,7 +568,7 @@ input::placeholder,textarea::placeholder{color:#9AA3B2}
    </aside>
    <div class="sb-content">
    <div class="sb-top"><span style="display:flex;gap:8px;align-items:center"><button class="btn btn-soft" style="height:32px" onclick="voltarEmpresas()">Rota Engenharia e Aeroportos ▾</button><span class="tag green">● conectado</span><span class="tag">sa-east-1</span></span><span style="display:flex;gap:8px;align-items:center"><button class="btn btn-soft" style="height:32px" onclick="abrirBusca()" title="Abrir busca (Ctrl+K)">Buscar…</button><span class="tag" id="top-user">diretoria</span></span></div>
-<div id="busca-overlay" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60;justify-content:center;padding-top:8vh" onclick="if(event.target===this)fecharBusca()">
+<div id="busca-overlay" class="hidden" style="position:fixed;inset:0;background:rgba(10,20,40,.55);z-index:300;justify-content:center;align-items:flex-start;padding-top:10vh" onclick="if(event.target===this)fecharBusca()">
  <div style="background:#1F1F1F;border:1px solid #333;border-radius:10px;width:min(620px,92vw);height:fit-content;max-height:70vh;overflow:auto">
   <input class="search" id="busca-input" placeholder="Buscar licitações, obras, órgãos, documentos…" style="width:100%;height:48px;border:0!important;border-bottom:1px solid #333!important;border-radius:10px 10px 0 0">
   <div id="busca-resultados" style="padding:8px"></div>
@@ -1013,11 +1014,11 @@ async function render(){
  const d=await load();
  const venc=d.obrigacoes.filter(vencida);
  $('k-lic').textContent=d.licitacoes.length; $('k-obras').textContent=d.obras.length; $('k-venc').textContent=venc.length;
- $('p-lic').textContent=d.licitacoes.length;
- $('p-sessao').textContent=d.licitacoes.filter(l=>/sess/i.test(l.fase||'')).length;
- $('p-venc').textContent=venc.length; $('p-obras').textContent=d.obras.length;
+ if($('p-lic'))$('p-lic').textContent=d.licitacoes.length;
+ if($('p-sessao'))$('p-sessao').textContent=d.licitacoes.filter(l=>/sess/i.test(l.fase||'')).length;
+ if($('p-venc'))$('p-venc').textContent=venc.length; if($('p-obras'))$('p-obras').textContent=d.obras.length;
  const rec=d.lancamentos.filter(l=>/ENTRADA|RECEB/i.test(l.tipo||'')&&!/PAGO|RECEBIDO/i.test(l.status||'')).reduce((s,l)=>s+(+l.valor||0),0);
- $('p-rec').textContent=fmt(rec);
+ if($('p-rec'))$('p-rec').textContent=fmt(rec);
  const fases=[...new Set(d.licitacoes.map(l=>l.fase).filter(Boolean))];
  $('lic-fase').innerHTML='<option value="">Todas as fases</option>'+fases.map(f=>`<option>${f}</option>`).join('');
  [renderLic,renderObras,renderFin,renderNoticias,renderSetores,renderPlataforma,renderDash,topoUsuario].forEach(f=>{try{f()}catch(e){console.warn(f.name,e)}}); renderModulosSidebar().then(aplicarSetores).catch(()=>{}); try{aplicarSetores()}catch(e){}
@@ -1578,7 +1579,7 @@ function renderObraTabs(){
 }
 function obraTab(k){ OBRA_TAB=k; renderObraTabs(); renderObraConteudo(); }
 function kpiObra(l,v,s,cls){ return `<div class="kpi ${cls||''}"><b class="num" style="font-size:19px">${v}</b><span>${l}</span><div class="d" style="margin-top:4px">${s||''}</div></div>`; }
-function renderObraConteudo(){ const _t=G_TAB;
+function renderObraConteudo(){ const _t=OBRA_TAB;
  const o=OBRA_ATUAL; const c=$('obra-conteudo');
  if(OBRA_TAB==='geral') c.innerHTML=obraGeral(o);
  else if(OBRA_TAB==='painel') c.innerHTML=obraPainel(o);
@@ -1812,7 +1813,7 @@ function abrirCertame(cod){
 async function abrirContrato(id){
  const con=(D.raw&&D.raw.contratos||[]).find(x=>String(x.id)===String(id)); if(!con) return;
  const det=await carregarObrasDet();
- const codObra=Object.keys(det).find(k=>{const o=det[k];return o.contrato&&(String(o.contrato).includes(String(con.numero||''))||String(con.numero||'').includes(String(o.contrato)))||k===con.codigo;});
+ const num=String(con.numero||'').trim(); const codObra=num?Object.keys(det).find(k=>{const o=det[k];return o.contrato&&String(o.contrato).trim()===num;})||Object.keys(det).find(k=>k===con.codigo):null;
  if(codObra){ abrirObraPanel(codObra); return; }
  $('view-empresa').classList.add('hidden'); $('view-certame').classList.remove('hidden'); window.scrollTo(0,0);
  $('cert-pills').innerHTML=`<span class="tag gold">${con.numero||con.codigo||''}</span><span class="tag">${con.status||''}</span>${con.tipo?`<span class="tag">${con.tipo}</span>`:''}`;
