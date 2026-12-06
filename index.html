@@ -676,22 +676,21 @@ input.search,.search{background:#fff!important;color:#111111!important;border:1p
 </div></nav>
    <aside class="sidebar">
     <div class="sb-brand"><img src="icone.png" alt="" onerror="this.style.display='none'">Certame360</div>
-    <div class="sb-sec">Projeto</div>
     <button data-tab="painel" class="on"><span class="sb-dot"></span>Início</button>
-    <button data-tab="tabelas"><span class="sb-dot"></span>Editor de tabelas</button>
-    <button data-tab="consultas"><span class="sb-dot"></span>Consultas</button>
     <div class="sb-sec">Operação</div>
     <button data-tab="comercial"><span class="sb-dot"></span>Comercial</button>
-    <button data-tab="contratos"><span class="sb-dot"></span>Contratos e Obras</button>
+    <button data-tab="contratos"><span class="sb-dot"></span>Engenharia</button>
     <button data-tab="administrativo"><span class="sb-dot"></span>Administrativo</button>
     <button data-tab="juridico"><span class="sb-dot"></span>Jurídico</button>
+    <div id="sb-modulos"></div>
     <div class="sb-sec">Plataforma</div>
     <button data-tab="gestao"><span class="sb-dot"></span>Documentos</button>
+    <button data-tab="relatorios"><span class="sb-dot"></span>Relatórios</button>
+    <button data-tab="tabelas"><span class="sb-dot"></span>Editor de tabelas</button>
+    <button data-tab="consultas"><span class="sb-dot"></span>Consultas</button>
     <button data-tab="usuarios"><span class="sb-dot"></span>Usuários e acessos</button>
     <button data-tab="logs"><span class="sb-dot"></span>Logs</button>
-    <button data-tab="relatorios"><span class="sb-dot"></span>Relatórios</button>
     <button data-tab="config"><span class="sb-dot"></span>Configurações</button>
-    <div id="sb-modulos"></div>
    <div class="sb-sec">Referência</div>
     <button data-tab="noticias"><span class="sb-dot"></span>Notícias e leis</button>
    </aside>
@@ -756,7 +755,7 @@ input.search,.search{background:#fff!important;color:#111111!important;border:1p
     <div class="tbl-head"><span>Órgão</span><span>Status</span></div><div id="org-list"></div>
    </div>
    <div class="panel hidden" id="tab-contratos">
-    <h3 style="margin:0 0 10px">Contratos</h3>
+    <h3 style="margin:0 0 4px">Engenharia — contratos e obras</h3><p style="color:#33475F;font-size:13px;margin:0 0 12px">Contratos, obras, mapa e diários juntos: abra um card para ver tudo do contrato e da obra.</p><div id="eng-modulos" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px"></div><h3 style="margin:0 0 10px">Contratos</h3>
     <div id="contrato-list"></div>
     <h3 style="margin:20px 0 10px">Obras</h3>
     <div class="map-grid">
@@ -2008,10 +2007,12 @@ function detalheMod(i){
  $('cert-sub').textContent='';
  $('cert-conteudo').innerHTML=`<div class="panel"><h3 style="margin:0 0 10px">Informações</h3>${Object.entries(r).map(([k,v])=>campo(k,v)).join('')}</div>`;
 }
+
+async function renderEngModulos(){ const el=$('eng-modulos'); if(!el) return; const mods=await carregarMods(); el.innerHTML=Object.entries(mods).filter(([k,m])=>m.setor==='Engenharia'&&m.rows&&m.rows.length).map(([k,m])=>`<button class="btn btn-soft" style="height:34px" onclick="abrirModulo('${k}')">${m.titulo} · ${m.rows.length}</button>`).join(''); }
 async function renderModulosSidebar(){
  const mods=await carregarMods();
  const grupos={};
- Object.entries(mods).forEach(([k,m])=>{(grupos[m.setor]=grupos[m.setor]||[]).push([k,m]);});
+ Object.entries(mods).forEach(([k,m])=>{ if(m.rows&&m.rows.length) (grupos[m.setor]=grupos[m.setor]||[]).push([k,m]); });
  const el=$('sb-modulos'); if(!el) return;
  el.innerHTML=Object.entries(grupos).map(([setor,itens])=>`<div class="sb-sec">${setor}</div>`+itens.map(([k,m])=>`<button onclick="abrirModulo('${k}')">${m.titulo} · ${m.rows.length}</button>`).join('')).join('');
 }
