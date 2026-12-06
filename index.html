@@ -3181,6 +3181,8 @@ document.addEventListener('click',function(e){
 (function(){
  function mover(){
   var vm=document.getElementById('view-modulo'); if(!vm) return;
+  var sc=document.querySelector('.sb-content');
+  if(sc){ document.querySelectorAll('[id^="tab-"]').forEach(function(p){ if(p.parentElement!==sc) sc.appendChild(p); }); }
   var ve=document.getElementById('view-empresa'); if(ve&&ve.contains(vm)&&ve.parentNode) ve.parentNode.appendChild(vm);
   var mc=document.getElementById('mod-chart');
   if(mc){var grid=mc.parentElement&&mc.parentElement.parentElement; if(grid&&grid.parentElement!==vm){grid.classList.add('mod-extra-off');grid.id='mod-extra-grid';vm.appendChild(grid);}}
