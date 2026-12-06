@@ -704,6 +704,13 @@ header{background:rgba(255,255,255,.72)!important;backdrop-filter:blur(16px) sat
 .sb-sec:hover{background:rgba(255,255,255,.65)}
 .sb-sec::after{content:"›";margin-left:auto;font-size:14px;color:#94A3B8}
 .setor-hub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:16px}
+
+/* ===== Menu lateral só com botões de setor ===== */
+.sidebar button[data-tab]:not([data-tab="painel"]){display:none!important}
+#sb-modulos button{display:none!important}
+.sidebar .sb-sec{font-size:13px!important;letter-spacing:.02em;text-transform:none!important;color:#0A1428!important;font-weight:800;padding:12px 12px!important;margin:2px 0;border-radius:12px;background:rgba(255,255,255,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.75)}
+.sidebar .sb-sec:hover{background:rgba(245,158,11,.28)}
+.sidebar .sb-sec .setor-ic{width:24px;height:24px;border-radius:7px}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
