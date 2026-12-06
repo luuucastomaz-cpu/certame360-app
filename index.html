@@ -582,6 +582,14 @@ body.em-tela .sb-content{padding:124px 28px 56px!important}
 #notif-panel h3{margin:0 0 10px;font-size:15px;color:#0A1428}
 .notif-item{display:flex;justify-content:space-between;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;font-size:13px;color:#0A1428}
 .notif-item:hover{background:#F3F7FD}
+
+/* ===== Correções do reteste ===== */
+#tab-painel{padding:0!important;background:transparent!important;border:none!important;box-shadow:none!important}
+.hero-op{position:static!important;margin-bottom:16px!important}
+.card-grid{grid-template-columns:repeat(auto-fill,minmax(255px,1fr))!important}
+.sq-card{min-height:255px!important}
+.sq-top{flex-wrap:wrap}
+.sq-card .tag{white-space:normal!important;max-width:58%;text-align:right;line-height:1.3}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
@@ -1194,10 +1202,10 @@ function renderObras(){
  $('map-pins').innerHTML=Object.entries(porCidade).map(([c,os])=>{
    const xy=CITY_XY[c.split('/')[0].trim()]; if(!xy) return '';
    const sel=cidadeSel===c;
-   const LO={'Açailândia':[-86,-6],'Imperatriz':[13,14],'Cidelândia':[13,-8],'Paracatu':[-72,-4],'Lagamar':[13,10]}; const lo=LO[c.split('/')[0].trim()]||[13,4]; return `<g style="cursor:pointer" onclick="cidadeLic('${c.replace(/'/g,"\\'")}')"><circle cx="${xy[0]}" cy="${xy[1]}" r="17" fill="transparent"/><circle cx="${xy[0]}" cy="${xy[1]}" r="${sel?11:8}" fill="${sel?'#F59E0B':'#2563EB'}" stroke="#fff" stroke-width="2"/><text class="pin-label" x="${xy[0]+lo[0]}" y="${xy[1]+lo[1]}" style="font-size:11px;font-weight:700;fill:#0A1428">${c.split('/')[0]} (${os.length})</text></g>`;
+   const LO={'Açailândia':[-92,-16],'Imperatriz':[14,20],'Cidelândia':[14,-20],'Codó':[-52,16],'Paracatu':[-72,-4],'Lagamar':[13,10]}; const lo=LO[c.split('/')[0].trim()]||[13,4]; return `<g style="cursor:pointer" onclick="cidadeLic('${c.replace(/'/g,"\\'")}')"><circle cx="${xy[0]}" cy="${xy[1]}" r="17" fill="transparent"/><circle cx="${xy[0]}" cy="${xy[1]}" r="${sel?11:8}" fill="${sel?'#F59E0B':'#2563EB'}" stroke="#fff" stroke-width="2"/><text class="pin-label" x="${xy[0]+lo[0]}" y="${xy[1]+lo[1]}" style="font-size:11px;font-weight:700;fill:#0A1428">${c.split('/')[0]} (${os.length})</text></g>`;
  }).join('');
  $('obra-list').innerHTML=D.obras.map(o=>{ const t=obraTipo(o); const c=(o.cidade||'').trim();
-   return `<div class="obra-card sq-card ${cidadeSel===c?'sel':''}" onclick="selCidade('${c.replace(/'/g,"\'")}');abrirObraPanel('${o.codigo}')"><div class="sq-top"><span class="sq-code">${o.codigo||o.id||''}</span><span class="tag ${tagCls(o.status||'em andamento')}">${o.status||'em andamento'}</span></div><div class="sq-title">${o.nome||o.cidade||''}</div><div class="sq-meta">${o.cidade||''}${o.uf?'/'+o.uf:''} · <b>${fmt(o.valor)}</b></div><div class="sq-foot"><span>${t.rotulo}</span><span>Abrir obra →</span></div></div>`;}).join('')||'<p class="d">Sem obras.</p>';
+   return `<div class="obra-card sq-card ${cidadeSel===c?'sel':''}" onclick="selCidade('${c.replace(/'/g,"\'")}');abrirObraPanel('${o.codigo}')"><div class="sq-top"><span class="sq-code">${o.codigo||o.id||''}</span><span class="tag ${tagCls(o.status||'em andamento')}" title="${o.status||''}">${(o.status||'em andamento').length>30?(o.status||'').slice(0,30)+'…':(o.status||'em andamento')}</span></div><div class="sq-title">${o.nome||o.cidade||''}</div><div class="sq-meta">${o.cidade||''}${o.uf?'/'+o.uf:''} · <b>${fmt(o.valor)}</b></div><div class="sq-foot"><span>${t.rotulo}</span><span>Abrir obra →</span></div></div>`;}).join('')||'<p class="d">Sem obras.</p>';
 }
 function selCidade(c){ cidadeSel = cidadeSel===c ? null : c; renderObras(); }
 function renderFin(){
@@ -1229,7 +1237,10 @@ function renderNoticias(){
 }
 /* ---------- Detalhe clicável ---------- */
 const ROTULOS={codigo:'Código',numero:'Número',orgao_nome:'Órgão',objeto:'Objeto',modalidade:'Modalidade',fase:'Fase',plataforma:'Plataforma',data_sessao:'Data da sessão',valor_estimado:'Valor estimado',valor_proposta:'Valor da proposta',uf:'UF',cidade:'Cidade',responsavel:'Responsável',proximo_passo:'Próximo passo',prazo_proximo_passo:'Prazo do próximo passo',descricao:'Descrição',status:'Status',vencimento:'Vencimento',categoria:'Categoria',tipo:'Tipo',valor:'Valor',competencia:'Competência',nome:'Nome',contrato_numero:'Contrato',valor_contrato:'Valor do contrato',data:'Data',titulo:'Título',link:'Link',observacao:'Observação',created_at:'Criado em',updated_at:'Atualizado em',portal_link:'Link do portal',exito_devido:'Êxito devido',valor_recebido:'Valor recebido',recebido_em:'Recebido em',contraparte:'Contraparte',vigencia_fim:'Vigência até',vigencia_inicio:'Vigência desde',data_assinatura:'Assinatura',autor_nome:'Autor',conteudo:'Conteúdo',categoria:'Categoria',entidade_codigo:'Vinculado a',solicitado_por:'Solicitado por',setor:'Setor',prioridade:'Prioridade',esfera:'Esfera',portal:'Portal',segmento:'Segmento',contato:'Contato',validade:'Validade'};
-function campo(k,v){ if(v==null||v==='') return ''; const rot=ROTULOS[k]||k.replace(/_/g,' '); let val=v; if(/valor|exito/.test(k)) val=fmt(v); else if(/data|vencimento|prazo|competencia|_at$/.test(k)) val=fmtD(v); return `<div style="display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid #EEF1F6"><span style="color:var(--ink2);font-size:13px;text-transform:capitalize">${rot}</span><b style="font-size:13px;text-align:right">${val}</b></div>`; }
+function campo(k,v){ if(v==null||v==='') return ''; const rot=ROTULOS[k]||k.replace(/_/g,' '); let val=v;
+ if(typeof v==='object'){ if(k==='conteudo'){ val=rdoResumo({conteudo:v})||''; if(!val) return ''; } else if(Array.isArray(v)){ val=v.map(x=>typeof x==='object'?Object.entries(x).map(([a,b])=>a+': '+b).join(', '):x).join(' · '); } else { val=Object.entries(v).map(([a,b])=>a+': '+(Array.isArray(b)?b.map(x=>typeof x==='object'?Object.entries(x).map(([c,d])=>c+': '+d).join(', '):x).join(', '):b)).join(' · '); } }
+ else if(/valor|exito/.test(k)) val=fmt(v); else if(/data|vencimento|prazo|competencia|_at$/.test(k)) val=fmtD(v);
+ return `<div style="display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid #EEF1F6"><span style="color:#33475F;font-size:13px;text-transform:capitalize">${rot}</span><b style="font-size:13px;text-align:right">${val}</b></div>`; }
 function detalheGen(tabela,id){
  const r=(D.raw&&D.raw[tabela]||[]).find(x=>String(x.id)===String(id)); if(!r) return;
  $('view-empresa').classList.add('hidden'); $('view-certame').classList.remove('hidden'); window.scrollTo(0,0);
@@ -1307,7 +1318,7 @@ function renderSetores(){
  $('funil').innerHTML=fases.filter(f=>cont[f]).map(f=>`<button class="btn btn-soft" style="height:36px" onclick="filtrarFase('${f}')">${f} · ${cont[f]}</button>`).join('');
  $('ind-list').innerHTML=(R.indicacoes||[]).map(r=>linhaGen('indicacoes',r,r.titulo||'',(r.orgao||'')+' · '+fmtD(r.created_at),r.status)).join('')||'<p class="d">Nenhuma indicação ainda.</p>';
  $('org-list').innerHTML=(R.orgaos||[]).slice(0,40).map(r=>linhaGen('orgaos',r,r.nome||r.codigo||'',(r.uf||'')+' '+(r.tipo||''))).join('')||'<p class="d">Sem órgãos.</p>';
- $('contrato-list').innerHTML='<div class="card-grid">'+(R.contratos||[]).map(r=>{ const ob=(D.obras||[]).find(o=>String(o.contrato||'')===String(r.numero||r.codigo||'')); return `<div class="sq-card" onclick="abrirContrato('${r.id}')"><div class="sq-top"><span class="sq-code">${r.numero||r.codigo||'Contrato'}</span><span class="tag ${tagCls(r.status)}">${r.status||'—'}</span></div><div class="sq-title">${r.titulo||r.contraparte||''}</div><div class="sq-meta"><b>${fmt(r.valor_atual||r.valor)}</b> · vigência até ${fmtD(r.vigencia_fim)}</div><div class="sq-foot"><span>${ob?'Obra ativa vinculada':'Contrato'}</span><span>Abrir contrato →</span></div></div>`;}).join('')+'</div>'||'<p class="d">Sem contratos.</p>';
+ $('contrato-list').innerHTML='<div class="card-grid">'+(R.contratos||[]).map(r=>{ const ob=(D.obras||[]).find(o=>String(o.contrato||'')===String(r.numero||r.codigo||'')); return `<div class="sq-card" onclick="abrirContrato('${r.id}')"><div class="sq-top"><span class="sq-code">${r.numero||r.codigo||'Contrato'}</span><span class="tag ${tagCls(r.status)}" title="${r.status||''}">${(r.status||'—').length>30?(r.status||'').slice(0,30)+'…':(r.status||'—')}</span></div><div class="sq-title">${r.titulo||r.contraparte||''}</div><div class="sq-meta"><b>${fmt(r.valor_atual||r.valor)}</b> · vigência até ${fmtD(r.vigencia_fim)}</div><div class="sq-foot"><span>${ob?'Obra ativa vinculada':'Contrato'}</span><span>Abrir contrato →</span></div></div>`;}).join('')+'</div>'||'<p class="d">Sem contratos.</p>';
 
  paginar('obr-list',(R.obrigacoes||[]),8,r=>linhaGen('obrigacoes',r,(r.descricao||r.item||'').slice(0,110),'Vencimento: '+fmtD(r.vencimento)+' · '+(r.responsavel||''),r.status));
  $('sol-list').innerHTML=(R.solicitacoes||[]).slice(0,30).map(r=>linhaGen('solicitacoes',r,r.titulo||r.descricao||'',fmtD(r.created_at),r.status)).join('')||'<p class="d">Sem solicitações.</p>';
