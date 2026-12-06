@@ -757,6 +757,44 @@ body:has(#view-empresas:not(.hidden)) .brand{display:flex!important}
 .gmenu{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#E2E8F0;border-radius:11px;padding:9px 10px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .18s,transform .18s}
 .gmenu:hover{background:rgba(245,158,11,.16);color:#fff;transform:translateX(2px)}
 .gchip{width:26px;height:26px;border-radius:8px;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+
+/* ===== Responsivo: celular proporcional ===== */
+@media(max-width:900px){
+ #view-empresas .wrap{padding:14px}
+ #view-empresas div[style*="grid-template-columns:216px"]{grid-template-columns:1fr!important}
+ #view-empresas aside{position:static!important}
+ #view-empresas aside nav{flex-direction:row!important;flex-wrap:wrap}
+ #view-empresas aside nav .gmenu{width:auto;flex:1 1 46%}
+ #view-empresas div[style*="grid-template-columns:1.05fr"]{grid-template-columns:1fr!important}
+ .mc-grid{grid-template-columns:repeat(2,1fr)!important}
+ #propostas-lista{grid-template-columns:1fr!important}
+ #chat-op{max-height:300px}
+ .panel[style*="height:460px"]{height:auto!important}
+ #central-topo{display:none!important}
+ .topo-empresa img{height:34px!important}
+ header.nav{flex-wrap:wrap;height:auto;padding:8px 12px;row-gap:8px}
+ #funil{flex-wrap:wrap!important}
+ #funil .funil-fase{flex:1 1 30%}
+ .layout{grid-template-columns:1fr!important}
+ .sidebar{display:none}
+ .sidebar.aberta{display:block;position:fixed;z-index:60;left:0;top:0;height:100%}
+ .sb-content{margin-left:0!important;padding:14px!important}
+}
+@media(max-width:520px){ .mc-grid{grid-template-columns:1fr!important} }
+
+/* ===== App no celular: barra inferior + menu gaveta ===== */
+#appbar{display:none}
+#sb-overlay{display:none}
+@media(max-width:900px){
+ #appbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:80;background:rgba(10,20,40,.96);backdrop-filter:blur(14px);padding:8px 10px calc(8px + env(safe-area-inset-bottom));gap:6px;box-shadow:0 -10px 30px rgba(10,20,40,.25)}
+ #appbar button{flex:1;background:transparent;border:none;color:#CBD5E1;font:inherit;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border-radius:10px;cursor:pointer}
+ #appbar button span{font-size:19px;line-height:1}
+ #appbar button:active{background:rgba(245,158,11,.2);color:#fff}
+ body{padding-bottom:76px}
+ #sb-overlay{display:block;position:fixed;inset:0;background:rgba(10,20,40,.45);z-index:59;opacity:0;pointer-events:none;transition:opacity .2s}
+ #sb-overlay.on{opacity:1;pointer-events:auto}
+ .sidebar.aberta{width:min(300px,84vw)!important;top:0!important;height:100%!important;overflow-y:auto}
+}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
@@ -2535,7 +2573,7 @@ function xlsImportar(codigo){
  o.abc=o.planilha.map(p=>({descricao:p.descricao,valor:p.quantidade*p.preco_unitario})).sort((a,b)=>b.valor-a.valor).slice(0,40);
  $('xls-msg').textContent=`Importado: ${o.planilha.length} itens, total ${fmtR(tot)}. Curva ABC atualizada nesta sessão.`;
 }
-function irTab(t){ const b=document.querySelector(`.sidebar button[data-tab="${t}"]`); if(b) b.click(); document.body.classList.toggle('em-tela',t!=='painel'); if(t==='engenharia') renderEngModulos(); }
+function irTab(t){ const alias={engenharia:'contratos',documentos:'contratos',editor:'tabelas',referencia:'noticias',admin:'administrativo',financeiro:'administrativo'}; t=alias[t]||t; const b=document.querySelector(`.sidebar button[data-tab="${t}"]`); if(b) b.click(); else { document.querySelectorAll('.tabview').forEach(v=>v.classList.add('hidden')); const v=$('tab-'+t); if(v) v.classList.remove('hidden'); } document.body.classList.toggle('em-tela',t!=='painel'); if(t==='contratos') renderEngModulos(); const mv=$('view-modulo'); if(mv) mv.classList.add('hidden'); const sc=document.querySelector('.sb-content'); if(sc) sc.scrollTop=0; window.scrollTo({top:0}); }
 
 let PAG={};
 function paginar(id,itens,porPagina,renderItem){
@@ -2602,6 +2640,11 @@ function buscarGlobal(q){
  box.innerHTML=res.join('')||'<p class="d" style="padding:8px">Nada encontrado para essa busca.</p>';
 }
 
+
+function abrirMenu(){ if($('view-empresa').classList.contains('hidden')) abrirEmpresa('rota'); setTimeout(()=>{ const sb=document.querySelector('.sidebar'); if(sb) sb.classList.add('aberta'); const o=$('sb-overlay'); if(o) o.classList.add('on'); },80); }
+function fecharMenu(){ const sb=document.querySelector('.sidebar'); if(sb) sb.classList.remove('aberta'); const o=$('sb-overlay'); if(o) o.classList.remove('on'); }
+function appIr(t){ fecharMenu(); if($('view-empresa').classList.contains('hidden')){ if(t==='painel'){ window.scrollTo({top:0}); return; } abrirEmpresa('rota'); setTimeout(()=>irTab(t),80); return; } irTab(t); }
+document.addEventListener('click',e=>{ const b=e.target.closest('.sidebar button,.sidebar .sb-sec'); if(b&&window.innerWidth<=900) setTimeout(fecharMenu,120); });
 function abrirNotificacoes(){
  let p=$('notif-panel');
  if(p){ p.remove(); return; }
@@ -2670,5 +2713,12 @@ function voltarEmpresas(){ setTimeout(renderTelaNeutra,80); try{localStorage.rem
 
 <script>document.addEventListener('DOMContentLoaded',function(){var o=document.getElementById('busca-overlay');if(o){o.classList.add('hidden');o.style.display='none';o.addEventListener('click',function(e){if(e.target===o&&window.fecharBusca)fecharBusca();});}var m=document.getElementById('modal-det');if(m)m.classList.add('hidden');});</script>
 <script>document.addEventListener('click',function(e){var b=e.target.closest('.sidebar button[data-tab]');if(b){document.body.classList.toggle('em-tela',b.dataset.tab!=='painel');}});</script>
+<div id="sb-overlay" onclick="fecharMenu()"></div>
+<nav id="appbar">
+ <button onclick="appIr('painel')"><span>⌂</span>Início</button>
+ <button onclick="abrirMenu()"><span>☰</span>Setores</button>
+ <button onclick="abrirBusca()"><span>⌕</span>Buscar</button>
+ <button onclick="abrirNotificacoes()"><span>◔</span>Alertas</button>
+</nav>
 </body>
 </html>
