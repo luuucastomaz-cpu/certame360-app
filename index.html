@@ -467,45 +467,14 @@ footer{color:#737373;border-top:1px solid #262626}
  </main>
 
   <div id="view-obra" class="hidden">
-   <button class="btn btn-soft" style="height:36px;margin-bottom:12px" onclick="voltarObra()">← Voltar</button>
-   <p class="eyebrow">Obra</p>
-   <h2 id="obra-nome"></h2>
-   <p id="obra-sub" style="color:var(--ink2);font-size:13px;margin:4px 0 14px"></p>
-   <div class="kpis" id="obra-kpis"></div>
-   <div class="panel" style="margin-bottom:14px">
-    <h3 style="margin:0 0 4px">Projeto 3D da obra</h3>
-    <p style="color:var(--ink2);font-size:13px;margin:0 0 12px" id="obra-3d-fonte"></p>
-    <div id="obra-3d"></div>
-    <div class="v3d-bar">
-     <button class="btn btn-soft" style="height:34px" onclick="V3.cores='situacao';pintar3D()">Cores: situação</button>
-     <button class="btn btn-soft" style="height:34px" onclick="V3.cores='real';pintar3D()">Cores: aparência</button>
-     <button class="btn btn-soft" style="height:34px" onclick="V3.alvo=V3.alvo?0:1;pedir3D()" id="btn-telhado">Abrir telhado</button>
-     <button class="btn btn-soft" style="height:34px" onclick="enquadrar3D()">Centralizar</button>
-    </div>
-    <div id="obra-etapa-sel" style="margin-top:12px"></div>
+   <button class="btn btn-soft" style="height:36px;margin-bottom:12px" onclick="voltarObra()">← Obras e contratos</button>
+   <div class="panel" style="margin-bottom:12px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px" id="obra-pills"></div>
+    <h2 id="obra-nome" style="margin:0"></h2>
+    <p id="obra-sub" style="color:var(--ink2);font-size:13px;margin:6px 0 0"></p>
    </div>
-   <div class="panel" style="margin-bottom:14px">
-    <h3 style="margin:0 0 10px">Etapas e avanço físico</h3>
-    <div id="obra-etapas"></div>
-    <h3 style="margin:18px 0 8px">Curva S — previsto × executado</h3>
-    <div id="obra-curva"></div>
-   </div>
-   <div class="panel" style="margin-bottom:14px">
-    <h3 style="margin:0 0 10px">Desenho da obra por zonas</h3>
-    <div id="obra-desenho"></div>
-   </div>
-   <div class="panel" style="margin-bottom:14px">
-    <h3 style="margin:0 0 10px">Financeiro da obra</h3>
-    <div id="obra-fin"></div>
-   </div>
-   <div class="panel" style="margin-bottom:14px">
-    <h3 style="margin:0 0 10px">Diários de obra (RDO)</h3>
-    <div id="obra-rdos"></div>
-   </div>
-   <div class="panel">
-    <h3 style="margin:0 0 10px">Documentos da obra</h3>
-    <div id="obra-docs"></div>
-   </div>
+   <div class="tabs" id="obra-tabs" style="margin:0 0 14px"></div>
+   <div id="obra-conteudo"></div>
   </div>
   <button class="suporte-fab hidden" id="btn-suporte" onclick="abrirSuporte()">Suporte</button>
   <div id="suporte" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:65;display:flex;align-items:flex-end;justify-content:center" onclick="if(event.target===this)fecharSuporte()">
@@ -1204,42 +1173,8 @@ function specGenerico(o){
  return {pecas,fonte:'Modelo esquemático gerado a partir do tipo da obra (substitua pelo modelo do projeto quando disponível).'};
 }
 function pctEtapa(e){ const v=+e.valor||0; if(v>0) return Math.min(100,Math.round((+e.executado||0)/v*100)); return Math.min(100,Math.round(+e.executado||0)); }
-async function abrirObraPanel(codigo){
- const det=await carregarObrasDet(); const o=det[codigo]||{};
- const raw=(D.raw&&D.raw.obras||[]).find(x=>(x.codigo||'')===codigo)||{};
- $('view-empresa').classList.add('hidden'); $('view-obra').classList.remove('hidden'); window.scrollTo(0,0);
- $('obra-nome').textContent=o.nome||raw.nome||codigo;
- $('obra-sub').textContent=[codigo,o.cidade||raw.cidade,o.contrato?('Contrato '+o.contrato):'',o.fiscal?('Fiscal: '+o.fiscal):'',o.data_os?('OS: '+fmtD(o.data_os)):''].filter(Boolean).join(' · ');
- const etapas=o.etapas||[];
- const totV=etapas.reduce((s,e)=>s+(+e.valor||0),0), totE=etapas.reduce((s,e)=>s+(+e.executado||0),0);
- const pct=totV?Math.round(totE/totV*100):0;
- $('obra-kpis').innerHTML=`<div class="kpi"><b class="num">${fmt(o.valor||raw.valor_contrato)}</b><span>valor do contrato</span></div><div class="kpi"><b class="num">${pct}%</b><span>avanço financeiro das etapas</span></div><div class="kpi"><b class="num">${etapas.length}</b><span>etapas</span></div><div class="kpi"><b class="num">${(o.documentos||[]).length}</b><span>documentos</span></div>`;
- const spec=(o.modelo3d&&o.modelo3d.pecas&&o.modelo3d.pecas.length)?o.modelo3d:specGenerico(o);
- $('obra-3d-fonte').textContent=spec.fonte||'Modelo 3D do projeto.';
- const box=$('obra-3d'); box.innerHTML='';
- if(!V3.gl&&!V3.falhou) iniciar3D();
- if(V3.falhou){ box.innerHTML='<p class="d">WebGL não disponível neste navegador; use o desenho por zonas abaixo.</p>'; }
- else { V3.obra={id:codigo,etapas}; V3.cam=null; V3.abrir=0; V3.alvo=0; construir3D(spec); box.appendChild(V3.el); pintar3D(); requestAnimationFrame(()=>enquadrar3D()); }
- $('obra-etapa-sel').innerHTML='<p class="d">Toque numa parte do modelo para ver a etapa correspondente.</p>';
- $('obra-etapas').innerHTML=etapas.map(e=>`<div class="row" style="cursor:pointer" onclick="mostrarEtapa3D(null,${JSON.stringify(e).replace(/"/g,'&quot;')})"><div style="flex:1"><div class="t">${e.nome||''}</div><div class="d">${fmt(e.executado)} de ${fmt(e.valor)}</div><div class="barra" style="margin-top:6px"><i style="width:${pctEtapa(e)}%"></i></div></div><span class="tag ${pctEtapa(e)>=100?'green':pctEtapa(e)>0?'gold':''}">${pctEtapa(e)}%</span></div>`).join('')||'<p class="d">Sem etapas cadastradas.</p>';
- $('obra-curva').innerHTML=curvaS(etapas);
- $('obra-desenho').innerHTML=desenhoZonas(o);
- const lan=(D.raw&&D.raw.lancamentos||[]).filter(l=>String(l.descricao||'').toLowerCase().includes(String(o.cidade||'').toLowerCase().split('/')[0])||String(l.centro_custo||'')===codigo);
- const saidas=lan.filter(l=>!/entrada|receb/i.test(l.tipo||'')).reduce((s,l)=>s+(+l.valor||0),0);
- const entradas=lan.filter(l=>/entrada|receb/i.test(l.tipo||'')).reduce((s,l)=>s+(+l.valor||0),0);
- $('obra-fin').innerHTML=`<div class="kpis" style="margin-top:0"><div class="kpi"><b class="num">${fmt(entradas)}</b><span>entradas vinculadas</span></div><div class="kpi"><b class="num">${fmt(saidas)}</b><span>saídas vinculadas</span></div><div class="kpi"><b class="num">${fmt(entradas-saidas)}</b><span>resultado parcial</span></div></div>`+lan.slice(0,15).map(r=>linhaGen('lancamentos',r,r.descricao||'',fmt(r.valor)+' · '+fmtD(r.vencimento),r.status)).join('')||'<p class="d">Sem lançamentos vinculados por centro de custo ainda.</p>';
- const rdos=(D.raw&&D.raw.rdos||[]).filter(r=>String(r.obra_id||'')===String(raw.id||''));
- $('obra-rdos').innerHTML=rdos.slice(0,20).map(r=>linhaGen('rdos',r,'RDO '+fmtD(r.data)+' · '+(r.autor_nome||''),(typeof r.conteudo==='string'?r.conteudo:'').slice(0,120),r.status)).join('')||'<p class="d">Sem RDOs vinculados.</p>';
- const docsDb=(D.raw&&D.raw.documentos||[]).filter(d=>d.entidade_codigo===codigo);
- $('obra-docs').innerHTML=[...(o.documentos||[]).map(d=>`<div class="row"><div><div class="t">${d.nome||''}</div><div class="d">${d.tipo||''}</div></div>${d.link?`<a class="tag" href="${d.link}" target="_blank" rel="noopener">abrir</a>`:''}</div>`),...docsDb.map(r=>linhaGen('documentos',r,r.nome||'',fmtD(r.created_at),r.categoria||''))].join('')||'<p class="d">Sem documentos.</p>';
-}
-function voltarObra(){ $('view-obra').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); }
-function mostrarEtapa3D(peca,etapa){
- const el=$('obra-etapa-sel'); if(!el) return;
- if(etapa){ S3D.etapaSel=etapa.id; el.innerHTML=`<div class="panel" style="background:#232323"><b>${etapa.nome||''}</b><p class="d" style="margin:6px 0">${fmt(etapa.executado)} executado de ${fmt(etapa.valor)} · ${pctEtapa(etapa)}%</p><div class="barra"><i style="width:${pctEtapa(etapa)}%"></i></div></div>`; }
- else if(peca){ el.innerHTML=`<div class="panel" style="background:#232323"><b>${peca.nome||'Parte da obra'}</b><p class="d" style="margin:6px 0">${peca.obs||'Sem etapa vinculada a esta parte.'}</p></div>`; }
- if(V3.gl) pintar3D();
-}
+
+function pctEtapa(e){ const v=+e.valor||0; if(v>0) return Math.min(100,Math.round((+e.executado||0)/v*100)); return Math.min(100,Math.round(+e.executado||0)); }
 function curvaS(etapas){
  const meses=Math.max(0,...etapas.map(e=>(e.cronograma||[]).length)); if(!meses) return '<p class="d">Sem cronograma mensal nas etapas.</p>';
  const tot=etapas.reduce((s,e)=>s+(+e.valor||0),0)||1; const execTot=etapas.reduce((s,e)=>s+(+e.executado||0),0);
@@ -1260,9 +1195,232 @@ function desenhoZonas(o){
  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto">${zonas.map(([n,c],i)=>`<g class="zona-svg" onclick="zonaClicada('${n.replace(/'/g,"\'")}')"><rect x="${i*bw+3}" y="${40+((i%3)*18)}" width="${bw-6}" height="${h-70-((i%3)*18)}" rx="6" fill="${c}" opacity="0.85"/><text x="${i*bw+bw/2}" y="${h-14}" fill="#A3A3A3" font-size="10.5" text-anchor="middle">${n.split(' ')[0]}</text></g>`).join('')}</svg><div id="zona-info"><p class="d">Clique numa zona para ver as etapas dela.</p></div>`;
 }
 function zonaClicada(nome){
- const etapas=(V3.obra&&V3.obra.etapas)||[];
+ const etapas=(OBRA_ATUAL&&OBRA_ATUAL.etapas)||[];
  const rel=etapas.filter(e=>nome.toLowerCase().includes(String(e.nome||'').toLowerCase().split(' ')[0])||String(e.nome||'').toLowerCase().includes(nome.toLowerCase().split(' ')[0]));
- $('zona-info').innerHTML=`<b>${nome}</b>`+(rel.length?rel.map(e=>`<div class="row"><div><div class="t">${e.nome}</div><div class="d">${fmt(e.executado)} de ${fmt(e.valor)}</div></div><span class="tag">${pctEtapa(e)}%</span></div>`).join(''):'<p class="d">Nenhuma etapa vinculada diretamente a esta zona.</p>');
+ const el=$('zona-info'); if(!el) return;
+ el.innerHTML=`<b>${nome}</b>`+(rel.length?rel.map(e=>`<div class="row"><div><div class="t">${e.nome}</div><div class="d">${fmt(e.executado)} de ${fmt(e.valor)}</div></div><span class="tag">${pctEtapa(e)}%</span></div>`).join(''):'<p class="d">Nenhuma etapa vinculada diretamente a esta zona.</p>');
+}
+let OBRA_ATUAL=null, OBRA_TAB='geral', OBRA_VISTA='3d';
+function medidoObra(o){ return (o.medicoes||[]).filter(m=>m.status!=='Glosada').reduce((s,m)=>s+(+m.valor||0),0); }
+function recebidoObra(o){ return (o.medicoes||[]).reduce((s,m)=>s+(+m.receb_valor||0),0); }
+function avancoObra(o,campo){ const et=o.etapas||[]; const tot=et.reduce((s,e)=>s+(+e.valor||0),0); if(!tot) return 0; return et.reduce((s,e)=>s+(+e.valor||0)*Math.min(100,+e[campo]||0)/100,0)/tot*100; }
+function situacaoObra(o){
+ if(!o.data_os) return {t:'Aguardando OS',c:''};
+ const fim=o.termino?new Date(o.termino):null, hoje=new Date();
+ if(fim&&fim<hoje) return {t:'Prazo vencido',c:'red'};
+ const fis=avancoObra(o,'executado'), prev=avancoObra(o,'previsto');
+ if(fis+10<prev) return {t:'Atrasada',c:'red'};
+ if(fis+3<prev) return {t:'Atenção',c:'gold'};
+ return {t:'Em dia',c:'green'};
+}
+async function abrirObraPanel(codigo){
+ const det=await carregarObrasDet(); const o=det[codigo]||{};
+ const raw=(D.raw&&D.raw.obras||[]).find(x=>(x.codigo||'')===codigo)||{};
+ OBRA_ATUAL={...o,codigo,_raw:raw}; OBRA_TAB='geral'; OBRA_VISTA=(o.modelo3d&&o.modelo3d.pecas&&o.modelo3d.pecas.length)?'3d':'desenho';
+ $('view-empresa').classList.add('hidden'); $('view-obra').classList.remove('hidden'); window.scrollTo(0,0);
+ const sit=situacaoObra(o);
+ $('obra-pills').innerHTML=`<span class="tag gold">${codigo}</span><span class="tag ${sit.c}">${sit.t}</span><span class="tag">${o.tipo||'Edificação'}</span>${o.cidade?`<span class="tag">${o.cidade}</span>`:''}`;
+ $('obra-nome').textContent=o.nome||raw.nome||codigo;
+ $('obra-sub').textContent=[o.orgao,o.contrato?('Contrato '+o.contrato):'',o.objeto].filter(Boolean).join(' · ');
+ renderObraTabs(); renderObraConteudo();
+}
+function voltarObra(){ $('view-obra').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); }
+const G_TABS=[['geral','Geral'],['painel','Painel'],['financeiro','Financeiro do contrato'],['cronograma','Cronograma'],['avanco','Avanço'],['rdo','RDO'],['materiais','Materiais'],['resultado','Resultado'],['abc','Curva ABC'],['conferencia','Conferência BM'],['fichas','Fichas'],['tarefas','Tarefas'],['encerramento','Encerramento']];
+function renderObraTabs(){
+ const o=OBRA_ATUAL; const nR=(D.raw&&D.raw.rdos||[]).filter(r=>String(r.obra_id||'')===String(o._raw.id||'')).length;
+ $('obra-tabs').innerHTML=G_TABS.map(([k,t])=>`<button data-gtab="${k}" class="${OBRA_TAB===k?'on':''}" onclick="obraTab('${k}')">${t}${k==='rdo'&&nR?' · '+nR:''}${k==='tarefas'&&(o.tarefas||[]).length?' · '+o.tarefas.length:''}${k==='encerramento'&&(o.encerramento||[]).length?' · '+o.encerramento.length:''}</button>`).join('');
+}
+function obraTab(k){ OBRA_TAB=k; renderObraTabs(); renderObraConteudo(); }
+function kpiObra(l,v,s,cls){ return `<div class="kpi ${cls||''}"><b class="num" style="font-size:19px">${v}</b><span>${l}</span><div class="d" style="margin-top:4px">${s||''}</div></div>`; }
+function renderObraConteudo(){
+ const o=OBRA_ATUAL; const c=$('obra-conteudo');
+ if(OBRA_TAB==='geral') c.innerHTML=obraGeral(o);
+ else if(OBRA_TAB==='painel') c.innerHTML=obraPainel(o);
+ else if(OBRA_TAB==='financeiro') c.innerHTML=obraFinanceiro(o);
+ else if(OBRA_TAB==='cronograma') c.innerHTML=`<div class="panel"><h3 style="margin:0 0 10px">Curva S — previsto × executado</h3>${curvaS(o.etapas||[])}<h3 style="margin:18px 0 10px">Etapas do cronograma</h3>${tabelaEtapas(o)}</div>`;
+ else if(OBRA_TAB==='avanco') c.innerHTML=obraAvanco(o);
+ else if(OBRA_TAB==='rdo') c.innerHTML=obraRDO(o);
+ else if(OBRA_TAB==='materiais') c.innerHTML=obraMateriais(o);
+ else if(OBRA_TAB==='resultado') c.innerHTML=obraResultado(o);
+ else if(OBRA_TAB==='abc') c.innerHTML=obraABC(o);
+ else if(OBRA_TAB==='conferencia') c.innerHTML=obraConferencia(o);
+ else if(OBRA_TAB==='fichas') c.innerHTML=obraFichas(o);
+ else if(OBRA_TAB==='tarefas') c.innerHTML=obraTarefas(o);
+ else if(OBRA_TAB==='encerramento') c.innerHTML=obraEncerramento(o);
+ if(OBRA_TAB==='geral') montar3DObra(o);
+}
+function obraGeral(o){
+ const valor=+o.valor_contratado||+o.valor_atual||+o.valor||0;
+ const fis=avancoObra(o,'executado'), prev=avancoObra(o,'previsto');
+ const med=medidoObra(o), rec=med-recebidoObra(o);
+ const fim=o.termino?new Date(o.termino):null; const dFim=fim?Math.ceil((fim-new Date())/86400000):null;
+ const ficha=[['Ordem de serviço',o.ordem_servico?fmtD(o.ordem_servico)+(o.data_os?' (início '+fmtD(o.data_os)+')':''):o.data_os?'início '+fmtD(o.data_os):null],['Término',o.termino?fmtD(o.termino):null],['Vigência até',o.vigencia_ate?fmtD(o.vigencia_ate):null],['Fiscal',o.fiscal?o.fiscal+(o.fiscal_contato?' · '+o.fiscal_contato:''):null],['Gestora / gestor',o.gestora||o.gestor||null],['Responsável técnico',o.resp_tecnico||null],['ART de execução',o.art_execucao||null],['BDI · custo direto orçado',(o.gestao&&o.gestao.bdi_pct!=null)?o.gestao.bdi_pct+'%'+(o.custo_direto_orcado?' · '+fmt(o.custo_direto_orcado):''):null],['Pagamento',o.prazo_pagamento?o.prazo_pagamento+' dias após a medição':null],['Dotação',o.dotacao||null],['Local',o.local_obra||null],['Modalidade · regime',[o.modalidade,o.regime].filter(Boolean).join(' · ')||null],['Próximo passo',o.proximo_passo||null]].filter(([,v])=>v);
+ return `
+ <div class="kpis" style="margin-top:0">
+  ${kpiObra('Valor contratado',valor?fmt(valor):'—',valor?'':'informe o contrato')}
+  ${kpiObra('Avanço físico',fis.toFixed(0)+'%','previsto até hoje: '+prev.toFixed(0)+'%',o.data_os&&fis+10<prev?'alert':'')}
+  ${kpiObra('Medido acumulado',fmt(med),valor?(med/valor*100).toFixed(0)+'% do contrato · recebido '+fmt(recebidoObra(o)):'')}
+  ${kpiObra(rec>0?'A receber':'Recebido',fmt(Math.max(rec,0)),fim?('término '+fmtD(o.termino)+(dFim!==null?(dFim<0?' · prazo vencido':' · '+dFim+' dias'):'')):'aguardando ordem de serviço',rec>0?'alert':'')}
+ </div>
+ ${ficha.length?`<details class="panel" style="margin-bottom:14px"><summary style="cursor:pointer"><b>Ficha do contrato</b> <span class="d">· ${ficha.length} informações${o.notas?' e notas':''}</span></summary><div style="margin-top:10px">${ficha.map(([k,v])=>campo(k,v)).join('')}${o.notas?`<p style="font-size:13px;color:var(--ink2);margin-top:10px">${o.notas}</p>`:''}</div></details>`:''}
+ <div class="panel" style="margin-bottom:14px">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+   <h3 style="margin:0">${OBRA_VISTA==='3d'?'A obra em 3D por etapa':'A obra por etapa'}</h3>
+   <div style="display:flex;gap:8px"><button class="btn ${OBRA_VISTA==='3d'?'':'btn-soft'}" style="height:34px" onclick="OBRA_VISTA='3d';renderObraConteudo()">3D</button><button class="btn ${OBRA_VISTA==='desenho'?'':'btn-soft'}" style="height:34px" onclick="OBRA_VISTA='desenho';renderObraConteudo()">Desenho</button></div>
+  </div>
+  <p class="d" style="margin:8px 0 12px">${(o.modelo3d&&o.modelo3d.fonte)?('Modelo gerado do '+o.modelo3d.fonte+' Medidas sem cota no projeto são ilustrativas.'):'Toque numa parte da obra para ver e atualizar a etapa.'}</p>
+  <div id="obra-3d"></div>
+  <div class="v3d-bar">
+   <button class="btn btn-soft" style="height:34px" onclick="V3.cores='situacao';pintar3D()">Cores: situação</button>
+   <button class="btn btn-soft" style="height:34px" onclick="V3.cores='real';pintar3D()">Cores: aparência</button>
+   <button class="btn btn-soft" style="height:34px" onclick="V3.alvo=V3.alvo?0:1;pedir3D()">Abrir/fechar telhado</button>
+   <button class="btn btn-soft" style="height:34px" onclick="enquadrar3D()">Centralizar</button>
+  </div>
+  <div id="obra-etapa-sel" style="margin-top:12px"></div>
+  <p class="d" style="margin-top:10px">Legenda: <span class="tag green">em dia / concluída</span> <span class="tag gold">atenção</span> <span class="tag red">atrasada</span> <span class="tag">não iniciada</span></p>
+ </div>
+ ${secaoCustosObra(o)}
+ ${secaoDocsObra(o)}
+ ${secaoMedicoes(o)}
+ ${secaoProjetos(o)}
+ <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Etapas do cronograma</h3>${tabelaEtapas(o)}</div>
+ ${secaoContratoGarantia(o)}
+ ${o.parceria?secaoParceria(o):''}
+ ${o.notas?`<div class="panel"><h3 style="margin:0 0 8px">Notas da obra</h3><p style="font-size:13.5px;color:var(--ink2);margin:0">${o.notas}</p></div>`:''}`;
+}
+function montar3DObra(o){
+ const box=$('obra-3d'); if(!box) return;
+ if(OBRA_VISTA==='desenho'){ box.innerHTML=desenhoZonas(o); return; }
+ const spec=(o.modelo3d&&o.modelo3d.pecas&&o.modelo3d.pecas.length)?o.modelo3d:specGenerico(o);
+ if(!V3.gl&&!V3.falhou) iniciar3D();
+ if(V3.falhou){ box.innerHTML='<p class="d">WebGL não disponível; use a vista Desenho.</p>'+desenhoZonas(o); return; }
+ V3.obra={id:o.codigo,etapas:o.etapas||[],data_os:o.data_os}; V3.cam=null; V3.abrir=0; V3.alvo=0;
+ construir3D(spec); box.appendChild(V3.el); pintar3D(); requestAnimationFrame(()=>enquadrar3D());
+ $('obra-etapa-sel').innerHTML=inspetorObra(o);
+}
+function inspetorObra(o){
+ const et=o.etapas||[]; const iniciada=!!o.data_os;
+ const crit=et.map(x=>({x,s:statusEtapa(x,iniciada)})).filter(y=>y.s.k==='bad'||y.s.k==='warn');
+ return `<div class="panel" style="background:#232323"><b>Selecione uma parte da obra</b><p class="d" style="margin:6px 0 0">${crit.length?crit.length+' etapa(s) pedem atenção: '+crit.map(y=>y.x.nome).join(', ')+'.':iniciada?'Nenhuma etapa atrasada no momento.':'Obra ainda sem ordem de serviço.'} Cada parte do modelo é uma etapa do cronograma; a cor compara o executado com o previsto.</p></div>`;
+}
+function mostrarEtapa3D(peca,etapa){
+ const el=$('obra-etapa-sel'); if(!el) return;
+ if(etapa){ S3D.etapaSel=etapa.id; S3D.zonaSel=etapa.zona; el.innerHTML=`<div class="panel" style="background:#232323"><b>${etapa.nome||''}</b><p class="d" style="margin:6px 0">${fmt(etapa.executado)} executado de ${fmt(etapa.valor)} · ${pctEtapa(etapa)}%</p><div class="barra"><i style="width:${pctEtapa(etapa)}%"></i></div>${etapa.obs?`<p class="d" style="margin-top:8px">${etapa.obs}</p>`:''}</div>`; }
+ else if(peca){ el.innerHTML=`<div class="panel" style="background:#232323"><b>${peca.nome||'Parte da obra'}</b><p class="d" style="margin:6px 0">${peca.obs||'Sem etapa vinculada a esta parte.'}</p></div>`; }
+ if(V3.gl) pintar3D();
+}
+function tabelaEtapas(o){
+ const et=o.etapas||[]; const tot=et.reduce((s,e)=>s+(+e.valor||0),0); const iniciada=!!o.data_os;
+ if(!et.length) return '<p class="d">Sem etapas cadastradas.</p>';
+ return `<div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr>${['Etapa','Valor','Peso','Previsto','Executado','Situação'].map(h=>`<th style="text-align:left;padding:8px;border-bottom:1px solid #333;color:#8A8A8A;font-size:11px;text-transform:uppercase">${h}</th>`).join('')}</tr></thead><tbody>
+ ${et.map(e=>{const s=statusEtapa(e,iniciada);return `<tr style="cursor:pointer" onclick="mostrarEtapa3D(null,${JSON.stringify(e).replace(/"/g,'&quot;')})"><td style="padding:8px;border-bottom:1px solid #262626">${e.nome||''}</td><td style="padding:8px;border-bottom:1px solid #262626">${fmt(e.valor)}</td><td style="padding:8px;border-bottom:1px solid #262626">${tot?((+e.valor||0)/tot*100).toFixed(1)+'%':'—'}</td><td style="padding:8px;border-bottom:1px solid #262626">${(+e.previsto||0).toFixed(0)}%</td><td style="padding:8px;border-bottom:1px solid #262626;min-width:130px"><div class="barra"><i style="width:${pctEtapa(e)}%"></i></div></td><td style="padding:8px;border-bottom:1px solid #262626"><span class="tag ${s.k==='done'?'green':s.k==='bad'?'red':s.k==='warn'?'gold':''}">${s.t}</span></td></tr>`;}).join('')}
+ </tbody></table></div>`;
+}
+function lancsObra(o){ return (D.raw&&D.raw.lancamentos||[]).filter(l=>String(l.contrato||'')===o.codigo||String(l.centro_custo||'')===o.codigo||String(l.descricao||'').includes(o.codigo)); }
+function secaoCustosObra(o){
+ const ls=lancsObra(o);
+ const total=ls.reduce((s,l)=>s+(+l.valor||0),0);
+ const R=dreObra(o);
+ return `<div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 4px">Custos e destinação dos recursos</h3><p class="d" style="margin:0 0 12px">${ls.length} lançamento(s) do financeiro com o código ${o.codigo}</p>
+ ${ls.length?`<div class="kpis" style="margin-top:0">${kpiObra('Gasto na obra',fmt(total),R.valor?(total/R.valor*100).toFixed(1)+'% do contrato':'')}${kpiObra('Resultado até agora',fmt(R.res),R.mg!==null?'margem '+R.mg.toFixed(1)+'% sobre o medido':'')}${kpiObra('Medido',fmt(R.med),'recebido '+fmt(R.rec))}</div>`+ls.slice(0,15).map(r=>linhaGen('lancamentos',r,r.descricao||'',fmt(r.valor)+' · '+fmtD(r.vencimento),r.status)).join(''):'<p class="d">Nenhum custo lançado para esta obra. No Financeiro, use o código da obra em Contrato ou centro de custo.</p>'}</div>`;
+}
+function dreObra(o){
+ const med=medidoObra(o), rec=recebidoObra(o);
+ const lc=lancsObra(o).filter(l=>!/entrada/i.test(l.tipo||''));
+ const custo=lc.reduce((s,l)=>s+(+l.valor||0),0);
+ const impPct=(o.gestao&&o.gestao.imp_pct)||o.retencoes_pct||0;
+ const imp=med*impPct/100;
+ const res=med-custo-imp;
+ return {med,rec,custo,imp,impPct,res,mg:med?res/med*100:null,valor:+o.valor_contratado||+o.valor_atual||+o.valor||0,nL:lc.length};
+}
+function secaoDocsObra(o){
+ const TIPOS=['Projeto','Planilha','Edital','Contrato','Memorial','Cronograma','ART/RRT','Medição','Foto','Outro'];
+ const docs=o.documentos||[]; const docsDb=(D.raw&&D.raw.documentos||[]).filter(d=>d.entidade_codigo===o.codigo);
+ const presentes=TIPOS.filter(t=>docs.some(d=>d.tipo===t));
+ const falta=['Projeto','Planilha','Edital','Contrato'].filter(t=>!presentes.includes(t));
+ return `<div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 4px">Documentos da obra</h3><p class="d" style="margin:0 0 12px">${docs.length+docsDb.length} documento(s)${falta.length&&docs.length?' · ainda falta: '+falta.join(', ').toLowerCase():''}</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">${presentes.map(t=>`<span class="tag">${t} · ${docs.filter(d=>d.tipo===t).length}</span>`).join('')}</div>
+ ${docs.map(d=>`<div class="row"><div><div class="t">${d.nome||''}</div><div class="d">${d.tipo||''}</div></div>${d.link?`<a class="tag" href="${d.link}" target="_blank" rel="noopener">abrir</a>`:''}</div>`).join('')}
+ ${docsDb.map(r=>linhaGen('documentos',r,r.nome||'',fmtD(r.created_at),r.categoria||'')).join('')}
+ ${(!docs.length&&!docsDb.length)?'<p class="d">Envie projetos, planilha, edital e contrato em PDF, imagem ou CSV, ou cole o link do OneDrive.</p>':''}</div>`;
+}
+function secaoMedicoes(o){
+ const meds=o.medicoes||[]; const med=medidoObra(o), rec=med-recebidoObra(o);
+ return `<div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 4px">Medições: previsto, medido e recebido</h3><p class="d" style="margin:0 0 12px">medido ${fmt(med)} · a receber ${fmt(Math.max(rec,0))}</p>
+ ${meds.length?`<div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr>${['Boletim','Mês','Previsto','Medido','NF','Recebimento','Situação'].map(h=>`<th style="text-align:left;padding:8px;border-bottom:1px solid #333;color:#8A8A8A;font-size:11px;text-transform:uppercase">${h}</th>`).join('')}</tr></thead><tbody>
+ ${meds.map(m=>`<tr><td style="padding:8px;border-bottom:1px solid #262626">BM ${String(m.n||'').padStart(2,'0')}</td><td style="padding:8px;border-bottom:1px solid #262626">${m.mes_ref?String(m.mes_ref).slice(5,7)+'/'+String(m.mes_ref).slice(0,4):(m.periodo||'—')}</td><td style="padding:8px;border-bottom:1px solid #262626">${m.valor_prev!=null?fmt(m.valor_prev):'—'}</td><td style="padding:8px;border-bottom:1px solid #262626">${m.valor?fmt(m.valor):'—'}</td><td style="padding:8px;border-bottom:1px solid #262626">${m.nf||'—'}</td><td style="padding:8px;border-bottom:1px solid #262626">${m.receb_valor?fmt(m.receb_valor)+' · '+fmtD(m.receb_data):m.pag_esperado?'esperado '+fmtD(m.pag_esperado):'—'}</td><td style="padding:8px;border-bottom:1px solid #262626"><span class="tag">${m.status||''}</span></td></tr>`).join('')}
+ </tbody></table></div>`:'<p class="d">Nenhuma medição. Cadastre o cronograma de medições e registre cada boletim.</p>'}</div>`;
+}
+function secaoProjetos(o){
+ const ps=o.projetos||[];
+ return `<div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Projetos</h3>
+ ${ps.length?`<div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr>${['Disciplina','Responsável','Revisão','Situação'].map(h=>`<th style="text-align:left;padding:8px;border-bottom:1px solid #333;color:#8A8A8A;font-size:11px;text-transform:uppercase">${h}</th>`).join('')}</tr></thead><tbody>
+ ${ps.map(p=>`<tr><td style="padding:8px;border-bottom:1px solid #262626"><b style="font-weight:500">${p.disciplina||''}</b>${p.obs?`<div class="d">${p.obs}</div>`:''}</td><td style="padding:8px;border-bottom:1px solid #262626">${p.responsavel||'—'}</td><td style="padding:8px;border-bottom:1px solid #262626">${p.revisao||'—'}</td><td style="padding:8px;border-bottom:1px solid #262626"><span class="tag">${p.status||''}</span></td></tr>`).join('')}
+ </tbody></table></div>`:'<p class="d">Nenhum projeto cadastrado.</p>'}</div>`;
+}
+function secaoContratoGarantia(o){
+ const linhas=[['Contrato',o.contrato||null],['Assinatura',o.data_assinatura?fmtD(o.data_assinatura):null],['Prazo de execução',o.prazo_execucao_dias?o.prazo_execucao_dias+' dias':null],['Término',o.termino?fmtD(o.termino):null],['Vigência até',o.vigencia_ate?fmtD(o.vigencia_ate):null],['Garantia',o.garantia_pct!=null?o.garantia_pct+'%'+(o.garantia_tipo?' · '+o.garantia_tipo:'')+(o.garantia_validade?' · válida até '+fmtD(o.garantia_validade):''):null],['Aditivos',(o.aditivos&&o.aditivos.length)?o.aditivos.length+' aditivo(s)':null],['Status do contrato',o.status_contrato||null],['Retenções',o.retencoes_pct!=null?o.retencoes_pct+'%':null]].filter(([,v])=>v);
+ if(!linhas.length) return '';
+ return `<div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Contrato, prazos e garantia</h3>${linhas.map(([k,v])=>campo(k,v)).join('')}</div>`;
+}
+function secaoParceria(o){
+ const p=o.parceria||{};
+ return `<div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Parceria e acerto financeiro</h3>${Object.entries(p).filter(([,v])=>v!==null&&v!==''&&typeof v!=='object').map(([k,v])=>campo(k,v)).join('')||'<p class="d">Parceria registrada sem detalhes estruturados.</p>'}</div>`;
+}
+function obraPainel(o){
+ const R=dreObra(o);
+ return `<div class="kpis" style="margin-top:0">${kpiObra('Valor contratado',fmt(R.valor),'')}${kpiObra('Avanço físico',avancoObra(o,'executado').toFixed(0)+'%','previsto '+avancoObra(o,'previsto').toFixed(0)+'%')}${kpiObra('Medido',fmt(R.med),'recebido '+fmt(R.rec))}${kpiObra('Resultado',fmt(R.res),R.mg!==null?'margem '+R.mg.toFixed(1)+'%':'')}</div>
+ <div class="panel"><h3 style="margin:0 0 10px">Curva S</h3>${curvaS(o.etapas||[])}</div>`;
+}
+function obraFinanceiro(o){
+ const R=dreObra(o); const ls=lancsObra(o);
+ return `<div class="panel"><h3 style="margin:0 0 10px">Financeiro do contrato</h3>
+ <div class="kpis" style="margin-top:0">${kpiObra('Medido acumulado',fmt(R.med),'')}${kpiObra('Recebido',fmt(R.rec),'a receber '+fmt(Math.max(R.med-R.rec,0)))}${kpiObra('Custos lançados',fmt(R.custo),R.nL+' lançamento(s)')}${kpiObra('Resultado',fmt(R.res),R.mg!==null?'margem '+R.mg.toFixed(1)+'%':'')}</div>
+ ${secaoMedicoes(o)}
+ <h3 style="margin:16px 0 8px">Lançamentos da obra</h3>
+ ${ls.slice(0,30).map(r=>linhaGen('lancamentos',r,r.descricao||'',fmt(r.valor)+' · '+fmtD(r.vencimento),r.status)).join('')||'<p class="d">Sem lançamentos com o código da obra.</p>'}</div>`;
+}
+function obraAvanco(o){
+ const et=o.etapas||[];
+ return `<div class="panel"><h3 style="margin:0 0 10px">Avanço físico por etapa</h3>${et.map(e=>`<div class="row"><div style="flex:1"><div class="t">${e.nome||''}</div><div class="d">previsto ${(+e.previsto||0).toFixed(0)}% · executado ${pctEtapa(e)}%</div><div class="barra" style="margin-top:6px"><i style="width:${pctEtapa(e)}%"></i></div></div><span class="tag ${pctEtapa(e)>=100?'green':''}">${pctEtapa(e)}%</span></div>`).join('')||'<p class="d">Sem etapas.</p>'}</div>`;
+}
+function obraRDO(o){
+ const rdos=(D.raw&&D.raw.rdos||[]).filter(r=>String(r.obra_id||'')===String(o._raw.id||''));
+ return `<div class="panel"><h3 style="margin:0 0 4px">Diários de obra (RDO)</h3><p class="d" style="margin:0 0 12px">Encarregado elabora e assina; engenharia valida. RDO fechado é imutável — correção gera nova versão.</p>
+ ${rdos.slice(0,40).map(r=>linhaGen('rdos',r,'RDO '+fmtD(r.data)+' · '+(r.autor_nome||''),(typeof r.conteudo==='string'?r.conteudo:'').slice(0,140),r.status)).join('')||'<p class="d">Sem RDOs vinculados.</p>'}</div>`;
+}
+function obraMateriais(o){
+ const mats=(o.gestao&&o.gestao.materiais)||o.materiais_aditivo||[];
+ return `<div class="panel"><h3 style="margin:0 0 10px">Materiais</h3>${(Array.isArray(mats)&&mats.length)?mats.slice(0,40).map(m=>`<div class="row"><div><div class="t">${m.nome||m.desc||m.descricao||''}</div><div class="d">${m.status||''}</div></div><b>${fmt(m.total||m.valor)}</b></div>`).join(''):'<p class="d">Sem materiais lançados para esta obra.</p>'}</div>`;
+}
+function obraResultado(o){
+ const R=dreObra(o);
+ const orc=(o.gestao&&o.gestao.margem_orcada_pct!=null)?o.gestao.margem_orcada_pct:null;
+ return `<div class="panel"><h3 style="margin:0 0 10px">Resultado da obra (DRE)</h3>
+ ${campo('Receita medida',R.med)}${campo('Custos lançados',R.custo)}${campo('Impostos/retenções ('+R.impPct+'%)',R.imp)}${campo('Resultado',R.res)}${campo('Margem sobre o medido',R.mg!==null?R.mg.toFixed(1)+'%':'—')}${orc!==null?campo('Margem orçada',orc+'%'):''}
+ <p class="d" style="margin-top:10px">Resultado = medido − custos lançados − impostos/retenções sobre o medido.</p></div>`;
+}
+function obraABC(o){
+ const abc=o.abc||[]; const tot=abc.reduce((s,x)=>s+x.total,0)||1; let acum=0;
+ return `<div class="panel"><h3 style="margin:0 0 4px">Curva ABC (Pareto)</h3><p class="d" style="margin:0 0 12px">Itens da planilha contratual por valor (quantidade × preço). Classe A: até 80% acumulado; B: até 95%; C: restante.</p>
+ ${abc.length?abc.map(x=>{acum+=x.total;const p=acum/tot*100;const cl=p<=80?'A':p<=95?'B':'C';return `<div class="row"><div style="flex:1"><div class="t">${x.item||''} · ${x.desc||''}</div><div class="barra" style="margin-top:6px"><i style="width:${(x.total/tot*100).toFixed(1)}%"></i></div></div><span class="tag ${cl==='A'?'gold':''}">${cl}</span><b>${fmt(x.total)}</b></div>`;}).join(''):'<p class="d">Falta a planilha contratual para a curva ABC.</p>'}</div>`;
+}
+function obraConferencia(o){
+ const meds=o.medicoes||[];
+ return `<div class="panel"><h3 style="margin:0 0 4px">Conferência de boletins (BM)</h3><p class="d" style="margin:0 0 12px">Previsto × medido × recebido por boletim, com divergências destacadas.</p>
+ ${meds.map(m=>{const div=(m.valor_prev!=null&&m.valor!=null)?(+m.valor)-(+m.valor_prev):null;return `<div class="row"><div><div class="t">BM ${String(m.n||'').padStart(2,'0')} · ${m.mes_ref?String(m.mes_ref).slice(5,7)+'/'+String(m.mes_ref).slice(0,4):''}</div><div class="d">previsto ${fmt(m.valor_prev)} · medido ${fmt(m.valor)} · recebido ${fmt(m.receb_valor)}</div></div><span class="tag ${div!==null&&div<0?'red':div>0?'green':''}">${div===null?(m.status||''):fmt(div)}</span></div>`;}).join('')||'<p class="d">Sem boletins.</p>'}</div>`;
+}
+function obraFichas(o){
+ const f=(o.gestao&&o.gestao.fichas)||[];
+ return `<div class="panel"><h3 style="margin:0 0 10px">Fichas</h3>${(Array.isArray(f)&&f.length)?f.map(x=>`<div class="row"><div><div class="t">${x.titulo||x.nome||''}</div><div class="d">${x.obs||x.descricao||''}</div></div><span class="tag">${x.status||''}</span></div>`).join(''):'<p class="d">Sem fichas cadastradas.</p>'}</div>`;
+}
+function obraTarefas(o){
+ const ts=o.tarefas||[];
+ return `<div class="panel"><h3 style="margin:0 0 10px">Tarefas da obra</h3>${ts.length?ts.map(t=>`<div class="row"><div><div class="t">${t.titulo||t.nome||t.descricao||''}</div><div class="d">${t.responsavel||''}${t.prazo?' · prazo '+fmtD(t.prazo):''}</div></div><span class="tag ${/conclu|feito/i.test(t.status||'')?'green':''}">${t.status||''}</span></div>`).join(''):'<p class="d">Sem tarefas cadastradas.</p>'}</div>`;
+}
+function obraEncerramento(o){
+ const es=o.encerramento||[];
+ return `<div class="panel"><h3 style="margin:0 0 10px">Encerramento</h3>${es.length?es.map(x=>`<div class="row"><div><div class="t">${x.titulo||x.nome||x.descricao||''}</div><div class="d">${x.obs||''}</div></div><span class="tag ${/conclu/i.test(x.status||'')?'green':/andamento/i.test(x.status||'')?'gold':''}">${x.status||''}</span></div>`).join(''):'<p class="d">Checklist de encerramento ainda não iniciado.</p>'}</div>`;
 }
 /* ---------- Suporte ---------- */
 function abrirSuporte(){ const s=$('suporte'); s.classList.remove('hidden'); s.style.display='flex'; }
