@@ -1748,7 +1748,7 @@ function renderSetores(){
  const FG={'Triagem':'linear-gradient(135deg,#F59E0B,#D97706)','Em preparação':'linear-gradient(135deg,#3B82F6,#1D4ED8)','Sessão':'linear-gradient(135deg,#8B5CF6,#6D28D9)','Proposta enviada':'linear-gradient(135deg,#06B6D4,#0E7490)','Recurso':'linear-gradient(135deg,#F97316,#C2410C)','Vencida':'linear-gradient(135deg,#22C55E,#15803D)','Perdida':'linear-gradient(135deg,#EF4444,#B91C1C)','Desistência':'linear-gradient(135deg,#64748B,#334155)','Não participar':'linear-gradient(135deg,#94A3B8,#64748B)'};
  $('funil').innerHTML=fases.filter(f=>cont[f]).map(f=>`<button class="fase ${FC[f]||''}" style="background:${FG[f]||'#334155'};color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:14px;padding:14px 20px 12px;min-width:132px;text-align:left;box-shadow:0 10px 24px rgba(10,20,40,.2),inset 0 1px 0 rgba(255,255,255,.45);cursor:pointer;font:inherit" onclick="filtrarFase('${f}')"><b style="font-size:27px;display:block;line-height:1.05">${cont[f]}</b><span style="font-size:12.5px;font-weight:700;display:block">${f}</span></button>`).join('');
  $('ind-list').innerHTML=(R.indicacoes||[]).map(r=>linhaGen('indicacoes',r,r.titulo||'',(r.orgao||'')+' · '+fmtD(r.created_at),r.status)).join('')||'<p class="d">Nenhuma indicação ainda.</p>';
- $('org-list').innerHTML=(R.orgaos||[]).slice(0,40).map(r=>linhaGen('orgaos',r,r.nome||r.codigo||'',(r.uf||'')+' '+(r.tipo||''))).join('')||'<p class="d">Sem órgãos.</p>';
+ $('org-list').innerHTML=(R.orgaos||[]).slice(0,60).map(r=>{ const nl=(R.licitacoes||[]).filter(l=>(l.orgao_nome||'').toLowerCase().includes((r.nome||'').toLowerCase().slice(0,18))).length; return `<div class="sq-card" style="cursor:pointer" onclick="abrirOrgao('${r.id}')"><div class="sq-top"><span class="tag">${r.uf||''}</span>${nl?`<span class="tag gold">${nl} licitações</span>`:''}</div><div class="sq-tit">${r.nome||r.codigo||''}</div><div class="sq-sub">${r.esfera||r.tipo||''}</div><div class="sq-foot">Abrir painel do órgão →</div></div>`; }).join('')||'<p class="d">Sem órgãos.</p>';
  $('contrato-list').innerHTML='<div class="card-grid">'+(R.contratos||[]).map(r=>{ const ob=(D.obras||[]).find(o=>String(o.contrato||'')===String(r.numero||r.codigo||'')); return `<div class="sq-card" onclick="abrirContrato('${r.id}')"><div class="sq-top"><span class="sq-code">${r.numero||r.codigo||'Contrato'}</span><span class="tag ${tagCls(r.status)}" title="${r.status||''}">${(r.status||'—').length>30?(r.status||'').slice(0,30)+'…':(r.status||'—')}</span></div><div class="sq-title">${r.titulo||r.contraparte||''}</div><div class="sq-meta"><b>${fmt(r.valor_atual||r.valor)}</b> · vigência até ${fmtD(r.vigencia_fim)}</div><div class="sq-foot"><span>${ob?'Obra ativa vinculada':'Contrato'}</span><span>Abrir contrato →</span></div></div>`;}).join('')+'</div>'||'<p class="d">Sem contratos.</p>';
 
  paginar('obr-list',(R.obrigacoes||[]),8,r=>linhaGen('obrigacoes',r,(r.descricao||r.item||'').slice(0,110),'Vencimento: '+fmtD(r.vencimento)+' · '+(r.responsavel||''),r.status));
@@ -2487,6 +2487,33 @@ async function abrirSetor(nome){ document.querySelectorAll('.tabview').forEach(t
  v.innerHTML=`<div class="panel"><h3 style="margin:0">${nome}</h3><p class="d" style="margin:6px 0 0">Funções e módulos do setor. Toque em um card para abrir.</p><div class="setor-hub-grid">${cards||'<p class="d">Sem funções neste setor.</p>'}</div></div>`;
  window.scrollTo(0,0);
 }
+
+function abrirOrgao(id){
+ const R=(D&&D.raw)||{}; const o=(R.orgaos||[]).find(x=>String(x.id)===String(id)); if(!o) return;
+ const nome=(o.nome||'').toLowerCase();
+ const lics=(R.licitacoes||[]).filter(l=>(l.orgao_nome||'').toLowerCase().includes(nome.slice(0,18))||nome.includes((l.orgao_nome||'').toLowerCase().slice(0,18)));
+ const cons=(R.contratos||[]).filter(c=>(c.orgao_nome||c.titulo||'').toLowerCase().includes(nome.slice(0,18)));
+ const certs=(R.obrigacoes||[]).filter(x=>/certid/i.test((x.descricao||'')+(x.categoria||'')));
+ const q=encodeURIComponent(o.nome||'');
+ const licCard=l=>`<div class="sq-card" style="cursor:pointer" onclick="abrirCertame('${l.codigo||l.id}')"><div class="sq-top"><span class="tag">${l.fase||''}</span></div><div class="sq-tit">${l.codigo||''} ${l.numero||''}</div><div class="sq-sub">${(l.objeto||'').slice(0,90)}</div><div class="sq-foot">${l.data_sessao?('Sessão '+new Date(l.data_sessao).toLocaleDateString('pt-BR')):''} ${l.valor_estimado?('· '+fmt(l.valor_estimado)):''}</div></div>`;
+ const v=$('view-modulo'); document.querySelectorAll('#view-empresa .tab,#view-empresa .tabview').forEach(t=>t.classList.add('hidden')); v.classList.remove('hidden'); window.scrollTo(0,0);
+ v.innerHTML=`<div class="panel"><button class="btn btn-soft" onclick="voltarModulo()">← Voltar</button>
+ <h3 style="margin:12px 0 4px">${esc(o.nome||'')}</h3><p class="d">${esc(o.esfera||o.tipo||'')} ${o.uf?('· '+esc(o.uf)):''} ${o.sigla?('· '+esc(o.sigla)):''}</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+  <a class="btn btn-soft" target="_blank" rel="noopener" href="https://www.google.com/search?q=${q}+prefeitura+site+oficial">Site da prefeitura ↗</a>
+  <a class="btn btn-soft" target="_blank" rel="noopener" href="https://pncp.gov.br/app/editais?q=${q}">Editais no PNCP ↗</a>
+  <a class="btn btn-soft" target="_blank" rel="noopener" href="https://www.google.com/search?q=${q}+portal+da+transpar%C3%AAncia+licita%C3%A7%C3%B5es">Transparência e licitações ↗</a>
+  <a class="btn btn-soft" target="_blank" rel="noopener" href="https://www.google.com/search?q=${q}+certid%C3%B5es+habilita%C3%A7%C3%A3o">Certidões do órgão ↗</a>
+ </div>
+ <h4 style="margin:16px 0 8px">Licitações deste órgão (${lics.length})</h4>
+ <div class="setor-hub-grid">${lics.length?lics.map(licCard).join(''):'<p class="d">Nenhuma licitação registrada deste órgão ainda. Use o PNCP acima para captar.</p>'}</div>
+ <h4 style="margin:20px 0 8px">Contratos relacionados (${cons.length})</h4>
+ <div class="setor-hub-grid">${cons.length?cons.map(c=>`<div class="sq-card"><div class="sq-tit">${esc(c.numero||'')} ${esc(c.titulo||'')}</div><div class="sq-sub">${esc(c.status||'')}</div><div class="sq-foot">${c.valor_atual?fmt(c.valor_atual):''}</div></div>`).join(''):'<p class="d">Sem contratos registrados.</p>'}</div>
+ <h4 style="margin:20px 0 8px">Certidões da operação (${certs.length})</h4>
+ <div class="setor-hub-grid">${certs.length?certs.slice(0,12).map(c=>`<div class="sq-card"><div class="sq-tit">${esc(c.descricao||'Certidão')}</div><div class="sq-sub">${esc(c.status||'')}</div><div class="sq-foot">${c.vencimento?('Vence '+new Date(c.vencimento).toLocaleDateString('pt-BR')):''}</div></div>`).join(''):'<p class="d">Sem certidões cadastradas.</p>'}</div>
+ </div>`;
+}
+
 function ligarSetores(){ document.querySelectorAll('.sb-sec').forEach(el=>{ if(el.dataset.setorLigado) return; el.dataset.setorLigado=1; const nome=el.textContent.replace('›','').trim(); el.title='Abrir setor '+nome; el.onclick=()=>abrirSetor(nome); }); }
 
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-tab="contratos"]'); if(b) setTimeout(renderEngModulos,150); });
