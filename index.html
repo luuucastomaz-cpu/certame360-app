@@ -476,6 +476,16 @@ footer{color:#737373;border-top:1px solid #262626}
    <div class="tabs" id="obra-tabs" style="margin:0 0 14px"></div>
    <div id="obra-conteudo"></div>
   </div>
+
+  <div id="view-certame" class="hidden">
+   <button class="btn btn-soft" style="height:36px;margin-bottom:12px" id="cert-voltar" onclick="voltarCertame()">← Voltar</button>
+   <div class="panel" style="margin-bottom:12px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px" id="cert-pills"></div>
+    <h2 id="cert-nome" style="margin:0"></h2>
+    <p id="cert-sub" style="color:var(--ink2);font-size:13px;margin:6px 0 0"></p>
+   </div>
+   <div id="cert-conteudo"></div>
+  </div>
   <button class="suporte-fab hidden" id="btn-suporte" onclick="abrirSuporte()">Suporte</button>
   <div id="suporte" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:65;display:flex;align-items:flex-end;justify-content:center" onclick="if(event.target===this)fecharSuporte()">
    <div style="background:#1F1F1F;border:1px solid #333;width:min(640px,100%);max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:22px;color:#EDEDED">
@@ -727,7 +737,7 @@ async function render(){
 function renderLic(){
  const q=($('lic-q').value||'').toLowerCase(), f=$('lic-fase').value;
  const list=D.licitacoes.filter(l=>(!f||l.fase===f)&&(!q||JSON.stringify(l).toLowerCase().includes(q))).slice(0,60);
- $('lic-list').innerHTML=list.map(l=>`<div class="row" style="cursor:pointer" onclick="detalheLic('${l.id}')"><div><div class="t">${l.id||''} · ${l.orgao||''}</div><div class="d">${l.objeto||l.numero||''}</div><div class="d">Sessão: ${fmtD(l.data_sessao)} · ${fmt(l.valor_estimado)}</div></div><span class="tag ${/sess/i.test(l.fase||'')?'gold':/venc/i.test(l.fase||'')?'green':''}">${l.fase||'—'}</span></div>`).join('')||'<p class="d">Nenhuma licitação encontrada.</p>';
+ $('lic-list').innerHTML=list.map(l=>`<div class="row" style="cursor:pointer" onclick="abrirCertame('${l.id}')"><div><div class="t">${l.id||''} · ${l.orgao||''}</div><div class="d">${l.objeto||l.numero||''}</div><div class="d">Sessão: ${fmtD(l.data_sessao)} · ${fmt(l.valor_estimado)}</div></div><span class="tag ${/sess/i.test(l.fase||'')?'gold':/venc/i.test(l.fase||'')?'green':''}">${l.fase||'—'}</span></div>`).join('')||'<p class="d">Nenhuma licitação encontrada.</p>';
 }
 function renderPrazos(){
  const list=D.obrigacoes.filter(o=>!/conclu|pago|feito/i.test(o.status||'')).sort((a,b)=>String(a.vencimento||'9999').localeCompare(String(b.vencimento||'9999'))).slice(0,40);
@@ -763,7 +773,7 @@ function renderFin(){
  const rec=D.lancamentos.filter(l=>/ENTRADA|RECEB/i.test(l.tipo||'')).reduce((s,l)=>s+(+l.valor||0),0);
  $('f-pago').textContent=fmt(pago); $('f-pagar').textContent=fmt(pagar); $('f-rec').textContent=fmt(rec);
  const list=[...D.lancamentos].sort((a,b)=>String(b.vencimento||b.competencia||'').localeCompare(String(a.vencimento||a.competencia||''))).slice(0,30);
- $('fin-list').innerHTML=list.map(l=>`<div class="row" style="cursor:pointer" onclick="detalheLic('${l.id}')"><div><div class="t">${l.descricao||''}</div><div class="d">${l.categoria||''} · ${fmtD(l.vencimento||l.competencia)}</div></div><span class="tag ${/PAGO|RECEBIDO/i.test(l.status||'')?'green':'gold'}">${fmt(l.valor)} · ${l.status||''}</span></div>`).join('');
+ $('fin-list').innerHTML=list.map(l=>`<div class="row" style="cursor:pointer" onclick="abrirCertame('${l.id}')"><div><div class="t">${l.descricao||''}</div><div class="d">${l.categoria||''} · ${fmtD(l.vencimento||l.competencia)}</div></div><span class="tag ${/PAGO|RECEBIDO/i.test(l.status||'')?'green':'gold'}">${fmt(l.valor)} · ${l.status||''}</span></div>`).join('');
 }
 /* ---------- Notícias e leis (fontes reais pesquisadas em 06/12/2026) ---------- */
 const NOTICIAS=[
@@ -794,6 +804,7 @@ function acoesRegistro(tabela,r){ let a=''; const equipe=PERFIL&&PERFIL.papel!==
 async function marcarObrigacao(id){ const {status,data}=await sb('/rest/v1/obrigacoes?id=eq.'+id,{method:'PATCH',body:JSON.stringify({status:'Concluído'})}); if(status>=200&&status<300){ fecharDetalhe(); D=null; render(); } else alert(sbErro(data,'Não foi possível atualizar.')); }
 async function decidirAprovacao(id,ok){ const {status,data}=await sb('/rest/v1/aprovacoes?id=eq.'+id,{method:'PATCH',body:JSON.stringify({status:ok?'aprovada':'recusada',decidido_em:new Date().toISOString()})}); if(status>=200&&status<300){ fecharDetalhe(); D=null; render(); } else alert(sbErro(data,'Não foi possível registrar a decisão.')); }
 function detalheLic(cod){ const r=(D.raw&&D.raw.licitacoes||[]).find(x=>(x.codigo||'')===cod); if(!r) return; const fases=['Triagem','Em preparação','Sessão','Proposta enviada','Recurso','Vencida']; const atual=fases.findIndex(f=>f===r.fase); const trilho=fases.map((f,i)=>`<span class="tag ${i<=atual?'gold':''}" style="${i===atual?'outline:2px solid #F59E0B':''}">${f}</span>`).join(' → '); const corpo=`<p style="color:var(--ink2);font-size:13px;margin:0 0 8px">Trilho do certame</p><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px">${trilho}</div>`+Object.entries(r).filter(([k])=>!['id','empresa_id','id_origem','orgao_id'].includes(k)).map(([k,v])=>campo(k,v)).join(''); abrirDetalhe('Licitação', (r.codigo||'')+' · '+(r.orgao_nome||''), corpo, acoesRegistro('licitacoes',r)); }
+function linhaGenC(r,titulo,sub,tag){ return `<div class="row" style="cursor:pointer" onclick="abrirContrato('${r.id}')"><div><div class="t">${titulo}</div><div class="d">${sub||''}</div></div>${tag?`<span class="tag">${tag}</span>`:''}</div>`; }
 function linhaGen(tabela,r,titulo,sub,tag){ return `<div class="row" style="cursor:pointer" onclick="detalheGen('${tabela}','${r.id}')"><div><div class="t">${titulo}</div><div class="d">${sub||''}</div></div>${tag?`<span class="tag">${tag}</span>`:''}</div>`; }
 function renderSetores(){
  const R=D.raw||{};
@@ -802,7 +813,7 @@ function renderSetores(){
  $('funil').innerHTML=fases.filter(f=>cont[f]).map(f=>`<button class="btn btn-soft" style="height:36px" onclick="filtrarFase('${f}')">${f} · ${cont[f]}</button>`).join('');
  $('ind-list').innerHTML=(R.indicacoes||[]).map(r=>linhaGen('indicacoes',r,r.titulo||'',(r.orgao||'')+' · '+fmtD(r.created_at),r.status)).join('')||'<p class="d">Nenhuma indicação ainda.</p>';
  $('org-list').innerHTML=(R.orgaos||[]).slice(0,40).map(r=>linhaGen('orgaos',r,r.nome||r.codigo||'',(r.uf||'')+' '+(r.tipo||''))).join('')||'<p class="d">Sem órgãos.</p>';
- $('contrato-list').innerHTML=(R.contratos||[]).map(r=>linhaGen('contratos',r,(r.numero||r.codigo||'')+' · '+(r.titulo||r.contraparte||''),fmt(r.valor_atual||r.valor)+' · vigência até '+fmtD(r.vigencia_fim),r.status)).join('')||'<p class="d">Sem contratos.</p>';
+ $('contrato-list').innerHTML=(R.contratos||[]).map(r=>linhaGenC(r,(r.numero||r.codigo||'')+' · '+(r.titulo||r.contraparte||''),fmt(r.valor_atual||r.valor)+' · vigência até '+fmtD(r.vigencia_fim),r.status)).join('')||'<p class="d">Sem contratos.</p>';
  $('rdo-list').innerHTML=(R.rdos||[]).slice(0,40).map(r=>linhaGen('rdos',r,'RDO '+fmtD(r.data)+' · '+(r.autor_nome||''),(typeof r.conteudo==='string'?r.conteudo:JSON.stringify(r.conteudo||'')).slice(0,120),r.status)).join('')||'<p class="d">Sem RDOs.</p>';
  $('obr-list').innerHTML=(R.obrigacoes||[]).slice(0,40).map(r=>linhaGen('obrigacoes',r,(r.descricao||r.item||'').slice(0,110),'Vencimento: '+fmtD(r.vencimento)+' · '+(r.responsavel||''),r.status)).join('')||'<p class="d">Sem obrigações.</p>';
  $('sol-list').innerHTML=(R.solicitacoes||[]).slice(0,30).map(r=>linhaGen('solicitacoes',r,r.titulo||r.descricao||'',fmtD(r.created_at),r.status)).join('')||'<p class="d">Sem solicitações.</p>';
@@ -1422,6 +1433,64 @@ function obraEncerramento(o){
  const es=o.encerramento||[];
  return `<div class="panel"><h3 style="margin:0 0 10px">Encerramento</h3>${es.length?es.map(x=>`<div class="row"><div><div class="t">${x.titulo||x.nome||x.descricao||''}</div><div class="d">${x.obs||''}</div></div><span class="tag ${/conclu/i.test(x.status||'')?'green':/andamento/i.test(x.status||'')?'gold':''}">${x.status||''}</span></div>`).join(''):'<p class="d">Checklist de encerramento ainda não iniciado.</p>'}</div>`;
 }
+
+/* ---------- Painel do certame e do contrato (organização Portal Rota) ---------- */
+function voltarCertame(){ $('view-certame').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); }
+function abrirCertame(cod){
+ const r=(D.raw&&D.raw.licitacoes||[]).find(x=>(x.codigo||'')===cod); if(!r) return;
+ $('view-empresa').classList.add('hidden'); $('view-certame').classList.remove('hidden'); window.scrollTo(0,0);
+ const fases=['Triagem','Em preparação','Sessão','Proposta enviada','Recurso','Vencida'];
+ const atual=fases.findIndex(f=>f===r.fase);
+ $('cert-pills').innerHTML=`<span class="tag gold">${r.codigo||''}</span><span class="tag">${r.fase||''}</span>${r.plataforma?`<span class="tag">${r.plataforma}</span>`:''}${r.modalidade?`<span class="tag">${r.modalidade}</span>`:''}`;
+ $('cert-nome').textContent=(r.orgao_nome||'')+' — '+(r.numero||'');
+ $('cert-sub').textContent=r.objeto||'';
+ const docs=(D.raw&&D.raw.documentos||[]).filter(d=>d.entidade_codigo===cod);
+ const TIPOS_LIC=['Edital','Termo de referência','Projeto','Planilha','Cronograma','Memorial','Anexo','Esclarecimento','Ata e resultado','Proposta','Outro'];
+ const presentes=TIPOS_LIC.filter(t=>docs.some(d=>(d.categoria||'').includes(t)||(d.nome||'').toLowerCase().includes(t.toLowerCase().split(' ')[0])));
+ const falta=['Edital','Termo de referência','Planilha'].filter(t=>!presentes.includes(t));
+ const obrs=(D.raw&&D.raw.obrigacoes||[]).filter(o=>o.licitacao_id===r.id||(o.descricao||'').includes(cod));
+ const aprs=(D.raw&&D.raw.aprovacoes||[]).filter(a=>a.entidade_codigo===cod||a.entidade_id===r.id);
+ $('cert-conteudo').innerHTML=`
+ <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Trilho do certame</h3>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${fases.map((f,i)=>`<span class="tag ${i<=atual?'gold':''}" style="${i===atual?'outline:2px solid #3ECF8E':''}">${f}</span>`).join(' → ')}</div>
+  <div class="kpis" style="margin-bottom:0">
+   ${kpiObra('Sessão',fmtD(r.data_sessao),r.plataforma||'')}
+   ${kpiObra('Valor estimado',fmt(r.valor_estimado),'')}
+   ${kpiObra('Valor da proposta',fmt(r.valor_proposta),'')}
+   ${kpiObra('Próximo passo',r.proximo_passo||'—',r.prazo_proximo_passo?('prazo '+fmtD(r.prazo_proximo_passo)):'')}
+  </div>
+ </div>
+ <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Ficha do certame</h3>
+  ${Object.entries(r).filter(([k])=>!['id','empresa_id','id_origem','orgao_id'].includes(k)).map(([k,v])=>campo(k,v)).join('')}
+  ${r.portal_link?`<a class="btn btn-soft" style="margin-top:12px" href="${r.portal_link}" target="_blank" rel="noopener">Abrir no portal da licitação</a>`:''}
+ </div>
+ <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 4px">Edital, projetos e anexos</h3><p class="d" style="margin:0 0 12px">${docs.length} documento(s)${falta.length?' · ainda falta: '+falta.join(', ').toLowerCase():''}</p>
+  ${docs.map(d=>linhaGen('documentos',d,d.nome||'',fmtD(d.created_at),d.categoria||'')).join('')||'<p class="d">Envie o edital, o termo de referência, os projetos e as planilhas.</p>'}
+ </div>
+ <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Prazos e obrigações do certame</h3>
+  ${obrs.map(x=>linhaGen('obrigacoes',x,(x.descricao||'').slice(0,110),'Vencimento: '+fmtD(x.vencimento),x.status)).join('')||'<p class="d">Nenhuma obrigação vinculada.</p>'}
+ </div>
+ <div class="panel"><h3 style="margin:0 0 10px">Aprovações</h3>
+  ${aprs.map(a=>linhaGen('aprovacoes',a,(a.tipo||'Aprovação')+' · '+(a.descricao||''),fmtD(a.created_at),a.status)).join('')||'<p class="d">Proposta, preço mínimo, recurso e assinatura aparecem aqui quando solicitados.</p>'}
+ </div>`;
+}
+async function abrirContrato(id){
+ const con=(D.raw&&D.raw.contratos||[]).find(x=>String(x.id)===String(id)); if(!con) return;
+ const det=await carregarObrasDet();
+ const codObra=Object.keys(det).find(k=>{const o=det[k];return o.contrato&&(String(o.contrato).includes(String(con.numero||''))||String(con.numero||'').includes(String(o.contrato)))||k===con.codigo;});
+ if(codObra){ abrirObraPanel(codObra); return; }
+ $('view-empresa').classList.add('hidden'); $('view-certame').classList.remove('hidden'); window.scrollTo(0,0);
+ $('cert-pills').innerHTML=`<span class="tag gold">${con.numero||con.codigo||''}</span><span class="tag">${con.status||''}</span>${con.tipo?`<span class="tag">${con.tipo}</span>`:''}`;
+ $('cert-nome').textContent=con.titulo||con.contraparte||'Contrato';
+ $('cert-sub').textContent=[con.contraparte,con.lei].filter(Boolean).join(' · ');
+ const docs=(D.raw&&D.raw.documentos||[]).filter(d=>d.entidade_codigo===con.codigo||d.entidade_id===con.id);
+ const lan=(D.raw&&D.raw.lancamentos||[]).filter(l=>String(l.contrato||'')===String(con.numero||''));
+ $('cert-conteudo').innerHTML=`
+ <div class="kpis" style="margin-top:0">${kpiObra('Valor do contrato',fmt(con.valor_atual||con.valor),'')}${kpiObra('Assinatura',fmtD(con.data_assinatura),'')}${kpiObra('Vigência até',fmtD(con.vigencia_fim),'')}${kpiObra('Garantia',con.garantia_pct!=null?con.garantia_pct+'%':'—',con.garantia_validade?('válida até '+fmtD(con.garantia_validade)):'')}</div>
+ <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Ficha do contrato</h3>${Object.entries(con).filter(([k])=>!['id','empresa_id','id_origem','licitacao_id','orgao_id'].includes(k)).map(([k,v])=>campo(k,v)).join('')}</div>
+ <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Financeiro do contrato</h3>${lan.slice(0,20).map(r=>linhaGen('lancamentos',r,r.descricao||'',fmt(r.valor)+' · '+fmtD(r.vencimento),r.status)).join('')||'<p class="d">Sem lançamentos vinculados.</p>'}</div>
+ <div class="panel"><h3 style="margin:0 0 10px">Documentos do contrato</h3>${docs.map(d=>linhaGen('documentos',d,d.nome||'',fmtD(d.created_at),d.categoria||'')).join('')||'<p class="d">Sem documentos vinculados.</p>'}</div>`;
+}
 /* ---------- Suporte ---------- */
 function abrirSuporte(){ const s=$('suporte'); s.classList.remove('hidden'); s.style.display='flex'; }
 function fecharSuporte(){ const s=$('suporte'); s.classList.add('hidden'); s.style.display='none'; }
@@ -1452,7 +1521,7 @@ function renderTabela(){
  $('tbl-total').textContent=total+' registros';
  $('tbl-pag').textContent='Página '+(TBL.pag+1)+' de '+pags;
  $('tbl-grid').innerHTML='<thead><tr>'+cols.map(c=>`<th style="text-align:left;padding:8px;border-bottom:1px solid #333;color:#8A8A8A;font-size:11px;text-transform:uppercase;letter-spacing:.06em">${ROTULOS[c]||c}</th>`).join('')+'</tr></thead><tbody>'+
-  page.map(r=>'<tr style="cursor:pointer" onclick="detalheGen(\''+TBL.nome+'\',\''+r.id+'\')">'+cols.map(c=>{let v=r[c]; if(/valor|exito/.test(c)) v=fmt(v); else if(/data|vencimento|prazo|_at$/.test(c)) v=fmtD(v); return `<td style="padding:8px;border-bottom:1px solid #262626;color:#D4D4D4">${v??''}</td>`;}).join('')+'</tr>').join('')+'</tbody>';
+  page.map(r=>'<tr style="cursor:pointer" onclick="'+(TBL.nome==='licitacoes'?`abrirCertame('${r.codigo}')`:TBL.nome==='contratos'?`abrirContrato('${r.id}')`:TBL.nome==='obras'?`abrirObraPanel('${r.codigo}')`:`detalheGen('${TBL.nome}','${r.id}')`)+'">'+cols.map(c=>{let v=r[c]; if(/valor|exito/.test(c)) v=fmt(v); else if(/data|vencimento|prazo|_at$/.test(c)) v=fmtD(v); return `<td style="padding:8px;border-bottom:1px solid #262626;color:#D4D4D4">${v??''}</td>`;}).join('')+'</tr>').join('')+'</tbody>';
 }
 function tblPagina(d){ TBL.pag=Math.max(0,TBL.pag+d); renderTabela(); }
 function consulta(tipo){
