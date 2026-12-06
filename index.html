@@ -1031,6 +1031,16 @@ body.setor-aberto #tab-painel{display:none!important}
  .sb-content{padding-bottom:84px!important}
 }
 </style>
+
+<style id="mobile-final4">
+@media (max-width:900px){
+ #ho-pills{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+ .ho-pill{flex-direction:column!important;align-items:flex-start!important;gap:2px;white-space:normal!important}
+ .barra-h{flex-wrap:wrap!important}
+ .barra-h .bh-val{margin-left:auto}
+ .panel,.card{max-width:100%!important}
+}
+</style>
 </head>
 <body>
 <div class="marca-agua hidden" id="marca-agua" aria-hidden="true"><img src="icone.png" alt=""><div class="empresa-ma">ROTA<small>ENGENHARIA E AEROPORTOS</small></div></div>
@@ -3006,5 +3016,5 @@ function voltarEmpresas(){ document.body.classList.remove('setor-aberto'); setTi
  <button onclick="abrirNotificacoes()"><span>◔</span>Alertas</button>
 </nav>
 <div id="sheet-setores" class="hidden" style="position:fixed;left:0;right:0;bottom:64px;z-index:1450;background:#0A1428;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
-<script>function abrirSheetSetores(){const sh=document.getElementById('sheet-setores');if(!sh.classList.contains('hidden')){sh.classList.add('hidden');return}sh.innerHTML=SETORES.map(function(x){return '<button style="background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:14px;font-size:14px" onclick="document.getElementById(\'sheet-setores\').classList.add(\'hidden\');abrirSetor(\''+x.id+'\')">'+x.nome+'</button>'}).join('');sh.classList.remove('hidden')}</script></body>
+<script>function abrirSheetSetores(){const sh=document.getElementById('sheet-setores');if(!sh.classList.contains('hidden')){sh.classList.add('hidden');return}const L=['Operação','Comercial','Engenharia','Financeiro','Administrativo','Jurídico','Gestão','Plataforma','Referência'];sh.innerHTML=L.map(function(n){return '<button style="background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:14px;font-size:14px" onclick="document.getElementById(\'sheet-setores\').classList.add(\'hidden\');abrirSetor(\''+n+'\')">'+n+'</button>'}).join('');sh.classList.remove('hidden')}</script></body>
 </html>
