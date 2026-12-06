@@ -858,7 +858,7 @@ body.na-empresa .sidebar{top:76px!important;height:calc(100vh - 76px)!important}
 
 /* Central de Operação larga, sem corte */
 .central-topo{flex:1 1 auto!important;max-width:none!important;min-width:0;padding:8px 14px!important;gap:10px!important}
-.central-topo .ct-pills{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.central-topo .ct-pills{display:flex;gap:8px;flex-wrap:wrap;overflow:visible}
 .central-topo .ct-pills::-webkit-scrollbar{display:none}
 .central-topo .ct-pill{white-space:nowrap!important;flex:0 0 auto;padding:7px 12px!important;font-size:12.5px!important}
 .central-topo .ct-title{white-space:nowrap;flex:0 0 auto}
@@ -1325,6 +1325,7 @@ const SB_HEADERS = {'apikey':SUPABASE_KEY,'Content-Type':'application/json'};
 let sbToken = null; // access_token da sessão após verifyOtp/login
 let sbRefresh = null; // refresh_token para manter o login ativo
 
+function esc(v){ return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 async function sb(path, opts={}){
   const r = await fetch(SUPABASE_URL+path, {...opts, headers:{...SB_HEADERS, ...(sbToken?{'Authorization':'Bearer '+sbToken}:{}), ...(opts.headers||{})}});
   const data = await r.json().catch(()=>({}));
@@ -2481,7 +2482,7 @@ async function abrirSetor(nome){ document.querySelectorAll('.tabview').forEach(t
  const cards=[...(atalhos[nome]||[]).map(([t,a])=>`<div class="sq-card" style="cursor:pointer" onclick="${a}"><div class="sq-top"><span class="tag gold">Função</span></div><div class="sq-tit">${t}</div><div class="sq-foot">Abrir →</div></div>`),
  ...doSetor.map(([k,m])=>`<div class="sq-card" style="cursor:pointer" onclick="abrirModulo('${k}')"><div class="sq-top"><span class="tag">${m.rows.length} registros</span></div><div class="sq-tit">${m.titulo}</div><div class="sq-foot">Abrir módulo →</div></div>`)].join('');
  const v=$('view-modulo'); if(!v) return;
- document.querySelectorAll('#view-empresa .tab').forEach(t=>t.classList.add('hidden'));
+ document.querySelectorAll('#view-empresa .tab,#view-empresa .tabview').forEach(t=>t.classList.add('hidden')); const tp=$('tab-painel'); if(tp) tp.classList.add('hidden');
  v.classList.remove('hidden');
  v.innerHTML=`<div class="panel"><h3 style="margin:0">${nome}</h3><p class="d" style="margin:6px 0 0">Funções e módulos do setor. Toque em um card para abrir.</p><div class="setor-hub-grid">${cards||'<p class="d">Sem funções neste setor.</p>'}</div></div>`;
  window.scrollTo(0,0);
