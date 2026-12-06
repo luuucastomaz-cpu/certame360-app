@@ -575,6 +575,13 @@ body.em-tela .sb-content{padding:124px 28px 56px!important}
 .rail{top:60px!important;height:52px!important;left:248px!important;right:0!important}
 .hero-op{top:124px!important}
 @media(max-width:760px){.rail{left:0!important}.sb-content{padding:124px 16px 48px!important}}
+
+/* ===== Busca e notificações ===== */
+#busca-input{max-width:none!important;box-sizing:border-box!important;margin:0!important}
+#notif-panel{position:fixed;top:66px;right:16px;width:min(380px,92vw);background:#fff;border:1px solid #E3E9F2;border-radius:16px;box-shadow:0 20px 44px rgba(10,20,40,.18);z-index:9998;padding:16px}
+#notif-panel h3{margin:0 0 10px;font-size:15px;color:#0A1428}
+.notif-item{display:flex;justify-content:space-between;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;font-size:13px;color:#0A1428}
+.notif-item:hover{background:#F3F7FD}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
@@ -640,7 +647,7 @@ body.em-tela .sb-content{padding:124px 28px 56px!important}
   <div class="topo-empresa"><button id="btn-voltar-empresas" class="btn btn-soft" style="height:36px;margin-right:4px" onclick="voltarEmpresas()">← Painel de empresas</button><span class="te-marca" id="te-marca">R</span><span><span class="te-nome" id="te-nome">Rota Engenharia e Aeroportos</span><span class="te-sub">Portal operado pela Certame360</span></span></div>
   <div class="topo-dir">
    <button class="topo-acao" onclick="abrirBusca()" title="Buscar (Ctrl+K)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-   <button class="topo-acao" onclick="document.querySelector('.sidebar button[data-tab=administrativo]')&&document.querySelector('.sidebar button[data-tab=administrativo]').click()" title="Obrigações e prazos"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7M10 20a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="topo-badge" id="topo-vencidas" style="display:none"></span></button>
+   <button class="topo-acao" onclick="abrirNotificacoes()" title="Notificações: obrigações e prazos"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7M10 20a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="topo-badge" id="topo-vencidas" style="display:none"></span></button>
    <div class="topo-user"><span class="topo-avatar" id="topo-iniciais">LT</span><span><span class="tu-nome" id="topo-nome">Lucas Tomaz</span><span class="tu-papel" id="topo-papel">Diretoria</span></span></div>
    <button class="topo-acao" id="logout" title="Sair"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
@@ -2237,6 +2244,22 @@ function buscarGlobal(q){
  ((D.raw&&D.raw.documentos)||[]).filter(o=>JSON.stringify(o).toLowerCase().includes(q)).slice(0,4).forEach(o=>res.push(`<div class="row" style="cursor:pointer" onclick="fecharBusca();detalheGen('documentos','${o.id}')"><div><div class="t">${o.nome||''}</div><div class="d">Documento</div></div></div>`));
  box.innerHTML=res.join('')||'<p class="d" style="padding:8px">Nada encontrado para essa busca.</p>';
 }
+
+function abrirNotificacoes(){
+ let p=$('notif-panel');
+ if(p){ p.remove(); return; }
+ const hoje=new Date(); const em7=new Date(hoje.getTime()+7*864e5);
+ const obr=(D.raw&&D.raw.obrigacoes)||[];
+ const venc=obr.filter(o=>o.vencimento&&new Date(o.vencimento)<hoje&&!/conclu|pago/i.test(o.status||''));
+ const prox=obr.filter(o=>o.vencimento&&new Date(o.vencimento)>=hoje&&new Date(o.vencimento)<=em7&&!/conclu|pago/i.test(o.status||''));
+ const sess=(D.licitacoes||[]).filter(l=>l.data_sessao&&new Date(l.data_sessao)>=hoje&&new Date(l.data_sessao)<=em7);
+ const item=(t,d,tab,cor)=>`<div class="notif-item" onclick="irNotif('${tab}')"><span>${t}</span><b style="color:${cor}">${d}</b></div>`;
+ p=document.createElement('div'); p.id='notif-panel';
+ p.innerHTML=`<h3>Notificações</h3>${item('Obrigações vencidas',venc.length,'administrativo','#DC2626')}${item('Vencem em 7 dias',prox.length,'administrativo','#B97A00')}${item('Sessões nos próximos 7 dias',sess.length,'comercial','#2563EB')}<div style="border-top:1px solid #EEF1F6;margin-top:8px;padding-top:8px">${venc.slice(0,5).map(o=>`<div class="notif-item" onclick="irNotif('administrativo')"><span>${(o.descricao||'Obrigação').slice(0,44)}</span><span style="color:#DC2626">${fmtD(o.vencimento)}</span></div>`).join('')||'<p class="d" style="margin:4px 10px">Nada vencido. Tudo em dia.</p>'}</div>`;
+ document.body.appendChild(p);
+ setTimeout(()=>document.addEventListener('click',function _f(e){ if(!p.contains(e.target)){ p.remove(); document.removeEventListener('click',_f); } }),10);
+}
+function irNotif(tab){ const p=$('notif-panel'); if(p) p.remove(); if($('view-empresa').classList.contains('hidden')) abrirEmpresa(); irTab(tab); }
 function abrirBusca(){ if(window._buscaBloqueada) return; const o=$('busca-overlay'); document.body.appendChild(o); o.classList.remove('hidden'); o.style.display='flex'; setTimeout(()=>$('busca-input').focus(),30); }
 function fecharBusca(){ const o=$('busca-overlay'); o.classList.add('hidden'); o.style.display='none'; }
 function renderPlataforma(){
