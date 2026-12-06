@@ -855,6 +855,14 @@ body.na-empresa .sidebar{top:76px!important;height:calc(100vh - 76px)!important}
  .top-actions .user-chip .uc-info,.user-chip span:not(.avatar){display:none!important}
  header.topbar .brand span{display:none!important}
 }
+
+/* Central de Operação larga, sem corte */
+.central-topo{flex:1 1 auto!important;max-width:none!important;min-width:0;padding:8px 14px!important;gap:10px!important}
+.central-topo .ct-pills{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.central-topo .ct-pills::-webkit-scrollbar{display:none}
+.central-topo .ct-pill{white-space:nowrap!important;flex:0 0 auto;padding:7px 12px!important;font-size:12.5px!important}
+.central-topo .ct-title{white-space:nowrap;flex:0 0 auto}
+.topbar{gap:14px!important}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
