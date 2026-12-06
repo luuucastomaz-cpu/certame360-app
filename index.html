@@ -410,6 +410,19 @@ h2{font-size:26px}
 .rail .rail-busca{max-width:520px}
 .rail{padding:6px 20px}
 #app header .wrap{max-width:none}
+
+/* ===== Semântica de cores de leitura ===== */
+body,.t,.panel,.row,td,th{color:#111111}
+.d,.dc-sub,.dc-det{color:#3F4756}
+.falta{color:#9AA3B2!important;text-decoration:line-through}
+.alerta-txt{color:#DC2626!important;font-weight:700}
+.ok-txt{color:#16A34A!important;font-weight:700}
+.tag.red{background:#FEF2F2;color:#DC2626;border:1px solid #FECACA}
+.tag.green{background:#ECFDF5;color:#16A34A;border:1px solid #A7F3D0}
+.tag.gold{background:#FFFBEB;color:#B45309;border:1px solid #FDE68A}
+.tag{font-weight:700}
+.row .t{color:#111111;font-weight:600}
+input::placeholder,textarea::placeholder{color:#9AA3B2}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
@@ -570,7 +583,7 @@ h2{font-size:26px}
      <div class="panel"><h3 style="margin:0 0 10px">Obras por situação</h3><div id="dash-obras"></div></div>
     </div>
     <h3 style="margin:20px 0 10px">Setores</h3>
-    <div id="dash-setores" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px"></div>
+    <div id="dash-setores" style="display:none"></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:16px">
      <div class="panel"><h3 style="margin:0 0 10px">Contratos e medições a receber</h3><div id="dash-contratos"></div></div>
      <div class="panel"><h3 style="margin:0 0 10px">Próximos prazos dominantes</h3><div id="dash-prazos"></div></div>
@@ -1610,7 +1623,7 @@ function obraGeral(o){
    <button class="btn btn-soft" style="height:34px" onclick="enquadrar3D()">Centralizar</button>
   </div>
   <div id="obra-etapa-sel" style="margin-top:12px"></div>
-  <p class="d" style="margin-top:10px">Legenda: <span class="tag green">em dia / concluída</span> <span class="tag gold">atenção</span> <span class="tag red">atrasada</span> <span class="tag">não iniciada</span></p>
+  <p class="d" style="margin-top:10px">Legenda: <span class="tag green">em dia / concluída</span> <span class="tag gold">atenção</span> <span class="tag red falta">atrasada</span> <span class="tag">não iniciada</span></p>
  </div>
  ${secaoCustosObra(o)}
  ${secaoDocsObra(o)}
