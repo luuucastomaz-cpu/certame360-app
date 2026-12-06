@@ -1016,6 +1016,13 @@ body.setor-aberto #tab-painel{display:none!important}
  .barra-h{display:block}
 }
 </style>
+
+<style id="mobile-final2">
+@media (max-width:900px){
+ .topo-busca-btn,.btn-busca-topo{position:static!important}
+ .hero-op{display:block!important}
+}
+</style>
 </head>
 <body>
 <div class="marca-agua hidden" id="marca-agua" aria-hidden="true"><img src="icone.png" alt=""><div class="empresa-ma">ROTA<small>ENGENHARIA E AEROPORTOS</small></div></div>
@@ -1742,7 +1749,7 @@ function countUp(el){ const txt=el.textContent.replace(/[^0-9]/g,''); const end=
 
 
 function montarRail(){ const r=$('rail'); const c=document.querySelector('.sb-content'); if(r&&c&&r.parentNode!==c) c.prepend(r); }
-function montarCentralTopo(){ montarRail(); const h=document.querySelector('.hero-op'); if(!h||document.getElementById('central-topo')) return; h.id='central-topo'; const nav=document.querySelector('#app header .nav'); const dir=document.querySelector('.topo-dir'); if(nav&&dir) nav.insertBefore(h,dir); }
+function montarCentralTopo(){ montarRail(); if(window.innerWidth<=900) return; const h=document.querySelector('.hero-op'); if(!h||document.getElementById('central-topo')) return; h.id='central-topo'; const nav=document.querySelector('#app header .nav'); const dir=document.querySelector('.topo-dir'); if(nav&&dir) nav.insertBefore(h,dir); }
 
 
 async function enviarTarefa(){
@@ -2990,5 +2997,6 @@ function voltarEmpresas(){ document.body.classList.remove('setor-aberto'); setTi
  <button onclick="abrirBusca()"><span>⌕</span>Buscar</button>
  <button onclick="abrirNotificacoes()"><span>◔</span>Alertas</button>
 </nav>
-</body>
+<div id="sheet-setores" class="hidden" style="position:fixed;left:0;right:0;bottom:64px;z-index:1450;background:#0A1428;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
+<script>function abrirSheetSetores(){const sh=document.getElementById('sheet-setores');if(!sh.classList.contains('hidden')){sh.classList.add('hidden');return}sh.innerHTML=SETORES.map(function(x){return '<button style="background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:14px;font-size:14px" onclick="document.getElementById(\'sheet-setores\').classList.add(\'hidden\');abrirSetor(\''+x.id+'\')">'+x.nome+'</button>'}).join('');sh.classList.remove('hidden')}</script></body>
 </html>
