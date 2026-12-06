@@ -2693,7 +2693,8 @@ async function abrirContrato(id){
 /* ---------- Módulos do Portal Rota ---------- */
 let MODS_CACHE=null, MOD_ATUAL=null;
 async function carregarMods(){ if(MODS_CACHE) return MODS_CACHE; const r=await fetch('modulos.json?v=1'); MODS_CACHE=await r.json(); return MODS_CACHE; }
-function voltarModulo(){ $('view-modulo').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); var _set=(window.MOD_ATUAL&&MOD_ATUAL.setor)||window.SETOR_ATUAL; if(_set){ abrirSetor(_set); } else { const tp=$('tab-painel'); if(tp) tp.classList.remove('hidden') }; }
+function esconderCabModulo(){ ['mod-titulo','mod-sub','mod-kpis'].forEach(function(id){var e=document.getElementById(id); if(e) e.style.display='none'}); }
+function voltarModulo(){ esconderCabModulo(); setTimeout(esconderCabModulo,400); setTimeout(esconderCabModulo,1200); $('view-modulo').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); var _set=(window.MOD_ATUAL&&MOD_ATUAL.setor)||window.SETOR_ATUAL; if(_set){ abrirSetor(_set); } else { const tp=$('tab-painel'); if(tp) tp.classList.remove('hidden') }; }
 async function abrirModulo(nome){
  ['mod-titulo','mod-sub','mod-kpis'].forEach(function(id){var e=document.getElementById(id); if(e) e.style.display=''}); var _vmh2=document.getElementById('view-modulo'); if(_vmh2){var b=_vmh2.querySelector('button[onclick*="voltarModulo"]'); if(b) b.style.display=''}
  try{ const mods=await carregarMods(); const m=mods[nome]; if(!m){ alert('Módulo não encontrado: '+nome); return; } if(!m.rows) m.rows=[];
