@@ -339,6 +339,19 @@ body.em-tela .sb-content{padding-left:28px!important}
 #btn-voltar-empresas{position:relative;z-index:5;margin-top:4px}
 .topo-user .tu-nome{font-weight:700;color:#0A1428}
 .topo-user .tu-papel{font-size:11px;color:#64748B;text-transform:capitalize}
+
+/* ===== Cards grandes do Início ===== */
+.dash-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:18px 0}
+.dcard{background:#fff;border:1px solid #E8EDF4;border-radius:20px;padding:22px;box-shadow:0 10px 30px rgba(10,20,40,.06);cursor:pointer;transition:.15s}
+.dcard:hover{transform:translateY(-2px);box-shadow:0 16px 38px rgba(10,20,40,.1)}
+.dcard .dc-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.dcard .dc-ic{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.dcard .dc-tit{font-weight:800;font-size:15px;color:#0A1428}
+.dcard .dc-sub{font-size:12px;color:#64748B}
+.dcard .dc-num{font-size:40px;font-weight:900;color:#0A1428;line-height:1}
+.dcard .dc-det{font-size:13.5px;color:#33415C;margin-top:8px;line-height:1.6}
+.dcard .dc-bar{height:8px;border-radius:99px;background:#EEF2F7;margin-top:14px;overflow:hidden}
+.dcard .dc-bar i{display:block;height:100%;border-radius:99px}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
@@ -1020,7 +1033,13 @@ function renderDash(){
  const sessao=lic.filter(l=>/sess/i.test(l.fase||'')).length;
  const aPagar=lan.filter(l=>/pagar/i.test(l.status||'')&&!/entrada/i.test(l.tipo||'')).reduce((s,l)=>s+(+l.valor||0),0);
  const aReceber=lan.filter(l=>/receber/i.test(l.status||'')).reduce((s,l)=>s+(+l.valor||0),0);
- $('dash-kpis').innerHTML=`<div class="kpi"><b class="num">${lic.length}</b><span>licitações no funil</span></div><div class="kpi"><b class="num">${sessao}</b><span>em sessão</span></div><div class="kpi alert"><b class="num">${venc.length}</b><span>obrigações vencidas</span></div><div class="kpi"><b class="num">${obs.length}</b><span>obras</span></div><div class="kpi"><b class="num">${fmt(aReceber)}</b><span>a receber</span></div><div class="kpi"><b class="num">${fmt(aPagar)}</b><span>a pagar</span></div>`;
+ const totObr=obr.length||1, pctV=Math.round(venc.length/totObr*100);
+ $('dash-kpis').className='dash-cards';
+ $('dash-kpis').innerHTML=`
+ <div class="dcard" onclick="irTab('comercial')"><div class="dc-top"><span class="dc-ic" style="background:#F59E0B">${setorIc('comercial')}</span><span><span class="dc-tit">Licitações</span><br><span class="dc-sub">funil comercial</span></span></div><div class="dc-num">${lic.length}</div><div class="dc-det"><b>${sessao}</b> em sessão agora<br>Toque para abrir o trilho do certame</div><div class="dc-bar"><i style="width:${lic.length?Math.round(sessao/lic.length*100):0}%;background:#F59E0B"></i></div></div>
+ <div class="dcard" onclick="irTab('administrativo')"><div class="dc-top"><span class="dc-ic" style="background:#DC2626">${setorIc('administrativo')}</span><span><span class="dc-tit">Obrigações</span><br><span class="dc-sub">prazos e certidões</span></span></div><div class="dc-num" style="color:#DC2626">${venc.length}</div><div class="dc-det"><b>${pctV}%</b> vencidas de ${totObr} no total<br>Prioridade máxima da operação</div><div class="dc-bar"><i style="width:${pctV}%;background:#DC2626"></i></div></div>
+ <div class="dcard" onclick="irTab('contratos')"><div class="dc-top"><span class="dc-ic" style="background:#2563EB">${setorIc('engenharia')}</span><span><span class="dc-tit">Obras e contratos</span><br><span class="dc-sub">execução no campo</span></span></div><div class="dc-num">${obs.length}</div><div class="dc-det">obras em acompanhamento<br>${fmt(aReceber)} em medições a receber</div><div class="dc-bar"><i style="width:65%;background:#2563EB"></i></div></div>
+ <div class="dcard" onclick="irTab('administrativo')"><div class="dc-top"><span class="dc-ic" style="background:#16A34A">${setorIc('financeiro')}</span><span><span class="dc-tit">Financeiro</span><br><span class="dc-sub">fluxo da operação</span></span></div><div class="dc-num" style="font-size:30px">${fmt(aReceber)}</div><div class="dc-det">a receber<br>${fmt(aPagar)} a pagar no período</div><div class="dc-bar"><i style="width:${aReceber+aPagar?Math.round(aReceber/(aReceber+aPagar)*100):50}%;background:#16A34A"></i></div></div>`;
  const cont={}; lic.forEach(l=>cont[l.fase]=(cont[l.fase]||0)+1);
  const maxF=Math.max(1,...Object.values(cont));
  $('dash-funil').innerHTML=Object.entries(cont).sort((a,b)=>b[1]-a[1]).map(([f,n])=>barraH(f,n,maxF,'#3ECF8E',`filtrarFase('${f}')`)).join('');
@@ -1921,6 +1940,7 @@ function xlsImportar(codigo){
  o.abc=o.planilha.map(p=>({descricao:p.descricao,valor:p.quantidade*p.preco_unitario})).sort((a,b)=>b.valor-a.valor).slice(0,40);
  $('xls-msg').textContent=`Importado: ${o.planilha.length} itens, total ${fmtR(tot)}. Curva ABC atualizada nesta sessão.`;
 }
+function irTab(t){ const b=document.querySelector(`.sidebar button[data-tab="${t}"]`); if(b) b.click(); document.body.classList.toggle('em-tela',t!=='painel'); }
 /* ---------- Suporte ---------- */
 function abrirSuporte(){ const s=$('suporte'); s.classList.remove('hidden'); s.style.display='flex'; }
 function fecharSuporte(){ const s=$('suporte'); s.classList.add('hidden'); s.style.display='none'; }
