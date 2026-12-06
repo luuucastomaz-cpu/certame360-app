@@ -3142,5 +3142,23 @@ document.addEventListener('click',function(e){
  if(b){['view-modulo','view-certame','view-obra','view-orgao','view-setor'].forEach(function(id){var v=document.getElementById(id);if(v)v.classList.add('hidden')});window.scrollTo({top:0});}
 });
 </script>
+
+<script>
+(function(){
+ function mover(){
+  var vm=document.getElementById('view-modulo'); if(!vm) return;
+  var mc=document.getElementById('mod-chart');
+  if(mc){var grid=mc.parentElement&&mc.parentElement.parentElement; if(grid&&grid.parentElement!==vm) vm.appendChild(grid);}
+  var mb=document.getElementById('mod-busca');
+  if(mb){var pan=mb.closest('.panel'); if(pan&&pan.parentElement!==vm) vm.appendChild(pan);}
+ }
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',mover); else mover();
+ document.addEventListener('click',function(e){
+  if(e.target.closest('.sidebar button[data-tab]')){
+   setTimeout(function(){window.scrollTo(0,0);document.querySelectorAll('main,.sb-content,.content').forEach(function(el){el.scrollTop=0});document.documentElement.scrollTop=0;document.body.scrollTop=0;},60);
+  }
+ });
+})();
+</script>
 </body>
 </html>
