@@ -246,6 +246,22 @@ input::placeholder,textarea::placeholder{color:#94A3B8}
 #suporte .modal-card{background:rgba(255,255,255,.92)!important}
 .msg{color:#33415C}
 label{color:#33415C;font-weight:600;font-size:13px}
+
+/* ===== Topo redesenhado ===== */
+#app header{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.78)!important;backdrop-filter:blur(16px) saturate(1.3);border-bottom:1px solid rgba(10,20,40,.08)}
+#app header .nav{display:flex;justify-content:space-between;align-items:center;height:60px;gap:16px}
+#app .brand{display:flex;align-items:center;gap:10px;color:#0A1428;font-weight:800;font-size:17px}
+#app .brand img{width:34px;height:34px;border-radius:9px}
+#app .brand small{display:block;font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#B45309}
+.topo-dir{display:flex;align-items:center;gap:10px}
+.topo-acao{width:38px;height:38px;border-radius:11px;border:1px solid rgba(10,20,40,.12);background:rgba(255,255,255,.8);cursor:pointer;display:flex;align-items:center;justify-content:center;color:#33415C;position:relative}
+.topo-acao svg{width:18px;height:18px}
+.topo-badge{position:absolute;top:-5px;right:-5px;background:#DC2626;color:#fff;font-size:10px;font-weight:800;border-radius:99px;padding:1px 6px}
+.topo-user{display:flex;align-items:center;gap:10px;padding:4px 12px 4px 4px;border:1px solid rgba(10,20,40,.12);border-radius:99px;background:rgba(255,255,255,.8)}
+.topo-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#F59E0B,#B45309);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.topo-user .tu-nome{font-size:13px;font-weight:700;color:#0A1428;line-height:1.15}
+.topo-user .tu-papel{font-size:11px;color:#64748B;line-height:1.15}
+.sb-top{display:none}
 </style>
 </head>
 <body>
@@ -306,10 +322,12 @@ label{color:#33415C;font-weight:600;font-size:13px}
 
 <div id="app">
  <header><div class="wrap nav">
-  <div class="brand"><img src="icone.png" alt="Certame360" onerror="this.style.display='none'"><span>Certame360<small>Portal do cliente</small></span></div>
-  <div style="display:flex;gap:14px;align-items:center">
-   <span class="user"><span id="user-label"></span><span class="verified-badge" id="verified-badge">✓ e-mail verificado</span></span>
-   <button class="btn btn-soft" style="height:38px" id="logout">Sair</button>
+  <div class="brand"><img src="icone.png" alt="Certame360" onerror="this.style.display='none'"><span>Certame360<small>Licitações de ponta a ponta</small></span></div>
+  <div class="topo-dir">
+   <button class="topo-acao" onclick="abrirBusca()" title="Buscar (Ctrl+K)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+   <button class="topo-acao" onclick="document.querySelector('.sidebar button[data-tab=administrativo]')&&document.querySelector('.sidebar button[data-tab=administrativo]').click()" title="Obrigações e prazos"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7M10 20a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="topo-badge" id="topo-vencidas" style="display:none"></span></button>
+   <div class="topo-user"><span class="topo-avatar" id="topo-iniciais">LT</span><span><span class="tu-nome" id="topo-nome">Lucas Tomaz</span><span class="tu-papel" id="topo-papel">Diretoria</span></span></div>
+   <button class="topo-acao" id="logout" title="Sair"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
  </div></header>
  <main class="wrap">
@@ -848,7 +866,7 @@ async function render(){
  $('p-rec').textContent=fmt(rec);
  const fases=[...new Set(d.licitacoes.map(l=>l.fase).filter(Boolean))];
  $('lic-fase').innerHTML='<option value="">Todas as fases</option>'+fases.map(f=>`<option>${f}</option>`).join('');
- renderLic(); renderPrazos(); renderObras(); renderFin(); renderNoticias(); renderSetores(); renderPlataforma(); renderDash(); renderModulosSidebar().then(aplicarSetores); aplicarSetores();
+ renderLic(); renderPrazos(); renderObras(); renderFin(); renderNoticias(); renderSetores(); renderPlataforma(); renderDash(); topoUsuario(); renderModulosSidebar().then(aplicarSetores); aplicarSetores();
 }
 function renderLic(){
  const q=($('lic-q').value||'').toLowerCase(), f=$('lic-fase').value;
@@ -1738,6 +1756,12 @@ function railIr(tab,btn){
  document.querySelectorAll('#rail button').forEach(b=>b.classList.remove('on')); if(btn) btn.classList.add('on');
  const alvo=document.querySelector(`.sidebar button[data-tab="${tab}"]`); if(alvo) alvo.click();
  const sb=document.querySelector('.sidebar'); if(sb&&window.innerWidth<=900) sb.classList.remove('aberta');
+}
+
+function topoUsuario(){
+ if(PERFIL){ $('topo-nome').textContent=PERFIL.nome||'Usuário'; $('topo-papel').textContent=PERFIL.acesso_global?'Diretoria Certame360':(PERFIL.papel||''); $('topo-iniciais').textContent=(PERFIL.nome||'U').split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase(); }
+ const hoje=new Date(); const venc=(D.raw&&D.raw.obrigacoes||[]).filter(o=>o.vencimento&&new Date(o.vencimento)<hoje&&!/conclu|pago/i.test(o.status||'')).length;
+ const b=$('topo-vencidas'); if(b){ b.textContent=venc; b.style.display=venc?'':'none'; }
 }
 /* ---------- Suporte ---------- */
 function abrirSuporte(){ const s=$('suporte'); s.classList.remove('hidden'); s.style.display='flex'; }
