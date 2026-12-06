@@ -959,38 +959,9 @@ body.setor-aberto #tab-painel{display:none!important}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 
-<style id="app-mobile">
-@media (max-width:900px){
- html,body{overflow-x:hidden}
- body{padding-bottom:72px}
- .sidebar{display:none}
- #appbar{position:fixed;left:0;right:0;bottom:0;height:64px;background:rgba(10,20,40,.96);backdrop-filter:blur(14px);display:flex!important;z-index:1200;border-top:1px solid rgba(255,255,255,.12)}
- #appbar button{flex:1;background:none;border:none;color:#CBD5E1;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
- #appbar button.on{color:#F59E0B}
- .sb-content{padding:12px 12px 84px!important}
- .dash-cards,.sq-grid,.setor-hub-grid{grid-template-columns:1fr!important}
- .panel{border-radius:18px}
- .topo-empresa{position:sticky;top:0;z-index:900}
- input,select,button{min-height:44px}
-}
-</style>
 
-<style id="app-mobile-site">
-@media (max-width:900px){
- .wrap,main.wrap{max-width:100%!important;padding:0 14px!important}
- #view-empresa.layout{grid-template-columns:1fr!important}
- .sb-content{padding:10px 0 84px!important}
- .topo-empresa{flex-wrap:wrap;gap:6px;padding:8px 10px!important}
- .topo-empresa .btn{width:auto}
- .dash-cards,.sq-grid,.setor-hub-grid,.kpis{grid-template-columns:1fr!important;gap:10px!important}
- .dcard,.sq-card,.panel{width:100%!important;max-width:100%!important}
- h2{font-size:22px!important} h3{font-size:17px!important}
- .row{flex-wrap:wrap}
- table{display:block;overflow-x:auto;max-width:100%}
- .hero-op{display:none!important}
- #busca-input{width:100%!important}
-}
-</style>
+
+
 
 <style id="proporcoes">
 .dash-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
@@ -1003,19 +974,7 @@ body.setor-aberto #tab-painel{display:none!important}
 @media (max-width:900px){.dash-cards{grid-template-columns:1fr}.dcard{min-height:132px}.dc-num{font-size:32px}}
 </style>
 
-<style id="mobile-fino">
-*{box-sizing:border-box}
-@media (max-width:900px){
- .barra-h{flex-wrap:wrap;gap:2px 8px}
- .barra-h b,.barra-h .v{margin-left:auto;white-space:nowrap}
- .panel .panel{border:none!important;box-shadow:none!important;padding:0!important;background:transparent!important}
- .topo-empresa .te-nome,.topo-empresa .te-sub{display:none!important}
- .topo-empresa{gap:8px!important}
- .user-chip span:last-child{display:none!important}
- img,svg{max-width:100%}
- .sb-content,.panel,.dcard,.sq-card{min-width:0}
-}
-</style>
+
 
 <style id="cards-suaves">
 .panel,.dcard,.sq-card{border:1px solid rgba(15,23,42,.06)!important;box-shadow:0 6px 24px rgba(15,23,42,.06)!important;border-radius:20px!important}
@@ -1025,65 +984,36 @@ body.setor-aberto #tab-painel{display:none!important}
 .dc-num{font-weight:900;letter-spacing:-.02em}
 </style>
 
-<style id="mobile-raiz">
+
+
+
+
+
+
+
+
+
+
+
+
+<style id="mobile-final">
 @media (max-width:900px){
- #view-empresa.layout{display:block!important}
+ html,body{width:100%;max-width:100vw;overflow-x:hidden}
+ *{min-width:0;box-sizing:border-box}
  .sidebar{display:none!important}
- .sb-content{margin:0!important;width:100%!important}
- #view-empresa,#view-modulo,#tab-painel{border:none!important;outline:none!important;box-shadow:none!important}
- .barra-h{display:grid!important;grid-template-columns:1fr auto;align-items:baseline}
- .barra-h .trilho,.barra-h .bar{grid-column:1/-1}
- .user-chip .uc-txt,.user-chip div{display:none!important}
- #btn-suporte,.suporte-flutuante{bottom:76px!important}
- body{padding-bottom:76px}
-}
-</style>
-
-<style id="mobile-raiz2">
-@media (max-width:900px){
- main,.wrap,.sb-content,#view-empresa,#view-modulo,#tab-painel,.layout{border:none!important;outline:none!important;box-shadow:none!important;background:transparent!important}
- .topo-empresa{overflow:hidden}
- .topo-empresa>*{min-width:0}
- #topo-nome,#topo-papel{display:none!important}
-}
-</style>
-
-<style id="central-mobile">
-@media (max-width:900px){
- #central-topo,.hero-op{display:block!important;width:100%}
- #ho-pills{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
- .ho-pill{justify-content:center;text-align:center;padding:10px 6px!important;font-size:12px!important}
- .hero-op h3,.hero-op .ho-tit{font-size:13px!important;text-align:center}
-}
-</style>
-
-<style id="mobile-nuclear">
-@media (max-width:900px){
- html,body{width:100%!important;max-width:100vw!important;overflow-x:hidden!important}
- *{max-width:100vw}
- main,.wrap,#view-empresa,.sb-content,#tab-painel{width:100%!important;max-width:100%!important;border:none!important;outline:none!important;box-shadow:none!important}
- .topo-empresa{width:100%!important;max-width:100%!important}
- .panel{border-color:rgba(15,23,42,.05)!important}
-}
-</style>
-
-<style id="mobile-raiz3">
-@media (max-width:900px){
- *{min-width:0!important}
+ #view-empresa.layout{display:block!important}
+ .sb-content{width:100%!important;padding:10px 12px 84px!important;margin:0!important}
  #central-topo{display:none!important}
  .hero-op{display:block!important;position:static!important;width:100%!important;margin:0 0 12px!important}
- .topo-empresa{flex-wrap:wrap!important}
- .dash-cards,.sq-grid,.setor-hub-grid{grid-template-columns:minmax(0,1fr)!important}
-}
-</style>
-
-<style id="menu-inferior">
-@media (max-width:900px){
- .sidebar{display:flex!important;position:fixed!important;left:0;right:0;bottom:0;top:auto!important;height:64px;width:100%!important;flex-direction:row!important;overflow-x:auto;z-index:1300;background:rgba(10,20,40,.97)!important;padding:6px!important;gap:4px}
- .sidebar button{flex:1 0 auto;min-width:76px;font-size:11px!important;padding:6px 4px!important}
- .sb-sec{display:none!important}
- #appbar{display:none!important}
- body{padding-bottom:72px!important}
+ #ho-pills{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+ .ho-pill{justify-content:center;text-align:center}
+ .topo-empresa{flex-wrap:wrap;gap:8px}
+ #topo-nome,#topo-papel,.te-nome,.te-sub{display:none!important}
+ .dash-cards,.sq-grid,.setor-hub-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px}
+ #appbar{display:flex!important;position:fixed;left:0;right:0;bottom:0;height:64px;z-index:1400;background:rgba(10,20,40,.97);overflow-x:auto}
+ #appbar button{flex:1 0 auto;min-width:70px;color:#CBD5E1;background:none;border:none;font-size:11px}
+ #btn-suporte{bottom:76px!important}
+ .barra-h{display:block}
 }
 </style>
 </head>
