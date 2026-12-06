@@ -279,7 +279,7 @@ body{background:#FFFFFF!important}
 </style>
 </head>
 <body>
-<div class="marca-agua" aria-hidden="true"><img src="icone.png" alt=""><div class="empresa-ma">ROTA<small>ENGENHARIA E AEROPORTOS</small></div></div>
+<div class="marca-agua hidden" id="marca-agua" aria-hidden="true"><img src="icone.png" alt=""><div class="empresa-ma">ROTA<small>ENGENHARIA E AEROPORTOS</small></div></div>
 <div id="login">
  <div class="card">
   <div style="background:#0E1626;border-radius:10px;padding:14px 10px;margin-bottom:14px"><img class="login-logo" src="logo.png" alt="Certame360 — Licitações de ponta a ponta" onerror="this.parentNode.style.display='none'"></div>
@@ -530,17 +530,7 @@ body{background:#FFFFFF!important}
     <p style="color:var(--ink2);font-size:13px;margin:0 0 12px">Toda gravação registra autor, data e fonte.</p>
     <div id="aud-list"></div>
    </div>
-   <div class="panel" style="margin-top:16px">
-     <h3 style="margin:0 0 6px">Indicar uma licitação</h3>
-     <p style="color:var(--ink2);font-size:13px;margin:0 0 12px">Viu um edital que quer disputar? Indique aqui: a equipe Certame360 faz a triagem e retorna com a recomendação.</p>
-     <div style="display:grid;gap:8px">
-      <input class="search" id="ind-titulo" placeholder="Título ou objeto da licitação">
-      <input class="search" id="ind-orgao" placeholder="Órgão (ex.: Prefeitura de… / DNIT)">
-      <input class="search" id="ind-link" placeholder="Link do edital ou do PNCP (opcional)">
-      <input class="search" id="ind-obs" placeholder="Observação (opcional)">
-      <button class="btn" onclick="indicarLicitacao()">Enviar indicação para triagem</button>
-      <p class="msg" id="ind-msg"></p>
-     </div>
+   
     </div>
    </div>
    
@@ -827,8 +817,8 @@ function enter(s){
   localStorage.setItem('c360-sessao', JSON.stringify({...s, refresh_token:sbRefresh}));
   $('login').style.display='none'; $('app').style.display='block';
   load().then(()=>{ if(PERFIL && !PERFIL.acesso_global){ abrirEmpresa(); } });
-  $('user-label').textContent=(s.nome? s.nome+' · ':'')+s.email;
-  $('verified-badge').style.display = s.emailVerificado ? 'inline-flex' : 'none';
+  $('topo-nome').textContent=(s.nome? s.nome+' · ':'')+s.email;
+  
   render(); renderUpload();
 }
 $('logout').onclick=()=>{ localStorage.removeItem('c360-sessao'); sessionStorage.removeItem('c360-user'); location.reload(); };
@@ -880,22 +870,13 @@ async function render(){
  $('p-rec').textContent=fmt(rec);
  const fases=[...new Set(d.licitacoes.map(l=>l.fase).filter(Boolean))];
  $('lic-fase').innerHTML='<option value="">Todas as fases</option>'+fases.map(f=>`<option>${f}</option>`).join('');
- renderLic(); renderPrazos(); renderObras(); renderFin(); renderNoticias(); renderSetores(); renderPlataforma(); renderDash(); topoUsuario(); renderModulosSidebar().then(aplicarSetores); aplicarSetores();
+ renderLic();  renderObras(); renderFin(); renderNoticias(); renderSetores(); renderPlataforma(); renderDash(); topoUsuario(); renderModulosSidebar().then(aplicarSetores); aplicarSetores();
 }
 function renderLic(){
  const q=($('lic-q').value||'').toLowerCase(), f=$('lic-fase').value;
  const list=D.licitacoes.filter(l=>(!f||l.fase===f)&&(!q||JSON.stringify(l).toLowerCase().includes(q))).slice(0,60);
  $('lic-list').innerHTML=list.map(l=>`<div class="row" style="cursor:pointer" onclick="abrirCertame('${l.id}')"><div><div class="t">${l.id||''} · ${l.orgao||''}</div><div class="d">${l.objeto||l.numero||''}</div><div class="d">Sessão: ${fmtD(l.data_sessao)} · ${fmt(l.valor_estimado)}</div></div><span class="tag ${/sess/i.test(l.fase||'')?'gold':/venc/i.test(l.fase||'')?'green':''}">${l.fase||'—'}</span></div>`).join('')||'<p class="d">Nenhuma licitação encontrada.</p>';
 }
-function renderPrazos(){
- const list=D.obrigacoes.filter(o=>!/conclu|pago|feito/i.test(o.status||'')).sort((a,b)=>String(a.vencimento||'9999').localeCompare(String(b.vencimento||'9999'))).slice(0,40);
- if($('prazo-list')) $('prazo-list').innerHTML=list.map(o=>{const v=vencida(o);return `<div class="row" style="cursor:pointer" onclick="detalheGen('obrigacoes','${o._id||''}')"><div><div class="t">${o.lic?o.lic+' · ':''}${(o.descricao||o.item||'').slice(0,140)}</div><div class="d">Responsável: ${o.responsavel||'—'} · ${o.status||''}</div></div><span class="tag ${v?'red':'gold'}">${v?'Vencida · ':''}${fmtD(o.vencimento)}</span></div>`;}).join('')||'<p class="d">Sem pendências.</p>';
-}
-/* Mapa de obras: coordenadas aproximadas por cidade no SVG estilizado */
-const CITY_XY={
- 'Açailândia/MA':[312,118],'Cidelândia/MA':[320,132],'Codó/MA':[338,126],'Imperatriz/MA':[306,136],
- 'Paracatu/MG':[264,234],'Lagamar/MG':[270,242],'Mineiros/GO':[224,226]
-};
 function obraTipo(o){
  const t=((o.nome||'')+' '+(o.cidade||'')).toLowerCase();
  if(/aeródromo|aeroporto|balizamento|navegação|dtcea|sítios aeroportuários/.test(t)) return {rotulo:'aeroporto', classe:'gold', cor:'#F59E0B'};
@@ -945,8 +926,6 @@ function renderNoticias(){
 /* ---------- Detalhe clicável ---------- */
 const ROTULOS={codigo:'Código',numero:'Número',orgao_nome:'Órgão',objeto:'Objeto',modalidade:'Modalidade',fase:'Fase',plataforma:'Plataforma',data_sessao:'Data da sessão',valor_estimado:'Valor estimado',valor_proposta:'Valor da proposta',uf:'UF',cidade:'Cidade',responsavel:'Responsável',proximo_passo:'Próximo passo',prazo_proximo_passo:'Prazo do próximo passo',descricao:'Descrição',status:'Status',vencimento:'Vencimento',categoria:'Categoria',tipo:'Tipo',valor:'Valor',competencia:'Competência',nome:'Nome',contrato_numero:'Contrato',valor_contrato:'Valor do contrato',data:'Data',titulo:'Título',link:'Link',observacao:'Observação',created_at:'Criado em',updated_at:'Atualizado em',portal_link:'Link do portal',exito_devido:'Êxito devido',valor_recebido:'Valor recebido',recebido_em:'Recebido em',contraparte:'Contraparte',vigencia_fim:'Vigência até',vigencia_inicio:'Vigência desde',data_assinatura:'Assinatura',autor_nome:'Autor',conteudo:'Conteúdo',categoria:'Categoria',entidade_codigo:'Vinculado a',solicitado_por:'Solicitado por',setor:'Setor',prioridade:'Prioridade',esfera:'Esfera',portal:'Portal',segmento:'Segmento',contato:'Contato',validade:'Validade'};
 function campo(k,v){ if(v==null||v==='') return ''; const rot=ROTULOS[k]||k.replace(/_/g,' '); let val=v; if(/valor|exito/.test(k)) val=fmt(v); else if(/data|vencimento|prazo|competencia|_at$/.test(k)) val=fmtD(v); return `<div style="display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid #EEF1F6"><span style="color:var(--ink2);font-size:13px;text-transform:capitalize">${rot}</span><b style="font-size:13px;text-align:right">${val}</b></div>`; }
-function abrirDetalhe(tipo,titulo,corpo,acoes){ $('det-tipo').textContent=tipo; $('det-titulo').textContent=titulo; $('det-corpo').innerHTML=corpo; (cont||$('det-acoes')).innerHTML=acoes||''; const m=$('detalhe'); m.classList.remove('hidden'); m.style.display='flex'; }
-function fecharDetalhe(){ const m=$('detalhe'); m.classList.add('hidden'); m.style.display='none'; }
 function detalheGen(tabela,id){
  const r=(D.raw&&D.raw[tabela]||[]).find(x=>String(x.id)===String(id)); if(!r) return;
  $('view-empresa').classList.add('hidden'); $('view-certame').classList.remove('hidden'); window.scrollTo(0,0);
@@ -956,7 +935,6 @@ function detalheGen(tabela,id){
  $('cert-conteudo').innerHTML=`<div class="panel"><h3 style="margin:0 0 10px">Informações</h3>${Object.entries(r).filter(([k])=>!['id','empresa_id','id_origem'].includes(k)).map(([k,v])=>campo(k,v)).join('')}<div id="cert-acoes" style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"></div></div>`;
  acoesRegistro(tabela,r,$('cert-acoes'));
 }
-function detalheLic(cod){ const r=(D.raw&&D.raw.licitacoes||[]).find(x=>(x.codigo||'')===cod); if(!r) return; const fases=['Triagem','Em preparação','Sessão','Proposta enviada','Recurso','Vencida']; const atual=fases.findIndex(f=>f===r.fase); const trilho=fases.map((f,i)=>`<span class="tag ${i<=atual?'gold':''}" style="${i===atual?'outline:2px solid #F59E0B':''}">${f}</span>`).join(' → '); const corpo=`<p style="color:var(--ink2);font-size:13px;margin:0 0 8px">Trilho do certame</p><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px">${trilho}</div>`+Object.entries(r).filter(([k])=>!['id','empresa_id','id_origem','orgao_id'].includes(k)).map(([k,v])=>campo(k,v)).join(''); abrirDetalhe('Licitação', (r.codigo||'')+' · '+(r.orgao_nome||''), corpo, acoesRegistro('licitacoes',r)); }
 function linhaGenC(r,titulo,sub,tag){ return `<div class="row" style="cursor:pointer" onclick="abrirContrato('${r.id}')"><div><div class="t">${titulo}</div><div class="d">${sub||''}</div></div>${tag?`<span class="tag">${tag}</span>`:''}</div>`; }
 function linhaGen(tabela,r,titulo,sub,tag){ return `<div class="row" style="cursor:pointer" onclick="detalheGen('${tabela}','${r.id}')"><div><div class="t">${titulo}</div><div class="d">${sub||''}</div></div>${tag?`<span class="tag">${tag}</span>`:''}</div>`; }
 
@@ -1824,13 +1802,6 @@ function consulta(tipo){
 }
 function abrirBusca(){ if(window._buscaBloqueada) return; const o=$('busca-overlay'); o.classList.remove('hidden'); o.style.display='flex'; setTimeout(()=>$('busca-input').focus(),30); }
 function fecharBusca(){ const o=$('busca-overlay'); o.classList.add('hidden'); o.style.display='none'; }
-function buscarGlobal(q){
- q=(q||'').toLowerCase().trim(); const R=D.raw||{}; if(q.length<2){ $('busca-resultados').innerHTML='<p class="d" style="padding:8px">Digite ao menos 2 letras.</p>'; return; }
- const fontes=[['licitacoes','Licitações',r=>(r.codigo||'')+' · '+(r.orgao_nome||'')],['obras','Obras',r=>(r.codigo||'')+' · '+(r.nome||'')],['orgaos','Órgãos',r=>r.nome||''],['documentos','Documentos',r=>r.nome||''],['contratos','Contratos',r=>(r.numero||'')+' · '+(r.titulo||'')],['parceiros','Parceiros',r=>r.nome||'']];
- let html='';
- fontes.forEach(([t,rot,fn])=>{ const ms=(R[t]||[]).filter(r=>JSON.stringify(r).toLowerCase().includes(q)).slice(0,5); if(ms.length) html+=`<p style="color:#8A8A8A;font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin:10px 8px 4px">${rot}</p>`+ms.map(r=>`<div class="row" style="cursor:pointer" onclick="fecharBusca();detalheGen('${t}','${r.id}')"><div><div class="t">${fn(r)}</div></div></div>`).join(''); });
- $('busca-resultados').innerHTML=html||'<p class="d" style="padding:8px">Nada encontrado.</p>';
-}
 function renderPlataforma(){
  const R=D.raw||{};
  if(PERFIL) $('top-user').textContent=PERFIL.acesso_global?'diretoria global':(PERFIL.papel||'usuário');
@@ -1860,8 +1831,9 @@ async function indicarLicitacao(){
  if(status>=200&&status<300){ showMsg('ind-msg','Indicação enviada. A equipe faz a triagem e retorna com a recomendação.','ok'); $('ind-titulo').value=''; $('ind-orgao').value=''; $('ind-link').value=''; $('ind-obs').value=''; }
  else showMsg('ind-msg', sbErro(data,'Não foi possível enviar a indicação.'),'err');
 }
-function abrirEmpresa(){ $('view-empresas').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); window.scrollTo(0,0); }
-function voltarEmpresas(){ $('view-empresa').classList.add('hidden'); $('view-empresas').classList.remove('hidden'); window.scrollTo(0,0); }
+function abrirEmpresa(){ const ma=document.getElementById('marca-agua'); if(ma) ma.classList.remove('hidden'); abrirEmpresaX(); }
+function abrirEmpresaX(){ $('view-empresas').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); window.scrollTo(0,0); }
+function voltarEmpresas(){ const ma=document.getElementById('marca-agua'); if(ma) ma.classList.add('hidden'); $('view-empresa').classList.add('hidden'); $('view-empresas').classList.remove('hidden'); window.scrollTo(0,0); }
 (async()=>{ try{
   const h=new URLSearchParams(location.hash.slice(1));
   if(h.get('access_token')){
@@ -1878,17 +1850,7 @@ function voltarEmpresas(){ $('view-empresa').classList.add('hidden'); $('view-em
   const saved=JSON.parse(localStorage.getItem('c360-sessao')||'null'); if(saved){ sbRefresh=saved.refresh_token||null; renovarSessao().then(()=>enter(saved)); }
 }catch(e){} })();
 </script>
-<div id="detalhe" class="hidden" style="position:fixed;inset:0;background:rgba(10,20,40,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center" onclick="if(event.target===this)fecharDetalhe()">
- <div style="background:var(--surface,#fff);color:var(--ink,#0A1428);width:min(680px,100%);max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:22px">
-  <div style="display:flex;justify-content:space-between;align-items:start;gap:12px">
-   <div><p class="eyebrow" id="det-tipo">Detalhe</p><h3 id="det-titulo" style="margin:2px 0 0"></h3></div>
-   <button class="btn btn-soft" style="height:36px" onclick="fecharDetalhe()">Fechar</button>
-  </div>
-  <div id="det-corpo" style="margin-top:14px"></div>
-  <div id="det-acoes" style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap"></div>
- </div>
-</div>
-<script>document.addEventListener('DOMContentLoaded',function(){var m=document.getElementById('modal-det');if(m){m.classList.add('hidden');m.addEventListener('click',function(e){if(e.target===m)m.classList.add('hidden');});}});</script>
+
 <script>document.addEventListener('DOMContentLoaded',function(){var o=document.getElementById('busca-overlay');if(o){o.classList.add('hidden');o.style.display='none';o.addEventListener('click',function(e){if(e.target===o&&window.fecharBusca)fecharBusca();});}var m=document.getElementById('modal-det');if(m)m.classList.add('hidden');});</script>
 </body>
 </html>
