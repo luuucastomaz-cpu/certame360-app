@@ -1011,8 +1011,11 @@ body.setor-aberto #tab-painel{display:none!important}
  #appbar{display:flex!important;position:fixed;left:0;right:0;bottom:0;height:64px;z-index:1400;background:rgba(10,20,40,.97);overflow-x:auto}
  #appbar button{flex:1 0 auto;min-width:70px;color:#CBD5E1;background:none;border:none;font-size:11px}
  #btn-suporte{bottom:76px!important}
- .barra-h{flex-wrap:wrap!important}
- .barra-h .bh-val{margin-left:auto}
+ #tab-painel>div{display:block!important}
+ .barra-h{display:grid!important;grid-template-columns:1fr auto;grid-template-areas:'rot val' 'trk trk';row-gap:4px;align-items:center}
+ .barra-h .bh-rot{grid-area:rot;white-space:normal!important}
+ .barra-h .bh-val{grid-area:val;margin-left:8px}
+ .barra-h .bh-track{grid-area:trk;width:100%!important}
  .panel,.card{max-width:100%!important}
 }
 </style>
