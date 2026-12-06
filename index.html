@@ -634,7 +634,7 @@ input.search,.search{background:#fff!important;color:#111111!important;border:1p
    </aside>
    <div class="sb-content">
    <div class="sb-top"><span style="display:flex;gap:8px;align-items:center"><button class="btn btn-soft" style="height:32px" onclick="voltarEmpresas()">Rota Engenharia e Aeroportos ▾</button><span class="tag green">● conectado</span><span class="tag">sa-east-1</span></span><span style="display:flex;gap:8px;align-items:center"><button class="btn btn-soft" style="height:32px" onclick="abrirBusca()" title="Abrir busca (Ctrl+K)">Buscar…</button><span class="tag" id="top-user">diretoria</span></span></div>
-<div id="busca-overlay" class="hidden" style="position:fixed;inset:0;background:rgba(10,20,40,.55);z-index:300;justify-content:center;align-items:flex-start;padding-top:10vh" onclick="if(event.target===this)fecharBusca()">
+<div id="busca-overlay" class="hidden" style="position:fixed;inset:0;background:rgba(10,20,40,.55);z-index:300;justify-content:center;align-items:flex-start;padding-top:130px" onclick="if(event.target===this)fecharBusca()">
  <div style="background:#1F1F1F;border:1px solid #333;border-radius:10px;width:min(620px,92vw);height:fit-content;max-height:70vh;overflow:auto">
   <input class="search" id="busca-input" oninput="buscarGlobal(this.value)" placeholder="Buscar licitações, obras, órgãos, documentos…" style="width:100%;height:48px;border:0!important;border-bottom:1px solid #333!important;border-radius:10px 10px 0 0">
   <div id="busca-resultados" style="padding:8px"></div>
@@ -649,7 +649,7 @@ input.search,.search{background:#fff!important;color:#111111!important;border:1p
      <div class="panel"><h3 style="margin:0 0 10px">Financeiro por categoria</h3><div id="dash-fin"></div></div>
      <div class="panel"><h3 style="margin:0 0 10px">Obras por situação</h3><div id="dash-obras"></div></div>
     </div>
-    <h3 style="margin:20px 0 10px">Setores</h3>
+    <h3 style="display:none">Setores</h3>
     <div id="dash-setores" style="display:none"></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:16px">
      <div class="panel"><h3 style="margin:0 0 10px">Contratos e medições a receber</h3><div id="dash-contratos"></div></div>
@@ -699,13 +699,13 @@ input.search,.search{background:#fff!important;color:#111111!important;border:1p
     <div class="map-grid">
      <div class="map-box">
       <svg id="obra-map" viewBox="0 0 400 380" role="img" aria-label="Mapa das obras" style="width:min(400px,100%);height:auto;display:block;margin:0 auto">
-       <path d="M150,38 L185,30 L215,42 L250,38 L285,52 L305,68 L318,88 L335,105 L352,122 L368,128 L382,142 L388,162 L380,182 L372,205 L362,228 L352,250 L342,272 L328,292 L305,308 L282,322 L258,338 L238,356 L216,352 L198,332 L184,308 L172,282 L158,256 L140,232 L118,212 L96,192 L84,168 L92,142 L108,116 L124,88 L136,60 Z" fill="#16294D" stroke="#2E4A7A" stroke-width="2"/>
+       <path d="M52,118 L66,104 L84,96 L104,98 L118,88 L132,74 L150,66 L168,58 L186,52 L204,44 L224,40 L244,34 L262,30 L278,34 L292,44 L302,58 L312,72 L324,84 L338,92 L352,104 L366,116 L374,132 L378,148 L374,166 L368,184 L360,202 L352,220 L344,238 L334,256 L322,272 L306,286 L290,298 L274,308 L258,318 L244,330 L232,342 L222,352 L210,348 L200,336 L190,322 L180,306 L170,290 L160,274 L150,258 L138,244 L126,232 L114,220 L102,208 L92,196 L84,182 L78,168 L74,154 L70,140 L62,128 Z" fill="#DCE9F7" stroke="#2563EB" stroke-width="2"/>
        <g id="map-pins"></g>
       </svg>
       <p style="color:#9FB0CC;font-size:12px;margin-top:10px">Pinos por cidade das obras. Clique em um card ao lado para destacar a cidade no mapa.</p>
      </div>
      <div>
-      <div id="obra-list"></div>
+      <div id="cidade-lic"></div><div id="obra-list"></div>
       <p style="font-size:12px;color:var(--ink2);margin-top:10px"><span class="tag gold">aeroporto</span> <span class="tag green">estrada/ponte</span> <span class="tag">edificação</span></p>
      </div>
     </div>
@@ -1102,13 +1102,23 @@ function obraTipo(o){
 }
 let cidadeSel=null;
 const CITY_XY={'Lagamar':[255,255],'Cidelândia':[235,150],'Paracatu':[250,240],'Açailândia':[240,120],'Imperatriz':[232,132],'Manaus':[150,95],'Belém':[262,105],'São Luís':[272,118],'Florianópolis':[245,335],'Chapecó':[225,325],'Timbó':[252,330],'Biguaçu':[250,338],'Itajaí':[255,332],'Guarda-Mor':[245,235],'Cascavel':[215,300],'Senador Canedo':[242,225],'Paragominas':[252,122],'Carauari':[120,110]};
+
+function cidadeLic(cidade){
+ cidadeSel=cidade; renderObras();
+ const nome=cidade.split('/')[0].trim().toLowerCase();
+ const lics=(D.licitacoes||[]).filter(l=>JSON.stringify(l).toLowerCase().includes(nome));
+ const tri=lics.filter(l=>/triagem|prepara/i.test(l.fase||''));
+ const box=$('cidade-lic'); if(!box) return;
+ box.innerHTML=`<div class="panel" style="margin-top:12px"><h3 style="margin:0 0 8px">${cidade} — licitações e triagens</h3><p class="d">${tri.length} em triagem/preparação · ${lics.length} no total nesta cidade</p>${(tri.length?tri:lics).slice(0,8).map(l=>`<div class="row" style="cursor:pointer;border-left-color:${/sess/i.test(l.fase||'')?'#F59E0B':'#2563EB'}" onclick="abrirCertame('${l.id}')"><div><div class="t">${l.id} · ${l.orgao||''}</div><div class="d">${l.objeto||''} · Sessão ${fmtD(l.data_sessao)}</div></div><span class="tag gold">${l.fase||''}</span></div>`).join('')||'<p class="d">Sem licitações registradas nesta cidade.</p>'}</div>`;
+ box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
 function renderObras(){
  const porCidade={};
  D.obras.forEach(o=>{ const c=(o.cidade||'').trim(); if(c){ (porCidade[c]=porCidade[c]||[]).push(o); } });
  $('map-pins').innerHTML=Object.entries(porCidade).map(([c,os])=>{
    const xy=CITY_XY[c.split('/')[0].trim()]; if(!xy) return '';
    const sel=cidadeSel===c;
-   return `<g><circle cx="${xy[0]}" cy="${xy[1]}" r="${sel?11:8}" fill="${sel?'#F59E0B':'#38BDF8'}" stroke="#fff" stroke-width="2"/><text class="pin-label" x="${xy[0]+13}" y="${xy[1]+4}">${c.split('/')[0]} (${os.length})</text></g>`;
+   return `<g style="cursor:pointer" onclick="cidadeLic('${c.replace(/'/g,"\\'")}')"><circle cx="${xy[0]}" cy="${xy[1]}" r="${sel?11:8}" fill="${sel?'#F59E0B':'#2563EB'}" stroke="#fff" stroke-width="2"/><text class="pin-label" x="${xy[0]+13}" y="${xy[1]+4}" style="font-size:11px;font-weight:700;fill:#0A1428">${c.split('/')[0]} (${os.length})</text></g>`;
  }).join('');
  $('obra-list').innerHTML=D.obras.map(o=>{ const t=obraTipo(o); const c=(o.cidade||'').trim();
    return `<div class="obra-card ${cidadeSel===c?'sel':''}" onclick="selCidade('${c.replace(/'/g,"\\'")}');abrirObraPanel('${o.codigo}')"><div class="t">${o.codigo||o.id||''} · ${o.nome||o.cidade||''}</div><div class="d">${o.cidade||''}${o.uf?'/'+o.uf:''} · Contrato ${o.contrato||'—'} · ${fmt(o.valor)}</div><span class="tag ${t.classe}" style="margin-top:6px;display:inline-block">${t.rotulo}</span> <span class="tag">${o.status||'em andamento'}</span></div>`;}).join('')||'<p class="d">Sem obras.</p>';
@@ -1661,6 +1671,7 @@ function renderObraConteudo(){ const _t=OBRA_TAB;
  else if(OBRA_TAB==='fichas') c.innerHTML=obraFichas(o);
  else if(OBRA_TAB==='tarefas') c.innerHTML=obraTarefas(o);
  else if(OBRA_TAB==='encerramento') c.innerHTML=obraEncerramento(o);
+ else if(OBRA_TAB==='geo'){ c.innerHTML=obraGeo(o); setTimeout(geoInit,80); }
  if(OBRA_TAB==='geral') montar3DObra(o);
 }
 function obraGeral(o){
@@ -2150,7 +2161,7 @@ function buscarGlobal(q){
  ((D.raw&&D.raw.documentos)||[]).filter(o=>JSON.stringify(o).toLowerCase().includes(q)).slice(0,4).forEach(o=>res.push(`<div class="row" style="cursor:pointer" onclick="fecharBusca();detalheGen('documentos','${o.id}')"><div><div class="t">${o.nome||''}</div><div class="d">Documento</div></div></div>`));
  box.innerHTML=res.join('')||'<p class="d" style="padding:8px">Nada encontrado para essa busca.</p>';
 }
-function abrirBusca(){ if(window._buscaBloqueada) return; const o=$('busca-overlay'); o.classList.remove('hidden'); o.style.display='flex'; setTimeout(()=>$('busca-input').focus(),30); }
+function abrirBusca(){ if(window._buscaBloqueada) return; const o=$('busca-overlay'); document.body.appendChild(o); o.classList.remove('hidden'); o.style.display='flex'; setTimeout(()=>$('busca-input').focus(),30); }
 function fecharBusca(){ const o=$('busca-overlay'); o.classList.add('hidden'); o.style.display='none'; }
 function renderPlataforma(){
  const R=D.raw||{};
