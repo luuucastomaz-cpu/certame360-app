@@ -643,6 +643,27 @@ body.na-empresa .sb-content{padding-top:150px!important}
 #central-topo .ho-eyebrow,.hero-op .ho-eyebrow{display:none!important}
 #marca-agua{display:none!important}
 .te-sub{display:none!important}
+
+/* ===== Trilho colorido + busca no fluxo ===== */
+#funil{display:flex!important;gap:10px;flex-wrap:wrap;align-items:stretch;margin:14px 0 20px}
+#funil .fase{position:relative;border:0!important;cursor:pointer;color:#fff!important;border-radius:14px;padding:14px 20px 12px;min-width:132px;text-align:left;font:inherit;box-shadow:0 8px 20px rgba(10,20,40,.18);transition:transform .2s ease,box-shadow .2s ease}
+#funil .fase:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 14px 28px rgba(10,20,40,.26)}
+#funil .fase b{font-size:27px;display:block;line-height:1.05}
+#funil .fase span{font-size:12.5px;font-weight:700;opacity:.96;display:block}
+#funil .fase::after{content:"›";position:absolute;right:-12px;top:50%;transform:translateY(-50%);font-size:22px;color:#94A3B8;font-weight:800;z-index:2}
+#funil .fase:last-child::after{display:none}
+#funil .f-triagem{background:linear-gradient(135deg,#F59E0B,#D97706)!important}
+#funil .f-preparacao{background:linear-gradient(135deg,#3B82F6,#1D4ED8)!important}
+#funil .f-sessao{background:linear-gradient(135deg,#8B5CF6,#6D28D9)!important}
+#funil .f-proposta{background:linear-gradient(135deg,#06B6D4,#0E7490)!important}
+#funil .f-recurso{background:linear-gradient(135deg,#F97316,#C2410C)!important}
+#funil .f-vencida{background:linear-gradient(135deg,#22C55E,#15803D)!important}
+#funil .f-perdida{background:linear-gradient(135deg,#EF4444,#B91C1C)!important}
+#funil .f-desistencia{background:linear-gradient(135deg,#64748B,#334155)!important}
+#funil .f-nao{background:linear-gradient(135deg,#94A3B8,#64748B)!important}
+.rail{position:sticky!important;top:96px!important;left:auto!important;width:auto!important;z-index:40;margin:0 0 14px}
+body.na-empresa .sb-content{padding-top:104px!important}
+body.na-empresa .sidebar{top:96px!important;height:calc(100vh - 96px)!important}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
@@ -2247,7 +2268,7 @@ function xlsImportar(codigo){
  o.abc=o.planilha.map(p=>({descricao:p.descricao,valor:p.quantidade*p.preco_unitario})).sort((a,b)=>b.valor-a.valor).slice(0,40);
  $('xls-msg').textContent=`Importado: ${o.planilha.length} itens, total ${fmtR(tot)}. Curva ABC atualizada nesta sessão.`;
 }
-function irTab(t){ const b=document.querySelector(`.sidebar button[data-tab="${t}"]`); if(b) b.click(); document.body.classList.toggle('em-tela',t!=='painel'); }
+function irTab(t){ const b=document.querySelector(`.sidebar button[data-tab="${t}"]`); if(b) b.click(); document.body.classList.toggle('em-tela',t!=='painel'); if(t==='engenharia') renderEngModulos(); }
 
 let PAG={};
 function paginar(id,itens,porPagina,renderItem){
