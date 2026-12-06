@@ -2693,11 +2693,11 @@ async function abrirContrato(id){
 /* ---------- Módulos do Portal Rota ---------- */
 let MODS_CACHE=null, MOD_ATUAL=null;
 async function carregarMods(){ if(MODS_CACHE) return MODS_CACHE; const r=await fetch('modulos.json?v=1'); MODS_CACHE=await r.json(); return MODS_CACHE; }
-function voltarModulo(){ $('view-modulo').classList.add('hidden'); const tp=$('tab-painel'); if(tp) tp.classList.remove('hidden'); }
+function voltarModulo(){ $('view-modulo').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); if(window.SETOR_ATUAL){ abrirSetor(window.SETOR_ATUAL); } else { const tp=$('tab-painel'); if(tp) tp.classList.remove('hidden') }; }
 async function abrirModulo(nome){
  try{ const mods=await carregarMods(); const m=mods[nome]; if(!m){ alert('Módulo não encontrado: '+nome); return; } if(!m.rows) m.rows=[];
  MOD_ATUAL={nome,...m};
- document.querySelectorAll('[id^="tab-"]').forEach(t=>t.classList.add('hidden')); ['view-certame','view-obra','view-orgao'].forEach(id=>{const e=$(id); if(e) e.classList.add('hidden')}); $('view-modulo').classList.remove('hidden'); window.scrollTo(0,0);
+ $('view-empresa').classList.add('hidden'); ['view-certame','view-obra','view-orgao'].forEach(id=>{const e=$(id); if(e) e.classList.add('hidden')}); $('view-modulo').classList.remove('hidden'); window.scrollTo(0,0);
  $('mod-titulo').textContent=m.titulo;
  $('mod-sub').textContent=m.setor+' · '+m.rows.length+' registros';
  const st={}; m.rows.forEach(r=>{const s=r.status||'Sem situação'; st[s]=(st[s]||0)+1;});
@@ -2745,7 +2745,7 @@ obras:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="
 padrao:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 12h6M12 9v6"/></svg>'};
 function iconeDe(txt){ const t=(txt||'').toLowerCase(); if(/comercial|trilho|licita/.test(t))return ICONES.comercial; if(/engenharia|obra|contrato|projeto|cao|equipamento|material|subcontrat|preço|qualidade/.test(t))return ICONES.obras; if(/jurídico|juridico|aprova|recurso|processo|peça|modelo/.test(t))return ICONES.juridico; if(/financeiro|banco|dívida|divida|preço|mediç/.test(t))return ICONES.financeiro; if(/pncp|busca|consulta|lead/.test(t))return ICONES.busca; if(/documento|acervo|ofício|oficio|publica/.test(t))return ICONES.documentos; if(/usuário|usuario|rh|trabalhista|equipe/.test(t))return ICONES.usuarios; if(/relatório|relatorio|agenda|rotina/.test(t))return ICONES.relatorios; if(/config|log|editor|tabela/.test(t))return ICONES.config; if(/notícia|noticia|lei|aviso/.test(t))return ICONES.noticias; if(/administrativo|obrigação|obrigacao|certid|fiscal|sst|estoque|compra|cliente|pós-venda|posvenda|trabalho/.test(t))return ICONES.administrativo; return ICONES.padrao; }
 
-async function abrirSetor(nome){ document.querySelectorAll('[id^="tab-"]').forEach(t=>t.classList.add('hidden'));
+async function abrirSetor(nome){ window.SETOR_ATUAL=nome; document.querySelectorAll('[id^="tab-"]').forEach(t=>t.classList.add('hidden'));
  const mods=await carregarMods();
  const doSetor=Object.entries(mods).filter(([k,m])=>m.setor===nome&&m.rows&&m.rows.length);
  const atalhos={'Operação':[['Comercial — trilho do certame',"irTab('comercial')"],['Engenharia — contratos e obras',"irTab('engenharia')"],['Administrativo — obrigações e financeiro',"irTab('administrativo')"],['Jurídico — aprovações',"irTab('juridico')"]],
@@ -3149,6 +3149,7 @@ document.addEventListener('click',function(e){
 (function(){
  function mover(){
   var vm=document.getElementById('view-modulo'); if(!vm) return;
+  var ve=document.getElementById('view-empresa'); if(ve&&ve.contains(vm)&&ve.parentNode) ve.parentNode.appendChild(vm);
   var mc=document.getElementById('mod-chart');
   if(mc){var grid=mc.parentElement&&mc.parentElement.parentElement; if(grid&&grid.parentElement!==vm){grid.classList.add('mod-extra-off');grid.id='mod-extra-grid';vm.appendChild(grid);}}
   var mb=document.getElementById('mod-busca');
