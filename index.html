@@ -1405,9 +1405,9 @@ body{background:linear-gradient(160deg,#E8EEF7 0%,#F4F7FB 45%,#EAF3EC 100%)!impo
    
    <div class="panel hidden" id="tab-tabelas">
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
-     <select id="tbl-nome" style="height:36px"><option value="licitacoes">licitacoes</option><option value="obrigacoes">obrigacoes</option><option value="obras">obras</option><option value="contratos">contratos</option><option value="lancamentos">lancamentos</option><option value="documentos">documentos</option><option value="orgaos">orgaos</option><option value="parceiros">parceiros</option><option value="solicitacoes">solicitacoes</option><option value="indicacoes">indicacoes</option><option value="aprovacoes">aprovacoes</option><option value="rdos">rdos</option></select>
-     <input class="search" id="tbl-q" placeholder="Filtrar…" style="height:36px;flex:1;min-width:160px">
-     <select id="tbl-ordem" style="height:36px"><option value="">Ordenar: padrão</option></select>
+     <select id="tbl-nome" style="height:36px" onchange="TBL.nome=this.value;TBL.pag=0;renderTabela()"><option value="licitacoes">licitacoes</option><option value="obrigacoes">obrigacoes</option><option value="obras">obras</option><option value="contratos">contratos</option><option value="lancamentos">lancamentos</option><option value="documentos">documentos</option><option value="orgaos">orgaos</option><option value="parceiros">parceiros</option><option value="solicitacoes">solicitacoes</option><option value="indicacoes">indicacoes</option><option value="aprovacoes">aprovacoes</option><option value="rdos">rdos</option></select>
+     <input class="search" id="tbl-q" placeholder="Filtrar…" style="height:36px;flex:1;min-width:160px" oninput="TBL.q=this.value.toLowerCase();TBL.pag=0;renderTabela()">
+     <select id="tbl-ordem" style="height:36px" onchange="TBL.ordem=this.value;TBL.pag=0;renderTabela()"><option value="">Ordenar: padrão</option></select>
      <span class="tag" id="tbl-total"></span>
     </div>
     <div style="overflow:auto"><table id="tbl-grid" style="width:100%;border-collapse:collapse;font-size:12.5px"></table></div>
@@ -2616,7 +2616,7 @@ function obraRDO(o){
   ${c.visitas&&c.visitas!=='Sem registro.'?`<div style="margin-top:8px"><div class="d">Visitas</div><div style="font-size:13px">${esc(String(c.visitas))}</div></div>`:''}
   </div>`; };
  return `<div class="panel"><h3 style="margin:0 0 4px">Diários de obra (RDO)</h3><p class="d" style="margin:0 0 12px">Encarregado elabora e assina; engenharia valida. RDO fechado é imutável — correção gera nova versão.</p>
- ${rdos.slice(0,40).map(card).join('')||'<p class="d">Sem RDOs vinculados.</p>'}</div>`;
+ ${rdos.slice(0,60).map(card).join('')||'<p class="d">Sem RDOs vinculados.</p>'}</div>`;
 }
 function obraFotos(o){
  const rdos=(D.raw&&D.raw.rdos||[]).filter(r=>String(r.obra_id||'')===String(o._raw.id||''));
