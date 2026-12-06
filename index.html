@@ -279,6 +279,7 @@ const SUPABASE_URL = 'https://tdoxyvsqdnsyzughsker.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_42tjtsfJHc7lmP6T2Ctbfw_uYYVPHqo';
 const SB_HEADERS = {'apikey':SUPABASE_KEY,'Content-Type':'application/json'};
 let sbToken = null; // access_token da sessão após verifyOtp/login
+let sbRefresh = null; // refresh_token para manter o login ativo
 
 async function sb(path, opts={}){
   const r = await fetch(SUPABASE_URL+path, {...opts, headers:{...SB_HEADERS, ...(sbToken?{'Authorization':'Bearer '+sbToken}:{}), ...(opts.headers||{})}});
@@ -296,7 +297,7 @@ async function enviarCodigo(email){
 async function confirmarCodigo(email, codigo){
   if(!/^\d{6,8}$/.test(codigo)) return {ok:false, erro:'Digite o código recebido por e-mail.'};
   const {status,data} = await sb('/auth/v1/verify',{method:'POST', body:JSON.stringify({email, token:codigo, type:'email'})});
-  if(status>=200 && status<300 && data.access_token){ sbToken=data.access_token; return {ok:true, usuario:data.user}; }
+  if(status>=200 && status<300 && data.access_token){ sbToken=data.access_token; sbRefresh=data.refresh_token||null; return {ok:true, usuario:data.user}; }
   return {ok:false, erro: sbErro(data,'Código inválido ou expirado. Peça um novo código.')};
 }
 async function criarConta(nome, empresa, email, senha){
@@ -310,11 +311,17 @@ async function criarConta(nome, empresa, email, senha){
 async function entrar(email, senha){
   const {status,data} = await sb('/auth/v1/token?grant_type=password',{method:'POST', body:JSON.stringify({email, password:senha})});
   if(status>=200 && status<300 && data.access_token){
-    sbToken=data.access_token;
+    sbToken=data.access_token; sbRefresh=data.refresh_token||null;
     const u=data.user||{}; const m=u.user_metadata||{};
     return {ok:true, sessao:{email, nome:m.nome||email, empresa:m.empresa||'', emailVerificado: !!u.email_confirmed_at}};
   }
   return {ok:false, erro: sbErro(data,'E-mail ou senha não conferem. Se ainda não confirmou o e-mail, use "Criar conta".')};
+}
+async function renovarSessao(){
+  if(!sbRefresh) return false;
+  const {status,data} = await sb('/auth/v1/token?grant_type=refresh_token',{method:'POST', body:JSON.stringify({refresh_token:sbRefresh})});
+  if(status>=200 && status<300 && data.access_token){ sbToken=data.access_token; sbRefresh=data.refresh_token||sbRefresh; return true; }
+  return false;
 }
 /* ================= fim do bloco de autenticação ================= */
 
@@ -379,13 +386,13 @@ $('login-form').onsubmit=async e=>{
 };
 function enter(s){
   sessao=s;
-  sessionStorage.setItem('c360-sessao', JSON.stringify(s));
+  localStorage.setItem('c360-sessao', JSON.stringify({...s, refresh_token:sbRefresh}));
   $('login').style.display='none'; $('app').style.display='block';
   $('user-label').textContent=(s.nome? s.nome+' · ':'')+s.email;
   $('verified-badge').style.display = s.emailVerificado ? 'inline-flex' : 'none';
   render(); renderUpload();
 }
-$('logout').onclick=()=>{ sessionStorage.removeItem('c360-sessao'); sessionStorage.removeItem('c360-user'); location.reload(); };
+$('logout').onclick=()=>{ localStorage.removeItem('c360-sessao'); sessionStorage.removeItem('c360-user'); location.reload(); };
 
 /* ---------- Documentos: upload só com e-mail verificado ---------- */
 const docsEnviados=[];
@@ -404,7 +411,7 @@ function renderUpload(){
 }
 function verificarEmailAgora(){
   // TODO(API): reenviar código e abrir a confirmação (Supabase Auth).
-  sessionStorage.removeItem('c360-sessao'); location.reload();
+  localStorage.removeItem('c360-sessao'); location.reload();
 }
 function renderDocs(){
   $('doc-list').innerHTML = docsEnviados.length
@@ -490,7 +497,7 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.que
 $('lic-q').oninput=renderLic; $('lic-fase').onchange=renderLic;
 function abrirEmpresa(){ $('view-empresas').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); window.scrollTo(0,0); }
 function voltarEmpresas(){ $('view-empresa').classList.add('hidden'); $('view-empresas').classList.remove('hidden'); window.scrollTo(0,0); }
-try{ const saved=JSON.parse(sessionStorage.getItem('c360-sessao')||'null'); if(saved) enter(saved); }catch(e){}
+try{ const saved=JSON.parse(localStorage.getItem('c360-sessao')||'null'); if(saved){ sbRefresh=saved.refresh_token||null; renovarSessao().then(()=>enter(saved)); } }catch(e){}
 </script>
 </body>
 </html>
