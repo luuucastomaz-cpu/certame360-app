@@ -1731,7 +1731,7 @@ function eventosOp(){
   (D.lancamentos||[]).forEach(l=>{ if(l.tipo==='despesa'&&l.status==='pendente'&&l.vencimento) ev.push({data:new Date(l.vencimento),tipo:'pagamento',txt:'Pagar: '+(l.descricao||'')}); });
   return ev.sort((a,b)=>a.data-b.data);
 }
-function renderCalendario(){
+function renderCalendario(){ setTimeout(()=>{ document.querySelectorAll('#cal-op [data-dia]').forEach(el=>{ el.onclick=()=>agendaDia(el.dataset.dia); }); },50);
   const host=$('cal-op'); if(!host) return; if(!D){host.innerHTML='<p style="color:#64748B;font-size:13px">Carregando…</p>';return;}
   const ev=eventosOp(); const hoje=new Date();
   const ano=hoje.getFullYear(), mes=hoje.getMonth();
@@ -2896,7 +2896,7 @@ async function indicarLicitacao(){
 }
 function abrirEmpresa(){ try{localStorage.setItem('c360_empresa','rota');}catch(e){} const ma=document.getElementById('marca-agua'); if(ma) ma.classList.remove('hidden'); topoEmpresa('Rota Engenharia e Aeroportos'); abrirEmpresaX(); }
 function abrirEmpresaX(){ document.body.classList.add('na-empresa'); $('view-empresas').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); window.scrollTo(0,0); }
-function voltarEmpresas(){ setTimeout(renderTelaNeutra,80); try{localStorage.removeItem('c360_empresa');}catch(e){} const ma=document.getElementById('marca-agua'); if(ma) ma.classList.add('hidden'); document.body.classList.remove('na-empresa'); $('view-empresa').classList.add('hidden'); $('view-empresas').classList.remove('hidden'); window.scrollTo(0,0); }
+function voltarEmpresas(){ document.body.classList.remove('setor-aberto'); setTimeout(renderTelaNeutra,80); try{localStorage.removeItem('c360_empresa');}catch(e){} const ma=document.getElementById('marca-agua'); if(ma) ma.classList.add('hidden'); document.body.classList.remove('na-empresa'); $('view-empresa').classList.add('hidden'); $('view-empresas').classList.remove('hidden'); window.scrollTo(0,0); }
 (async()=>{ try{
   const h=new URLSearchParams(location.hash.slice(1));
   if(h.get('access_token')){
