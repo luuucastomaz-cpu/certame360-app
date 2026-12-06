@@ -947,6 +947,11 @@ body:has(#view-empresas:not(.hidden)){background:linear-gradient(160deg,#0A1428,
  #appbar{height:64px!important}
  #appbar button{font-size:12px!important}
 }
+
+#tab-painel{display:block!important}
+body.setor-aberto #tab-painel{display:none!important}
+.ho-pill{white-space:nowrap}
+#central-topo{overflow:visible!important}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
@@ -1742,12 +1747,12 @@ function renderCalendario(){ setTimeout(()=>{ document.querySelectorAll('#cal-op
   for(let d=1;d<=dias;d++){
     const ehHoje=d===hoje.getDate();
     const dots=(porDia[d]||[]).slice(0,3).map(e=>'<span style="width:6px;height:6px;border-radius:50%;background:'+corEvento(e.tipo)+';display:inline-block"></span>').join(' ');
-    h+='<div title="'+(porDia[d]||[]).map(e=>esc(e.txt)).join(' · ')+'" style="padding:5px 0;border-radius:8px;'+(ehHoje?'background:#0A1428;color:#fff;font-weight:800':'background:rgba(255,255,255,.55)')+'"><div style="font-size:12.5px">'+d+'</div><div style="height:7px">'+dots+'</div></div>';
+    h+='<div data-dia="'+ano+'-'+String(mes+1).padStart(2,'0')+'-'+String(d).padStart(2,'0')+'" onclick="agendaDia(this.dataset.dia)" title="'+(porDia[d]||[]).map(e=>esc(e.txt)).join(' · ')+'" style="padding:5px 0;border-radius:8px;cursor:pointer;'+(ehHoje?'background:#0A1428;color:#fff;font-weight:800':'background:rgba(255,255,255,.55)')+'"><div style="font-size:12.5px">'+d+'</div><div style="height:7px">'+dots+'</div></div>';
   }
   h+='</div><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:11.5px;color:#475569">'+[['sessao','Sessão'],['vencida','Vencida'],['vence','Vence'],['recurso','Recurso'],['pagamento','Pagamento']].map(x=>'<span><span style="width:8px;height:8px;border-radius:50%;background:'+corEvento(x[0])+';display:inline-block;margin-right:4px"></span>'+x[1]+'</span>').join('')+'</div>';
   host.innerHTML=h;
 }
-function agendaDia(iso){ const evs=eventosOp().filter(e=>e.d.toISOString().slice(0,10)===iso); const el=$('agenda-op'); if(!el)return; const d=new Date(iso+'T12:00:00'); el.innerHTML=`<h4>${d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'})} <button class="btn btn-soft" style="height:24px;font-size:11px;padding:0 8px" onclick="renderAgenda()">ver 7 dias</button></h4>`+(evs.length?evs.map(e=>`<div class="row"><span class="tag" style="background:${corEvento(e.tipo)}22;color:${corEvento(e.tipo)}">${e.tipo}</span><span>${esc(e.titulo)}</span></div>`).join(''):'<p class="muted">Sem eventos neste dia.</p>'); }
+function agendaDia(iso){ const evs=eventosOp().filter(e=>e.data.toISOString().slice(0,10)===iso); const el=$('agenda-op'); if(!el)return; const d=new Date(iso+'T12:00:00'); el.innerHTML=`<h4>${d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'})} <button class="btn btn-soft" style="height:24px;font-size:11px;padding:0 8px" onclick="renderAgenda()">ver 7 dias</button></h4>`+(evs.length?evs.map(e=>`<div class="row"><span class="tag" style="background:${corEvento(e.tipo)}22;color:${corEvento(e.tipo)}">${e.tipo}</span><span>${esc(e.txt)}</span></div>`).join(''):'<p class="muted">Sem eventos neste dia.</p>'); }
 function renderAgenda(){
   const host=$('agenda-op'); if(!host) return; if(!D){host.innerHTML='<p style="color:#64748B;font-size:13px">Carregando…</p>';return;}
   const hoje=new Date(); hoje.setHours(0,0,0,0);
@@ -1791,7 +1796,7 @@ function renderDash(){ try{ renderMinhaCentral(); }catch(e){console.error(e)} tr
  const em7=obr.filter(o=>o.vencimento&&!/conclu|pago/i.test(o.status||'')&&new Date(o.vencimento)>=hoje&&new Date(o.vencimento)<=new Date(hoje.getTime()+7*864e5)).length;
  const sessSem=lic.filter(l=>l.data_sessao&&new Date(l.data_sessao)>=hoje&&new Date(l.data_sessao)<=new Date(hoje.getTime()+7*864e5)).length;
  const hd=$('ho-data'); if(hd) hd.textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
- const hp=$('ho-pills'); if(hp) hp.innerHTML=`<span class="ho-pill" onclick="irTab('administrativo')"><b style="color:#F87171">${venc.length}</b> obrigações vencidas</span><span class="ho-pill" onclick="irTab('administrativo')"><b style="color:#F5B13D">${em7}</b> vencem em 7 dias</span><span class="ho-pill" onclick="irTab('comercial')"><b>${sessSem}</b> sessões na semana</span><span class="ho-pill" onclick="irTab('contratos')"><b>${obs.length}</b> obras ativas</span>`;
+ const hp=$('ho-pills'); if(hp) hp.innerHTML=`<span class="ho-pill" onclick="irTab('administrativo')"><b style="color:#F87171">${venc.length}</b> obrigações vencidas</span><span class="ho-pill" onclick="irTab('administrativo')"><b style="color:#F5B13D">${em7}</b> vencem em 7 dias</span><span class="ho-pill" onclick="irTab('comercial')"><b>${sessSem}</b> sessões na semana</span><span class="ho-pill" onclick="irTab('contratos')"><b>${obs.length}</b> obras</span>`;
  $('dash-kpis').className='dash-cards';
  $('dash-kpis').innerHTML=`
  <div class="dcard" onclick="irTab('comercial')"><div class="dc-top"><span class="dc-ic" style="background:#F59E0B">${setorIc('comercial')}</span><span><span class="dc-tit">Licitações</span><br><span class="dc-sub">funil comercial</span></span></div><div class="dc-num">${lic.length}</div><div class="dc-det"><b>${sessao}</b> em sessão agora<br>Toque para abrir o trilho do certame</div><div class="dc-bar"><i style="width:${lic.length?Math.round(sessao/lic.length*100):0}%;background:#F59E0B"></i></div></div>
