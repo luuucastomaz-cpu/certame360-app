@@ -711,6 +711,17 @@ header{background:rgba(255,255,255,.72)!important;backdrop-filter:blur(16px) sat
 .sidebar .sb-sec{font-size:13px!important;letter-spacing:.02em;text-transform:none!important;color:#0A1428!important;font-weight:800;padding:12px 12px!important;margin:2px 0;border-radius:12px;background:rgba(255,255,255,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.75)}
 .sidebar .sb-sec:hover{background:rgba(245,158,11,.28)}
 .sidebar .sb-sec .setor-ic{width:24px;height:24px;border-radius:7px}
+
+/* ===== Grade definitiva: menu + conteúdo largo ===== */
+#view-empresa .layout{display:grid!important;grid-template-columns:248px minmax(0,1fr)!important;align-items:start;width:100%}
+.sb-content{margin-left:0!important;width:100%!important;min-width:0!important;padding:16px 22px 40px!important}
+.sidebar{position:sticky!important;top:88px!important;height:calc(100vh - 88px)!important;overflow-y:auto}
+.rail{position:sticky!important;top:88px!important;width:100%!important;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.rail .search{flex:1;min-width:280px}
+#central-topo{flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important}
+#central-topo h2{line-height:1.15!important;padding:2px 0}
+#central-topo .ho-pills{margin-left:auto!important}
+main.wrap{max-width:none!important}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
@@ -2184,6 +2195,8 @@ async function abrirSetor(nome){
  window.scrollTo(0,0);
 }
 function ligarSetores(){ document.querySelectorAll('.sb-sec').forEach(el=>{ if(el.dataset.setorLigado) return; el.dataset.setorLigado=1; const nome=el.textContent.replace('›','').trim(); el.title='Abrir setor '+nome; el.onclick=()=>abrirSetor(nome); }); }
+
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-tab="contratos"]'); if(b) setTimeout(renderEngModulos,150); });
 async function renderEngModulos(){ const el=$('eng-modulos'); if(!el) return; const mods=await carregarMods(); el.innerHTML=Object.entries(mods).filter(([k,m])=>m.setor==='Engenharia'&&m.rows&&m.rows.length).map(([k,m])=>`<button class="btn btn-soft" style="height:34px" onclick="abrirModulo('${k}')">${m.titulo} · ${m.rows.length}</button>`).join(''); }
 async function renderModulosSidebar(){ setTimeout(ligarSetores,300); setTimeout(ligarSetores,1500);
  const mods=await carregarMods();
