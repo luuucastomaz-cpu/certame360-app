@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Portal Certame360 — Acesso</title>
+<title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
 <link rel="icon" type="image/png" href="icone.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -958,6 +958,22 @@ body.setor-aberto #tab-painel{display:none!important}
 #central-topo{padding:10px 14px!important}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
+<style id="app-mobile">
+@media (max-width:900px){
+ html,body{overflow-x:hidden}
+ body{padding-bottom:72px}
+ .sidebar{display:none}
+ #appbar{position:fixed;left:0;right:0;bottom:0;height:64px;background:rgba(10,20,40,.96);backdrop-filter:blur(14px);display:flex!important;z-index:1200;border-top:1px solid rgba(255,255,255,.12)}
+ #appbar button{flex:1;background:none;border:none;color:#CBD5E1;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+ #appbar button.on{color:#F59E0B}
+ .sb-content{padding:12px 12px 84px!important}
+ .dash-cards,.sq-grid,.setor-hub-grid{grid-template-columns:1fr!important}
+ .panel{border-radius:18px}
+ .topo-empresa{position:sticky;top:0;z-index:900}
+ input,select,button{min-height:44px}
+}
+</style>
 </head>
 <body>
 <div class="marca-agua hidden" id="marca-agua" aria-hidden="true"><img src="icone.png" alt=""><div class="empresa-ma">ROTA<small>ENGENHARIA E AEROPORTOS</small></div></div>
@@ -2596,9 +2612,7 @@ async function abrirSetor(nome){ document.querySelectorAll('.tabview').forEach(t
  ...doSetor.map(([k,m],ix)=>{ const CORES=['#2563EB','#059669','#7C3AED','#EA580C','#0E7490','#B45309','#DC2626','#0F766E']; const c=CORES[ix%CORES.length]; const venc=m.rows.filter(r=>(r.prazo||r.vencimento)&&new Date(r.prazo||r.vencimento)<hoje&&!/conclu|pago|aprov/i.test(r.status||'')).length; return `<div class="sq-card" style="cursor:pointer;border-top:5px solid ${c}" onclick="abrirModulo('${k}')"><div class="sq-top"><span style="width:38px;height:38px;border-radius:11px;background:${c};color:#fff;display:inline-flex;align-items:center;justify-content:center"><span style="width:20px;height:20px;display:block">${iconeDe(m.titulo)}</span></span><span class="tag" style="background:${c}22;color:${c}">${m.rows.length} registros</span>${venc?`<span class="tag red">${venc} vencidos</span>`:''}</div><div class="sq-tit">${m.titulo}</div><div class="sq-sub">${venc?('Atenção: '+venc+' itens vencidos'):'Em dia'}</div><div class="sq-foot">Abrir módulo →</div></div>`; })].join('');
  const v=$('view-modulo'); if(!v) return;
  document.querySelectorAll('#view-empresa .tab,#view-empresa .tabview').forEach(t=>t.classList.add('hidden')); const tp=$('tab-painel'); if(tp) tp.classList.add('hidden');
- v.classList.remove('hidden');
- v.scrollIntoView({behavior:'instant',block:'start'});
- _vm.innerHTML=`<div class="panel"><h3 style="margin:0">${nome}</h3><p class="d" style="margin:6px 0 0">Funções e módulos do setor. Toque em um card para abrir.</p><div class="setor-hub-grid">${cards||'<p class="d">Sem funções neste setor.</p>'}</div></div>`;
+ v.classList.remove('hidden'); let _vm=document.getElementById('setor-corpo'); if(!_vm){ _vm=document.createElement('div'); _vm.id='setor-corpo'; v.appendChild(_vm);} _vm.innerHTML=`<div class="panel"><h3 style="margin:0">${nome}</h3><p class="d" style="margin:6px 0 0">Funções e módulos do setor. Toque em um card para abrir.</p><div class="setor-hub-grid">${cards||'<p class="d">Sem funções neste setor.</p>'}</div></div>`;
  window.scrollTo(0,0);
 }
 
