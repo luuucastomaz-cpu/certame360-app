@@ -148,10 +148,10 @@ footer{padding:24px;text-align:center;color:var(--ink2);font-size:13px}
    </div>
    <div id="cad-step3" class="hidden">
     <label for="cad-senha">Defina sua senha</label>
-    <input id="cad-senha" type="password" required minlength="8" placeholder="Mínimo 8 caracteres" autocomplete="new-password">
+    <input id="cad-senha" type="password" placeholder="Mínimo 8 caracteres" autocomplete="new-password">
     <label for="cad-senha2">Confirme a senha</label>
-    <input id="cad-senha2" type="password" required minlength="8" placeholder="Repita a senha" autocomplete="new-password">
-    <button class="btn full" type="submit" id="btn-criar-conta">Criar conta e entrar</button>
+    <input id="cad-senha2" type="password" placeholder="Repita a senha" autocomplete="new-password">
+    <button class="btn full" type="button" id="btn-criar-conta">Criar conta e entrar</button>
    </div>
    <p class="msg" id="cad-msg"></p>
   </form>
@@ -218,6 +218,18 @@ footer{padding:24px;text-align:center;color:var(--ink2);font-size:13px}
      <select id="lic-fase" style="height:42px"><option value="">Todas as fases</option></select>
     </div>
     <div id="lic-list"></div>
+    <div class="panel" style="margin-top:16px">
+     <h3 style="margin:0 0 6px">Indicar uma licitação</h3>
+     <p style="color:var(--ink2);font-size:13px;margin:0 0 12px">Viu um edital que quer disputar? Indique aqui: a equipe Certame360 faz a triagem e retorna com a recomendação.</p>
+     <div style="display:grid;gap:8px">
+      <input class="search" id="ind-titulo" placeholder="Título ou objeto da licitação">
+      <input class="search" id="ind-orgao" placeholder="Órgão (ex.: Prefeitura de… / DNIT)">
+      <input class="search" id="ind-link" placeholder="Link do edital ou do PNCP (opcional)">
+      <input class="search" id="ind-obs" placeholder="Observação (opcional)">
+      <button class="btn" onclick="indicarLicitacao()">Enviar indicação para triagem</button>
+      <p class="msg" id="ind-msg"></p>
+     </div>
+    </div>
    </div>
    <div class="panel hidden" id="tab-prazos"><div id="prazo-list"></div></div>
    <div class="panel hidden" id="tab-obras">
@@ -267,7 +279,29 @@ const fmtD=d=>{if(!d)return '—';const p=String(d).slice(0,10).split('-');retur
 let D=null;
 const hoje=new Date('2026-12-06T12:00:00-03:00');
 function vencida(o){return o.vencimento && new Date(o.vencimento)<hoje && !/conclu|pago|feito/i.test(o.status||'');}
-async function load(){ if(D)return D; const r=await fetch('dados.json'); D=await r.json(); return D; }
+let PERFIL=null;
+async function rest(path){ const {status,data}=await sb(path); return (status>=200&&status<300&&Array.isArray(data))?data:null; }
+async function load(){
+ if(D)return D;
+ try{
+  const [lic,obr,obs,lan,perf]=await Promise.all([
+   rest('/rest/v1/licitacoes_resumo?select=*&order=data_sessao.asc.nullslast&limit=500'),
+   rest('/rest/v1/obrigacoes?select=*&order=vencimento.asc.nullslast&limit=1000'),
+   rest('/rest/v1/obras?select=*&limit=200'),
+   rest('/rest/v1/lancamentos?select=*&order=vencimento.desc.nullslast&limit=1000'),
+   rest('/rest/v1/perfis?select=*&limit=1')]);
+  if(lic&&obr&&obs&&lan){
+   PERFIL=perf&&perf[0]?perf[0]:null;
+   D={licitacoes:lic.map(l=>({id:l.codigo||'',orgao:l.orgao_nome||'',numero:l.numero||'',objeto:l.objeto||'',fase:l.fase||'',data_sessao:l.data_sessao,valor_estimado:l.valor_estimado})),
+      obrigacoes:obr.map(o=>({descricao:o.descricao||o.item||'',responsavel:o.responsavel||'',status:o.status||'',vencimento:o.vencimento,lic:o.licitacao_codigo||''})),
+      obras:obs.map(o=>({codigo:o.codigo||'',nome:o.nome||'',cidade:(o.cidade||'')+(o.uf?'/'+o.uf:''),uf:'',contrato:o.contrato_numero||'',valor:o.valor_contrato,status:o.status||''})),
+      lancamentos:lan.map(l=>({descricao:l.descricao||'',categoria:l.categoria||'',tipo:l.tipo||'',status:l.status||'',valor:l.valor,vencimento:l.vencimento,competencia:l.competencia}))};
+   $('sync-date').textContent=new Date().toLocaleDateString('pt-BR');
+   return D;
+  }
+ }catch(e){}
+ const r=await fetch('dados.json'); D=await r.json(); return D;
+}
 
 /* ============================================================
    AUTENTICAÇÃO — Supabase Auth (projeto certame360-portal)
@@ -369,15 +403,19 @@ $('btn-confirmar-codigo').onclick=async()=>{
   showMsg('cad-msg','E-mail confirmado. Agora defina sua senha.','ok');
   $('cad-senha').focus();
 };
-$('cadastro-form').onsubmit=async e=>{
-  e.preventDefault();
+async function concluirCadastro(){
   if(!cadPendente){ showMsg('cad-msg','Confirme o código enviado ao seu e-mail antes de criar a conta.','err'); return; }
   const s1=$('cad-senha').value, s2=$('cad-senha2').value;
   if(s1.length<8){ showMsg('cad-msg','A senha precisa de pelo menos 8 caracteres.','err'); return; }
   if(s1!==s2){ showMsg('cad-msg','As senhas não conferem.','err'); return; }
-  const r=await criarConta(cadPendente.nome, cadPendente.empresa, cadPendente.email, s1);
-  if(r.ok) enter(r.sessao); else showMsg('cad-msg', r.erro||'Não foi possível criar a conta.','err');
-};
+  showMsg('cad-msg','Criando sua conta…','info');
+  try{
+    const r=await criarConta(cadPendente.nome, cadPendente.empresa, cadPendente.email, s1);
+    if(r.ok) enter(r.sessao); else showMsg('cad-msg', r.erro||'Não foi possível criar a conta.','err');
+  }catch(err){ showMsg('cad-msg','Falha de conexão ao criar a conta. Tente de novo.','err'); }
+}
+$('btn-criar-conta').onclick=concluirCadastro;
+$('cadastro-form').onsubmit=e=>{ e.preventDefault(); if(!$('cad-step3').classList.contains('hidden')) concluirCadastro(); };
 $('login-form').onsubmit=async e=>{
   e.preventDefault();
   const email=$('login-email').value.trim().toLowerCase(), senha=$('login-senha').value;
@@ -388,6 +426,7 @@ function enter(s){
   sessao=s;
   localStorage.setItem('c360-sessao', JSON.stringify({...s, refresh_token:sbRefresh}));
   $('login').style.display='none'; $('app').style.display='block';
+  load().then(()=>{ if(PERFIL && !PERFIL.acesso_global){ abrirEmpresa(); } });
   $('user-label').textContent=(s.nome? s.nome+' · ':'')+s.email;
   $('verified-badge').style.display = s.emailVerificado ? 'inline-flex' : 'none';
   render(); renderUpload();
@@ -402,9 +441,19 @@ function renderUpload(){
     area.innerHTML='<div class="upload-zone locked"><p style="font-weight:700">🔒 Envio bloqueado: e-mail não verificado</p><p style="color:var(--ink2);font-size:13px;margin:8px 0 14px">Para enviar documentos, confirme o código enviado ao seu e-mail. A verificação protege os documentos da sua empresa.</p><button class="btn" onclick="verificarEmailAgora()">Confirmar meu e-mail</button></div>';
   } else {
     area.innerHTML='<div class="upload-zone"><p style="font-weight:700">Arraste os arquivos ou clique para selecionar</p><p style="color:var(--ink2);font-size:13px;margin:8px 0 14px">PDF, imagem ou planilha · vinculado à empresa com registro de autor e data</p><label class="btn" style="cursor:pointer">Selecionar documentos<input type="file" id="doc-input" multiple style="display:none"></label></div>';
-    $('doc-input').onchange=e=>{
-      [...e.target.files].forEach(f=>docsEnviados.unshift({nome:f.name, tamanho:f.size, autor:sessao.email, data:new Date()}));
-      renderDocs();
+    $('doc-input').onchange=async e=>{
+      for(const f of e.target.files){
+        const item={nome:f.name, tamanho:f.size, autor:sessao.email, data:new Date(), status:'enviando…'};
+        docsEnviados.unshift(item); renderDocs();
+        try{
+          const emp=(PERFIL&&PERFIL.empresa_id)||'sem-empresa';
+          const path=emp+'/geral/'+Date.now()+'-'+f.name.replace(/[^\w.\-]/g,'_');
+          const r=await fetch(SUPABASE_URL+'/storage/v1/object/documentos/'+path,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+sbToken,'x-upsert':'true'},body:f});
+          if(r.ok){ await sb('/rest/v1/documentos',{method:'POST',body:JSON.stringify({empresa_id:emp,nome:f.name,storage_path:path,tamanho_bytes:f.size,mime:f.type||null,entidade_tipo:'geral',enviado_por:sessao.email})}); item.status='salvo'; }
+          else item.status='falhou';
+        }catch(err){ item.status='falhou'; }
+        renderDocs();
+      }
     };
   }
   renderDocs();
@@ -415,7 +464,7 @@ function verificarEmailAgora(){
 }
 function renderDocs(){
   $('doc-list').innerHTML = docsEnviados.length
-    ? docsEnviados.map(d=>'<div class="doc-row"><span>📄 '+d.nome+' <span style="color:var(--ink2)">('+(d.tamanho/1024).toFixed(0)+' KB)</span></span><span style="color:var(--ink2)">'+d.autor+' · '+d.data.toLocaleDateString('pt-BR')+'</span></div>').join('')
+    ? docsEnviados.map(d=>'<div class="doc-row"><span>📄 '+d.nome+' <span style="color:var(--ink2)">('+(d.tamanho/1024).toFixed(0)+' KB)</span></span><span style="color:var(--ink2)">'+d.autor+' · '+d.data.toLocaleDateString('pt-BR')+(d.status?' · '+d.status:'')+'</span></div>').join('')
     : '<p style="color:var(--ink2);font-size:13px">Nenhum documento enviado nesta sessão.</p>';
 }
 
@@ -495,6 +544,14 @@ function renderNoticias(){
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');['licitacoes','prazos','obras','documentos','financeiro','noticias'].forEach(t=>$('tab-'+t).classList.toggle('hidden',t!==b.dataset.tab));});
 $('lic-q').oninput=renderLic; $('lic-fase').onchange=renderLic;
+async function indicarLicitacao(){
+ const titulo=$('ind-titulo').value.trim();
+ if(!titulo){ showMsg('ind-msg','Descreva a licitação que você quer indicar.','err'); return; }
+ if(!PERFIL){ showMsg('ind-msg','Seu perfil ainda não está ativo. Fale com a equipe Certame360.','err'); return; }
+ const {status,data}=await sb('/rest/v1/indicacoes',{method:'POST',body:JSON.stringify({empresa_id:PERFIL.empresa_id,titulo,orgao:$('ind-orgao').value.trim()||null,link:$('ind-link').value.trim()||null,observacao:$('ind-obs').value.trim()||null})});
+ if(status>=200&&status<300){ showMsg('ind-msg','Indicação enviada. A equipe faz a triagem e retorna com a recomendação.','ok'); $('ind-titulo').value=''; $('ind-orgao').value=''; $('ind-link').value=''; $('ind-obs').value=''; }
+ else showMsg('ind-msg', sbErro(data,'Não foi possível enviar a indicação.'),'err');
+}
 function abrirEmpresa(){ $('view-empresas').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); window.scrollTo(0,0); }
 function voltarEmpresas(){ $('view-empresa').classList.add('hidden'); $('view-empresas').classList.remove('hidden'); window.scrollTo(0,0); }
 (async()=>{ try{
