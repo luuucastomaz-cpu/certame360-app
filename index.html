@@ -136,11 +136,11 @@ footer{padding:24px;text-align:center;color:var(--ink2);font-size:13px}
     <input id="cad-empresa" type="text" required placeholder="Nome da empresa" autocomplete="organization">
     <label for="cad-email">E-mail</label>
     <input id="cad-email" type="email" required placeholder="voce@empresa.com.br" autocomplete="email">
-    <p class="step-note">Enviamos um código de 6 dígitos para este e-mail. Ele confirma que o endereço é seu e libera o envio de documentos no Portal.</p>
+    <p class="step-note">Enviamos um código de verificação para este e-mail. Ele confirma que o endereço é seu e libera o envio de documentos no Portal.</p>
     <button class="btn full" type="button" id="btn-enviar-codigo">Enviar código de verificação</button>
    </div>
    <div id="cad-step2" class="hidden">
-    <label for="cad-codigo">Código de verificação (6 dígitos)</label>
+    <label for="cad-codigo">Código de verificação</label>
     <input id="cad-codigo" class="code-input" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" autocomplete="one-time-code">
     <p class="step-note" id="cad-codigo-hint">Digite o código enviado para o seu e-mail.</p>
     <button class="btn btn-dark full" type="button" id="btn-confirmar-codigo">Confirmar código</button>
@@ -270,67 +270,51 @@ function vencida(o){return o.vencimento && new Date(o.vencimento)<hoje && !/conc
 async function load(){ if(D)return D; const r=await fetch('dados.json'); D=await r.json(); return D; }
 
 /* ============================================================
-   AUTENTICAÇÃO — integração real entra aqui (Supabase Auth)
-   ------------------------------------------------------------
-   Fluxo exigido: cadastro com verificação de e-mail por código
-   de 6 dígitos; login por e-mail + senha; envio de documentos
-   liberado apenas para e-mail verificado.
-
-   Para ligar a API real, substitua o corpo das três funções
-   abaixo pelas chamadas ao Supabase Auth:
-     enviarCodigo(email)      -> supabase.auth.signInWithOtp({email})
-                                 ou signUp com confirmação por e-mail
-     confirmarCodigo(email,codigo)
-                              -> supabase.auth.verifyOtp({email, token:codigo, type:'email'})
-     entrar(email,senha)      -> supabase.auth.signInWithPassword({email,password:senha})
-   O estado da sessão (email + emailVerificado) deve vir da
-   sessão retornada pela API (user.email_confirmed_at).
-
-   MODO DE DEMONSTRAÇÃO LOCAL (TEMPORÁRIO): enquanto a API não
-   está ligada, qualquer código de 6 dígitos é aceito e a conta
-   é guardada apenas no navegador (localStorage), só para
-   navegação visual. Remover este bloco ao ligar o Supabase.
+   AUTENTICAÇÃO — Supabase Auth (projeto certame360-portal)
+   Cadastro com verificação de e-mail por código (OTP);
+   login por e-mail + senha; envio de documentos liberado
+   apenas para e-mail verificado (email_confirmed_at).
    ============================================================ */
-const DEMO_AUTH = true; // TEMPORÁRIO — remover ao ligar a API real
-const DEMO_KEY = 'c360-demo-users';
+const SUPABASE_URL = 'https://tdoxyvsqdnsyzughsker.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_42tjtsfJHc7lmP6T2Ctbfw_uYYVPHqo';
+const SB_HEADERS = {'apikey':SUPABASE_KEY,'Content-Type':'application/json'};
+let sbToken = null; // access_token da sessão após verifyOtp/login
 
-function demoUsers(){ try{ return JSON.parse(localStorage.getItem(DEMO_KEY)||'{}'); }catch(e){ return {}; } }
-function demoSave(u){ localStorage.setItem(DEMO_KEY, JSON.stringify(u)); }
-
+async function sb(path, opts={}){
+  const r = await fetch(SUPABASE_URL+path, {...opts, headers:{...SB_HEADERS, ...(sbToken?{'Authorization':'Bearer '+sbToken}:{}), ...(opts.headers||{})}});
+  const data = await r.json().catch(()=>({}));
+  return {status:r.status, data};
+}
+function sbErro(data, fallback){
+  return (data && (data.msg||data.message||data.error_description||data.error)) || fallback;
+}
 async function enviarCodigo(email){
-  // TODO(API): enviar código de verificação para o e-mail (Supabase Auth).
-  if(DEMO_AUTH){ await new Promise(r=>setTimeout(r,600)); return {ok:true, demo:true}; }
-  throw new Error('API de e-mail não configurada');
+  const {status,data} = await sb('/auth/v1/otp',{method:'POST', body:JSON.stringify({email, create_user:true})});
+  if(status>=200 && status<300) return {ok:true};
+  return {ok:false, erro: sbErro(data,'Não foi possível enviar o código. Confira o e-mail e tente de novo.')};
 }
 async function confirmarCodigo(email, codigo){
-  // TODO(API): validar o código de 6 dígitos (Supabase verifyOtp).
-  if(DEMO_AUTH){
-    await new Promise(r=>setTimeout(r,500));
-    if(!/^\d{6}$/.test(codigo)) return {ok:false, erro:'Digite os 6 dígitos do código.'};
-    return {ok:true, demo:true}; // DEMO: aceita qualquer código de 6 dígitos
-  }
-  throw new Error('API de e-mail não configurada');
+  if(!/^\d{6,8}$/.test(codigo)) return {ok:false, erro:'Digite o código recebido por e-mail.'};
+  const {status,data} = await sb('/auth/v1/verify',{method:'POST', body:JSON.stringify({email, token:codigo, type:'email'})});
+  if(status>=200 && status<300 && data.access_token){ sbToken=data.access_token; return {ok:true, usuario:data.user}; }
+  return {ok:false, erro: sbErro(data,'Código inválido ou expirado. Peça um novo código.')};
 }
 async function criarConta(nome, empresa, email, senha){
-  // TODO(API): criar usuário já com e-mail verificado (Supabase signUp + verifyOtp).
-  if(DEMO_AUTH){
-    const u=demoUsers(); u[email]={nome, empresa, senha, emailVerificado:true}; demoSave(u);
-    return {ok:true, sessao:{email, nome, empresa, emailVerificado:true}};
+  // e-mail já verificado via OTP: define a senha e grava nome/empresa no perfil
+  const {status,data} = await sb('/auth/v1/user',{method:'PUT', body:JSON.stringify({password:senha, data:{nome, empresa}})});
+  if(status>=200 && status<300){
+    return {ok:true, sessao:{email, nome, empresa, emailVerificado: !!data.email_confirmed_at}};
   }
-  throw new Error('API não configurada');
+  return {ok:false, erro: sbErro(data,'Não foi possível concluir o cadastro.')};
 }
 async function entrar(email, senha){
-  // TODO(API): autenticar e retornar a sessão com o estado de verificação do e-mail.
-  if(DEMO_AUTH){
-    await new Promise(r=>setTimeout(r,500));
-    const u=demoUsers()[email];
-    if(u && u.senha===senha) return {ok:true, sessao:{email, nome:u.nome, empresa:u.empresa, emailVerificado:!!u.emailVerificado}};
-    // DEMO: e-mails da diretoria entram como verificados para navegação visual
-    if(['luuucastomaz@gmail.com','escritorio.ltconstrutora@outlook.com.br'].includes(email))
-      return {ok:true, sessao:{email, nome:'Diretoria Certame360', empresa:'Certame360', emailVerificado:true}};
-    return {ok:false, erro:'E-mail ou senha não conferem. Se ainda não confirmou o e-mail, use "Criar conta".'};
+  const {status,data} = await sb('/auth/v1/token?grant_type=password',{method:'POST', body:JSON.stringify({email, password:senha})});
+  if(status>=200 && status<300 && data.access_token){
+    sbToken=data.access_token;
+    const u=data.user||{}; const m=u.user_metadata||{};
+    return {ok:true, sessao:{email, nome:m.nome||email, empresa:m.empresa||'', emailVerificado: !!u.email_confirmed_at}};
   }
-  throw new Error('API não configurada');
+  return {ok:false, erro: sbErro(data,'E-mail ou senha não conferem. Se ainda não confirmou o e-mail, use "Criar conta".')};
 }
 /* ================= fim do bloco de autenticação ================= */
 
@@ -358,7 +342,7 @@ $('btn-enviar-codigo').onclick=async()=>{
     await enviarCodigo(email);
     cadPendente={nome, empresa, email};
     $('cad-step1').classList.add('hidden'); $('cad-step2').classList.remove('hidden');
-    $('cad-codigo-hint').textContent='Digite o código de 6 dígitos enviado para '+email+'.';
+    $('cad-codigo-hint').textContent='Digite o código de verificação enviado para '+email+'.';
     showMsg('cad-msg','Código enviado para '+email+'. Confira a caixa de entrada e o spam.','ok');
     $('cad-codigo').focus();
   }catch(e){ showMsg('cad-msg','Não foi possível enviar o código agora. Tente novamente.','err'); }
