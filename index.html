@@ -1038,6 +1038,15 @@ body.setor-aberto #tab-painel{display:none!important}
  body{padding-bottom:76px}
 }
 </style>
+
+<style id="mobile-raiz2">
+@media (max-width:900px){
+ main,.wrap,.sb-content,#view-empresa,#view-modulo,#tab-painel,.layout{border:none!important;outline:none!important;box-shadow:none!important;background:transparent!important}
+ .topo-empresa{overflow:hidden}
+ .topo-empresa>*{min-width:0}
+ #topo-nome,#topo-papel{display:none!important}
+}
+</style>
 </head>
 <body>
 <div class="marca-agua hidden" id="marca-agua" aria-hidden="true"><img src="icone.png" alt=""><div class="empresa-ma">ROTA<small>ENGENHARIA E AEROPORTOS</small></div></div>
@@ -1752,7 +1761,7 @@ function linhaGen(tabela,r,titulo,sub,tag){ return `<div class="row" style="curs
 /* ---------- Início: gráficos e setores ---------- */
 function barraH(rotulo,valor,max,cor,onclick){
  const p=max?Math.max(2,valor/max*100):0;
- return `<div style="margin-bottom:9px;${onclick?'cursor:pointer':''}" ${onclick?`onclick="${onclick}"`:''}><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px"><span>${rotulo}</span><b>${typeof valor==='number'&&valor>999?fmt(valor):valor}</b></div><div class="barra"><i style="width:${p}%;${cor?'background:'+cor:''}"></i></div></div>`;
+ return `<div style="margin-bottom:9px;${onclick?'cursor:pointer':''}" ${onclick?`onclick="${onclick}"`:''}><div style="display:flex;justify-content:space-between;gap:10px;font-size:12.5px;margin-bottom:4px"><span style="min-width:0;flex:1">${rotulo}</span><b style="flex:none">${typeof valor==='number'&&valor>999?fmt(valor):valor}</b></div><div class="barra"><i style="width:${p}%;${cor?'background:'+cor:''}"></i></div></div>`;
 }
 function donut(partes){
  const tot=partes.reduce((s,p)=>s+p.v,0)||1; let a=-90; const R=54,C=2*Math.PI*R;
