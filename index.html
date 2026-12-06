@@ -867,6 +867,11 @@ body.na-empresa .sidebar{top:76px!important;height:calc(100vh - 76px)!important}
 #cal-op{overflow:hidden}
 .central-topo{overflow:visible!important}
 .topbar{overflow:visible!important}
+
+#cal-op>div:nth-child(2){display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;width:100%}
+#cal-op>div:nth-child(2)>*{min-width:0!important;overflow:hidden}
+.cal-agenda{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+@media(max-width:900px){.cal-agenda{grid-template-columns:1fr!important}}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
@@ -957,10 +962,10 @@ body.na-empresa .sidebar{top:76px!important;height:calc(100vh - 76px)!important}
    <div id="sec-inicio"></div><div style="display:grid;grid-template-columns:1.05fr .95fr;gap:14px;margin:0 0 22px;align-items:start">
     <div class="panel" style="padding:16px;display:flex;flex-direction:column;height:460px">
      <h3 style="margin:0 0 2px">Conversa com a operação</h3>
-     <p style="color:#64748B;font-size:12.5px;margin:0 0 10px">Delibere aqui: Muse executa nas rotinas, Claude na sincronização. O retorno volta nesta conversa.</p>
+     <p style="color:#64748B;font-size:12.5px;margin:0 0 10px">Recado de tarefas: delegue para Muse, Claude, Gabriel, Jhonatas, Eula ou a equipe. O retorno volta nesta conversa.</p>
      <div id="chat-op" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px"></div>
      <div style="display:flex;gap:8px;margin-top:10px">
-      <select id="tarefa-dest" style="border:1px solid #E2E8F0;border-radius:10px;padding:8px 10px;font:inherit;font-size:13px"><option value="muse">Muse</option><option value="claude">Claude</option><option value="equipe">Equipe</option></select>
+      <select id="tarefa-dest" style="border:1px solid #E2E8F0;border-radius:10px;padding:8px 10px;font:inherit;font-size:13px"><option value="muse">Muse</option><option value="claude">Claude</option><option value="equipe">Equipe</option><option value="gabriel">Gabriel</option><option value="jhonatas">Jhonatas</option><option value="eula">Eula</option></select>
       <input id="tarefa-txt" placeholder="Escreva a tarefa ou informação…" style="flex:1;min-width:220px;border:1px solid #E2E8F0;border-radius:10px;padding:9px 12px;font:inherit;font-size:13.5px" onkeydown="if(event.key==='Enter')enviarTarefa()">
       <button class="btn btn-dark" onclick="enviarTarefa()">Enviar</button>
      </div>
