@@ -310,12 +310,20 @@ footer{color:#737373;border-top:1px solid #262626}
  </div>
 </div><div class="sb-top"><span class="sb-crumb">Certame360 / <b>Rota Engenharia e Aeroportos</b> / <span id="sb-setor">Painel</span></span><span class="tag gold">dados vivos</span></div>
    <div class="panel" id="tab-painel">
-    <h3 style="margin:0 0 4px">Radar de prazos</h3>
-    <p style="color:var(--ink2);font-size:13px;margin:0 0 12px">Obrigações e prazos dominantes: garantia de proposta, recurso até 23h59, SICAF e pendências fiscais e trabalhistas.</p>
-    <div class="tbl-head"><span>Obrigação</span><span>Status</span></div><div id="prazo-list"></div>
-    <h3 style="margin:20px 0 4px">Livro de êxito (2,5%)</h3>
-    <p style="color:var(--ink2);font-size:13px;margin:0 0 12px">Êxito devido sobre valores efetivamente recebidos.</p>
-    <div class="tbl-head"><span>Recebimento</span><span>Status</span></div><div id="exito-list"></div>
+    <div id="dash-kpis" class="kpis" style="margin-top:0"></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px">
+     <div class="panel"><h3 style="margin:0 0 10px">Funil de licitações por fase</h3><div id="dash-funil"></div></div>
+     <div class="panel"><h3 style="margin:0 0 10px">Obrigações por situação</h3><div id="dash-obrig"></div></div>
+     <div class="panel"><h3 style="margin:0 0 10px">Financeiro por categoria</h3><div id="dash-fin"></div></div>
+     <div class="panel"><h3 style="margin:0 0 10px">Obras por situação</h3><div id="dash-obras"></div></div>
+    </div>
+    <h3 style="margin:20px 0 10px">Setores</h3>
+    <div id="dash-setores" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px"></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:16px">
+     <div class="panel"><h3 style="margin:0 0 10px">Contratos e medições a receber</h3><div id="dash-contratos"></div></div>
+     <div class="panel"><h3 style="margin:0 0 10px">Próximos prazos dominantes</h3><div id="dash-prazos"></div></div>
+    </div>
+    <div class="panel" style="margin-top:14px"><h3 style="margin:0 0 10px">Livro de êxito (2,5%)</h3><div id="exito-list"></div></div>
    </div>
    <div class="panel hidden" id="tab-comercial">
     <h3 style="margin:0 0 4px">Trilho do certame</h3>
@@ -732,7 +740,7 @@ async function render(){
  $('p-rec').textContent=fmt(rec);
  const fases=[...new Set(d.licitacoes.map(l=>l.fase).filter(Boolean))];
  $('lic-fase').innerHTML='<option value="">Todas as fases</option>'+fases.map(f=>`<option>${f}</option>`).join('');
- renderLic(); renderPrazos(); renderObras(); renderFin(); renderNoticias(); renderSetores(); renderPlataforma();
+ renderLic(); renderPrazos(); renderObras(); renderFin(); renderNoticias(); renderSetores(); renderPlataforma(); renderDash();
 }
 function renderLic(){
  const q=($('lic-q').value||'').toLowerCase(), f=$('lic-fase').value;
@@ -741,7 +749,7 @@ function renderLic(){
 }
 function renderPrazos(){
  const list=D.obrigacoes.filter(o=>!/conclu|pago|feito/i.test(o.status||'')).sort((a,b)=>String(a.vencimento||'9999').localeCompare(String(b.vencimento||'9999'))).slice(0,40);
- $('prazo-list').innerHTML=list.map(o=>{const v=vencida(o);return `<div class="row" style="cursor:pointer" onclick="detalheGen('obrigacoes','${o._id||''}')"><div><div class="t">${o.lic?o.lic+' · ':''}${(o.descricao||o.item||'').slice(0,140)}</div><div class="d">Responsável: ${o.responsavel||'—'} · ${o.status||''}</div></div><span class="tag ${v?'red':'gold'}">${v?'Vencida · ':''}${fmtD(o.vencimento)}</span></div>`;}).join('')||'<p class="d">Sem pendências.</p>';
+ if($('prazo-list')) $('prazo-list').innerHTML=list.map(o=>{const v=vencida(o);return `<div class="row" style="cursor:pointer" onclick="detalheGen('obrigacoes','${o._id||''}')"><div><div class="t">${o.lic?o.lic+' · ':''}${(o.descricao||o.item||'').slice(0,140)}</div><div class="d">Responsável: ${o.responsavel||'—'} · ${o.status||''}</div></div><span class="tag ${v?'red':'gold'}">${v?'Vencida · ':''}${fmtD(o.vencimento)}</span></div>`;}).join('')||'<p class="d">Sem pendências.</p>';
 }
 /* Mapa de obras: coordenadas aproximadas por cidade no SVG estilizado */
 const CITY_XY={
@@ -806,6 +814,50 @@ async function decidirAprovacao(id,ok){ const {status,data}=await sb('/rest/v1/a
 function detalheLic(cod){ const r=(D.raw&&D.raw.licitacoes||[]).find(x=>(x.codigo||'')===cod); if(!r) return; const fases=['Triagem','Em preparação','Sessão','Proposta enviada','Recurso','Vencida']; const atual=fases.findIndex(f=>f===r.fase); const trilho=fases.map((f,i)=>`<span class="tag ${i<=atual?'gold':''}" style="${i===atual?'outline:2px solid #F59E0B':''}">${f}</span>`).join(' → '); const corpo=`<p style="color:var(--ink2);font-size:13px;margin:0 0 8px">Trilho do certame</p><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px">${trilho}</div>`+Object.entries(r).filter(([k])=>!['id','empresa_id','id_origem','orgao_id'].includes(k)).map(([k,v])=>campo(k,v)).join(''); abrirDetalhe('Licitação', (r.codigo||'')+' · '+(r.orgao_nome||''), corpo, acoesRegistro('licitacoes',r)); }
 function linhaGenC(r,titulo,sub,tag){ return `<div class="row" style="cursor:pointer" onclick="abrirContrato('${r.id}')"><div><div class="t">${titulo}</div><div class="d">${sub||''}</div></div>${tag?`<span class="tag">${tag}</span>`:''}</div>`; }
 function linhaGen(tabela,r,titulo,sub,tag){ return `<div class="row" style="cursor:pointer" onclick="detalheGen('${tabela}','${r.id}')"><div><div class="t">${titulo}</div><div class="d">${sub||''}</div></div>${tag?`<span class="tag">${tag}</span>`:''}</div>`; }
+
+/* ---------- Início: gráficos e setores ---------- */
+function barraH(rotulo,valor,max,cor,onclick){
+ const p=max?Math.max(2,valor/max*100):0;
+ return `<div style="margin-bottom:9px;${onclick?'cursor:pointer':''}" ${onclick?`onclick="${onclick}"`:''}><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px"><span>${rotulo}</span><b>${typeof valor==='number'&&valor>999?fmt(valor):valor}</b></div><div class="barra"><i style="width:${p}%;${cor?'background:'+cor:''}"></i></div></div>`;
+}
+function donut(partes){
+ const tot=partes.reduce((s,p)=>s+p.v,0)||1; let a=-90; const R=54,C=2*Math.PI*R;
+ const segs=partes.map(p=>{const f=p.v/tot;const s=`<circle cx="70" cy="70" r="${R}" fill="none" stroke="${p.c}" stroke-width="16" stroke-dasharray="${(f*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(${a} 70 70)"/>`;a+=f*360;return s;}).join('');
+ return `<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><svg viewBox="0 0 140 140" style="width:140px;height:140px">${segs}<text x="70" y="76" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">${tot}</text></svg><div>${partes.map(p=>`<div style="font-size:12.5px;margin-bottom:5px"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${p.c};margin-right:7px"></span>${p.r}: <b>${p.v}</b></div>`).join('')}</div></div>`;
+}
+function renderDash(){
+ const R=D.raw||{}; const lic=R.licitacoes||[], obr=R.obrigacoes||[], lan=R.lancamentos||[], obs=R.obras||[];
+ const hoje=new Date(); hoje.setHours(0,0,0,0);
+ const venc=obr.filter(o=>o.vencimento&&new Date(o.vencimento)<hoje&&!/conclu|pago/i.test(o.status||''));
+ const sessao=lic.filter(l=>/sess/i.test(l.fase||'')).length;
+ const aPagar=lan.filter(l=>/pagar/i.test(l.status||'')&&!/entrada/i.test(l.tipo||'')).reduce((s,l)=>s+(+l.valor||0),0);
+ const aReceber=lan.filter(l=>/receber/i.test(l.status||'')).reduce((s,l)=>s+(+l.valor||0),0);
+ $('dash-kpis').innerHTML=`<div class="kpi"><b class="num">${lic.length}</b><span>licitações no funil</span></div><div class="kpi"><b class="num">${sessao}</b><span>em sessão</span></div><div class="kpi alert"><b class="num">${venc.length}</b><span>obrigações vencidas</span></div><div class="kpi"><b class="num">${obs.length}</b><span>obras</span></div><div class="kpi"><b class="num">${fmt(aReceber)}</b><span>a receber</span></div><div class="kpi"><b class="num">${fmt(aPagar)}</b><span>a pagar</span></div>`;
+ const cont={}; lic.forEach(l=>cont[l.fase]=(cont[l.fase]||0)+1);
+ const maxF=Math.max(1,...Object.values(cont));
+ $('dash-funil').innerHTML=Object.entries(cont).sort((a,b)=>b[1]-a[1]).map(([f,n])=>barraH(f,n,maxF,'#3ECF8E',`filtrarFase('${f}')`)).join('');
+ const emDia=obr.filter(o=>!/conclu|pago/i.test(o.status||'')&&o.vencimento&&new Date(o.vencimento)>=hoje).length;
+ const concl=obr.filter(o=>/conclu|pago/i.test(o.status||'')).length;
+ $('dash-obrig').innerHTML=donut([{r:'Vencidas',v:venc.length,c:'#F87171'},{r:'Em dia',v:emDia,c:'#F5B13D'},{r:'Concluídas',v:concl,c:'#3ECF8E'}]);
+ const cats={}; lan.forEach(l=>{const c=l.categoria||'Sem categoria'; cats[c]=(cats[c]||0)+(+l.valor||0);});
+ const topCats=Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,7); const maxC=Math.max(1,...topCats.map(x=>x[1]));
+ $('dash-fin').innerHTML=topCats.map(([c,v])=>barraH(c,v,maxC,'#4FA3E0')).join('')||'<p class="d">Sem lançamentos.</p>';
+ const sitO={}; obs.forEach(o=>{const s=(o.status||'Sem status'); sitO[s]=(sitO[s]||0)+1;});
+ const maxO=Math.max(1,...Object.values(sitO));
+ $('dash-obras').innerHTML=Object.entries(sitO).map(([s,n])=>barraH(s,n,maxO,'#B4552F')).join('')||'<p class="d">Sem obras.</p>';
+ const setores=[
+  ['Comercial','comercial',lic.length+' licitações · '+sessao+' em sessão · '+(R.indicacoes||[]).length+' indicações'],
+  ['Contratos e Obras','contratos',obs.length+' obras · '+(R.contratos||[]).length+' contratos · '+(R.rdos||[]).length+' RDOs'],
+  ['Administrativo','administrativo',obr.length+' obrigações · '+venc.length+' vencidas · '+lan.length+' lançamentos'],
+  ['Jurídico','juridico',(R.aprovacoes||[]).filter(a=>/pendente/i.test(a.status||'')).length+' aprovações pendentes'],
+  ['Documentos','gestao',(R.documentos||[]).length+' documentos · '+(R.parceiros||[]).length+' parceiros'],
+  ['Relatórios','relatorios','Funil, financeiro e livro de êxito']];
+ $('dash-setores').innerHTML=setores.map(([t,tab,d])=>`<div class="panel" style="cursor:pointer" onclick="document.querySelector('.sidebar button[data-tab=\'${tab}\']').click()"><b>${t}</b><p class="d" style="margin:6px 0 0">${d}</p></div>`).join('');
+ const cons=(R.contratos||[]).slice(0,8);
+ $('dash-contratos').innerHTML=cons.map(c=>`<div class="row" style="cursor:pointer" onclick="abrirContrato('${c.id}')"><div><div class="t">${c.numero||c.codigo||''} · ${c.titulo||c.contraparte||''}</div><div class="d">vigência até ${fmtD(c.vigencia_fim)}</div></div><b>${fmt(c.valor_atual||c.valor)}</b></div>`).join('')||'<p class="d">Sem contratos.</p>';
+ const prox=obr.filter(o=>!/conclu|pago/i.test(o.status||'')&&o.vencimento).sort((a,b)=>String(a.vencimento).localeCompare(String(b.vencimento))).slice(0,6);
+ $('dash-prazos').innerHTML=prox.map(o=>{const d=Math.ceil((new Date(o.vencimento)-hoje)/86400000);return `<div class="row" style="cursor:pointer" onclick="detalheGen('obrigacoes','${o.id}')"><div><div class="t">${(o.descricao||'').slice(0,80)}</div><div class="d">${fmtD(o.vencimento)}</div></div><span class="tag ${d<0?'red':d<=7?'gold':''}">${d<0?Math.abs(d)+'d vencida':d===0?'hoje':d+'d'}</span></div>`;}).join('')||'<p class="d">Sem prazos próximos.</p>';
+}
 function renderSetores(){
  const R=D.raw||{};
  const fases=['Triagem','Em preparação','Sessão','Proposta enviada','Recurso','Vencida','Perdida','Desistência','Não participar'];
