@@ -1436,7 +1436,7 @@ function enter(s){
   sessao=s; $('btn-suporte').classList.remove('hidden');
   localStorage.setItem('c360-sessao', JSON.stringify({...s, refresh_token:sbRefresh}));
   $('login').style.display='none'; $('app').style.display='block';
-  load().then(()=>{ renderTelaNeutra(); setTimeout(renderTelaNeutra,1200); let _emp=null; try{_emp=localStorage.getItem('c360_empresa');}catch(e){} try{ if(PERFIL && (!PERFIL.acesso_global || _emp)){ abrirEmpresa(); } }catch(e){ console.error(e); } });
+  load().then(()=>{ renderTelaNeutra(); [800,2000,4000,7000].forEach(t=>setTimeout(renderTelaNeutra,t)); let _emp=null; try{_emp=localStorage.getItem('c360_empresa');}catch(e){} try{ if(PERFIL && (!PERFIL.acesso_global || _emp)){ abrirEmpresa(); } }catch(e){ console.error(e); } });
   $('topo-nome').textContent=(s.nome? s.nome+' · ':'')+s.email;
   
   render(); renderUpload();
@@ -1647,7 +1647,7 @@ function eventosOp(){
   return ev.sort((a,b)=>a.data-b.data);
 }
 function renderCalendario(){
-  const host=$('cal-op'); if(!host||!D) return;
+  const host=$('cal-op'); if(!host) return; if(!D){host.innerHTML='<p style="color:#64748B;font-size:13px">Carregando…</p>';return;}
   const ev=eventosOp(); const hoje=new Date();
   const ano=hoje.getFullYear(), mes=hoje.getMonth();
   const primeiro=new Date(ano,mes,1), dias=new Date(ano,mes+1,0).getDate();
@@ -1663,7 +1663,7 @@ function renderCalendario(){
   host.innerHTML=h;
 }
 function renderAgenda(){
-  const host=$('agenda-op'); if(!host||!D) return;
+  const host=$('agenda-op'); if(!host) return; if(!D){host.innerHTML='<p style="color:#64748B;font-size:13px">Carregando…</p>';return;}
   const hoje=new Date(); hoje.setHours(0,0,0,0);
   const limite=new Date(hoje); limite.setDate(limite.getDate()+7);
   const ev=eventosOp().filter(e=>e.data>=hoje&&e.data<=limite);
@@ -1674,7 +1674,7 @@ function renderAgenda(){
 
 function renderTelaNeutra(){ try{renderMinhaCentral();}catch(e){} try{renderCalendario();}catch(e){} try{renderAgenda();}catch(e){} try{carregarPropostas();}catch(e){} try{carregarTarefas();}catch(e){} }
 function renderMinhaCentral(){ renderCalendario(); renderAgenda(); carregarPropostas(); carregarTarefas();
-  const host=$('minha-central'); if(!host||!D) return;
+  const host=$('minha-central'); if(!host) return; if(!D){host.innerHTML='<p style="color:#64748B;font-size:13px">Carregando sua central…</p>';return;}
   const hoje=new Date(); hoje.setHours(0,0,0,0);
   const em7=new Date(hoje); em7.setDate(em7.getDate()+7);
   const venc=(D.obrigacoes||[]).filter(o=>o.status!=='concluida'&&o.vencimento&&new Date(o.vencimento)<hoje);
