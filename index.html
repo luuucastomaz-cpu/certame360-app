@@ -1747,6 +1747,7 @@ function renderCalendario(){
   h+='</div><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:11.5px;color:#475569">'+[['sessao','Sessão'],['vencida','Vencida'],['vence','Vence'],['recurso','Recurso'],['pagamento','Pagamento']].map(x=>'<span><span style="width:8px;height:8px;border-radius:50%;background:'+corEvento(x[0])+';display:inline-block;margin-right:4px"></span>'+x[1]+'</span>').join('')+'</div>';
   host.innerHTML=h;
 }
+function agendaDia(iso){ const evs=eventosOp().filter(e=>e.d.toISOString().slice(0,10)===iso); const el=$('agenda-op'); if(!el)return; const d=new Date(iso+'T12:00:00'); el.innerHTML=`<h4>${d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'})} <button class="btn btn-soft" style="height:24px;font-size:11px;padding:0 8px" onclick="renderAgenda()">ver 7 dias</button></h4>`+(evs.length?evs.map(e=>`<div class="row"><span class="tag" style="background:${corEvento(e.tipo)}22;color:${corEvento(e.tipo)}">${e.tipo}</span><span>${esc(e.titulo)}</span></div>`).join(''):'<p class="muted">Sem eventos neste dia.</p>'); }
 function renderAgenda(){
   const host=$('agenda-op'); if(!host) return; if(!D){host.innerHTML='<p style="color:#64748B;font-size:13px">Carregando…</p>';return;}
   const hoje=new Date(); hoje.setHours(0,0,0,0);
