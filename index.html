@@ -466,7 +466,7 @@ h2{font-size:26px}
 <div id="app">
  <header><div class="wrap nav">
   <div class="brand"><img src="icone.png" alt="Certame360" onerror="this.style.display='none'"><span>Certame360<small>Licitações de ponta a ponta</small></span></div>
-  <div class="topo-empresa"><span class="te-marca" id="te-marca">R</span><span><span class="te-nome" id="te-nome">Rota Engenharia e Aeroportos</span><span class="te-sub">Portal operado pela Certame360</span></span></div>
+  <div class="topo-empresa"><button id="btn-voltar-empresas" class="btn btn-soft" style="height:36px;margin-right:4px" onclick="voltarEmpresas()">← Painel de empresas</button><span class="te-marca" id="te-marca">R</span><span><span class="te-nome" id="te-nome">Rota Engenharia e Aeroportos</span><span class="te-sub">Portal operado pela Certame360</span></span></div>
   <div class="topo-dir">
    <button class="topo-acao" onclick="abrirBusca()" title="Buscar (Ctrl+K)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
    <button class="topo-acao" onclick="document.querySelector('.sidebar button[data-tab=administrativo]')&&document.querySelector('.sidebar button[data-tab=administrativo]').click()" title="Obrigações e prazos"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7M10 20a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="topo-badge" id="topo-vencidas" style="display:none"></span></button>
@@ -501,7 +501,7 @@ h2{font-size:26px}
   </div>
 
   <div id="view-empresa" class="hidden">
-   <button id="btn-voltar-empresas" class="btn btn-soft" style="height:38px;margin-bottom:14px" onclick="voltarEmpresas()">← Painel de empresas</button>
+   
    <p class="eyebrow">Portal do cliente</p>
    <h2>Rota Engenharia e Aeroportos</h2>
    <div class="kpis">
