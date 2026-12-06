@@ -1023,6 +1023,14 @@ body.setor-aberto #tab-painel{display:none!important}
  .hero-op{display:block!important}
 }
 </style>
+
+<style id="mobile-final3">
+@media (max-width:900px){
+ #tab-painel .hero-op{display:block!important}
+ header .nav button[onclick="abrirBusca()"]{display:none!important}
+ .sb-content{padding-bottom:84px!important}
+}
+</style>
 </head>
 <body>
 <div class="marca-agua hidden" id="marca-agua" aria-hidden="true"><img src="icone.png" alt=""><div class="empresa-ma">ROTA<small>ENGENHARIA E AEROPORTOS</small></div></div>
@@ -2993,7 +3001,7 @@ function voltarEmpresas(){ document.body.classList.remove('setor-aberto'); setTi
 <div id="sb-overlay" onclick="fecharMenu()"></div>
 <nav id="appbar">
  <button onclick="appIr('painel')"><span>⌂</span>Início</button>
- <button onclick="abrirMenu()"><span>☰</span>Setores</button>
+ <button onclick="abrirSheetSetores()"><span>☰</span>Setores</button>
  <button onclick="abrirBusca()"><span>⌕</span>Buscar</button>
  <button onclick="abrirNotificacoes()"><span>◔</span>Alertas</button>
 </nav>
