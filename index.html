@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portal Certame360 — Acesso</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230B1F3A'/%3E%3Ctext x='32' y='42' font-family='Arial' font-size='28' font-weight='700' fill='%23C9A227' text-anchor='middle'%3E360%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--canvas:#FFFFFF;--stone:#F4F2F0;--ink:#0C0A08;--ink2:#6D6C6B;--hair:#E5E7EB;--gold:#C9A227;--navy:#0B1F3A;--red:#B42318;--green:#067647;--r-md:8px;--r-xl:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--stone);color:var(--ink);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.num{font-variant-numeric:tabular-nums}
+.logo{font-weight:700;font-size:19px}.logo span{color:var(--gold)}
+/* login */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.card{background:var(--canvas);border:1px solid var(--hair);border-radius:var(--r-xl);max-width:420px;width:100%;padding:36px 32px}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);font-weight:600}
+h1{font-size:24px;font-weight:600;letter-spacing:-.015em;margin:8px 0 6px}
+.sub{color:var(--ink2);font-size:14px;margin-bottom:20px}
+label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
+input{width:100%;height:44px;padding:0 12px;border:1px solid var(--hair);border-radius:var(--r-md);font:inherit}
+input:focus{outline:2px solid var(--gold);outline-offset:1px}
+.btn{display:flex;align-items:center;justify-content:center;height:46px;padding:0 20px;border:0;border-radius:var(--r-md);background:var(--gold);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(1.05)}
+.btn-dark{background:var(--navy);color:#fff}
+.btn-soft{background:var(--stone);color:var(--ink)}
+.full{width:100%;margin-top:20px}
+.note{font-size:13px;color:var(--ink2);margin-top:14px}
+.err{color:var(--red);font-size:13px;margin-top:10px;display:none}
+/* app */
+#app{display:none}
+header{background:rgba(255,255,255,.95);border-bottom:1px solid var(--hair);position:sticky;top:0;z-index:20}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.nav{display:flex;align-items:center;justify-content:space-between;height:60px;gap:16px}
+.user{font-size:13px;color:var(--ink2)}
+main{padding:28px 0 64px}
+h2{font-size:22px;font-weight:600;letter-spacing:-.01em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:20px}
+.emp{background:var(--canvas);border:1px solid var(--hair);border-radius:var(--r-xl);padding:22px}
+.emp h3{font-size:17px;font-weight:600}
+.badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;padding:3px 8px;border-radius:99px;background:#ECFDF3;color:var(--green);margin-bottom:10px}
+.badge.soon{background:var(--stone);color:var(--ink2)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0}
+.kpi{background:var(--canvas);border:1px solid var(--hair);border-radius:var(--r-xl);padding:16px}
+.kpi b{font-size:24px;font-weight:700;display:block}
+.kpi span{font-size:12px;color:var(--ink2)}
+.kpi.alert b{color:var(--red)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+.tabs button{border:1px solid var(--hair);background:var(--canvas);padding:9px 16px;border-radius:99px;font:inherit;font-weight:600;font-size:13px;cursor:pointer}
+.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.panel{background:var(--canvas);border:1px solid var(--hair);border-radius:var(--r-xl);padding:20px}
+.row{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--hair);align-items:flex-start}
+.row:last-child{border-bottom:0}
+.row .t{font-weight:600}
+.row .d{color:var(--ink2);font-size:13px}
+.tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--stone);white-space:nowrap}
+.tag.red{background:#FEF3F2;color:var(--red)}
+.tag.gold{background:#FFFAEB;color:#B54708}
+.tag.green{background:#ECFDF3;color:var(--green)}
+.search{width:100%;max-width:420px;height:42px;padding:0 12px;border:1px solid var(--hair);border-radius:var(--r-md);font:inherit;margin-bottom:14px}
+select{height:42px;border:1px solid var(--hair);border-radius:var(--r-md);font:inherit;padding:0 10px;background:var(--canvas)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.hidden{display:none}
+footer{padding:24px;text-align:center;color:var(--ink2);font-size:13px}
+</style>
+</head>
+<body>
+<div id="login">
+ <div class="card">
+  <div class="logo">CERTAME<span>360</span></div>
+  <p class="eyebrow" style="margin-top:18px">Portal do cliente</p>
+  <h1>Entrar</h1>
+  <p class="sub">Acesse o painel da sua empresa: licitações, prazos, obras e financeiro.</p>
+  <form id="login-form">
+   <label for="email">E-mail</label>
+   <input id="email" type="email" required placeholder="voce@empresa.com.br" autocomplete="username">
+   <label for="senha">Senha</label>
+   <input id="senha" type="password" required placeholder="Sua senha" autocomplete="current-password">
+   <p class="err" id="login-err">Acesso não reconhecido. Confira o e-mail ou solicite seu cadastro.</p>
+   <button class="btn full" type="submit">Entrar no Portal</button>
+  </form>
+  <p class="note">Ainda não tem acesso? <a href="https://certame360.com.br/acesso.html" style="color:var(--navy);font-weight:600">Solicite o cadastro da sua empresa</a>.</p>
+ </div>
+</div>
+
+<div id="app">
+ <header><div class="wrap nav">
+  <div class="logo">CERTAME<span>360</span></div>
+  <div style="display:flex;gap:14px;align-items:center">
+   <span class="user" id="user-label"></span>
+   <button class="btn btn-soft" style="height:38px" id="logout">Sair</button>
+  </div>
+ </div></header>
+ <main class="wrap">
+  <div id="view-empresas">
+   <p class="eyebrow">Diretoria Certame360</p>
+   <h2>Painel de empresas</h2>
+   <p class="sub" style="margin-top:6px">Entre no portal de cada cliente para verificar licitações, prazos, obras e financeiro.</p>
+   <div class="grid">
+    <div class="emp">
+     <span class="badge">CLIENTE ATIVO</span>
+     <h3>Rota Engenharia e Aeroportos</h3>
+     <p class="d" style="color:var(--ink2);font-size:13px;margin:6px 0 14px">Cliente nº 1 · operação completa em licitações e obras</p>
+     <div class="kpis" style="margin:0 0 14px">
+      <div class="kpi" style="padding:10px"><b class="num" id="k-lic">–</b><span>licitações</span></div>
+      <div class="kpi" style="padding:10px"><b class="num" id="k-obras">–</b><span>obras</span></div>
+      <div class="kpi alert" style="padding:10px"><b class="num" id="k-venc">–</b><span>obrigações vencidas</span></div>
+     </div>
+     <button class="btn btn-dark full" style="margin-top:0" onclick="abrirEmpresa('rota')">Abrir portal da Rota</button>
+    </div>
+    <div class="emp">
+     <span class="badge soon">EM PROSPECÇÃO</span>
+     <h3>Próximos clientes</h3>
+     <p class="d" style="color:var(--ink2);font-size:13px;margin:6px 0 14px">Sprint do primeiro cliente novo em andamento: diagnóstico, proposta e implantação criam o portal de cada empresa aqui.</p>
+     <a class="btn btn-soft full" style="margin-top:0" href="https://certame360.com.br/acesso.html" target="_blank" rel="noopener">Solicitar cadastro</a>
+    </div>
+   </div>
+  </div>
+
+  <div id="view-empresa" class="hidden">
+   <button class="btn btn-soft" style="height:38px;margin-bottom:14px" onclick="voltarEmpresas()">← Painel de empresas</button>
+   <p class="eyebrow">Portal do cliente</p>
+   <h2>Rota Engenharia e Aeroportos</h2>
+   <div class="kpis">
+    <div class="kpi"><b class="num" id="p-lic">–</b><span>licitações no funil</span></div>
+    <div class="kpi"><b class="num" id="p-sessao">–</b><span>em sessão</span></div>
+    <div class="kpi alert"><b class="num" id="p-venc">–</b><span>obrigações vencidas</span></div>
+    <div class="kpi"><b class="num" id="p-obras">–</b><span>obras</span></div>
+    <div class="kpi"><b class="num" id="p-rec">–</b><span>medições a receber (estimado)</span></div>
+   </div>
+   <div class="tabs">
+    <button data-tab="licitacoes" class="on">Licitações</button>
+    <button data-tab="prazos">Radar de prazos</button>
+    <button data-tab="obras">Obras</button>
+    <button data-tab="financeiro">Financeiro</button>
+   </div>
+   <div class="panel" id="tab-licitacoes">
+    <div class="filters">
+     <input class="search" id="lic-q" placeholder="Buscar por órgão, objeto ou número…">
+     <select id="lic-fase"><option value="">Todas as fases</option></select>
+    </div>
+    <div id="lic-list"></div>
+   </div>
+   <div class="panel hidden" id="tab-prazos"><div id="prazo-list"></div></div>
+   <div class="panel hidden" id="tab-obras"><div id="obra-list"></div></div>
+   <div class="panel hidden" id="tab-financeiro">
+    <div class="kpis" style="margin-top:0">
+     <div class="kpi"><b class="num" id="f-pago">–</b><span>saídas pagas</span></div>
+     <div class="kpi"><b class="num" id="f-pagar">–</b><span>a pagar</span></div>
+     <div class="kpi"><b class="num" id="f-rec">–</b><span>entradas</span></div>
+    </div>
+    <div id="fin-list"></div>
+   </div>
+  </div>
+ </main>
+ <footer>Portal Certame360 · dados sincronizados em <span id="sync-date">06/12/2026</span> · acesso restrito</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const fmt=v=>v==null?'—':'R$ '+Number(v).toLocaleString('pt-BR',{maximumFractionDigits:0});
+const fmtD=d=>{if(!d)return '—';const p=String(d).slice(0,10).split('-');return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:d;};
+let D=null;
+const hoje=new Date('2026-12-06T12:00:00-03:00');
+function vencida(o){return o.vencimento && new Date(o.vencimento)<hoje && !/conclu|pago|feito/i.test(o.status||'');}
+async function load(){ if(D)return D; const r=await fetch('dados.json'); D=await r.json(); return D; }
+async function render(){
+ const d=await load();
+ const venc=d.obrigacoes.filter(vencida);
+ $('k-lic').textContent=d.licitacoes.length; $('k-obras').textContent=d.obras.length; $('k-venc').textContent=venc.length;
+ $('p-lic').textContent=d.licitacoes.length;
+ $('p-sessao').textContent=d.licitacoes.filter(l=>/sess/i.test(l.fase||'')).length;
+ $('p-venc').textContent=venc.length; $('p-obras').textContent=d.obras.length;
+ const rec=d.lancamentos.filter(l=>/ENTRADA|RECEB/i.test(l.tipo||'')&&!/PAGO|RECEBIDO/i.test(l.status||'')).reduce((s,l)=>s+(+l.valor||0),0);
+ $('p-rec').textContent=fmt(rec);
+ const fases=[...new Set(d.licitacoes.map(l=>l.fase).filter(Boolean))];
+ $('lic-fase').innerHTML='<option value="">Todas as fases</option>'+fases.map(f=>`<option>${f}</option>`).join('');
+ renderLic(); renderPrazos(); renderObras(); renderFin();
+}
+function renderLic(){
+ const q=($('lic-q').value||'').toLowerCase(), f=$('lic-fase').value;
+ const list=D.licitacoes.filter(l=>(!f||l.fase===f)&&(!q||JSON.stringify(l).toLowerCase().includes(q))).slice(0,60);
+ $('lic-list').innerHTML=list.map(l=>`<div class="row"><div><div class="t">${l.id||''} · ${l.orgao||''}</div><div class="d">${l.objeto||l.numero||''}</div><div class="d">Sessão: ${fmtD(l.data_sessao)} · ${fmt(l.valor_estimado)}</div></div><span class="tag ${/sess/i.test(l.fase||'')?'gold':/venc/i.test(l.fase||'')?'green':''}">${l.fase||'—'}</span></div>`).join('')||'<p class="d">Nenhuma licitação encontrada.</p>';
+}
+function renderPrazos(){
+ const list=D.obrigacoes.filter(o=>!/conclu|pago|feito/i.test(o.status||'')).sort((a,b)=>String(a.vencimento||'9999').localeCompare(String(b.vencimento||'9999'))).slice(0,40);
+ $('prazo-list').innerHTML=list.map(o=>{const v=vencida(o);return `<div class="row"><div><div class="t">${o.lic?o.lic+' · ':''}${(o.descricao||o.item||'').slice(0,140)}</div><div class="d">Responsável: ${o.responsavel||'—'} · ${o.status||''}</div></div><span class="tag ${v?'red':'gold'}">${v?'Vencida · ':''}${fmtD(o.vencimento)}</span></div>`;}).join('')||'<p class="d">Sem pendências.</p>';
+}
+function renderObras(){
+ $('obra-list').innerHTML=D.obras.map(o=>`<div class="row"><div><div class="t">${o.codigo||o.id||''} · ${o.nome||o.cidade||''}</div><div class="d">${o.cidade||''}${o.uf?'/'+o.uf:''} · Contrato ${o.contrato||'—'} · ${fmt(o.valor)}</div></div><span class="tag">${o.status||'—'}</span></div>`).join('')||'<p class="d">Sem obras.</p>';
+}
+function renderFin(){
+ const pago=D.lancamentos.filter(l=>/SAÍDA|SAIDA/i.test(l.tipo||'')&&/PAGO/i.test(l.status||'')).reduce((s,l)=>s+(+l.valor||0),0);
+ const pagar=D.lancamentos.filter(l=>/SAÍDA|SAIDA/i.test(l.tipo||'')&&!/PAGO/i.test(l.status||'')).reduce((s,l)=>s+(+l.valor||0),0);
+ const rec=D.lancamentos.filter(l=>/ENTRADA|RECEB/i.test(l.tipo||'')).reduce((s,l)=>s+(+l.valor||0),0);
+ $('f-pago').textContent=fmt(pago); $('f-pagar').textContent=fmt(pagar); $('f-rec').textContent=fmt(rec);
+ const list=[...D.lancamentos].sort((a,b)=>String(b.vencimento||b.competencia||'').localeCompare(String(a.vencimento||a.competencia||''))).slice(0,30);
+ $('fin-list').innerHTML=list.map(l=>`<div class="row"><div><div class="t">${l.descricao||''}</div><div class="d">${l.categoria||''} · ${fmtD(l.vencimento||l.competencia)}</div></div><span class="tag ${/PAGO|RECEBIDO/i.test(l.status||'')?'green':'gold'}">${fmt(l.valor)} · ${l.status||''}</span></div>`).join('');
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');['licitacoes','prazos','obras','financeiro'].forEach(t=>$('tab-'+t).classList.toggle('hidden',t!==b.dataset.tab));});
+$('lic-q').oninput=renderLic; $('lic-fase').onchange=renderLic;
+function abrirEmpresa(){ $('view-empresas').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); window.scrollTo(0,0); }
+function voltarEmpresas(){ $('view-empresa').classList.add('hidden'); $('view-empresas').classList.remove('hidden'); window.scrollTo(0,0); }
+function enter(email){ sessionStorage.setItem('c360-user',email); $('login').style.display='none'; $('app').style.display='block'; $('user-label').textContent=email; render(); }
+$('login-form').onsubmit=e=>{ e.preventDefault(); const em=$('email').value.trim().toLowerCase();
+ const ok=['luuucastomaz@gmail.com','escritorio.ltconstrutora@outlook.com.br'].includes(em);
+ if(ok){ $('login-err').style.display='none'; enter(em); } else { $('login-err').style.display='block'; } };
+$('logout').onclick=()=>{ sessionStorage.removeItem('c360-user'); location.reload(); };
+const saved=sessionStorage.getItem('c360-user'); if(saved) enter(saved);
+</script>
+</body>
+</html>
