@@ -1789,7 +1789,7 @@ function renderMinhaCentral(){ renderCalendario(); renderAgenda(); carregarPropo
    +card(recu.length,'Recursos com prazo','decisão e assinatura','#EA580C','juridico')
    +'</div>';
 }
-function renderDash(){ try{ renderMinhaCentral(); }catch(e){console.error(e)} try{ montarCentralTopo(); }catch(e){console.error(e)}
+function renderDash(){ if(typeof D==='undefined'||!D||!D.raw){ try{ load().then(()=>renderDash()); }catch(e){console.error(e)} return; } try{ renderMinhaCentral(); }catch(e){console.error(e)} try{ montarCentralTopo(); }catch(e){console.error(e)}
  const R=D.raw||{}; const lic=R.licitacoes||[], obr=R.obrigacoes||[], lan=R.lancamentos||[], obs=R.obras||[];
  const hoje=new Date(); hoje.setHours(0,0,0,0);
  const venc=obr.filter(o=>o.vencimento&&new Date(o.vencimento)<hoje&&!/conclu|pago/i.test(o.status||''));
@@ -2598,7 +2598,7 @@ async function abrirSetor(nome){ document.querySelectorAll('.tabview').forEach(t
  document.querySelectorAll('#view-empresa .tab,#view-empresa .tabview').forEach(t=>t.classList.add('hidden')); const tp=$('tab-painel'); if(tp) tp.classList.add('hidden');
  v.classList.remove('hidden');
  v.scrollIntoView({behavior:'instant',block:'start'});
- v.innerHTML=`<div class="panel"><h3 style="margin:0">${nome}</h3><p class="d" style="margin:6px 0 0">Funções e módulos do setor. Toque em um card para abrir.</p><div class="setor-hub-grid">${cards||'<p class="d">Sem funções neste setor.</p>'}</div></div>`;
+ _vm.innerHTML=`<div class="panel"><h3 style="margin:0">${nome}</h3><p class="d" style="margin:6px 0 0">Funções e módulos do setor. Toque em um card para abrir.</p><div class="setor-hub-grid">${cards||'<p class="d">Sem funções neste setor.</p>'}</div></div>`;
  window.scrollTo(0,0);
 }
 
@@ -2876,7 +2876,7 @@ function abrirBusca(){ if(window._buscaBloqueada) return; const o=$('busca-overl
 function fecharBusca(){ const o=$('busca-overlay'); o.classList.add('hidden'); o.style.display='none'; }
 function renderPlataforma(){
  const R=D.raw||{};
- if(PERFIL) $('top-user').textContent=PERFIL.acesso_global?'diretoria global':(PERFIL.papel||'usuário');
+ if(PERFIL) ($('topo-papel')||$('top-user')||document.createElement('span')).textContent=PERFIL.acesso_global?'diretoria global':(PERFIL.papel||'usuário');
  renderTabela();
  $('usuarios-list').innerHTML=(R.perfis||[]).map(p=>`<div class="row" style="cursor:pointer" onclick="detalheGen('perfis','${p.id}')"><div><div class="t">${p.nome||p.email||''}</div><div class="d">${p.email||''} · ${p.acesso_global?'diretoria global':(p.papel||'')}</div></div><span class="tag ${p.ativo?'green':'red'}">${p.ativo?'ativo':'inativo'}</span></div>`).join('')||'<p class="d">Nenhum usuário ainda. Convide Gabriel, Eula e Jhonatas pelo cadastro do Portal.</p>';
  $('logs-list').innerHTML=(R.auditoria||[]).slice(0,50).map(a=>`<div class="row"><div><div class="t">${a.acao||a.operacao||'Registro'} · ${a.tabela||a.entidade||''}</div><div class="d">${fmtD(a.created_at)} · ${a.autor_email||a.autor||'sistema'}</div></div></div>`).join('')||'<p class="d">Sem registros de auditoria visíveis ainda.</p>';
@@ -2893,7 +2893,7 @@ function renderPlataforma(){
 async function salvarExito(id){ const v=parseFloat(String($('cfg-exito').value).replace(',','.')); if(!(v>=0)){alert('Informe uma taxa válida.');return;} const {status,data}=await sb('/rest/v1/empresas?id=eq.'+id,{method:'PATCH',body:JSON.stringify({exito_pct:v})}); if(status>=200&&status<300){ alert('Taxa de êxito atualizada para '+v+'%.'); D=null; render(); } else alert(sbErro(data,'Não foi possível salvar.')); }
 
 document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){ e.preventDefault(); abrirBusca(); } if(e.key==='Escape') fecharBusca(); });
-document.querySelectorAll('.sidebar button[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.sidebar button[data-tab]').forEach(x=>x.classList.remove('on'));b.classList.add('on');['painel','tabelas','consultas','comercial','contratos','administrativo','juridico','gestao','usuarios','logs','relatorios','config','noticias'].forEach(t=>$('tab-'+t).classList.toggle('hidden',t!==b.dataset.tab));$('sb-setor').textContent=b.textContent.trim();});
+document.querySelectorAll('.sidebar button[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.sidebar button[data-tab]').forEach(x=>x.classList.remove('on'));b.classList.add('on');['painel','tabelas','consultas','comercial','contratos','administrativo','juridico','gestao','usuarios','logs','relatorios','config','noticias'].forEach(t=>$('tab-'+t).classList.toggle('hidden',t!==b.dataset.tab));(function(){const e=$('sb-setor'); if(e) e.textContent=b.textContent.trim();})();});
 $('lic-q').oninput=renderLic; $('lic-fase').onchange=renderLic;
 async function indicarLicitacao(){
  const titulo=$('ind-titulo').value.trim();
@@ -2904,6 +2904,8 @@ async function indicarLicitacao(){
  else showMsg('ind-msg', sbErro(data,'Não foi possível enviar a indicação.'),'err');
 }
 function abrirEmpresa(){ try{localStorage.setItem('c360_empresa','rota');}catch(e){} const ma=document.getElementById('marca-agua'); if(ma) ma.classList.remove('hidden'); topoEmpresa('Rota Engenharia e Aeroportos'); abrirEmpresaX(); }
+
+(function(){ try{ const tp=document.getElementById('tab-painel'), vm=document.getElementById('view-modulo'); if(tp&&vm&&vm.contains(tp)){ vm.parentNode.insertBefore(tp, vm.nextSibling); } }catch(e){console.error(e)} })();
 function abrirEmpresaX(){ document.body.classList.add('na-empresa'); document.body.classList.remove('setor-aberto'); $('view-empresas').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); const tp=document.getElementById('tab-painel'); if(tp) tp.classList.remove('hidden'); window.scrollTo(0,0); setTimeout(()=>{ try{irTab('painel'); renderDash();}catch(e){console.error(e)} },250); const iv=setInterval(()=>{ const k=document.getElementById('dash-kpis'); if(k&&k.innerHTML.trim()){clearInterval(iv);return;} try{renderDash();}catch(e){console.error(e)} },1200); setTimeout(()=>clearInterval(iv),15000); }
 function voltarEmpresas(){ document.body.classList.remove('setor-aberto'); setTimeout(renderTelaNeutra,80); try{localStorage.removeItem('c360_empresa');}catch(e){} const ma=document.getElementById('marca-agua'); if(ma) ma.classList.add('hidden'); document.body.classList.remove('na-empresa'); $('view-empresa').classList.add('hidden'); $('view-empresas').classList.remove('hidden'); window.scrollTo(0,0); }
 (async()=>{ try{
