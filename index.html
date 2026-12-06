@@ -102,6 +102,24 @@ h2{font-size:22px;font-weight:800;letter-spacing:-.01em;color:var(--navy)}
 .doc-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--hair);font-size:14px}
 .doc-row:last-child{border-bottom:0}
 footer{padding:24px;text-align:center;color:var(--ink2);font-size:13px}
+
+/* ===== Layout estilo painel (sidebar escura) ===== */
+#view-empresa .layout{display:grid;grid-template-columns:230px 1fr;gap:0;background:var(--canvas);border:1px solid var(--hair);border-radius:var(--r-xl);overflow:hidden;min-height:70vh}
+.sidebar{background:var(--navy);padding:18px 12px;display:flex;flex-direction:column;gap:2px}
+.sidebar .sb-brand{display:flex;align-items:center;gap:10px;padding:4px 10px 16px;color:#fff;font-weight:800;font-size:15px}
+.sidebar .sb-brand img{width:30px;height:30px;border-radius:8px}
+.sidebar .sb-sec{color:#7E8FAD;font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;padding:14px 10px 6px}
+.sidebar button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:0;color:#C7D2E4;font:inherit;font-weight:600;font-size:13.5px;padding:9px 10px;border-radius:8px;cursor:pointer}
+.sidebar button:hover{background:#16294D;color:#fff}
+.sidebar button.on{background:#1E3560;color:#fff;box-shadow:inset 2px 0 0 var(--orange)}
+.sidebar .sb-dot{width:7px;height:7px;border-radius:50%;background:var(--orange);flex:none}
+.sb-content{padding:22px;min-width:0;background:#FBFCFE}
+.sb-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--hair);margin-bottom:16px}
+.sb-crumb{color:var(--ink2);font-size:12.5px}
+.sb-crumb b{color:var(--navy)}
+.row{border-radius:8px;padding-left:8px;padding-right:8px}
+.row:hover{background:#F4F7FC}
+@media(max-width:820px){#view-empresa .layout{grid-template-columns:1fr}.sidebar{flex-direction:row;flex-wrap:wrap;align-items:center}.sidebar .sb-sec{display:none}.sidebar button{width:auto}}
 </style>
 </head>
 <body>
@@ -204,20 +222,42 @@ footer{padding:24px;text-align:center;color:var(--ink2);font-size:13px}
     <div class="kpi"><b class="num" id="p-obras">–</b><span>obras</span></div>
     <div class="kpi"><b class="num" id="p-rec">–</b><span>medições a receber (estimado)</span></div>
    </div>
-   <div class="tabs">
-    <button data-tab="licitacoes" class="on">Licitações</button>
-    <button data-tab="prazos">Radar de prazos</button>
-    <button data-tab="obras">Obras</button>
-    <button data-tab="documentos">Documentos</button>
-    <button data-tab="financeiro">Financeiro</button>
-    <button data-tab="noticias">Notícias e leis</button>
+   <div class="layout">
+   <aside class="sidebar">
+    <div class="sb-brand"><img src="icone.png" alt="" onerror="this.style.display='none'">Certame360</div>
+    <div class="sb-sec">Operação</div>
+    <button data-tab="painel" class="on"><span class="sb-dot"></span>Painel</button>
+    <button data-tab="comercial"><span class="sb-dot"></span>Comercial</button>
+    <button data-tab="contratos"><span class="sb-dot"></span>Contratos e Obras</button>
+    <div class="sb-sec">Suporte</div>
+    <button data-tab="administrativo"><span class="sb-dot"></span>Administrativo</button>
+    <button data-tab="juridico"><span class="sb-dot"></span>Jurídico</button>
+    <button data-tab="gestao"><span class="sb-dot"></span>Gestão</button>
+    <div class="sb-sec">Referência</div>
+    <button data-tab="noticias"><span class="sb-dot"></span>Notícias e leis</button>
+   </aside>
+   <div class="sb-content">
+   <div class="sb-top"><span class="sb-crumb">Certame360 / <b>Rota Engenharia e Aeroportos</b> / <span id="sb-setor">Painel</span></span><span class="tag gold">dados vivos</span></div>
+   <div class="panel" id="tab-painel">
+    <h3 style="margin:0 0 4px">Radar de prazos</h3>
+    <p style="color:var(--ink2);font-size:13px;margin:0 0 12px">Obrigações e prazos dominantes: garantia de proposta, recurso até 23h59, SICAF e pendências fiscais e trabalhistas.</p>
+    <div id="prazo-list"></div>
+    <h3 style="margin:20px 0 4px">Livro de êxito (2,5%)</h3>
+    <p style="color:var(--ink2);font-size:13px;margin:0 0 12px">Êxito devido sobre valores efetivamente recebidos.</p>
+    <div id="exito-list"></div>
    </div>
-   <div class="panel" id="tab-licitacoes">
+   <div class="panel hidden" id="tab-comercial">
+    <h3 style="margin:0 0 4px">Trilho do certame</h3>
+    <p style="color:var(--ink2);font-size:13px;margin:0 0 12px">Funil das licitações por fase. Clique numa fase para filtrar.</p>
+    <div id="funil" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px"></div>
+    <h3 style="margin:0 0 10px">Licitações</h3>
     <div class="filters">
      <input class="search" id="lic-q" placeholder="Buscar por órgão, objeto ou número…">
      <select id="lic-fase" style="height:42px"><option value="">Todas as fases</option></select>
     </div>
     <div id="lic-list"></div>
+    <h3 style="margin:20px 0 4px">Indicações em triagem</h3>
+    <div id="ind-list"></div>
     <div class="panel" style="margin-top:16px">
      <h3 style="margin:0 0 6px">Indicar uma licitação</h3>
      <p style="color:var(--ink2);font-size:13px;margin:0 0 12px">Viu um edital que quer disputar? Indique aqui: a equipe Certame360 faz a triagem e retorna com a recomendação.</p>
@@ -230,9 +270,14 @@ footer{padding:24px;text-align:center;color:var(--ink2);font-size:13px}
       <p class="msg" id="ind-msg"></p>
      </div>
     </div>
+    <h3 style="margin:20px 0 4px">Órgãos e portais</h3>
+    <input class="search" id="org-q" placeholder="Buscar órgão…" style="margin-bottom:10px">
+    <div id="org-list"></div>
    </div>
-   <div class="panel hidden" id="tab-prazos"><div id="prazo-list"></div></div>
-   <div class="panel hidden" id="tab-obras">
+   <div class="panel hidden" id="tab-contratos">
+    <h3 style="margin:0 0 10px">Contratos</h3>
+    <div id="contrato-list"></div>
+    <h3 style="margin:20px 0 10px">Obras</h3>
     <div class="map-grid">
      <div class="map-box">
       <svg id="obra-map" viewBox="0 0 400 380" role="img" aria-label="Mapa das obras" style="width:100%;height:auto;display:block">
@@ -246,20 +291,56 @@ footer{padding:24px;text-align:center;color:var(--ink2);font-size:13px}
       <p style="font-size:12px;color:var(--ink2);margin-top:10px"><span class="tag gold">aeroporto</span> <span class="tag green">estrada/ponte</span> <span class="tag">edificação</span></p>
      </div>
     </div>
+    <h3 style="margin:20px 0 4px">Diários de obra (RDO)</h3>
+    <p style="color:var(--ink2);font-size:13px;margin:0 0 12px">Encarregado elabora e assina; engenharia valida. RDO fechado é imutável — correção gera nova versão.</p>
+    <div id="rdo-list"></div>
    </div>
-   <div class="panel hidden" id="tab-documentos">
-    <h3 style="margin-bottom:6px">Envio de documentos</h3>
-    <p style="color:var(--ink2);font-size:13px;margin-bottom:16px">Envie certidões, propostas, RDOs e fotos vinculados à licitação ou obra. Cada envio fica registrado com autor, data e destino.</p>
-    <div id="upload-area"></div>
-    <div id="doc-list" style="margin-top:18px"></div>
-   </div>
-   <div class="panel hidden" id="tab-financeiro">
+   <div class="panel hidden" id="tab-administrativo">
+    <h3 style="margin:0 0 10px">Financeiro</h3>
     <div class="kpis" style="margin-top:0">
      <div class="kpi"><b class="num" id="f-pago">–</b><span>saídas pagas</span></div>
      <div class="kpi"><b class="num" id="f-pagar">–</b><span>a pagar</span></div>
      <div class="kpi"><b class="num" id="f-rec">–</b><span>entradas</span></div>
     </div>
     <div id="fin-list"></div>
+    <h3 style="margin:20px 0 4px">Obrigações e certidões</h3>
+    <div id="obr-list"></div>
+    <h3 style="margin:20px 0 4px">Solicitações</h3>
+    <div id="sol-list"></div>
+    <h3 style="margin:20px 0 6px">Documentos</h3>
+    <p style="color:var(--ink2);font-size:13px;margin-bottom:16px">Envie certidões, propostas, RDOs e fotos vinculados à licitação ou obra. Cada envio fica registrado com autor, data e destino.</p>
+    <div id="upload-area"></div>
+    <div id="doc-list" style="margin-top:18px"></div>
+    <h3 style="margin:20px 0 4px">Acervo de documentos</h3>
+    <div id="acervo-list"></div>
+   </div>
+   <div class="panel hidden" id="tab-juridico">
+    <h3 style="margin:0 0 4px">Aprovações humanas</h3>
+    <p style="color:var(--ink2);font-size:13px;margin:0 0 12px">Proposta, preço mínimo, recurso e assinatura só avançam com aprovação registrada.</p>
+    <div id="aprov-list"></div>
+    <h3 style="margin:20px 0 4px">Peças e documentos jurídicos</h3>
+    <div id="jur-list"></div>
+   </div>
+   <div class="panel hidden" id="tab-gestao">
+    <h3 style="margin:0 0 4px">Empresas e parceiros</h3>
+    <input class="search" id="par-q" placeholder="Buscar empresa ou parceiro…" style="margin-bottom:10px">
+    <div id="par-list"></div>
+    <h3 style="margin:20px 0 4px">Auditoria</h3>
+    <p style="color:var(--ink2);font-size:13px;margin:0 0 12px">Toda gravação registra autor, data e fonte.</p>
+    <div id="aud-list"></div>
+   </div>
+   <div class="panel" style="margin-top:16px">
+     <h3 style="margin:0 0 6px">Indicar uma licitação</h3>
+     <p style="color:var(--ink2);font-size:13px;margin:0 0 12px">Viu um edital que quer disputar? Indique aqui: a equipe Certame360 faz a triagem e retorna com a recomendação.</p>
+     <div style="display:grid;gap:8px">
+      <input class="search" id="ind-titulo" placeholder="Título ou objeto da licitação">
+      <input class="search" id="ind-orgao" placeholder="Órgão (ex.: Prefeitura de… / DNIT)">
+      <input class="search" id="ind-link" placeholder="Link do edital ou do PNCP (opcional)">
+      <input class="search" id="ind-obs" placeholder="Observação (opcional)">
+      <button class="btn" onclick="indicarLicitacao()">Enviar indicação para triagem</button>
+      <p class="msg" id="ind-msg"></p>
+     </div>
+    </div>
    </div>
    <div class="panel hidden" id="tab-noticias">
     <h3 style="margin-bottom:14px">Radar do mercado</h3>
@@ -267,7 +348,8 @@ footer{padding:24px;text-align:center;color:var(--ink2);font-size:13px}
     <h3 style="margin:24px 0 6px">Referências legais</h3>
     <div id="law-list"></div>
    </div>
-  </div>
+   </div>
+   </div>
  </main>
  <footer>Portal Certame360 · dados sincronizados em <span id="sync-date">06/12/2026</span> · acesso restrito</footer>
 </div>
@@ -284,18 +366,29 @@ async function rest(path){ const {status,data}=await sb(path); return (status>=2
 async function load(){
  if(D)return D;
  try{
-  const [lic,obr,obs,lan,perf]=await Promise.all([
+  const [lic,obr,obs,lan,perf,con,rdo,doc,org,par,apr,sol,ind,exi,fun]=await Promise.all([
    rest('/rest/v1/licitacoes_resumo?select=*&order=data_sessao.asc.nullslast&limit=500'),
    rest('/rest/v1/obrigacoes?select=*&order=vencimento.asc.nullslast&limit=1000'),
    rest('/rest/v1/obras?select=*&limit=200'),
    rest('/rest/v1/lancamentos?select=*&order=vencimento.desc.nullslast&limit=1000'),
-   rest('/rest/v1/perfis?select=*&limit=1')]);
+   rest('/rest/v1/perfis?select=*&limit=1'),
+   rest('/rest/v1/contratos?select=*&limit=200'),
+   rest('/rest/v1/rdos?select=*&order=data.desc.nullslast&limit=300'),
+   rest('/rest/v1/documentos?select=*&order=created_at.desc&limit=300'),
+   rest('/rest/v1/orgaos?select=*&limit=300'),
+   rest('/rest/v1/parceiros?select=*&limit=300'),
+   rest('/rest/v1/aprovacoes?select=*&order=created_at.desc&limit=100'),
+   rest('/rest/v1/solicitacoes?select=*&order=created_at.desc&limit=200'),
+   rest('/rest/v1/indicacoes?select=*&order=created_at.desc&limit=100'),
+   rest('/rest/v1/livro_exito?select=*&limit=200'),
+   rest('/rest/v1/funil_licitacoes?select=*')]);
   if(lic&&obr&&obs&&lan){
    PERFIL=perf&&perf[0]?perf[0]:null;
    D={licitacoes:lic.map(l=>({id:l.codigo||'',orgao:l.orgao_nome||'',numero:l.numero||'',objeto:l.objeto||'',fase:l.fase||'',data_sessao:l.data_sessao,valor_estimado:l.valor_estimado})),
-      obrigacoes:obr.map(o=>({descricao:o.descricao||o.item||'',responsavel:o.responsavel||'',status:o.status||'',vencimento:o.vencimento,lic:o.licitacao_codigo||''})),
-      obras:obs.map(o=>({codigo:o.codigo||'',nome:o.nome||'',cidade:(o.cidade||'')+(o.uf?'/'+o.uf:''),uf:'',contrato:o.contrato_numero||'',valor:o.valor_contrato,status:o.status||''})),
-      lancamentos:lan.map(l=>({descricao:l.descricao||'',categoria:l.categoria||'',tipo:l.tipo||'',status:l.status||'',valor:l.valor,vencimento:l.vencimento,competencia:l.competencia}))};
+      obrigacoes:obr.map(o=>({_id:o.id,descricao:o.descricao||o.item||'',responsavel:o.responsavel||'',status:o.status||'',vencimento:o.vencimento,lic:o.licitacao_codigo||''})),
+      obras:obs.map(o=>({_id:o.id,codigo:o.codigo||'',nome:o.nome||'',cidade:(o.cidade||'')+(o.uf?'/'+o.uf:''),uf:'',contrato:o.contrato_numero||'',valor:o.valor_contrato,status:o.status||''})),
+      lancamentos:lan.map(l=>({_id:l.id,descricao:l.descricao||'',categoria:l.categoria||'',tipo:l.tipo||'',status:l.status||'',valor:l.valor,vencimento:l.vencimento,competencia:l.competencia})),
+      raw:{licitacoes:lic,obrigacoes:obr,obras:obs,lancamentos:lan,contratos:con||[],rdos:rdo||[],documentos:doc||[],orgaos:org||[],parceiros:par||[],aprovacoes:apr||[],solicitacoes:sol||[],indicacoes:ind||[],exito:exi||[],funil:fun||[]}};
    $('sync-date').textContent=new Date().toLocaleDateString('pt-BR');
    return D;
   }
@@ -480,16 +573,16 @@ async function render(){
  $('p-rec').textContent=fmt(rec);
  const fases=[...new Set(d.licitacoes.map(l=>l.fase).filter(Boolean))];
  $('lic-fase').innerHTML='<option value="">Todas as fases</option>'+fases.map(f=>`<option>${f}</option>`).join('');
- renderLic(); renderPrazos(); renderObras(); renderFin(); renderNoticias();
+ renderLic(); renderPrazos(); renderObras(); renderFin(); renderNoticias(); renderSetores();
 }
 function renderLic(){
  const q=($('lic-q').value||'').toLowerCase(), f=$('lic-fase').value;
  const list=D.licitacoes.filter(l=>(!f||l.fase===f)&&(!q||JSON.stringify(l).toLowerCase().includes(q))).slice(0,60);
- $('lic-list').innerHTML=list.map(l=>`<div class="row"><div><div class="t">${l.id||''} · ${l.orgao||''}</div><div class="d">${l.objeto||l.numero||''}</div><div class="d">Sessão: ${fmtD(l.data_sessao)} · ${fmt(l.valor_estimado)}</div></div><span class="tag ${/sess/i.test(l.fase||'')?'gold':/venc/i.test(l.fase||'')?'green':''}">${l.fase||'—'}</span></div>`).join('')||'<p class="d">Nenhuma licitação encontrada.</p>';
+ $('lic-list').innerHTML=list.map(l=>`<div class="row" style="cursor:pointer" onclick="detalheLic('${l.id}')"><div><div class="t">${l.id||''} · ${l.orgao||''}</div><div class="d">${l.objeto||l.numero||''}</div><div class="d">Sessão: ${fmtD(l.data_sessao)} · ${fmt(l.valor_estimado)}</div></div><span class="tag ${/sess/i.test(l.fase||'')?'gold':/venc/i.test(l.fase||'')?'green':''}">${l.fase||'—'}</span></div>`).join('')||'<p class="d">Nenhuma licitação encontrada.</p>';
 }
 function renderPrazos(){
  const list=D.obrigacoes.filter(o=>!/conclu|pago|feito/i.test(o.status||'')).sort((a,b)=>String(a.vencimento||'9999').localeCompare(String(b.vencimento||'9999'))).slice(0,40);
- $('prazo-list').innerHTML=list.map(o=>{const v=vencida(o);return `<div class="row"><div><div class="t">${o.lic?o.lic+' · ':''}${(o.descricao||o.item||'').slice(0,140)}</div><div class="d">Responsável: ${o.responsavel||'—'} · ${o.status||''}</div></div><span class="tag ${v?'red':'gold'}">${v?'Vencida · ':''}${fmtD(o.vencimento)}</span></div>`;}).join('')||'<p class="d">Sem pendências.</p>';
+ $('prazo-list').innerHTML=list.map(o=>{const v=vencida(o);return `<div class="row" style="cursor:pointer" onclick="detalheGen('obrigacoes','${o._id||''}')"><div><div class="t">${o.lic?o.lic+' · ':''}${(o.descricao||o.item||'').slice(0,140)}</div><div class="d">Responsável: ${o.responsavel||'—'} · ${o.status||''}</div></div><span class="tag ${v?'red':'gold'}">${v?'Vencida · ':''}${fmtD(o.vencimento)}</span></div>`;}).join('')||'<p class="d">Sem pendências.</p>';
 }
 /* Mapa de obras: coordenadas aproximadas por cidade no SVG estilizado */
 const CITY_XY={
@@ -512,7 +605,7 @@ function renderObras(){
    return `<g><circle cx="${xy[0]}" cy="${xy[1]}" r="${sel?11:8}" fill="${sel?'#F59E0B':'#38BDF8'}" stroke="#fff" stroke-width="2"/><text class="pin-label" x="${xy[0]+13}" y="${xy[1]+4}">${c.split('/')[0]} (${os.length})</text></g>`;
  }).join('');
  $('obra-list').innerHTML=D.obras.map(o=>{ const t=obraTipo(o); const c=(o.cidade||'').trim();
-   return `<div class="obra-card ${cidadeSel===c?'sel':''}" onclick="selCidade('${c.replace(/'/g,"\\'")}')"><div class="t">${o.codigo||o.id||''} · ${o.nome||o.cidade||''}</div><div class="d">${o.cidade||''}${o.uf?'/'+o.uf:''} · Contrato ${o.contrato||'—'} · ${fmt(o.valor)}</div><span class="tag ${t.classe}" style="margin-top:6px;display:inline-block">${t.rotulo}</span> <span class="tag">${o.status||'em andamento'}</span></div>`;}).join('')||'<p class="d">Sem obras.</p>';
+   return `<div class="obra-card ${cidadeSel===c?'sel':''}" onclick="selCidade('${c.replace(/'/g,"\\'")}');detalheGen('obras','${o._id||''}')"><div class="t">${o.codigo||o.id||''} · ${o.nome||o.cidade||''}</div><div class="d">${o.cidade||''}${o.uf?'/'+o.uf:''} · Contrato ${o.contrato||'—'} · ${fmt(o.valor)}</div><span class="tag ${t.classe}" style="margin-top:6px;display:inline-block">${t.rotulo}</span> <span class="tag">${o.status||'em andamento'}</span></div>`;}).join('')||'<p class="d">Sem obras.</p>';
 }
 function selCidade(c){ cidadeSel = cidadeSel===c ? null : c; renderObras(); }
 function renderFin(){
@@ -521,7 +614,7 @@ function renderFin(){
  const rec=D.lancamentos.filter(l=>/ENTRADA|RECEB/i.test(l.tipo||'')).reduce((s,l)=>s+(+l.valor||0),0);
  $('f-pago').textContent=fmt(pago); $('f-pagar').textContent=fmt(pagar); $('f-rec').textContent=fmt(rec);
  const list=[...D.lancamentos].sort((a,b)=>String(b.vencimento||b.competencia||'').localeCompare(String(a.vencimento||a.competencia||''))).slice(0,30);
- $('fin-list').innerHTML=list.map(l=>`<div class="row"><div><div class="t">${l.descricao||''}</div><div class="d">${l.categoria||''} · ${fmtD(l.vencimento||l.competencia)}</div></div><span class="tag ${/PAGO|RECEBIDO/i.test(l.status||'')?'green':'gold'}">${fmt(l.valor)} · ${l.status||''}</span></div>`).join('');
+ $('fin-list').innerHTML=list.map(l=>`<div class="row" style="cursor:pointer" onclick="detalheLic('${l.id}')"><div><div class="t">${l.descricao||''}</div><div class="d">${l.categoria||''} · ${fmtD(l.vencimento||l.competencia)}</div></div><span class="tag ${/PAGO|RECEBIDO/i.test(l.status||'')?'green':'gold'}">${fmt(l.valor)} · ${l.status||''}</span></div>`).join('');
 }
 /* ---------- Notícias e leis (fontes reais pesquisadas em 06/12/2026) ---------- */
 const NOTICIAS=[
@@ -542,7 +635,37 @@ function renderNoticias(){
  $('news-list').innerHTML=NOTICIAS.map(n=>`<div class="news-card"><span class="src">${n.fonte}</span> <span style="color:var(--ink2);font-size:12px">· ${n.data}</span><h3>${n.titulo}</h3><p>${n.resumo}</p><a href="${n.url}" target="_blank" rel="noopener">Ler na fonte →</a></div>`).join('');
  $('law-list').innerHTML=LEIS.map(l=>`<div class="law-row"><div><div class="t">${l.titulo}</div><div class="d">${l.desc}</div></div><a href="${l.url}" target="_blank" rel="noopener">Acessar →</a></div>`).join('');
 }
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');['licitacoes','prazos','obras','documentos','financeiro','noticias'].forEach(t=>$('tab-'+t).classList.toggle('hidden',t!==b.dataset.tab));});
+/* ---------- Detalhe clicável ---------- */
+const ROTULOS={codigo:'Código',numero:'Número',orgao_nome:'Órgão',objeto:'Objeto',modalidade:'Modalidade',fase:'Fase',plataforma:'Plataforma',data_sessao:'Data da sessão',valor_estimado:'Valor estimado',valor_proposta:'Valor da proposta',uf:'UF',cidade:'Cidade',responsavel:'Responsável',proximo_passo:'Próximo passo',prazo_proximo_passo:'Prazo do próximo passo',descricao:'Descrição',status:'Status',vencimento:'Vencimento',categoria:'Categoria',tipo:'Tipo',valor:'Valor',competencia:'Competência',nome:'Nome',contrato_numero:'Contrato',valor_contrato:'Valor do contrato',data:'Data',titulo:'Título',link:'Link',observacao:'Observação',created_at:'Criado em',updated_at:'Atualizado em',portal_link:'Link do portal',exito_devido:'Êxito devido',valor_recebido:'Valor recebido',recebido_em:'Recebido em',contraparte:'Contraparte',vigencia_fim:'Vigência até',vigencia_inicio:'Vigência desde',data_assinatura:'Assinatura',autor_nome:'Autor',conteudo:'Conteúdo',categoria:'Categoria',entidade_codigo:'Vinculado a',solicitado_por:'Solicitado por',setor:'Setor',prioridade:'Prioridade',esfera:'Esfera',portal:'Portal',segmento:'Segmento',contato:'Contato',validade:'Validade'};
+function campo(k,v){ if(v==null||v==='') return ''; const rot=ROTULOS[k]||k.replace(/_/g,' '); let val=v; if(/valor|exito/.test(k)) val=fmt(v); else if(/data|vencimento|prazo|competencia|_at$/.test(k)) val=fmtD(v); return `<div style="display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid #EEF1F6"><span style="color:var(--ink2);font-size:13px;text-transform:capitalize">${rot}</span><b style="font-size:13px;text-align:right">${val}</b></div>`; }
+function abrirDetalhe(tipo,titulo,corpo,acoes){ $('det-tipo').textContent=tipo; $('det-titulo').textContent=titulo; $('det-corpo').innerHTML=corpo; $('det-acoes').innerHTML=acoes||''; const m=$('detalhe'); m.classList.remove('hidden'); m.style.display='flex'; }
+function fecharDetalhe(){ const m=$('detalhe'); m.classList.add('hidden'); m.style.display='none'; }
+function detalheGen(tabela,id){ const r=(D.raw&&D.raw[tabela]||[]).find(x=>String(x.id)===String(id)); if(!r) return; const corpo=Object.entries(r).filter(([k])=>!['id','empresa_id','id_origem','orgao_id','licitacao_id','contrato_id','obra_id'].includes(k)).map(([k,v])=>campo(k,v)).join(''); abrirDetalhe(tabela, r.titulo||r.nome||r.descricao||r.codigo||'Registro', corpo, acoesRegistro(tabela,r)); }
+function acoesRegistro(tabela,r){ let a=''; const equipe=PERFIL&&PERFIL.papel!=='cliente'; if(tabela==='obrigacoes'&&equipe&&!/conclu|pago|feito/i.test(r.status||'')) a+=`<button class="btn" onclick="marcarObrigacao('${r.id}')">Marcar como concluída</button>`; if(tabela==='aprovacoes'&&equipe&&/pendente/i.test(r.status||'')) a+=`<button class="btn" onclick="decidirAprovacao('${r.id}',true)">Aprovar</button><button class="btn btn-soft" onclick="decidirAprovacao('${r.id}',false)">Recusar</button>`; if(r.portal_link||r.link) a+=`<a class="btn btn-soft" href="${r.portal_link||r.link}" target="_blank" rel="noopener">Abrir link</a>`; return a; }
+async function marcarObrigacao(id){ const {status,data}=await sb('/rest/v1/obrigacoes?id=eq.'+id,{method:'PATCH',body:JSON.stringify({status:'Concluído'})}); if(status>=200&&status<300){ fecharDetalhe(); D=null; render(); } else alert(sbErro(data,'Não foi possível atualizar.')); }
+async function decidirAprovacao(id,ok){ const {status,data}=await sb('/rest/v1/aprovacoes?id=eq.'+id,{method:'PATCH',body:JSON.stringify({status:ok?'aprovada':'recusada',decidido_em:new Date().toISOString()})}); if(status>=200&&status<300){ fecharDetalhe(); D=null; render(); } else alert(sbErro(data,'Não foi possível registrar a decisão.')); }
+function detalheLic(cod){ const r=(D.raw&&D.raw.licitacoes||[]).find(x=>(x.codigo||'')===cod); if(!r) return; const fases=['Triagem','Em preparação','Sessão','Proposta enviada','Recurso','Vencida']; const atual=fases.findIndex(f=>f===r.fase); const trilho=fases.map((f,i)=>`<span class="tag ${i<=atual?'gold':''}" style="${i===atual?'outline:2px solid #F59E0B':''}">${f}</span>`).join(' → '); const corpo=`<p style="color:var(--ink2);font-size:13px;margin:0 0 8px">Trilho do certame</p><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px">${trilho}</div>`+Object.entries(r).filter(([k])=>!['id','empresa_id','id_origem','orgao_id'].includes(k)).map(([k,v])=>campo(k,v)).join(''); abrirDetalhe('Licitação', (r.codigo||'')+' · '+(r.orgao_nome||''), corpo, acoesRegistro('licitacoes',r)); }
+function linhaGen(tabela,r,titulo,sub,tag){ return `<div class="row" style="cursor:pointer" onclick="detalheGen('${tabela}','${r.id}')"><div><div class="t">${titulo}</div><div class="d">${sub||''}</div></div>${tag?`<span class="tag">${tag}</span>`:''}</div>`; }
+function renderSetores(){
+ const R=D.raw||{};
+ const fases=['Triagem','Em preparação','Sessão','Proposta enviada','Recurso','Vencida','Perdida','Desistência','Não participar'];
+ const cont={}; (R.licitacoes||[]).forEach(l=>cont[l.fase]=(cont[l.fase]||0)+1);
+ $('funil').innerHTML=fases.filter(f=>cont[f]).map(f=>`<button class="btn btn-soft" style="height:36px" onclick="filtrarFase('${f}')">${f} · ${cont[f]}</button>`).join('');
+ $('ind-list').innerHTML=(R.indicacoes||[]).map(r=>linhaGen('indicacoes',r,r.titulo||'',(r.orgao||'')+' · '+fmtD(r.created_at),r.status)).join('')||'<p class="d">Nenhuma indicação ainda.</p>';
+ $('org-list').innerHTML=(R.orgaos||[]).slice(0,40).map(r=>linhaGen('orgaos',r,r.nome||r.codigo||'',(r.uf||'')+' '+(r.tipo||''))).join('')||'<p class="d">Sem órgãos.</p>';
+ $('contrato-list').innerHTML=(R.contratos||[]).map(r=>linhaGen('contratos',r,(r.numero||r.codigo||'')+' · '+(r.titulo||r.contraparte||''),fmt(r.valor_atual||r.valor)+' · vigência até '+fmtD(r.vigencia_fim),r.status)).join('')||'<p class="d">Sem contratos.</p>';
+ $('rdo-list').innerHTML=(R.rdos||[]).slice(0,40).map(r=>linhaGen('rdos',r,'RDO '+fmtD(r.data)+' · '+(r.autor_nome||''),(typeof r.conteudo==='string'?r.conteudo:JSON.stringify(r.conteudo||'')).slice(0,120),r.status)).join('')||'<p class="d">Sem RDOs.</p>';
+ $('obr-list').innerHTML=(R.obrigacoes||[]).slice(0,40).map(r=>linhaGen('obrigacoes',r,(r.descricao||r.item||'').slice(0,110),'Vencimento: '+fmtD(r.vencimento)+' · '+(r.responsavel||''),r.status)).join('')||'<p class="d">Sem obrigações.</p>';
+ $('sol-list').innerHTML=(R.solicitacoes||[]).slice(0,30).map(r=>linhaGen('solicitacoes',r,r.titulo||r.descricao||'',fmtD(r.created_at),r.status)).join('')||'<p class="d">Sem solicitações.</p>';
+ $('acervo-list').innerHTML=(R.documentos||[]).slice(0,40).map(r=>linhaGen('documentos',r,r.nome||'',(r.entidade_codigo||r.entidade_tipo||'')+' · '+fmtD(r.created_at),r.categoria||'')).join('')||'<p class="d">Sem documentos no acervo.</p>';
+ $('aprov-list').innerHTML=(R.aprovacoes||[]).map(r=>linhaGen('aprovacoes',r,(r.tipo||'Aprovação')+' · '+(r.descricao||r.entidade_codigo||''),'Solicitado por '+(r.solicitado_por||'—')+' · '+fmtD(r.created_at),r.status)).join('')||'<p class="d">Nenhuma aprovação pendente. Proposta, preço mínimo, recurso e assinatura aparecem aqui quando a equipe solicitar.</p>';
+ $('jur-list').innerHTML=(R.documentos||[]).filter(r=>/jur|recurso|impugna|contrarraz|parecer|oficio|ofício/i.test((r.nome||'')+(r.categoria||''))).slice(0,30).map(r=>linhaGen('documentos',r,r.nome||'',fmtD(r.created_at),r.tipo||'')).join('')||'<p class="d">Nenhuma peça jurídica no acervo ainda.</p>';
+ $('par-list').innerHTML=(R.parceiros||[]).slice(0,40).map(r=>linhaGen('parceiros',r,r.nome||r.razao_social||'',(r.cidade||'')+(r.uf?'/'+r.uf:''),r.tipo||'')).join('')||'<p class="d">Sem parceiros.</p>';
+ $('exito-list').innerHTML=(R.exito||[]).slice(0,20).map(r=>linhaGen('exito',r,'Recebido '+fmt(r.valor_recebido)+' em '+fmtD(r.recebido_em),(r.descricao||'')+' · Êxito: '+fmt(r.exito_devido),'')).join('')||'<p class="d">Nenhum recebimento lançado no livro de êxito ainda.</p>';
+ $('aud-list').innerHTML='<p class="d">A auditoria completa fica no painel administrativo do banco; aqui aparecem as gravações recentes da sua empresa quando houver movimentação.</p>';
+}
+function filtrarFase(f){ $('lic-fase').value=f; renderLic(); document.querySelector('.sidebar button[data-tab="comercial"]').click(); window.scrollTo(0,0); }
+document.querySelectorAll('.sidebar button[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.sidebar button[data-tab]').forEach(x=>x.classList.remove('on'));b.classList.add('on');['painel','comercial','contratos','administrativo','juridico','gestao','noticias'].forEach(t=>$('tab-'+t).classList.toggle('hidden',t!==b.dataset.tab));$('sb-setor').textContent=b.textContent.trim();});
 $('lic-q').oninput=renderLic; $('lic-fase').onchange=renderLic;
 async function indicarLicitacao(){
  const titulo=$('ind-titulo').value.trim();
@@ -570,5 +693,15 @@ function voltarEmpresas(){ $('view-empresa').classList.add('hidden'); $('view-em
   const saved=JSON.parse(localStorage.getItem('c360-sessao')||'null'); if(saved){ sbRefresh=saved.refresh_token||null; renovarSessao().then(()=>enter(saved)); }
 }catch(e){} })();
 </script>
+<div id="detalhe" class="hidden" style="position:fixed;inset:0;background:rgba(10,20,40,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center" onclick="if(event.target===this)fecharDetalhe()">
+ <div style="background:var(--surface,#fff);color:var(--ink,#0A1428);width:min(680px,100%);max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:22px">
+  <div style="display:flex;justify-content:space-between;align-items:start;gap:12px">
+   <div><p class="eyebrow" id="det-tipo">Detalhe</p><h3 id="det-titulo" style="margin:2px 0 0"></h3></div>
+   <button class="btn btn-soft" style="height:36px" onclick="fecharDetalhe()">Fechar</button>
+  </div>
+  <div id="det-corpo" style="margin-top:14px"></div>
+  <div id="det-acoes" style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap"></div>
+ </div>
+</div>
 </body>
 </html>
