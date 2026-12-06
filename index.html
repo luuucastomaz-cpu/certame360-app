@@ -492,6 +492,17 @@ input.search,.search{background:#fff!important;color:#111111!important;border:1p
 .dcard .dc-num{font-size:30px}
 #dash-prazos .row{padding:8px 12px}
 .sb-content{overflow-y:auto}
+
+/* ===== Abas coloridas e intuitivas ===== */
+.tab h3:first-child{font-size:20px}
+.row{border-left:5px solid #E2E8F0;border-radius:10px}
+.row:hover{background:#F8FAFC}
+.chip-fase{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;font-weight:700;font-size:13px;border:1px solid #E2E8F0;background:#fff;cursor:pointer}
+.chip-fase:hover{border-color:#F59E0B}
+.mini-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.mini-kpi{background:#fff;border:1px solid #E8EDF4;border-top:4px solid #F59E0B;border-radius:14px;padding:12px 14px}
+.mini-kpi b{font-size:24px;display:block}
+.mini-kpi span{font-size:12px;color:#3F4756;font-weight:600}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
@@ -1081,7 +1092,7 @@ async function render(){
 function renderLic(){
  const q=($('lic-q').value||'').toLowerCase(), f=$('lic-fase').value;
  const list=D.licitacoes.filter(l=>(!f||l.fase===f)&&(!q||JSON.stringify(l).toLowerCase().includes(q))); window._repag=window._repag||{}; window._repag['lic-list']=renderLic;
- if(!list.length){$('lic-list').innerHTML='<p class="d">Nenhuma licitação encontrada.</p>';return;} paginar('lic-list',list,6,l=>`<div class="row" style="cursor:pointer" onclick="abrirCertame('${l.id}')"><div><div class="t">${l.id||''} · ${l.orgao||''}</div><div class="d">${l.objeto||l.numero||''}</div><div class="d">Sessão: ${fmtD(l.data_sessao)} · ${fmt(l.valor_estimado)}</div></div><span class="tag ${/sess/i.test(l.fase||'')?'gold':/venc/i.test(l.fase||'')?'green':''}">${l.fase||'—'}</span></div>`);
+ if(!list.length){$('lic-list').innerHTML='<p class="d">Nenhuma licitação encontrada.</p>';return;} paginar('lic-list',list,6,l=>`<div class="row" style="cursor:pointer;border-left-color:${/sess/i.test(l.fase||'')?'#F59E0B':/venc/i.test(l.fase||'')?'#16A34A':/recurso/i.test(l.fase||'')?'#7C3AED':/perd|desist/i.test(l.fase||'')?'#DC2626':'#2563EB'}" onclick="abrirCertame('${l.id}')"><div><div class="t">${l.id||''} · ${l.orgao||''}</div><div class="d">${l.objeto||l.numero||''}</div><div class="d">Sessão: ${fmtD(l.data_sessao)} · ${fmt(l.valor_estimado)}</div></div><span class="tag ${/sess/i.test(l.fase||'')?'gold':/venc/i.test(l.fase||'')?'green':''}">${l.fase||'—'}</span></div>`);
 }
 function obraTipo(o){
  const t=((o.nome||'')+' '+(o.cidade||'')).toLowerCase();
