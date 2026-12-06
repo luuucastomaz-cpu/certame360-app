@@ -1036,7 +1036,11 @@ body.na-empresa .sidebar{top:76px!important;height:calc(100vh - 76px)!important}
  <button class="rail-acao" onclick="irTab('comercial')">+ Indicar licitação</button>
  <button class="rail-acao" onclick="irTab('gestao')">Enviar documento</button>
  <button class="rail-acao" onclick="irTab('comercial')">Buscar no PNCP</button>
-</div></nav>
+</div></nav><div id="view-modulo" class="hidden">
+   <button class="btn btn-soft" style="height:36px;margin-bottom:12px" onclick="voltarModulo()">← Voltar</button>
+   <h2 id="mod-titulo" style="margin:0 0 4px"></h2>
+   <p id="mod-sub" class="d" style="margin:0 0 14px"></p>
+   <div id="mod-kpis" class="kpis" style="margin-top:0"></div>
    <div class="sb-top"><span style="display:flex;gap:8px;align-items:center"><button class="btn btn-soft" style="height:32px" onclick="voltarEmpresas()">Rota Engenharia e Aeroportos ▾</button><span class="tag green">● conectado</span><span class="tag">sa-east-1</span></span><span style="display:flex;gap:8px;align-items:center"><button class="btn btn-soft" style="height:32px" onclick="abrirBusca()" title="Abrir busca (Ctrl+K)">Buscar…</button><span class="tag" id="top-user">diretoria</span></span></div>
 <div id="busca-overlay" class="hidden" style="position:fixed;inset:0;background:rgba(10,20,40,.55);z-index:9999;justify-content:center;align-items:flex-start;padding-top:150px" onclick="if(event.target===this)fecharBusca()">
  <div style="background:#1F1F1F;border:1px solid #333;border-radius:10px;width:min(620px,92vw);height:fit-content;max-height:70vh;overflow:auto">
@@ -1226,11 +1230,7 @@ body.na-empresa .sidebar{top:76px!important;height:calc(100vh - 76px)!important}
    <div id="cert-conteudo"></div>
   </div>
 
-  <div id="view-modulo" class="hidden">
-   <button class="btn btn-soft" style="height:36px;margin-bottom:12px" onclick="voltarModulo()">← Voltar</button>
-   <h2 id="mod-titulo" style="margin:0 0 4px"></h2>
-   <p id="mod-sub" class="d" style="margin:0 0 14px"></p>
-   <div id="mod-kpis" class="kpis" style="margin-top:0"></div>
+  
    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:14px">
     <div class="panel"><h3 style="margin:0 0 10px">Por situação</h3><div id="mod-chart"></div></div>
     <div class="panel"><h3 style="margin:0 0 10px">Prazos próximos</h3><div id="mod-prazos"></div></div>
@@ -2484,6 +2484,7 @@ async function abrirSetor(nome){ document.querySelectorAll('.tabview').forEach(t
  const v=$('view-modulo'); if(!v) return;
  document.querySelectorAll('#view-empresa .tab,#view-empresa .tabview').forEach(t=>t.classList.add('hidden')); const tp=$('tab-painel'); if(tp) tp.classList.add('hidden');
  v.classList.remove('hidden');
+ v.scrollIntoView({behavior:'instant',block:'start'});
  v.innerHTML=`<div class="panel"><h3 style="margin:0">${nome}</h3><p class="d" style="margin:6px 0 0">Funções e módulos do setor. Toque em um card para abrir.</p><div class="setor-hub-grid">${cards||'<p class="d">Sem funções neste setor.</p>'}</div></div>`;
  window.scrollTo(0,0);
 }
