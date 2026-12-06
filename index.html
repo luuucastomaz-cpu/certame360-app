@@ -3014,7 +3014,7 @@ const COLS_TBL={licitacoes:['codigo','orgao_nome','fase','data_sessao','valor_es
 function renderTabela(){
  const R=D.raw||{}; const rows=(R[TBL.nome]||[]).slice();
  const cols=COLS_TBL[TBL.nome]||Object.keys(rows[0]||{}).slice(0,6);
- const sel=$('tbl-ordem'); if(sel.options.length<=1) cols.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent='Ordenar: '+(ROTULOS[c]||c);sel.appendChild(o);});
+ const sel=$('tbl-ordem'); const ordAtual=TBL.ordem; sel.innerHTML='<option value="">Ordenar: padrão</option>'; cols.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent='Ordenar: '+(ROTULOS[c]||c);sel.appendChild(o);}); sel.value=cols.includes(ordAtual)?ordAtual:''; TBL.ordem=sel.value;
  let f=rows.filter(r=>!TBL.q||JSON.stringify(r).toLowerCase().includes(TBL.q));
  if(TBL.ordem) f.sort((a,b)=>String(a[TBL.ordem]??'').localeCompare(String(b[TBL.ordem]??''),'pt-BR',{numeric:true}));
  const por=25, total=f.length, pags=Math.max(1,Math.ceil(total/por)); TBL.pag=Math.min(TBL.pag,pags-1);
