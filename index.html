@@ -682,6 +682,22 @@ body.na-empresa .sb-content{padding-top:16px!important}
 .rail{top:88px!important;margin-bottom:12px!important}
 #tab-painel{margin-top:0!important}
 .dash-kpis{margin-top:0!important}
+
+/* ===== Vidro em todos os cards e botões ===== */
+body{background:linear-gradient(135deg,#EEF3FA 0%,#F7F3EA 45%,#EAF0F8 100%)!important;background-attachment:fixed!important}
+.panel,.card,.sq-card,.dcard,.row,.emp,.kpi,.white-card{background:rgba(255,255,255,.62)!important;backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(255,255,255,.75)!important;box-shadow:0 10px 30px rgba(10,20,40,.10),inset 0 1px 0 rgba(255,255,255,.9)!important}
+.row:has(.tag.red),.sq-card:has(.tag.red){border-left:5px solid #DC2626!important}
+.row:has(.tag.green),.sq-card:has(.tag.green){border-left:5px solid #22C55E!important}
+.row:has(.tag.gold),.sq-card:has(.tag.gold){border-left:5px solid #F59E0B!important}
+.btn,.btn-soft,.topo-acao,.chip,.fase,.ho-pill,.sidebar button,.search,.rail .btn{background:rgba(255,255,255,.55)!important;backdrop-filter:blur(12px) saturate(1.4);-webkit-backdrop-filter:blur(12px) saturate(1.4);border:1px solid rgba(255,255,255,.8)!important;box-shadow:0 6px 18px rgba(10,20,40,.10),inset 0 1px 0 rgba(255,255,255,.95)!important;color:#0A1428!important}
+.btn-dark{background:rgba(10,20,40,.82)!important;color:#fff!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.25)!important}
+.btn-gold{background:rgba(245,158,11,.85)!important;color:#0A1428!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#funil .fase{color:#fff!important;backdrop-filter:blur(10px) saturate(1.5);-webkit-backdrop-filter:blur(10px) saturate(1.5);box-shadow:0 10px 24px rgba(10,20,40,.20),inset 0 1px 0 rgba(255,255,255,.45)!important;border:1px solid rgba(255,255,255,.35)!important}
+.sidebar button.on{background:rgba(245,158,11,.35)!important}
+.tag{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+input,select,textarea{background:rgba(255,255,255,.7)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.85)!important}
+#central-topo{background:linear-gradient(100deg,rgba(10,20,40,.88),rgba(27,47,87,.82))!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.22)!important}
+header{background:rgba(255,255,255,.72)!important;backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4)}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
