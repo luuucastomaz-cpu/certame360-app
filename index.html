@@ -2479,7 +2479,7 @@ function topoUsuario(){
 
 function topoEmpresa(nome){
  document.body.classList.add('na-empresa');
- if(nome){ $('te-nome').textContent=nome; $('te-marca').textContent=nome.trim()[0].toUpperCase(); }
+ if(nome){ const tn=$('te-nome'); if(tn) tn.textContent=nome; const tm=$('te-marca'); if(tm) tm.textContent=nome.trim()[0].toUpperCase(); }
 }
 
 /* ---------- Mapa, CAD e Excel ---------- */
