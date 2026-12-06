@@ -963,26 +963,6 @@ body.setor-aberto #tab-painel{display:none!important}
 
 
 
-<style id="proporcoes">
-.dash-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.dcard{min-height:168px;display:flex;flex-direction:column;justify-content:space-between;padding:18px}
-.dc-num{font-size:38px;line-height:1}
-.sq-grid,.setor-hub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
-.sq-card{min-height:150px;display:flex;flex-direction:column;padding:16px}
-.sq-foot{margin-top:auto}
-@media (max-width:1100px){.dash-cards{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:900px){.dash-cards{grid-template-columns:1fr}.dcard{min-height:132px}.dc-num{font-size:32px}}
-</style>
-
-
-
-<style id="cards-suaves">
-.panel,.dcard,.sq-card{border:1px solid rgba(15,23,42,.06)!important;box-shadow:0 6px 24px rgba(15,23,42,.06)!important;border-radius:20px!important}
-.dcard{background:linear-gradient(180deg,#fff,#F8FAFC)}
-.sq-card{background:#fff}
-.sq-tit{font-size:16px;font-weight:800}
-.dc-num{font-weight:900;letter-spacing:-.02em}
-</style>
 
 
 
@@ -996,7 +976,24 @@ body.setor-aberto #tab-painel{display:none!important}
 
 
 
-<style id="mobile-final">
+
+
+
+
+
+
+
+
+
+
+
+
+
+<style id="consolidado">
+/* ===== CONSOLIDADO (único bloco de ajustes — desktop + celular) ===== */
+.dash-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.dcard{min-height:150px}
+.panel,.card{border:1px solid rgba(15,35,60,.10)!important;box-shadow:0 8px 24px rgba(10,20,40,.06)!important;border-radius:18px!important;outline:none!important}
 @media (max-width:900px){
  html,body{width:100%;max-width:100vw;overflow-x:hidden}
  *{min-width:0;box-sizing:border-box}
@@ -1004,38 +1001,16 @@ body.setor-aberto #tab-painel{display:none!important}
  #view-empresa.layout{display:block!important}
  .sb-content{width:100%!important;padding:10px 12px 84px!important;margin:0!important}
  #central-topo{display:none!important}
- .hero-op{display:block!important;position:static!important;width:100%!important;margin:0 0 12px!important}
- #ho-pills{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
- .ho-pill{justify-content:center;text-align:center}
+ #tab-painel .hero-op{display:block!important;position:static!important;width:100%!important;margin:0 0 12px!important}
+ #ho-pills{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+ .ho-pill{flex-direction:column!important;align-items:flex-start!important;gap:2px;white-space:normal!important;justify-content:center}
  .topo-empresa{flex-wrap:wrap;gap:8px}
  #topo-nome,#topo-papel,.te-nome,.te-sub{display:none!important}
+ header .nav button[onclick="abrirBusca()"]{display:none!important}
  .dash-cards,.sq-grid,.setor-hub-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px}
  #appbar{display:flex!important;position:fixed;left:0;right:0;bottom:0;height:64px;z-index:1400;background:rgba(10,20,40,.97);overflow-x:auto}
  #appbar button{flex:1 0 auto;min-width:70px;color:#CBD5E1;background:none;border:none;font-size:11px}
  #btn-suporte{bottom:76px!important}
- .barra-h{display:block}
-}
-</style>
-
-<style id="mobile-final2">
-@media (max-width:900px){
- .topo-busca-btn,.btn-busca-topo{position:static!important}
- .hero-op{display:block!important}
-}
-</style>
-
-<style id="mobile-final3">
-@media (max-width:900px){
- #tab-painel .hero-op{display:block!important}
- header .nav button[onclick="abrirBusca()"]{display:none!important}
- .sb-content{padding-bottom:84px!important}
-}
-</style>
-
-<style id="mobile-final4">
-@media (max-width:900px){
- #ho-pills{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;width:100%}
- .ho-pill{flex-direction:column!important;align-items:flex-start!important;gap:2px;white-space:normal!important}
  .barra-h{flex-wrap:wrap!important}
  .barra-h .bh-val{margin-left:auto}
  .panel,.card{max-width:100%!important}
