@@ -203,6 +203,21 @@ input,select,textarea{background:rgba(255,255,255,.8)!important;color:#0A1428!im
 .setor-ic{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;margin-right:9px;vertical-align:middle;color:#fff}
 .setor-ic svg{width:15px;height:15px}
 .sb-sec .setor-ic{width:20px;height:20px;border-radius:6px;margin-right:7px}
+
+/* ===== Barra lateral estilo Supabase/Muse: trilho de ícones + painel ===== */
+.layout{display:grid;grid-template-columns:64px 228px 1fr;gap:0;align-items:start}
+.rail{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 0;background:rgba(255,255,255,.78);backdrop-filter:blur(16px);border-right:1px solid rgba(10,20,40,.08);z-index:5}
+.rail .rail-logo{width:36px;height:36px;border-radius:10px;margin-bottom:12px}
+.rail button{width:48px;height:48px;border:0;background:transparent;border-radius:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#5B6577;font-size:8.5px;font-weight:600}
+.rail button svg{width:20px;height:20px}
+.rail button:hover{background:rgba(10,20,40,.06)}
+.rail button.on{background:rgba(245,158,11,.16);color:#0A1428;box-shadow:inset 0 0 0 1px rgba(245,158,11,.35)}
+.rail .rail-spacer{flex:1}
+.sidebar{position:sticky;top:0;height:100vh;overflow:auto;padding:16px 12px;border-radius:0}
+.sidebar button{width:100%;text-align:left;padding:8px 10px;border-radius:9px;font-size:13px}
+.sb-content{padding:16px 20px;min-width:0}
+@media(max-width:900px){.layout{grid-template-columns:56px 1fr}.sidebar{display:none}.sidebar.aberta{display:block;position:fixed;left:56px;top:0;z-index:40;width:230px;box-shadow:0 10px 40px rgba(10,20,40,.18)}}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
@@ -307,6 +322,19 @@ input,select,textarea{background:rgba(255,255,255,.8)!important;color:#0A1428!im
     <div class="kpi"><b class="num" id="p-rec">–</b><span>medições a receber (estimado)</span></div>
    </div>
    <div class="layout">
+   
+   <nav class="rail" id="rail">
+    <img class="rail-logo" src="icone.png" alt="Certame360">
+    <button data-rail="inicio" class="on" onclick="railIr('painel',this)"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Início</button>
+    <button data-rail="comercial" onclick="railIr('comercial',this)"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Comercial</button>
+    <button data-rail="obras" onclick="railIr('contratos',this)"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Obras</button>
+    <button data-rail="adm" onclick="railIr('administrativo',this)"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Adm.</button>
+    <button data-rail="juridico" onclick="railIr('juridico',this)"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 7h14M7 7l-3 6a3.5 3.5 0 0 0 6 0L7 7zm10 0l-3 6a3.5 3.5 0 0 0 6 0l-3-6zM8 21h8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Jurídico</button>
+    <button data-rail="tabelas" onclick="railIr('tabelas',this)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M3 9h18M9 9v11" stroke="currentColor" stroke-width="2"/></svg>Tabelas</button>
+    <button data-rail="docs" onclick="railIr('gestao',this)"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6V2z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M14 2v6h6" stroke="currentColor" stroke-width="2" fill="none"/></svg>Docs</button>
+    <div class="rail-spacer"></div>
+    <button data-rail="config" onclick="railIr('config',this)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9L19 19M19 5l-2.1 2.1M7.1 16.9L5 19" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Config</button>
+   </nav>
    <aside class="sidebar">
     <div class="sb-brand"><img src="icone.png" alt="" onerror="this.style.display='none'">Certame360</div>
     <div class="sb-sec">Projeto</div>
@@ -329,8 +357,8 @@ input,select,textarea{background:rgba(255,255,255,.8)!important;color:#0A1428!im
     <button data-tab="noticias"><span class="sb-dot"></span>Notícias e leis</button>
    </aside>
    <div class="sb-content">
-   <div class="sb-top"><span style="display:flex;gap:8px;align-items:center"><button class="btn btn-soft" style="height:32px" onclick="voltarEmpresas()">Rota Engenharia e Aeroportos ▾</button><span class="tag green">● conectado</span><span class="tag">sa-east-1</span></span><span style="display:flex;gap:8px;align-items:center"><input class="search" id="busca-global" placeholder="Buscar em tudo…  (Ctrl+K)" style="height:32px;width:230px" onfocus="abrirBusca()"><span class="tag" id="top-user">diretoria</span></span></div>
-<div id="busca-overlay" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60;display:flex;justify-content:center;padding-top:8vh" onclick="if(event.target===this)fecharBusca()">
+   <div class="sb-top"><span style="display:flex;gap:8px;align-items:center"><button class="btn btn-soft" style="height:32px" onclick="voltarEmpresas()">Rota Engenharia e Aeroportos ▾</button><span class="tag green">● conectado</span><span class="tag">sa-east-1</span></span><span style="display:flex;gap:8px;align-items:center"><button class="btn btn-soft" style="height:32px" onclick="abrirBusca()" title="Abrir busca (Ctrl+K)">Buscar…</button><span class="tag" id="top-user">diretoria</span></span></div>
+<div id="busca-overlay" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60;justify-content:center;padding-top:8vh" onclick="if(event.target===this)fecharBusca()">
  <div style="background:#1F1F1F;border:1px solid #333;border-radius:10px;width:min(620px,92vw);height:fit-content;max-height:70vh;overflow:auto">
   <input class="search" id="busca-input" placeholder="Buscar licitações, obras, órgãos, documentos…" style="width:100%;height:48px;border:0!important;border-bottom:1px solid #333!important;border-radius:10px 10px 0 0">
   <div id="busca-resultados" style="padding:8px"></div>
@@ -547,7 +575,7 @@ input,select,textarea{background:rgba(255,255,255,.8)!important;color:#0A1428!im
    </div>
   </div>
   <button class="suporte-fab hidden" id="btn-suporte" onclick="abrirSuporte()">Suporte</button>
-  <div id="suporte" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:65;display:flex;align-items:flex-end;justify-content:center" onclick="if(event.target===this)fecharSuporte()">
+  <div id="suporte" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:65;align-items:flex-end;justify-content:center" onclick="if(event.target===this)fecharSuporte()">
    <div style="background:#1F1F1F;border:1px solid #333;width:min(640px,100%);max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:22px;color:#EDEDED">
     <div style="display:flex;justify-content:space-between;align-items:start"><div><p class="eyebrow">Suporte Certame360</p><h3 style="margin:2px 0 0">Como podemos ajudar?</h3></div><button class="btn btn-soft" style="height:34px" onclick="fecharSuporte()">Fechar</button></div>
     <div style="display:grid;gap:8px;margin-top:14px">
@@ -857,12 +885,17 @@ function renderNoticias(){
 /* ---------- Detalhe clicável ---------- */
 const ROTULOS={codigo:'Código',numero:'Número',orgao_nome:'Órgão',objeto:'Objeto',modalidade:'Modalidade',fase:'Fase',plataforma:'Plataforma',data_sessao:'Data da sessão',valor_estimado:'Valor estimado',valor_proposta:'Valor da proposta',uf:'UF',cidade:'Cidade',responsavel:'Responsável',proximo_passo:'Próximo passo',prazo_proximo_passo:'Prazo do próximo passo',descricao:'Descrição',status:'Status',vencimento:'Vencimento',categoria:'Categoria',tipo:'Tipo',valor:'Valor',competencia:'Competência',nome:'Nome',contrato_numero:'Contrato',valor_contrato:'Valor do contrato',data:'Data',titulo:'Título',link:'Link',observacao:'Observação',created_at:'Criado em',updated_at:'Atualizado em',portal_link:'Link do portal',exito_devido:'Êxito devido',valor_recebido:'Valor recebido',recebido_em:'Recebido em',contraparte:'Contraparte',vigencia_fim:'Vigência até',vigencia_inicio:'Vigência desde',data_assinatura:'Assinatura',autor_nome:'Autor',conteudo:'Conteúdo',categoria:'Categoria',entidade_codigo:'Vinculado a',solicitado_por:'Solicitado por',setor:'Setor',prioridade:'Prioridade',esfera:'Esfera',portal:'Portal',segmento:'Segmento',contato:'Contato',validade:'Validade'};
 function campo(k,v){ if(v==null||v==='') return ''; const rot=ROTULOS[k]||k.replace(/_/g,' '); let val=v; if(/valor|exito/.test(k)) val=fmt(v); else if(/data|vencimento|prazo|competencia|_at$/.test(k)) val=fmtD(v); return `<div style="display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid #EEF1F6"><span style="color:var(--ink2);font-size:13px;text-transform:capitalize">${rot}</span><b style="font-size:13px;text-align:right">${val}</b></div>`; }
-function abrirDetalhe(tipo,titulo,corpo,acoes){ $('det-tipo').textContent=tipo; $('det-titulo').textContent=titulo; $('det-corpo').innerHTML=corpo; $('det-acoes').innerHTML=acoes||''; const m=$('detalhe'); m.classList.remove('hidden'); m.style.display='flex'; }
+function abrirDetalhe(tipo,titulo,corpo,acoes){ $('det-tipo').textContent=tipo; $('det-titulo').textContent=titulo; $('det-corpo').innerHTML=corpo; (cont||$('det-acoes')).innerHTML=acoes||''; const m=$('detalhe'); m.classList.remove('hidden'); m.style.display='flex'; }
 function fecharDetalhe(){ const m=$('detalhe'); m.classList.add('hidden'); m.style.display='none'; }
-function detalheGen(tabela,id){ const r=(D.raw&&D.raw[tabela]||[]).find(x=>String(x.id)===String(id)); if(!r) return; const corpo=Object.entries(r).filter(([k])=>!['id','empresa_id','id_origem','orgao_id','licitacao_id','contrato_id','obra_id'].includes(k)).map(([k,v])=>campo(k,v)).join(''); abrirDetalhe(tabela, r.titulo||r.nome||r.descricao||r.codigo||'Registro', corpo, acoesRegistro(tabela,r)); }
-function acoesRegistro(tabela,r){ let a=''; const equipe=PERFIL&&PERFIL.papel!=='cliente'; if(tabela==='obrigacoes'&&equipe&&!/conclu|pago|feito/i.test(r.status||'')) a+=`<button class="btn" onclick="marcarObrigacao('${r.id}')">Marcar como concluída</button>`; if(tabela==='aprovacoes'&&equipe&&/pendente/i.test(r.status||'')) a+=`<button class="btn" onclick="decidirAprovacao('${r.id}',true)">Aprovar</button><button class="btn btn-soft" onclick="decidirAprovacao('${r.id}',false)">Recusar</button>`; if(r.portal_link||r.link) a+=`<a class="btn btn-soft" href="${r.portal_link||r.link}" target="_blank" rel="noopener">Abrir link</a>`; return a; }
-async function marcarObrigacao(id){ const {status,data}=await sb('/rest/v1/obrigacoes?id=eq.'+id,{method:'PATCH',body:JSON.stringify({status:'Concluído'})}); if(status>=200&&status<300){ fecharDetalhe(); D=null; render(); } else alert(sbErro(data,'Não foi possível atualizar.')); }
-async function decidirAprovacao(id,ok){ const {status,data}=await sb('/rest/v1/aprovacoes?id=eq.'+id,{method:'PATCH',body:JSON.stringify({status:ok?'aprovada':'recusada',decidido_em:new Date().toISOString()})}); if(status>=200&&status<300){ fecharDetalhe(); D=null; render(); } else alert(sbErro(data,'Não foi possível registrar a decisão.')); }
+function detalheGen(tabela,id){
+ const r=(D.raw&&D.raw[tabela]||[]).find(x=>String(x.id)===String(id)); if(!r) return;
+ $('view-empresa').classList.add('hidden'); $('view-certame').classList.remove('hidden'); window.scrollTo(0,0);
+ $('cert-pills').innerHTML=`<span class="tag gold">${tabela}</span>${r.status?`<span class="tag">${r.status}</span>`:''}`;
+ $('cert-nome').textContent=r.nome||r.titulo||r.descricao||r.numero||'Detalhe';
+ $('cert-sub').textContent='';
+ $('cert-conteudo').innerHTML=`<div class="panel"><h3 style="margin:0 0 10px">Informações</h3>${Object.entries(r).filter(([k])=>!['id','empresa_id','id_origem'].includes(k)).map(([k,v])=>campo(k,v)).join('')}<div id="cert-acoes" style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"></div></div>`;
+ acoesRegistro(tabela,r,$('cert-acoes'));
+}
 function detalheLic(cod){ const r=(D.raw&&D.raw.licitacoes||[]).find(x=>(x.codigo||'')===cod); if(!r) return; const fases=['Triagem','Em preparação','Sessão','Proposta enviada','Recurso','Vencida']; const atual=fases.findIndex(f=>f===r.fase); const trilho=fases.map((f,i)=>`<span class="tag ${i<=atual?'gold':''}" style="${i===atual?'outline:2px solid #F59E0B':''}">${f}</span>`).join(' → '); const corpo=`<p style="color:var(--ink2);font-size:13px;margin:0 0 8px">Trilho do certame</p><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px">${trilho}</div>`+Object.entries(r).filter(([k])=>!['id','empresa_id','id_origem','orgao_id'].includes(k)).map(([k,v])=>campo(k,v)).join(''); abrirDetalhe('Licitação', (r.codigo||'')+' · '+(r.orgao_nome||''), corpo, acoesRegistro('licitacoes',r)); }
 function linhaGenC(r,titulo,sub,tag){ return `<div class="row" style="cursor:pointer" onclick="abrirContrato('${r.id}')"><div><div class="t">${titulo}</div><div class="d">${sub||''}</div></div>${tag?`<span class="tag">${tag}</span>`:''}</div>`; }
 function linhaGen(tabela,r,titulo,sub,tag){ return `<div class="row" style="cursor:pointer" onclick="detalheGen('${tabela}','${r.id}')"><div><div class="t">${titulo}</div><div class="d">${sub||''}</div></div>${tag?`<span class="tag">${tag}</span>`:''}</div>`; }
@@ -1625,10 +1658,12 @@ function renderModuloLista(){
 }
 function detalheMod(i){
  const r=MOD_ATUAL.rows[i]; if(!r) return;
- $('det-titulo').textContent=r.nome||r.titulo||r.numero||MOD_ATUAL.titulo;
- $('det-corpo').innerHTML=Object.entries(r).map(([k,v])=>campo(k,v)).join('');
- $('det-acoes').innerHTML='';
- $('modal-det').classList.remove('hidden');
+ $('view-modulo').classList.add('hidden'); $('view-certame').classList.remove('hidden'); window.scrollTo(0,0);
+ $('cert-voltar').setAttribute('onclick',"document.getElementById('view-certame').classList.add('hidden');document.getElementById('view-modulo').classList.remove('hidden')");
+ $('cert-pills').innerHTML=`<span class="tag gold">${MOD_ATUAL.titulo}</span>${r.status?`<span class="tag">${r.status}</span>`:''}`;
+ $('cert-nome').textContent=r.nome||r.titulo||r.numero||'Detalhe';
+ $('cert-sub').textContent='';
+ $('cert-conteudo').innerHTML=`<div class="panel"><h3 style="margin:0 0 10px">Informações</h3>${Object.entries(r).map(([k,v])=>campo(k,v)).join('')}</div>`;
 }
 async function renderModulosSidebar(){
  const mods=await carregarMods();
@@ -1669,6 +1704,12 @@ const SETOR_META={
 function setorIc(nome){ const m=SETOR_META[nome]||SETOR_META['Gestão']; return `<span class="setor-ic" style="background:${m.c}"><svg viewBox="0 0 24 24">${m.i}</svg></span>`; }
 function aplicarSetores(){
  document.querySelectorAll('.sb-sec').forEach(el=>{ const nome=el.textContent.trim(); if(SETOR_META[nome]&&!el.dataset.ic){ el.dataset.ic=1; el.innerHTML=setorIc(nome)+nome; el.style.color=SETOR_META[nome].c; } });
+}
+
+function railIr(tab,btn){
+ document.querySelectorAll('#rail button').forEach(b=>b.classList.remove('on')); if(btn) btn.classList.add('on');
+ const alvo=document.querySelector(`.sidebar button[data-tab="${tab}"]`); if(alvo) alvo.click();
+ const sb=document.querySelector('.sidebar'); if(sb&&window.innerWidth<=900) sb.classList.remove('aberta');
 }
 /* ---------- Suporte ---------- */
 function abrirSuporte(){ const s=$('suporte'); s.classList.remove('hidden'); s.style.display='flex'; }
@@ -1715,7 +1756,7 @@ function consulta(tipo){
  if(tipo==='semdoc'){ const comDoc=new Set((R.documentos||[]).map(d=>d.entidade_codigo)); html=(R.licitacoes||[]).filter(l=>!comDoc.has(l.codigo)).slice(0,30).map(r=>linhaGen('licitacoes',r,(r.codigo||'')+' · '+(r.orgao_nome||''),'Sem documentos vinculados',r.fase)).join(''); }
  $('consulta-out').innerHTML=html||'<p class="d">Nenhum registro para esta consulta.</p>';
 }
-function abrirBusca(){ const o=$('busca-overlay'); o.classList.remove('hidden'); o.style.display='flex'; setTimeout(()=>$('busca-input').focus(),30); }
+function abrirBusca(){ if(window._buscaBloqueada) return; const o=$('busca-overlay'); o.classList.remove('hidden'); o.style.display='flex'; setTimeout(()=>$('busca-input').focus(),30); }
 function fecharBusca(){ const o=$('busca-overlay'); o.classList.add('hidden'); o.style.display='none'; }
 function buscarGlobal(q){
  q=(q||'').toLowerCase().trim(); const R=D.raw||{}; if(q.length<2){ $('busca-resultados').innerHTML='<p class="d" style="padding:8px">Digite ao menos 2 letras.</p>'; return; }
@@ -1781,5 +1822,7 @@ function voltarEmpresas(){ $('view-empresa').classList.add('hidden'); $('view-em
   <div id="det-acoes" style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap"></div>
  </div>
 </div>
+<script>document.addEventListener('DOMContentLoaded',function(){var m=document.getElementById('modal-det');if(m){m.classList.add('hidden');m.addEventListener('click',function(e){if(e.target===m)m.classList.add('hidden');});}});</script>
+<script>document.addEventListener('DOMContentLoaded',function(){var o=document.getElementById('busca-overlay');if(o){o.classList.add('hidden');o.style.display='none';o.addEventListener('click',function(e){if(e.target===o&&window.fecharBusca)fecharBusca();});}var m=document.getElementById('modal-det');if(m)m.classList.add('hidden');});</script>
 </body>
 </html>
