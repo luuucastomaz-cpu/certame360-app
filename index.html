@@ -698,6 +698,12 @@ body{background:linear-gradient(135deg,#EEF3FA 0%,#F7F3EA 45%,#EAF0F8 100%)!impo
 input,select,textarea{background:rgba(255,255,255,.7)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.85)!important}
 #central-topo{background:linear-gradient(100deg,rgba(10,20,40,.88),rgba(27,47,87,.82))!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.22)!important}
 header{background:rgba(255,255,255,.72)!important;backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4)}
+
+/* ===== Setores clicáveis ===== */
+.sb-sec{cursor:pointer;display:flex;align-items:center;gap:7px;border-radius:10px;padding:8px 10px!important;transition:background .2s ease}
+.sb-sec:hover{background:rgba(255,255,255,.65)}
+.sb-sec::after{content:"›";margin-left:auto;font-size:14px;color:#94A3B8}
+.setor-hub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:16px}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
@@ -2148,8 +2154,30 @@ function detalheMod(i){
  $('cert-conteudo').innerHTML=`<div class="panel"><h3 style="margin:0 0 10px">Informações</h3>${Object.entries(r).map(([k,v])=>campo(k,v)).join('')}</div>`;
 }
 
+
+async function abrirSetor(nome){
+ const mods=await carregarMods();
+ const doSetor=Object.entries(mods).filter(([k,m])=>m.setor===nome&&m.rows&&m.rows.length);
+ const atalhos={'Operação':[['Comercial — trilho do certame',"irTab('comercial')"],['Engenharia — contratos e obras',"irTab('engenharia')"],['Administrativo — obrigações e financeiro',"irTab('administrativo')"],['Jurídico — aprovações',"irTab('juridico')"]],
+ 'Financeiro':[['Financeiro da operação',"irTab('administrativo')"],['Obras e medições a receber',"irTab('engenharia')"],['Relatórios',"irTab('relatorios')"]],
+ 'Comercial':[['Trilho do certame e licitações',"irTab('comercial')"],['Buscar no PNCP',"irTab('comercial')"]],
+ 'Engenharia':[['Contratos e obras',"irTab('engenharia')"]],
+ 'Administrativo':[['Obrigações e certidões',"irTab('administrativo')"],['Financeiro da operação',"irTab('administrativo')"]],
+ 'Jurídico':[['Aprovações e recursos',"irTab('juridico')"]],
+ 'Gestão':[['Relatórios',"irTab('relatorios')"],['Usuários e acessos',"irTab('usuarios')"]],
+ 'Plataforma':[['Documentos',"irTab('documentos')"],['Relatórios',"irTab('relatorios')"],['Editor de tabelas',"irTab('editor')"],['Consultas',"irTab('consultas')"],['Usuários e acessos',"irTab('usuarios')"],['Logs',"irTab('logs')"],['Configurações',"irTab('config')"]],
+ 'Referência':[['Notícias e leis',"irTab('referencia')"]]};
+ const cards=[...(atalhos[nome]||[]).map(([t,a])=>`<div class="sq-card" style="cursor:pointer" onclick="${a}"><div class="sq-top"><span class="tag gold">Função</span></div><div class="sq-tit">${t}</div><div class="sq-foot">Abrir →</div></div>`),
+ ...doSetor.map(([k,m])=>`<div class="sq-card" style="cursor:pointer" onclick="abrirModulo('${k}')"><div class="sq-top"><span class="tag">${m.rows.length} registros</span></div><div class="sq-tit">${m.titulo}</div><div class="sq-foot">Abrir módulo →</div></div>`)].join('');
+ const v=$('view-modulo'); if(!v) return;
+ document.querySelectorAll('#view-empresa .tab').forEach(t=>t.classList.add('hidden'));
+ v.classList.remove('hidden');
+ v.innerHTML=`<div class="panel"><h3 style="margin:0">${nome}</h3><p class="d" style="margin:6px 0 0">Funções e módulos do setor. Toque em um card para abrir.</p><div class="setor-hub-grid">${cards||'<p class="d">Sem funções neste setor.</p>'}</div></div>`;
+ window.scrollTo(0,0);
+}
+function ligarSetores(){ document.querySelectorAll('.sb-sec').forEach(el=>{ if(el.dataset.setorLigado) return; el.dataset.setorLigado=1; const nome=el.textContent.replace('›','').trim(); el.title='Abrir setor '+nome; el.onclick=()=>abrirSetor(nome); }); }
 async function renderEngModulos(){ const el=$('eng-modulos'); if(!el) return; const mods=await carregarMods(); el.innerHTML=Object.entries(mods).filter(([k,m])=>m.setor==='Engenharia'&&m.rows&&m.rows.length).map(([k,m])=>`<button class="btn btn-soft" style="height:34px" onclick="abrirModulo('${k}')">${m.titulo} · ${m.rows.length}</button>`).join(''); }
-async function renderModulosSidebar(){
+async function renderModulosSidebar(){ setTimeout(ligarSetores,300); setTimeout(ligarSetores,1500);
  const mods=await carregarMods();
  const grupos={};
  Object.entries(mods).forEach(([k,m])=>{ if(m.rows&&m.rows.length) (grupos[m.setor]=grupos[m.setor]||[]).push([k,m]); });
