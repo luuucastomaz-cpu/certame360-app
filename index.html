@@ -956,6 +956,7 @@ body.setor-aberto #tab-painel{display:none!important}
 #tab-painel .hero-op{display:none!important}
 #central-topo .ho-pill{padding:7px 12px!important;font-size:11px!important}
 #central-topo{padding:10px 14px!important}
+.sb-content>.panel{width:100%;box-sizing:border-box}#view-modulo{width:100%;box-sizing:border-box}.sb-content{min-width:0}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 
@@ -2981,7 +2982,7 @@ function xlsImportar(codigo){
  o.abc=o.planilha.map(p=>({descricao:p.descricao,valor:p.quantidade*p.preco_unitario})).sort((a,b)=>b.valor-a.valor).slice(0,40);
  $('xls-msg').textContent=`Importado: ${o.planilha.length} itens, total ${fmtR(tot)}. Curva ABC atualizada nesta sessão.`;
 }
-function irTab(t){ const alias={engenharia:'contratos',documentos:'contratos',editor:'tabelas',referencia:'noticias',admin:'administrativo',financeiro:'administrativo'}; t=alias[t]||t; const b=document.querySelector(`.sidebar button[data-tab="${t}"]`); if(b) b.click(); else { document.querySelectorAll('.tabview').forEach(v=>v.classList.add('hidden')); const v=$('tab-'+t); if(v) v.classList.remove('hidden'); } document.body.classList.toggle('em-tela',t!=='painel'); if(t==='contratos') renderEngModulos(); const mv=$('view-modulo'); if(mv) mv.classList.add('hidden'); const sc=document.querySelector('.sb-content'); if(sc) sc.scrollTop=0; window.scrollTo({top:0}); }
+function irTab(t){ const alias={engenharia:'contratos',documentos:'contratos',editor:'tabelas',referencia:'noticias',admin:'administrativo',financeiro:'administrativo'}; t=alias[t]||t; const b=document.querySelector(`.sidebar button[data-tab="${t}"]`); if(b) b.click(); ['painel','tabelas','consultas','comercial','contratos','administrativo','juridico','gestao','usuarios','logs','relatorios','config','noticias'].forEach(x=>{const v=$('tab-'+x); if(v) v.classList.toggle('hidden',x!==t);}); const ve=$('view-empresa'); if(ve) ve.classList.remove('hidden'); document.body.classList.toggle('em-tela',t!=='painel'); if(t==='contratos') renderEngModulos(); const mv=$('view-modulo'); if(mv) mv.classList.add('hidden'); const sc=document.querySelector('.sb-content'); if(sc) sc.scrollTop=0; window.scrollTo({top:0}); }
 
 let PAG={};
 function paginar(id,itens,porPagina,renderItem){
@@ -3089,7 +3090,7 @@ function renderPlataforma(){
 async function salvarExito(id){ const v=parseFloat(String($('cfg-exito').value).replace(',','.')); if(!(v>=0)){alert('Informe uma taxa válida.');return;} const {status,data}=await sb('/rest/v1/empresas?id=eq.'+id,{method:'PATCH',body:JSON.stringify({exito_pct:v})}); if(status>=200&&status<300){ alert('Taxa de êxito atualizada para '+v+'%.'); D=null; render(); } else alert(sbErro(data,'Não foi possível salvar.')); }
 
 document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){ e.preventDefault(); abrirBusca(); } if(e.key==='Escape') fecharBusca(); });
-document.querySelectorAll('.sidebar button[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.sidebar button[data-tab]').forEach(x=>x.classList.remove('on'));b.classList.add('on');['painel','tabelas','consultas','comercial','contratos','administrativo','juridico','gestao','usuarios','logs','relatorios','config','noticias'].forEach(t=>$('tab-'+t).classList.toggle('hidden',t!==b.dataset.tab));(function(){const e=$('sb-setor'); if(e) e.textContent=b.textContent.trim();})();});
+document.querySelectorAll('.sidebar button[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.sidebar button[data-tab]').forEach(x=>x.classList.remove('on'));b.classList.add('on');['painel','tabelas','consultas','comercial','contratos','administrativo','juridico','gestao','usuarios','logs','relatorios','config','noticias'].forEach(t=>{const v=$('tab-'+t); if(v) v.classList.toggle('hidden',t!==b.dataset.tab);});(function(){const e=$('sb-setor'); if(e) e.textContent=b.textContent.trim();})();});
 $('lic-q').oninput=renderLic; $('lic-fase').onchange=renderLic;
 async function indicarLicitacao(){
  const titulo=$('ind-titulo').value.trim();
