@@ -4,92 +4,166 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230B1F3A'/%3E%3Ctext x='32' y='42' font-family='Arial' font-size='28' font-weight='700' fill='%23C9A227' text-anchor='middle'%3E360%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="icone.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--canvas:#FFFFFF;--stone:#F4F2F0;--ink:#0C0A08;--ink2:#6D6C6B;--hair:#E5E7EB;--gold:#C9A227;--navy:#0B1F3A;--red:#B42318;--green:#067647;--r-md:8px;--r-xl:12px}
+:root{--canvas:#FFFFFF;--stone:#F4F5F7;--ink:#0C1424;--ink2:#5B6577;--hair:#E4E8F0;--orange:#F59E0B;--navy:#0A1428;--navy2:#101E38;--red:#B42318;--green:#067647;--r-md:8px;--r-xl:14px}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Inter,system-ui,sans-serif;background:var(--stone);color:var(--ink);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
 .num{font-variant-numeric:tabular-nums}
-.logo{font-weight:700;font-size:19px}.logo span{color:var(--gold)}
 /* login */
-#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
-.card{background:var(--canvas);border:1px solid var(--hair);border-radius:var(--r-xl);max-width:420px;width:100%;padding:36px 32px}
-.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);font-weight:600}
-h1{font-size:24px;font-weight:600;letter-spacing:-.015em;margin:8px 0 6px}
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(900px 480px at 85% -10%,#1B2F57 0%,transparent 60%),var(--navy)}
+.card{background:var(--canvas);border-radius:var(--r-xl);max-width:440px;width:100%;padding:36px 32px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.login-logo{height:56px;width:auto;display:block;margin:0 auto 8px}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--orange);font-weight:700}
+h1{font-size:24px;font-weight:800;letter-spacing:-.015em;margin:8px 0 6px;color:var(--navy)}
 .sub{color:var(--ink2);font-size:14px;margin-bottom:20px}
 label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
-input{width:100%;height:44px;padding:0 12px;border:1px solid var(--hair);border-radius:var(--r-md);font:inherit}
-input:focus{outline:2px solid var(--gold);outline-offset:1px}
-.btn{display:flex;align-items:center;justify-content:center;height:46px;padding:0 20px;border:0;border-radius:var(--r-md);background:var(--gold);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
-.btn:hover{filter:brightness(1.05)}
+input,select{width:100%;height:44px;padding:0 12px;border:1px solid var(--hair);border-radius:var(--r-md);font:inherit;background:var(--canvas)}
+input:focus,select:focus{outline:2px solid var(--orange);outline-offset:1px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 20px;border:0;border-radius:var(--r-md);background:var(--orange);color:#14100A;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(1.07)}
 .btn-dark{background:var(--navy);color:#fff}
 .btn-soft{background:var(--stone);color:var(--ink)}
 .full{width:100%;margin-top:20px}
 .note{font-size:13px;color:var(--ink2);margin-top:14px}
-.err{color:var(--red);font-size:13px;margin-top:10px;display:none}
+.msg{font-size:13px;margin-top:12px;display:none;padding:10px 12px;border-radius:var(--r-md)}
+.msg.err{display:block;background:#FEF3F2;color:var(--red)}
+.msg.ok{display:block;background:#ECFDF3;color:var(--green)}
+.msg.info{display:block;background:#FFFAEB;color:#B54708}
+.tabs-auth{display:flex;background:var(--stone);border-radius:var(--r-md);padding:4px;margin-bottom:20px}
+.tabs-auth button{flex:1;border:0;background:transparent;padding:10px;font:inherit;font-weight:700;font-size:14px;border-radius:6px;cursor:pointer;color:var(--ink2)}
+.tabs-auth button.on{background:var(--canvas);color:var(--navy);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.code-input{letter-spacing:.4em;text-align:center;font-size:20px;font-weight:700}
+.step-note{font-size:12px;color:var(--ink2);margin-top:6px}
+.link-btn{background:none;border:0;color:var(--navy);font:inherit;font-weight:700;cursor:pointer;padding:0}
+.link-btn:hover{color:var(--orange)}
 /* app */
 #app{display:none}
-header{background:rgba(255,255,255,.95);border-bottom:1px solid var(--hair);position:sticky;top:0;z-index:20}
+header{background:var(--navy);position:sticky;top:0;z-index:20}
 .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
-.nav{display:flex;align-items:center;justify-content:space-between;height:60px;gap:16px}
-.user{font-size:13px;color:var(--ink2)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+.brand{display:flex;align-items:center;gap:12px;color:#fff;font-weight:800;font-size:17px}
+.brand img{height:38px;width:38px;border-radius:9px}
+.brand small{display:block;font-weight:500;font-size:11px;color:#9FB0CC;letter-spacing:.08em;text-transform:uppercase}
+.user{font-size:13px;color:#C7D0E0}
+.verified-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;background:#123B26;color:#4ADE80;padding:3px 9px;border-radius:999px;margin-left:8px}
 main{padding:28px 0 64px}
-h2{font-size:22px;font-weight:600;letter-spacing:-.01em}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:20px}
+h2{font-size:22px;font-weight:800;letter-spacing:-.01em;color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:20px}
 .emp{background:var(--canvas);border:1px solid var(--hair);border-radius:var(--r-xl);padding:22px}
-.emp h3{font-size:17px;font-weight:600}
-.badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;padding:3px 8px;border-radius:99px;background:#ECFDF3;color:var(--green);margin-bottom:10px}
+.emp h3{font-size:17px;font-weight:700}
+.badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;padding:3px 8px;border-radius:99px;background:#ECFDF3;color:var(--green);margin-bottom:10px}
 .badge.soon{background:var(--stone);color:var(--ink2)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0}
 .kpi{background:var(--canvas);border:1px solid var(--hair);border-radius:var(--r-xl);padding:16px}
-.kpi b{font-size:24px;font-weight:700;display:block}
+.kpi b{font-size:24px;font-weight:800;display:block;color:var(--navy)}
 .kpi span{font-size:12px;color:var(--ink2)}
 .kpi.alert b{color:var(--red)}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
-.tabs button{border:1px solid var(--hair);background:var(--canvas);padding:9px 16px;border-radius:99px;font:inherit;font-weight:600;font-size:13px;cursor:pointer}
+.tabs button{border:1px solid var(--hair);background:var(--canvas);padding:9px 16px;border-radius:99px;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
 .tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .panel{background:var(--canvas);border:1px solid var(--hair);border-radius:var(--r-xl);padding:20px}
 .row{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--hair);align-items:flex-start}
 .row:last-child{border-bottom:0}
 .row .t{font-weight:600}
 .row .d{color:var(--ink2);font-size:13px}
-.tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--stone);white-space:nowrap}
+.tag{font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;background:var(--stone);white-space:nowrap}
 .tag.red{background:#FEF3F2;color:var(--red)}
 .tag.gold{background:#FFFAEB;color:#B54708}
 .tag.green{background:#ECFDF3;color:var(--green)}
 .search{width:100%;max-width:420px;height:42px;padding:0 12px;border:1px solid var(--hair);border-radius:var(--r-md);font:inherit;margin-bottom:14px}
-select{height:42px;border:1px solid var(--hair);border-radius:var(--r-md);font:inherit;padding:0 10px;background:var(--canvas)}
 .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
 .hidden{display:none}
+.map-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:24px;align-items:start}
+@media(max-width:900px){.map-grid{grid-template-columns:1fr}}
+.map-box{background:var(--navy);border-radius:var(--r-xl);padding:22px}
+.obra-card{border:1px solid var(--hair);border-radius:var(--r-md);padding:12px 14px;margin-bottom:8px;cursor:pointer;background:var(--canvas)}
+.obra-card:hover{border-color:var(--orange)}
+.obra-card.sel{border-color:var(--orange);background:#FFFAEB}
+.obra-card .t{font-weight:600}
+.obra-card .d{color:var(--ink2);font-size:13px}
+.pin-label{font-family:Inter,sans-serif;font-size:11px;font-weight:700;fill:#fff}
+.news-card{border:1px solid var(--hair);border-radius:var(--r-md);padding:16px;margin-bottom:10px}
+.news-card .src{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--orange)}
+.news-card h3{font-size:15px;margin:6px 0}
+.news-card p{color:var(--ink2);font-size:13px}
+.news-card a{color:var(--navy);font-weight:700;font-size:13px;text-decoration:none}
+.news-card a:hover{color:var(--orange)}
+.law-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--hair);align-items:center}
+.law-row:last-child{border-bottom:0}
+.law-row .t{font-weight:600}
+.law-row .d{color:var(--ink2);font-size:13px}
+.law-row a{color:var(--navy);font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap}
+.law-row a:hover{color:var(--orange)}
+.upload-zone{border:2px dashed var(--hair);border-radius:var(--r-xl);padding:32px;text-align:center;background:var(--stone)}
+.upload-zone.locked{opacity:.75}
+.doc-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--hair);font-size:14px}
+.doc-row:last-child{border-bottom:0}
 footer{padding:24px;text-align:center;color:var(--ink2);font-size:13px}
 </style>
 </head>
 <body>
 <div id="login">
  <div class="card">
-  <div class="logo">CERTAME<span>360</span></div>
-  <p class="eyebrow" style="margin-top:18px">Portal do cliente</p>
-  <h1>Entrar</h1>
-  <p class="sub">Acesse o painel da sua empresa: licitações, prazos, obras e financeiro.</p>
+  <div style="background:#0E1626;border-radius:10px;padding:14px 10px;margin-bottom:14px"><img class="login-logo" src="logo.png" alt="Certame360 — Licitações de ponta a ponta" onerror="this.parentNode.style.display='none'"></div>
+  <p class="eyebrow" style="text-align:center">Portal do cliente</p>
+  <h1 style="text-align:center">Acesso Certame360</h1>
+  <p class="sub" style="text-align:center">Entre com seu e-mail verificado para acessar licitações, prazos, obras, documentos e financeiro.</p>
+  <div class="tabs-auth">
+   <button id="auth-tab-login" class="on" type="button">Entrar</button>
+   <button id="auth-tab-cadastro" type="button">Criar conta</button>
+  </div>
+
+  <!-- LOGIN: e-mail + senha -->
   <form id="login-form">
-   <label for="email">E-mail</label>
-   <input id="email" type="email" required placeholder="voce@empresa.com.br" autocomplete="username">
-   <label for="senha">Senha</label>
-   <input id="senha" type="password" required placeholder="Sua senha" autocomplete="current-password">
-   <p class="err" id="login-err">Acesso não reconhecido. Confira o e-mail ou solicite seu cadastro.</p>
+   <label for="login-email">E-mail</label>
+   <input id="login-email" type="email" required placeholder="voce@empresa.com.br" autocomplete="username">
+   <label for="login-senha">Senha</label>
+   <input id="login-senha" type="password" required placeholder="Sua senha" autocomplete="current-password">
+   <p class="msg" id="login-msg"></p>
    <button class="btn full" type="submit">Entrar no Portal</button>
+   <p class="note">Esqueceu a senha ou ainda não confirmou o e-mail? <button class="link-btn" type="button" id="go-cadastro">Confirme seu e-mail aqui</button>.</p>
   </form>
-  <p class="note">Ainda não tem acesso? <a href="https://certame360.com.br/acesso.html" style="color:var(--navy);font-weight:600">Solicite o cadastro da sua empresa</a>.</p>
+
+  <!-- CADASTRO: nome, empresa, e-mail -> código -> senha -->
+  <form id="cadastro-form" class="hidden">
+   <div id="cad-step1">
+    <label for="cad-nome">Nome completo</label>
+    <input id="cad-nome" type="text" required placeholder="Seu nome" autocomplete="name">
+    <label for="cad-empresa">Empresa</label>
+    <input id="cad-empresa" type="text" required placeholder="Nome da empresa" autocomplete="organization">
+    <label for="cad-email">E-mail</label>
+    <input id="cad-email" type="email" required placeholder="voce@empresa.com.br" autocomplete="email">
+    <p class="step-note">Enviamos um código de 6 dígitos para este e-mail. Ele confirma que o endereço é seu e libera o envio de documentos no Portal.</p>
+    <button class="btn full" type="button" id="btn-enviar-codigo">Enviar código de verificação</button>
+   </div>
+   <div id="cad-step2" class="hidden">
+    <label for="cad-codigo">Código de verificação (6 dígitos)</label>
+    <input id="cad-codigo" class="code-input" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" autocomplete="one-time-code">
+    <p class="step-note" id="cad-codigo-hint">Digite o código enviado para o seu e-mail.</p>
+    <button class="btn btn-dark full" type="button" id="btn-confirmar-codigo">Confirmar código</button>
+    <p class="note">Não recebeu? <button class="link-btn" type="button" id="btn-reenviar">Reenviar código</button></p>
+   </div>
+   <div id="cad-step3" class="hidden">
+    <label for="cad-senha">Defina sua senha</label>
+    <input id="cad-senha" type="password" required minlength="8" placeholder="Mínimo 8 caracteres" autocomplete="new-password">
+    <label for="cad-senha2">Confirme a senha</label>
+    <input id="cad-senha2" type="password" required minlength="8" placeholder="Repita a senha" autocomplete="new-password">
+    <button class="btn full" type="submit" id="btn-criar-conta">Criar conta e entrar</button>
+   </div>
+   <p class="msg" id="cad-msg"></p>
+  </form>
+  <p class="note" style="text-align:center">Ainda não é cliente? <a href="https://certame360.com.br/acesso.html" style="color:var(--navy);font-weight:700">Solicite o diagnóstico da sua empresa</a>.</p>
  </div>
 </div>
 
 <div id="app">
  <header><div class="wrap nav">
-  <div class="logo">CERTAME<span>360</span></div>
+  <div class="brand"><img src="icone.png" alt="Certame360" onerror="this.style.display='none'"><span>Certame360<small>Portal do cliente</small></span></div>
   <div style="display:flex;gap:14px;align-items:center">
-   <span class="user" id="user-label"></span>
+   <span class="user"><span id="user-label"></span><span class="verified-badge" id="verified-badge">✓ e-mail verificado</span></span>
    <button class="btn btn-soft" style="height:38px" id="logout">Sair</button>
   </div>
  </div></header>
@@ -134,17 +208,39 @@ footer{padding:24px;text-align:center;color:var(--ink2);font-size:13px}
     <button data-tab="licitacoes" class="on">Licitações</button>
     <button data-tab="prazos">Radar de prazos</button>
     <button data-tab="obras">Obras</button>
+    <button data-tab="documentos">Documentos</button>
     <button data-tab="financeiro">Financeiro</button>
+    <button data-tab="noticias">Notícias e leis</button>
    </div>
    <div class="panel" id="tab-licitacoes">
     <div class="filters">
      <input class="search" id="lic-q" placeholder="Buscar por órgão, objeto ou número…">
-     <select id="lic-fase"><option value="">Todas as fases</option></select>
+     <select id="lic-fase" style="height:42px"><option value="">Todas as fases</option></select>
     </div>
     <div id="lic-list"></div>
    </div>
    <div class="panel hidden" id="tab-prazos"><div id="prazo-list"></div></div>
-   <div class="panel hidden" id="tab-obras"><div id="obra-list"></div></div>
+   <div class="panel hidden" id="tab-obras">
+    <div class="map-grid">
+     <div class="map-box">
+      <svg id="obra-map" viewBox="0 0 400 380" role="img" aria-label="Mapa das obras" style="width:100%;height:auto;display:block">
+       <path d="M150,38 L185,30 L215,42 L250,38 L285,52 L305,68 L318,88 L335,105 L352,122 L368,128 L382,142 L388,162 L380,182 L372,205 L362,228 L352,250 L342,272 L328,292 L305,308 L282,322 L258,338 L238,356 L216,352 L198,332 L184,308 L172,282 L158,256 L140,232 L118,212 L96,192 L84,168 L92,142 L108,116 L124,88 L136,60 Z" fill="#16294D" stroke="#2E4A7A" stroke-width="2"/>
+       <g id="map-pins"></g>
+      </svg>
+      <p style="color:#9FB0CC;font-size:12px;margin-top:10px">Pinos por cidade das obras. Clique em um card ao lado para destacar a cidade no mapa.</p>
+     </div>
+     <div>
+      <div id="obra-list"></div>
+      <p style="font-size:12px;color:var(--ink2);margin-top:10px"><span class="tag gold">aeroporto</span> <span class="tag green">estrada/ponte</span> <span class="tag">edificação</span></p>
+     </div>
+    </div>
+   </div>
+   <div class="panel hidden" id="tab-documentos">
+    <h3 style="margin-bottom:6px">Envio de documentos</h3>
+    <p style="color:var(--ink2);font-size:13px;margin-bottom:16px">Envie certidões, propostas, RDOs e fotos vinculados à licitação ou obra. Cada envio fica registrado com autor, data e destino.</p>
+    <div id="upload-area"></div>
+    <div id="doc-list" style="margin-top:18px"></div>
+   </div>
    <div class="panel hidden" id="tab-financeiro">
     <div class="kpis" style="margin-top:0">
      <div class="kpi"><b class="num" id="f-pago">–</b><span>saídas pagas</span></div>
@@ -152,6 +248,12 @@ footer{padding:24px;text-align:center;color:var(--ink2);font-size:13px}
      <div class="kpi"><b class="num" id="f-rec">–</b><span>entradas</span></div>
     </div>
     <div id="fin-list"></div>
+   </div>
+   <div class="panel hidden" id="tab-noticias">
+    <h3 style="margin-bottom:14px">Radar do mercado</h3>
+    <div id="news-list"></div>
+    <h3 style="margin:24px 0 6px">Referências legais</h3>
+    <div id="law-list"></div>
    </div>
   </div>
  </main>
@@ -166,6 +268,167 @@ let D=null;
 const hoje=new Date('2026-12-06T12:00:00-03:00');
 function vencida(o){return o.vencimento && new Date(o.vencimento)<hoje && !/conclu|pago|feito/i.test(o.status||'');}
 async function load(){ if(D)return D; const r=await fetch('dados.json'); D=await r.json(); return D; }
+
+/* ============================================================
+   AUTENTICAÇÃO — integração real entra aqui (Supabase Auth)
+   ------------------------------------------------------------
+   Fluxo exigido: cadastro com verificação de e-mail por código
+   de 6 dígitos; login por e-mail + senha; envio de documentos
+   liberado apenas para e-mail verificado.
+
+   Para ligar a API real, substitua o corpo das três funções
+   abaixo pelas chamadas ao Supabase Auth:
+     enviarCodigo(email)      -> supabase.auth.signInWithOtp({email})
+                                 ou signUp com confirmação por e-mail
+     confirmarCodigo(email,codigo)
+                              -> supabase.auth.verifyOtp({email, token:codigo, type:'email'})
+     entrar(email,senha)      -> supabase.auth.signInWithPassword({email,password:senha})
+   O estado da sessão (email + emailVerificado) deve vir da
+   sessão retornada pela API (user.email_confirmed_at).
+
+   MODO DE DEMONSTRAÇÃO LOCAL (TEMPORÁRIO): enquanto a API não
+   está ligada, qualquer código de 6 dígitos é aceito e a conta
+   é guardada apenas no navegador (localStorage), só para
+   navegação visual. Remover este bloco ao ligar o Supabase.
+   ============================================================ */
+const DEMO_AUTH = true; // TEMPORÁRIO — remover ao ligar a API real
+const DEMO_KEY = 'c360-demo-users';
+
+function demoUsers(){ try{ return JSON.parse(localStorage.getItem(DEMO_KEY)||'{}'); }catch(e){ return {}; } }
+function demoSave(u){ localStorage.setItem(DEMO_KEY, JSON.stringify(u)); }
+
+async function enviarCodigo(email){
+  // TODO(API): enviar código de verificação para o e-mail (Supabase Auth).
+  if(DEMO_AUTH){ await new Promise(r=>setTimeout(r,600)); return {ok:true, demo:true}; }
+  throw new Error('API de e-mail não configurada');
+}
+async function confirmarCodigo(email, codigo){
+  // TODO(API): validar o código de 6 dígitos (Supabase verifyOtp).
+  if(DEMO_AUTH){
+    await new Promise(r=>setTimeout(r,500));
+    if(!/^\d{6}$/.test(codigo)) return {ok:false, erro:'Digite os 6 dígitos do código.'};
+    return {ok:true, demo:true}; // DEMO: aceita qualquer código de 6 dígitos
+  }
+  throw new Error('API de e-mail não configurada');
+}
+async function criarConta(nome, empresa, email, senha){
+  // TODO(API): criar usuário já com e-mail verificado (Supabase signUp + verifyOtp).
+  if(DEMO_AUTH){
+    const u=demoUsers(); u[email]={nome, empresa, senha, emailVerificado:true}; demoSave(u);
+    return {ok:true, sessao:{email, nome, empresa, emailVerificado:true}};
+  }
+  throw new Error('API não configurada');
+}
+async function entrar(email, senha){
+  // TODO(API): autenticar e retornar a sessão com o estado de verificação do e-mail.
+  if(DEMO_AUTH){
+    await new Promise(r=>setTimeout(r,500));
+    const u=demoUsers()[email];
+    if(u && u.senha===senha) return {ok:true, sessao:{email, nome:u.nome, empresa:u.empresa, emailVerificado:!!u.emailVerificado}};
+    // DEMO: e-mails da diretoria entram como verificados para navegação visual
+    if(['luuucastomaz@gmail.com','escritorio.ltconstrutora@outlook.com.br'].includes(email))
+      return {ok:true, sessao:{email, nome:'Diretoria Certame360', empresa:'Certame360', emailVerificado:true}};
+    return {ok:false, erro:'E-mail ou senha não conferem. Se ainda não confirmou o e-mail, use "Criar conta".'};
+  }
+  throw new Error('API não configurada');
+}
+/* ================= fim do bloco de autenticação ================= */
+
+let sessao=null; // {email, nome, empresa, emailVerificado}
+function showMsg(id, texto, tipo){ const el=$(id); el.textContent=texto; el.className='msg '+(tipo||'info'); }
+function hideMsg(id){ $(id).className='msg'; }
+
+function authTab(login){
+  $('auth-tab-login').classList.toggle('on',login);
+  $('auth-tab-cadastro').classList.toggle('on',!login);
+  $('login-form').classList.toggle('hidden',!login);
+  $('cadastro-form').classList.toggle('hidden',login);
+}
+$('auth-tab-login').onclick=()=>authTab(true);
+$('auth-tab-cadastro').onclick=()=>authTab(false);
+$('go-cadastro').onclick=()=>authTab(false);
+
+let cadPendente=null; // {nome, empresa, email}
+$('btn-enviar-codigo').onclick=async()=>{
+  const nome=$('cad-nome').value.trim(), empresa=$('cad-empresa').value.trim(), email=$('cad-email').value.trim().toLowerCase();
+  if(!nome||!empresa||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ showMsg('cad-msg','Preencha nome, empresa e um e-mail válido.','err'); return; }
+  hideMsg('cad-msg');
+  const btn=$('btn-enviar-codigo'); btn.disabled=true; btn.textContent='Enviando…';
+  try{
+    await enviarCodigo(email);
+    cadPendente={nome, empresa, email};
+    $('cad-step1').classList.add('hidden'); $('cad-step2').classList.remove('hidden');
+    $('cad-codigo-hint').textContent='Digite o código de 6 dígitos enviado para '+email+'.';
+    showMsg('cad-msg','Código enviado para '+email+'. Confira a caixa de entrada e o spam.','ok');
+    $('cad-codigo').focus();
+  }catch(e){ showMsg('cad-msg','Não foi possível enviar o código agora. Tente novamente.','err'); }
+  btn.disabled=false; btn.textContent='Enviar código de verificação';
+};
+$('btn-reenviar').onclick=async()=>{
+  if(!cadPendente) return;
+  await enviarCodigo(cadPendente.email);
+  showMsg('cad-msg','Novo código enviado para '+cadPendente.email+'.','ok');
+};
+$('btn-confirmar-codigo').onclick=async()=>{
+  if(!cadPendente) return;
+  const codigo=$('cad-codigo').value.trim();
+  const r=await confirmarCodigo(cadPendente.email, codigo);
+  if(!r.ok){ showMsg('cad-msg', r.erro||'Código inválido. Confira e tente de novo.','err'); return; }
+  $('cad-step2').classList.add('hidden'); $('cad-step3').classList.remove('hidden');
+  showMsg('cad-msg','E-mail confirmado. Agora defina sua senha.','ok');
+  $('cad-senha').focus();
+};
+$('cadastro-form').onsubmit=async e=>{
+  e.preventDefault();
+  if(!cadPendente){ showMsg('cad-msg','Confirme o código enviado ao seu e-mail antes de criar a conta.','err'); return; }
+  const s1=$('cad-senha').value, s2=$('cad-senha2').value;
+  if(s1.length<8){ showMsg('cad-msg','A senha precisa de pelo menos 8 caracteres.','err'); return; }
+  if(s1!==s2){ showMsg('cad-msg','As senhas não conferem.','err'); return; }
+  const r=await criarConta(cadPendente.nome, cadPendente.empresa, cadPendente.email, s1);
+  if(r.ok) enter(r.sessao); else showMsg('cad-msg', r.erro||'Não foi possível criar a conta.','err');
+};
+$('login-form').onsubmit=async e=>{
+  e.preventDefault();
+  const email=$('login-email').value.trim().toLowerCase(), senha=$('login-senha').value;
+  const r=await entrar(email, senha);
+  if(r.ok) enter(r.sessao); else showMsg('login-msg', r.erro||'Não foi possível entrar.','err');
+};
+function enter(s){
+  sessao=s;
+  sessionStorage.setItem('c360-sessao', JSON.stringify(s));
+  $('login').style.display='none'; $('app').style.display='block';
+  $('user-label').textContent=(s.nome? s.nome+' · ':'')+s.email;
+  $('verified-badge').style.display = s.emailVerificado ? 'inline-flex' : 'none';
+  render(); renderUpload();
+}
+$('logout').onclick=()=>{ sessionStorage.removeItem('c360-sessao'); sessionStorage.removeItem('c360-user'); location.reload(); };
+
+/* ---------- Documentos: upload só com e-mail verificado ---------- */
+const docsEnviados=[];
+function renderUpload(){
+  const area=$('upload-area');
+  if(!sessao || !sessao.emailVerificado){
+    area.innerHTML='<div class="upload-zone locked"><p style="font-weight:700">🔒 Envio bloqueado: e-mail não verificado</p><p style="color:var(--ink2);font-size:13px;margin:8px 0 14px">Para enviar documentos, confirme o código enviado ao seu e-mail. A verificação protege os documentos da sua empresa.</p><button class="btn" onclick="verificarEmailAgora()">Confirmar meu e-mail</button></div>';
+  } else {
+    area.innerHTML='<div class="upload-zone"><p style="font-weight:700">Arraste os arquivos ou clique para selecionar</p><p style="color:var(--ink2);font-size:13px;margin:8px 0 14px">PDF, imagem ou planilha · vinculado à empresa com registro de autor e data</p><label class="btn" style="cursor:pointer">Selecionar documentos<input type="file" id="doc-input" multiple style="display:none"></label></div>';
+    $('doc-input').onchange=e=>{
+      [...e.target.files].forEach(f=>docsEnviados.unshift({nome:f.name, tamanho:f.size, autor:sessao.email, data:new Date()}));
+      renderDocs();
+    };
+  }
+  renderDocs();
+}
+function verificarEmailAgora(){
+  // TODO(API): reenviar código e abrir a confirmação (Supabase Auth).
+  sessionStorage.removeItem('c360-sessao'); location.reload();
+}
+function renderDocs(){
+  $('doc-list').innerHTML = docsEnviados.length
+    ? docsEnviados.map(d=>'<div class="doc-row"><span>📄 '+d.nome+' <span style="color:var(--ink2)">('+(d.tamanho/1024).toFixed(0)+' KB)</span></span><span style="color:var(--ink2)">'+d.autor+' · '+d.data.toLocaleDateString('pt-BR')+'</span></div>').join('')
+    : '<p style="color:var(--ink2);font-size:13px">Nenhum documento enviado nesta sessão.</p>';
+}
+
+/* ---------- Dados da operação ---------- */
 async function render(){
  const d=await load();
  const venc=d.obrigacoes.filter(vencida);
@@ -177,7 +440,7 @@ async function render(){
  $('p-rec').textContent=fmt(rec);
  const fases=[...new Set(d.licitacoes.map(l=>l.fase).filter(Boolean))];
  $('lic-fase').innerHTML='<option value="">Todas as fases</option>'+fases.map(f=>`<option>${f}</option>`).join('');
- renderLic(); renderPrazos(); renderObras(); renderFin();
+ renderLic(); renderPrazos(); renderObras(); renderFin(); renderNoticias();
 }
 function renderLic(){
  const q=($('lic-q').value||'').toLowerCase(), f=$('lic-fase').value;
@@ -188,9 +451,30 @@ function renderPrazos(){
  const list=D.obrigacoes.filter(o=>!/conclu|pago|feito/i.test(o.status||'')).sort((a,b)=>String(a.vencimento||'9999').localeCompare(String(b.vencimento||'9999'))).slice(0,40);
  $('prazo-list').innerHTML=list.map(o=>{const v=vencida(o);return `<div class="row"><div><div class="t">${o.lic?o.lic+' · ':''}${(o.descricao||o.item||'').slice(0,140)}</div><div class="d">Responsável: ${o.responsavel||'—'} · ${o.status||''}</div></div><span class="tag ${v?'red':'gold'}">${v?'Vencida · ':''}${fmtD(o.vencimento)}</span></div>`;}).join('')||'<p class="d">Sem pendências.</p>';
 }
-function renderObras(){
- $('obra-list').innerHTML=D.obras.map(o=>`<div class="row"><div><div class="t">${o.codigo||o.id||''} · ${o.nome||o.cidade||''}</div><div class="d">${o.cidade||''}${o.uf?'/'+o.uf:''} · Contrato ${o.contrato||'—'} · ${fmt(o.valor)}</div></div><span class="tag">${o.status||'—'}</span></div>`).join('')||'<p class="d">Sem obras.</p>';
+/* Mapa de obras: coordenadas aproximadas por cidade no SVG estilizado */
+const CITY_XY={
+ 'Açailândia/MA':[312,118],'Cidelândia/MA':[320,132],'Codó/MA':[338,126],'Imperatriz/MA':[306,136],
+ 'Paracatu/MG':[264,234],'Lagamar/MG':[270,242],'Mineiros/GO':[224,226]
+};
+function obraTipo(o){
+ const t=((o.nome||'')+' '+(o.cidade||'')).toLowerCase();
+ if(/aeródromo|aeroporto|balizamento|navegação|dtcea|sítios aeroportuários/.test(t)) return {rotulo:'aeroporto', classe:'gold', cor:'#F59E0B'};
+ if(/estrada|ponte|bueiro|pavimenta/.test(t)) return {rotulo:'estrada/ponte', classe:'green', cor:'#4ADE80'};
+ return {rotulo:'edificação', classe:'', cor:'#93C5FD'};
 }
+let cidadeSel=null;
+function renderObras(){
+ const porCidade={};
+ D.obras.forEach(o=>{ const c=(o.cidade||'').trim(); if(c){ (porCidade[c]=porCidade[c]||[]).push(o); } });
+ $('map-pins').innerHTML=Object.entries(porCidade).map(([c,os])=>{
+   const xy=CITY_XY[c]; if(!xy) return '';
+   const sel=cidadeSel===c;
+   return `<g><circle cx="${xy[0]}" cy="${xy[1]}" r="${sel?11:8}" fill="${sel?'#F59E0B':'#38BDF8'}" stroke="#fff" stroke-width="2"/><text class="pin-label" x="${xy[0]+13}" y="${xy[1]+4}">${c.split('/')[0]} (${os.length})</text></g>`;
+ }).join('');
+ $('obra-list').innerHTML=D.obras.map(o=>{ const t=obraTipo(o); const c=(o.cidade||'').trim();
+   return `<div class="obra-card ${cidadeSel===c?'sel':''}" onclick="selCidade('${c.replace(/'/g,"\\'")}')"><div class="t">${o.codigo||o.id||''} · ${o.nome||o.cidade||''}</div><div class="d">${o.cidade||''}${o.uf?'/'+o.uf:''} · Contrato ${o.contrato||'—'} · ${fmt(o.valor)}</div><span class="tag ${t.classe}" style="margin-top:6px;display:inline-block">${t.rotulo}</span> <span class="tag">${o.status||'em andamento'}</span></div>`;}).join('')||'<p class="d">Sem obras.</p>';
+}
+function selCidade(c){ cidadeSel = cidadeSel===c ? null : c; renderObras(); }
 function renderFin(){
  const pago=D.lancamentos.filter(l=>/SAÍDA|SAIDA/i.test(l.tipo||'')&&/PAGO/i.test(l.status||'')).reduce((s,l)=>s+(+l.valor||0),0);
  const pagar=D.lancamentos.filter(l=>/SAÍDA|SAIDA/i.test(l.tipo||'')&&!/PAGO/i.test(l.status||'')).reduce((s,l)=>s+(+l.valor||0),0);
@@ -199,16 +483,30 @@ function renderFin(){
  const list=[...D.lancamentos].sort((a,b)=>String(b.vencimento||b.competencia||'').localeCompare(String(a.vencimento||a.competencia||''))).slice(0,30);
  $('fin-list').innerHTML=list.map(l=>`<div class="row"><div><div class="t">${l.descricao||''}</div><div class="d">${l.categoria||''} · ${fmtD(l.vencimento||l.competencia)}</div></div><span class="tag ${/PAGO|RECEBIDO/i.test(l.status||'')?'green':'gold'}">${fmt(l.valor)} · ${l.status||''}</span></div>`).join('');
 }
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');['licitacoes','prazos','obras','financeiro'].forEach(t=>$('tab-'+t).classList.toggle('hidden',t!==b.dataset.tab));});
+/* ---------- Notícias e leis (fontes reais pesquisadas em 06/12/2026) ---------- */
+const NOTICIAS=[
+ {fonte:'ABASE Sistemas', data:'30/12/2025 · vigência 2026', titulo:'Novos valores da Lei 14.133 entram em vigor em 2026', resumo:'Decreto 12.807/2025 atualiza os limites: dispensa até R$ 130.984,20 para obras e serviços de engenharia e R$ 65.492,11 para compras e outros serviços.', url:'https://www.abase.com.br/12706/institucional/novos-valores-para-licitacoes-entram-em-vigor-em-2026/'},
+ {fonte:'Gazeta do Paraná', data:'02/12/2026', titulo:'Pregão de R$ 543 milhões em tornozeleiras gera dúvidas', resumo:'Teto formado a partir de um único orçamento reacende o debate sobre pesquisa de preços e competitividade nos editais.', url:'https://gazetadoparana.com.br/opiniao/a-empresa-de-que-petraglia-e-diretor-fez-o-preco-do-pregao-de-meio-bilhao-em-tornozeleiras'},
+ {fonte:'TCE-MG', data:'25/11/2026', titulo:'Licitação suspensa por risco de restrição à concorrência', resumo:'Pregão suspenso por agrupar produtos de segmentos distintos sem justificativa, em afronta à regra de parcelamento da Lei 14.133.', url:'https://www.tce.mg.gov.br/Licitacao-e-suspensa-por-risco-de-restricao-a-concorrencia-.html/Noticia/1111629360'},
+ {fonte:'UOL Notícias', data:'19/11/2026', titulo:'TRF-1 libera pregão do Senado para compra de 95 iPhones', resumo:'Decisão derrubou liminar que suspendia pregão de R$ 6 milhões; discussão sobre especificação de marca e justificativa técnica.', url:'https://noticias.uol.com.br/politica/ultimas-noticias/2026/11/19/trf-1-libera-pregao-do-senado-para-compra-de-95-iphones-por-r-6-milhoes.ghtm'},
+ {fonte:'TCE-MG', data:'02/09/2026', titulo:'TCE-MG suspende licitação de R$ 60 milhões para medicamentos', resumo:'Pregão de registro de preços de consórcio intermunicipal suspenso após denúncia de irregularidades no edital.', url:'https://www.tce.mg.gov.br/noticia/Detalhe/1111629135'}
+];
+const LEIS=[
+ {titulo:'Lei 14.133/2021 — Licitações e Contratos', desc:'Texto oficial completo no Planalto: modalidades, fases, sanções e contratos.', url:'https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm'},
+ {titulo:'PNCP — Portal Nacional de Contratações Públicas', desc:'Base nacional de editais, atas e contratos. Toda licitação nova passa por aqui.', url:'https://pncp.gov.br'},
+ {titulo:'Compras.gov.br', desc:'Portal federal de compras: pregões, SICAF, atas e cadastros de fornecedores.', url:'https://www.gov.br/compras/pt-br'},
+ {titulo:'Lei 14.063/2020 — Assinaturas eletrônicas', desc:'Níveis de assinatura (simples, avançada e qualificada) para documentos perante órgãos públicos.', url:'https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2020/lei/l14063.htm'},
+ {titulo:'SICAF — Cadastro de fornecedores', desc:'Cadastro e consulta de fornecedores da administração federal.', url:'https://www.gov.br/compras/pt-br/sistemas/sicaf'}
+];
+function renderNoticias(){
+ $('news-list').innerHTML=NOTICIAS.map(n=>`<div class="news-card"><span class="src">${n.fonte}</span> <span style="color:var(--ink2);font-size:12px">· ${n.data}</span><h3>${n.titulo}</h3><p>${n.resumo}</p><a href="${n.url}" target="_blank" rel="noopener">Ler na fonte →</a></div>`).join('');
+ $('law-list').innerHTML=LEIS.map(l=>`<div class="law-row"><div><div class="t">${l.titulo}</div><div class="d">${l.desc}</div></div><a href="${l.url}" target="_blank" rel="noopener">Acessar →</a></div>`).join('');
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');['licitacoes','prazos','obras','documentos','financeiro','noticias'].forEach(t=>$('tab-'+t).classList.toggle('hidden',t!==b.dataset.tab));});
 $('lic-q').oninput=renderLic; $('lic-fase').onchange=renderLic;
 function abrirEmpresa(){ $('view-empresas').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); window.scrollTo(0,0); }
 function voltarEmpresas(){ $('view-empresa').classList.add('hidden'); $('view-empresas').classList.remove('hidden'); window.scrollTo(0,0); }
-function enter(email){ sessionStorage.setItem('c360-user',email); $('login').style.display='none'; $('app').style.display='block'; $('user-label').textContent=email; render(); }
-$('login-form').onsubmit=e=>{ e.preventDefault(); const em=$('email').value.trim().toLowerCase();
- const ok=['luuucastomaz@gmail.com','escritorio.ltconstrutora@outlook.com.br'].includes(em);
- if(ok){ $('login-err').style.display='none'; enter(em); } else { $('login-err').style.display='block'; } };
-$('logout').onclick=()=>{ sessionStorage.removeItem('c360-user'); location.reload(); };
-const saved=sessionStorage.getItem('c360-user'); if(saved) enter(saved);
+try{ const saved=JSON.parse(sessionStorage.getItem('c360-sessao')||'null'); if(saved) enter(saved); }catch(e){}
 </script>
 </body>
 </html>
