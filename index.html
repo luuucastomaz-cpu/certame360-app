@@ -136,12 +136,12 @@ footer{padding:24px;text-align:center;color:var(--ink2);font-size:13px}
     <input id="cad-empresa" type="text" required placeholder="Nome da empresa" autocomplete="organization">
     <label for="cad-email">E-mail</label>
     <input id="cad-email" type="email" required placeholder="voce@empresa.com.br" autocomplete="email">
-    <p class="step-note">Enviamos um código de verificação para este e-mail. Ele confirma que o endereço é seu e libera o envio de documentos no Portal.</p>
+    <p class="step-note">Enviamos um e-mail de confirmação para este endereço. Toque no link "Confirm email address" do e-mail para confirmar — ou digite o código, se o e-mail trouxer um. A confirmação libera o envio de documentos no Portal.</p>
     <button class="btn full" type="button" id="btn-enviar-codigo">Enviar código de verificação</button>
    </div>
    <div id="cad-step2" class="hidden">
     <label for="cad-codigo">Código de verificação</label>
-    <input id="cad-codigo" class="code-input" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" autocomplete="one-time-code">
+    <input id="cad-codigo" class="code-input" type="text" inputmode="numeric" maxlength="8" placeholder="Código (se houver)" autocomplete="one-time-code">
     <p class="step-note" id="cad-codigo-hint">Digite o código enviado para o seu e-mail.</p>
     <button class="btn btn-dark full" type="button" id="btn-confirmar-codigo">Confirmar código</button>
     <p class="note">Não recebeu? <button class="link-btn" type="button" id="btn-reenviar">Reenviar código</button></p>
@@ -347,7 +347,7 @@ $('btn-enviar-codigo').onclick=async()=>{
   const btn=$('btn-enviar-codigo'); btn.disabled=true; btn.textContent='Enviando…';
   try{
     await enviarCodigo(email);
-    cadPendente={nome, empresa, email};
+    cadPendente={nome, empresa, email}; localStorage.setItem('c360-cadastro', JSON.stringify(cadPendente));
     $('cad-step1').classList.add('hidden'); $('cad-step2').classList.remove('hidden');
     $('cad-codigo-hint').textContent='Digite o código de verificação enviado para '+email+'.';
     showMsg('cad-msg','Código enviado para '+email+'. Confira a caixa de entrada e o spam.','ok');
@@ -497,7 +497,21 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.que
 $('lic-q').oninput=renderLic; $('lic-fase').onchange=renderLic;
 function abrirEmpresa(){ $('view-empresas').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); window.scrollTo(0,0); }
 function voltarEmpresas(){ $('view-empresa').classList.add('hidden'); $('view-empresas').classList.remove('hidden'); window.scrollTo(0,0); }
-try{ const saved=JSON.parse(localStorage.getItem('c360-sessao')||'null'); if(saved){ sbRefresh=saved.refresh_token||null; renovarSessao().then(()=>enter(saved)); } }catch(e){}
+(async()=>{ try{
+  const h=new URLSearchParams(location.hash.slice(1));
+  if(h.get('access_token')){
+    sbToken=h.get('access_token'); sbRefresh=h.get('refresh_token');
+    history.replaceState(null,'',location.pathname);
+    const {data}=await sb('/auth/v1/user');
+    const u=data||{}; const m=u.user_metadata||{};
+    const pend=JSON.parse(localStorage.getItem('c360-cadastro')||'null');
+    cadPendente=pend||{nome:m.nome||'', empresa:m.empresa||'', email:u.email||''};
+    authTab(false); $('cad-step1').classList.add('hidden'); $('cad-step2').classList.add('hidden'); $('cad-step3').classList.remove('hidden'); $('cad-senha').focus();
+    showMsg('cad-msg','E-mail confirmado. Agora defina sua senha para concluir o cadastro.','ok');
+    return;
+  }
+  const saved=JSON.parse(localStorage.getItem('c360-sessao')||'null'); if(saved){ sbRefresh=saved.refresh_token||null; renovarSessao().then(()=>enter(saved)); }
+}catch(e){} })();
 </script>
 </body>
 </html>
