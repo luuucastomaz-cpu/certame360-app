@@ -2904,7 +2904,7 @@ async function indicarLicitacao(){
  else showMsg('ind-msg', sbErro(data,'Não foi possível enviar a indicação.'),'err');
 }
 function abrirEmpresa(){ try{localStorage.setItem('c360_empresa','rota');}catch(e){} const ma=document.getElementById('marca-agua'); if(ma) ma.classList.remove('hidden'); topoEmpresa('Rota Engenharia e Aeroportos'); abrirEmpresaX(); }
-function abrirEmpresaX(){ document.body.classList.add('na-empresa'); $('view-empresas').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); window.scrollTo(0,0); }
+function abrirEmpresaX(){ document.body.classList.add('na-empresa'); document.body.classList.remove('setor-aberto'); $('view-empresas').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); const tp=document.getElementById('tab-painel'); if(tp) tp.classList.remove('hidden'); window.scrollTo(0,0); setTimeout(()=>{ try{irTab('painel'); renderDash();}catch(e){console.error(e)} },250); const iv=setInterval(()=>{ const k=document.getElementById('dash-kpis'); if(k&&k.innerHTML.trim()){clearInterval(iv);return;} try{renderDash();}catch(e){console.error(e)} },1200); setTimeout(()=>clearInterval(iv),15000); }
 function voltarEmpresas(){ document.body.classList.remove('setor-aberto'); setTimeout(renderTelaNeutra,80); try{localStorage.removeItem('c360_empresa');}catch(e){} const ma=document.getElementById('marca-agua'); if(ma) ma.classList.add('hidden'); document.body.classList.remove('na-empresa'); $('view-empresa').classList.add('hidden'); $('view-empresas').classList.remove('hidden'); window.scrollTo(0,0); }
 (async()=>{ try{
   const h=new URLSearchParams(location.hash.slice(1));
