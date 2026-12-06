@@ -844,6 +844,8 @@ body:has(#view-empresas:not(.hidden)) .brand{display:flex!important}
     </div>
    </div>
    <div id="minha-central" style="margin:18px 0 22px"></div>
+   <h3 style="margin:4px 0 12px">Propostas Certame360</h3>
+   <div id="propostas-lista" class="mc-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:22px"></div>
    <div class="grid">
     <div class="emp">
      <span class="badge">CLIENTE ATIVO</span>
@@ -1468,7 +1470,35 @@ async function carregarTarefas(){
   const cor={pendente:'#DC2626',em_andamento:'#D97706',concluida:'#16A34A',aguardando_lucas:'#7C3AED'};
   host.innerHTML=data.map(t=>'<div style="display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #EEF2F7"><span style="width:9px;height:9px;border-radius:50%;background:'+(cor[t.status]||'#94A3B8')+';margin-top:5px;flex:none"></span><div style="min-width:0"><b style="font-size:13.5px">'+esc(t.titulo)+'</b><div style="font-size:12px;color:#64748B">'+esc(t.destino)+' · '+esc(t.status.replace('_',' '))+(t.retorno?' · '+esc(t.retorno):'')+'</div></div></div>').join('');
 }
-function renderMinhaCentral(){ carregarTarefas();
+
+async function carregarPropostas(){
+  const host=$('propostas-lista'); if(!host) return;
+  const {data,error}=await sb.from('propostas_certame').select('*').order('created_at');
+  if(error){host.innerHTML='<p style="color:#64748B;font-size:13px">Gestão de propostas em ativação.</p>';return}
+  const hoje=new Date();
+  const stCor={enviada:'#D97706',negociacao:'#7C3AED',aceita:'#16A34A',recusada:'#DC2626',vencida:'#DC2626'};
+  host.innerHTML=data.map(p=>{
+    const val=p.validade?new Date(p.validade):null;
+    const dias=val?Math.ceil((val-hoje)/864e5):null;
+    const valTxt=val?('validade até '+val.toLocaleDateString('pt-BR')+(dias<0?' · vencida há '+(-dias)+'d':' · faltam '+dias+'d')):'';
+    const valCor=dias!==null&&dias<=5?'#DC2626':'#64748B';
+    return '<div class="mc-card" style="border-top:5px solid '+(stCor[p.status]||'#94A3B8')+';cursor:default;text-align:left">'
+     +'<b style="font-size:19px;color:#0A1428">'+esc(p.empresa)+'</b>'
+     +'<span>Proposta '+esc(p.numero||'')+' · '+esc(p.status)+'</span>'
+     +'<small>'+esc(p.contato||'')+'</small>'
+     +'<small style="color:'+valCor+';font-weight:700">'+valTxt+'</small>'
+     +'<small>'+esc(p.resumo||'')+'</small>'
+     +'<div style="margin-top:10px"><select onchange="mudarStatusProposta(\''+p.id+'\',this.value)" style="border:1px solid #E2E8F0;border-radius:9px;padding:7px 10px;font:inherit;font-size:13px">'
+     +['enviada','negociacao','aceita','recusada'].map(st=>'<option value="'+st+'"'+(p.status===st?' selected':'')+'>'+st+'</option>').join('')
+     +'</select></div></div>';
+  }).join('')||'<p style="color:#64748B;font-size:13px">Nenhuma proposta registrada.</p>';
+}
+async function mudarStatusProposta(id,st){
+  const {error}=await sb.from('propostas_certame').update({status:st,updated_at:new Date().toISOString()}).eq('id',id);
+  if(error){alert('Não consegui atualizar: '+error.message);return}
+  carregarPropostas();
+}
+function renderMinhaCentral(){ carregarPropostas(); carregarTarefas();
   const host=$('minha-central'); if(!host||!D) return;
   const hoje=new Date(); hoje.setHours(0,0,0,0);
   const em7=new Date(hoje); em7.setDate(em7.getDate()+7);
