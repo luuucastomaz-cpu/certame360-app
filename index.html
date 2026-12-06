@@ -807,6 +807,29 @@ body.na-empresa .sb-content{padding-top:14px!important}
 body.na-empresa .sidebar{top:76px!important;height:calc(100vh - 76px)!important}
 #view-empresa .rail{position:sticky!important;top:76px;z-index:30;margin:0 0 14px;width:100%}
 .sb-content .tabview{max-width:none}
+
+/* ===== Celular: dashboard como app ===== */
+@media(max-width:900px){
+ #view-empresa .layout{display:block!important}
+ #view-empresa .sb-content{padding:10px 12px 96px!important;width:100%}
+ .sidebar{position:fixed!important;top:0!important;left:0;height:100dvh!important;width:min(300px,86vw)!important;transform:translateX(-105%);transition:transform .25s;z-index:95;overflow-y:auto}
+ .sidebar.aberta{transform:none;box-shadow:0 20px 60px rgba(2,6,23,.35)}
+ .dash-cards,.dash-grid{grid-template-columns:1fr!important}
+ .rail{flex-wrap:wrap!important;gap:8px}
+ .rail .searchwrap{flex:1 1 100%!important}
+ .rail-util{flex-wrap:wrap!important}
+ .topbar{flex-wrap:wrap!important;gap:6px}
+ .central-topo{max-width:100%!important;overflow-x:auto}
+ .sq-card{min-height:0!important}
+ .funil{overflow-x:auto}
+ .ho-pills{overflow-x:auto;flex-wrap:nowrap!important}
+ .emp-grid,.mc-grid,.prop-grid,.cal-agenda{grid-template-columns:1fr!important}
+ .chat-box{height:340px!important}
+ .tn-side{position:static!important;flex-direction:row!important;flex-wrap:wrap}
+ .tn-main{padding:12px!important}
+ .tn-layout{display:block!important}
+ img{max-width:100%}
+}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
