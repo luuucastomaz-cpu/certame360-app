@@ -730,6 +730,15 @@ main.wrap{max-width:none!important}
 body:has(#view-empresas:not(.hidden)) #central-topo{display:none!important}
 body:has(#view-empresas:not(.hidden)) .topo-empresa{display:none!important}
 body:has(#view-empresas:not(.hidden)) .brand{display:flex!important}
+
+/* ===== Minha central (tela neutra do Lucas) ===== */
+.mc-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.mc-card{background:rgba(255,255,255,.6);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(255,255,255,.8);border-radius:14px;padding:16px 14px;cursor:pointer;box-shadow:0 8px 22px rgba(10,20,40,.06),inset 0 1px 0 rgba(255,255,255,.8);transition:transform .18s,box-shadow .18s}
+.mc-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(10,20,40,.12)}
+.mc-card b{display:block;font-size:26px;line-height:1.1}
+.mc-card span{display:block;font-weight:700;font-size:13.5px;margin-top:4px}
+.mc-card small{display:block;color:#64748B;font-size:12px;margin-top:2px}
+@media(max-width:1100px){.mc-grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
@@ -805,6 +814,7 @@ body:has(#view-empresas:not(.hidden)) .brand{display:flex!important}
    <p class="eyebrow">Diretoria Certame360</p>
    <h2>Painel de empresas</h2>
    <p class="sub" style="margin-top:6px">Entre no portal de cada cliente para verificar licitações, prazos, obras e financeiro.</p>
+   <div id="minha-central" style="margin:18px 0 22px"></div>
    <div class="grid">
     <div class="emp">
      <span class="badge">CLIENTE ATIVO</span>
@@ -1412,7 +1422,29 @@ function countUp(el){ const txt=el.textContent.replace(/[^0-9]/g,''); const end=
 
 function montarRail(){ const r=$('rail'); const c=document.querySelector('.sb-content'); if(r&&c&&r.parentNode!==c) c.prepend(r); }
 function montarCentralTopo(){ montarRail(); const h=document.querySelector('.hero-op'); if(!h||document.getElementById('central-topo')) return; h.id='central-topo'; const nav=document.querySelector('#app header .nav'); const dir=document.querySelector('.topo-dir'); if(nav&&dir) nav.insertBefore(h,dir); }
-function renderDash(){ montarCentralTopo();
+
+function renderMinhaCentral(){
+  const host=$('minha-central'); if(!host||!D) return;
+  const hoje=new Date(); hoje.setHours(0,0,0,0);
+  const em7=new Date(hoje); em7.setDate(em7.getDate()+7);
+  const venc=(D.obrigacoes||[]).filter(o=>o.status!=='concluida'&&o.vencimento&&new Date(o.vencimento)<hoje);
+  const sem=(D.obrigacoes||[]).filter(o=>o.status!=='concluida'&&o.vencimento&&new Date(o.vencimento)>=hoje&&new Date(o.vencimento)<=em7);
+  const sess=(D.licitacoes||[]).filter(l=>l.data_sessao&&new Date(l.data_sessao)>=hoje&&new Date(l.data_sessao)<=em7);
+  const pag=(D.lancamentos||[]).filter(l=>l.tipo==='despesa'&&l.status==='pendente'&&l.vencimento&&new Date(l.vencimento)<=em7);
+  const rec=(D.lancamentos||[]).filter(l=>l.tipo==='receita'&&l.status==='pendente');
+  const recTot=rec.reduce((a,l)=>a+(+l.valor||0),0);
+  const recu=(D.licitacoes||[]).filter(l=>l.prazo_recurso&&new Date(l.prazo_recurso)>=hoje&&new Date(l.prazo_recurso)<=em7);
+  const card=(n,t,sub,cor,tab)=>'<div class="mc-card" style="border-top:5px solid '+cor+'" onclick="abrirEmpresa(\'rota\');setTimeout(()=>irTab(\''+tab+'\'),60)"><b style="color:'+cor+'">'+n+'</b><span>'+t+'</span><small>'+sub+'</small></div>';
+  host.innerHTML='<h3 style="margin:4px 0 12px">Minha central — o que depende de mim</h3><div class="mc-grid">'
+   +card(venc.length,'Obrigações vencidas','atacar primeiro','#DC2626','admin')
+   +card(sem.length,'Vencem em 7 dias','obrigação com prazo','#D97706','admin')
+   +card(sess.length,'Sessões na semana','pregões marcados','#7C3AED','comercial')
+   +card(pag.length,'Pagamentos a vencer','em até 7 dias','#DC2626','financeiro')
+   +card('R$ '+recTot.toLocaleString('pt-BR',{maximumFractionDigits:0}),'A receber','medições pendentes','#16A34A','financeiro')
+   +card(recu.length,'Recursos com prazo','decisão e assinatura','#EA580C','juridico')
+   +'</div>';
+}
+function renderDash(){ renderMinhaCentral(); montarCentralTopo();
  const R=D.raw||{}; const lic=R.licitacoes||[], obr=R.obrigacoes||[], lan=R.lancamentos||[], obs=R.obras||[];
  const hoje=new Date(); hoje.setHours(0,0,0,0);
  const venc=obr.filter(o=>o.vencimento&&new Date(o.vencimento)<hoje&&!/conclu|pago/i.test(o.status||''));
