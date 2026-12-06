@@ -2433,7 +2433,7 @@ async function abrirObraPanel(codigo){
  renderObraTabs(); renderObraConteudo();
 }
 function voltarObra(){ $('view-obra').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); }
-const G_TABS=[['geral','Geral'],['geo','Mapa e arquivos'],['painel','Painel'],['financeiro','Financeiro do contrato'],['cronograma','Cronograma'],['avanco','Avanço'],['rdo','RDO'],['materiais','Materiais'],['resultado','Resultado'],['abc','Curva ABC'],['conferencia','Conferência BM'],['fichas','Fichas'],['tarefas','Tarefas'],['encerramento','Encerramento']];
+const G_TABS=[['geral','Geral'],['geo','Mapa e arquivos'],['painel','Painel'],['financeiro','Financeiro do contrato'],['cronograma','Cronograma'],['avanco','Avanço'],['rdo','RDO'],['fotos','Fotos'],['materiais','Materiais'],['resultado','Resultado'],['abc','Curva ABC'],['conferencia','Conferência BM'],['fichas','Fichas'],['tarefas','Tarefas'],['encerramento','Encerramento']];
 function renderObraTabs(){
  const o=OBRA_ATUAL; const nR=(D.raw&&D.raw.rdos||[]).filter(r=>String(r.obra_id||'')===String(o._raw.id||'')).length;
  $('obra-tabs').innerHTML=G_TABS.map(([k,t])=>`<button data-gtab="${k}" class="${OBRA_TAB===k?'on':''}" onclick="obraTab('${k}')">${t}${k==='rdo'&&nR?' · '+nR:''}${k==='tarefas'&&(o.tarefas||[]).length?' · '+o.tarefas.length:''}${k==='encerramento'&&(o.encerramento||[]).length?' · '+o.encerramento.length:''}</button>`).join('');
@@ -2448,6 +2448,7 @@ function renderObraConteudo(){ const _t=OBRA_TAB;
  else if(OBRA_TAB==='cronograma') c.innerHTML=`<div class="panel"><h3 style="margin:0 0 10px">Curva S — previsto × executado</h3>${curvaS(o.etapas||[])}<h3 style="margin:18px 0 10px">Etapas do cronograma</h3>${tabelaEtapas(o)}</div>`;
  else if(OBRA_TAB==='avanco') c.innerHTML=obraAvanco(o);
  else if(OBRA_TAB==='rdo') c.innerHTML=obraRDO(o);
+ else if(OBRA_TAB==='fotos') c.innerHTML=obraFotos(o);
  else if(OBRA_TAB==='materiais') c.innerHTML=obraMateriais(o);
  else if(OBRA_TAB==='resultado') c.innerHTML=obraResultado(o);
  else if(OBRA_TAB==='abc') c.innerHTML=obraABC(o);
@@ -2595,8 +2596,35 @@ function obraAvanco(o){
 }
 function obraRDO(o){
  const rdos=(D.raw&&D.raw.rdos||[]).filter(r=>String(r.obra_id||'')===String(o._raw.id||''));
+ const card=r=>{ let c=r.conteudo; if(typeof c==='string'){ try{ c=JSON.parse(c); }catch(e){ c={}; } } c=c||{};
+  const fotos=Array.isArray(r.fotos)?r.fotos:[];
+  const ef=Array.isArray(c.efetivo)?c.efetivo.map(e=>(e.qtd||'')+' '+(e.funcao||'')).join(', '):(c.efetivo||'');
+  const eq=Array.isArray(c.equipamentos)?c.equipamentos.map(e=>(e.qtd||'')+' '+(e.nome||e.tipo||'')).join(', '):(c.equipamentos||'');
+  const sv=Array.isArray(c.servicos)?c.servicos.map(x=>x.nome||x.descricao||x).join('; '):(c.servicos||c.atividades||'');
+  const oc=c.ocorrencias||c.outros||'';
+  return `<div class="panel" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>RDO ${fmtD(r.data)}${r.versao>1?' · v'+r.versao:''}</b><span class="tag ${tagCls(r.status)}">${r.status||''}</span></div>
+  <div class="d" style="margin:2px 0 8px">${esc(r.autor_nome||'')}${r.fechado_em?' · fechado em '+fmtD(r.fechado_em):''}${r.validado_em?' · validado':''}</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">
+  ${c.clima?`<div><div class="d">Clima</div><b style="font-size:13px">${esc(String(c.clima))}</b></div>`:''}
+  ${ef?`<div><div class="d">Efetivo</div><b style="font-size:13px">${esc(String(ef))}</b></div>`:''}
+  ${eq?`<div><div class="d">Equipamentos</div><b style="font-size:13px">${esc(String(eq))}</b></div>`:''}
+  ${fotos.length?`<div><div class="d">Fotos</div><b style="font-size:13px">${fotos.length} foto(s)</b></div>`:''}
+  </div>
+  ${sv?`<div style="margin-top:8px"><div class="d">Serviços executados</div><div style="font-size:13px">${esc(String(sv))}</div></div>`:''}
+  ${oc?`<div style="margin-top:8px"><div class="d">Ocorrências</div><div style="font-size:13px">${esc(String(oc))}</div></div>`:''}
+  ${c.visitas&&c.visitas!=='Sem registro.'?`<div style="margin-top:8px"><div class="d">Visitas</div><div style="font-size:13px">${esc(String(c.visitas))}</div></div>`:''}
+  </div>`; };
  return `<div class="panel"><h3 style="margin:0 0 4px">Diários de obra (RDO)</h3><p class="d" style="margin:0 0 12px">Encarregado elabora e assina; engenharia valida. RDO fechado é imutável — correção gera nova versão.</p>
- ${rdos.slice(0,40).map(r=>linhaGen('rdos',r,'RDO '+fmtD(r.data)+' · '+(r.autor_nome||''),rdoResumo(r),r.status)).join('')||'<p class="d">Sem RDOs vinculados.</p>'}</div>`;
+ ${rdos.slice(0,40).map(card).join('')||'<p class="d">Sem RDOs vinculados.</p>'}</div>`;
+}
+function obraFotos(o){
+ const rdos=(D.raw&&D.raw.rdos||[]).filter(r=>String(r.obra_id||'')===String(o._raw.id||''));
+ let itens=[];
+ rdos.forEach(r=>{ (Array.isArray(r.fotos)?r.fotos:[]).forEach(f=>itens.push({data:r.data,legenda:f.legenda||f.nome||'',path:f.storage_path||f.path||''})); });
+ const docs=(D.raw&&D.raw.documentos||[]).filter(dv=>String(dv.entidade_id||'')===String(o._raw.id||'')&&/foto|imagem/i.test((dv.categoria||'')+' '+(dv.nome||'')));
+ docs.forEach(dv=>itens.push({data:dv.criado_em,legenda:dv.nome||'',path:dv.storage_path||dv.link_externo||''}));
+ return `<div class="panel"><h3 style="margin:0 0 4px">Fotos da obra</h3><p class="d" style="margin:0 0 12px">Fotos vinculadas aos RDOs e aos documentos da obra, por data.</p>
+ ${itens.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px">${itens.map(f=>`<div class="panel" style="padding:10px"><div style="font-size:22px">▣</div><b style="font-size:12px;display:block;margin-top:4px">${esc(f.legenda||'Foto')}</b><div class="d">${f.data?fmtD(f.data):''}</div><div class="d" style="word-break:break-all">${esc(String(f.path||'').split('/').pop()||'')}</div></div>`).join('')}</div>`:'<p class="d">Sem fotos vinculadas ainda — as fotos chegam pelos RDOs e pelo envio de documentos da obra.</p>'}</div>`;
 }
 function obraMateriais(o){
  const mats=(o.gestao&&o.gestao.materiais)||o.materiais_aditivo||[];
@@ -2616,7 +2644,8 @@ function obraABC(o){
 }
 function obraConferencia(o){
  const meds=o.medicoes||[];
- return `<div class="panel"><h3 style="margin:0 0 4px">Conferência de boletins (BM)</h3><p class="d" style="margin:0 0 12px">Previsto × medido × recebido por boletim, com divergências destacadas.</p>
+ const totM=meds.reduce((a,m)=>a+(+m.valor||+m.bruto||0),0), totR=meds.reduce((a,m)=>a+(+m.receb_valor||+m.liquido||0),0), totP=meds.reduce((a,m)=>a+(+m.valor_prev||0),0);
+ return `<div class="panel"><h3 style="margin:0 0 4px">Conferência de boletins (BM)</h3><p class="d" style="margin:0 0 12px">Previsto × medido × recebido por boletim, com divergências destacadas.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><span class="tag">Previsto ${fmt(totP)}</span><span class="tag gold">Medido ${fmt(totM)}</span><span class="tag green">Recebido ${fmt(totR)}</span><span class="tag ${totM-totR>0?'red':''}">A receber ${fmt(totM-totR)}</span></div>
  ${meds.map(m=>{const div=(m.valor_prev!=null&&m.valor!=null)?(+m.valor)-(+m.valor_prev):null;return `<div class="row"><div><div class="t">BM ${String(m.n||'').padStart(2,'0')} · ${m.mes_ref?String(m.mes_ref).slice(5,7)+'/'+String(m.mes_ref).slice(0,4):''}</div><div class="d">previsto ${fmt(m.valor_prev)} · medido ${fmt(m.valor)} · recebido ${fmt(m.receb_valor)}</div></div><span class="tag ${div!==null&&div<0?'red':div>0?'green':''}">${div===null?(m.status||''):fmt(div)}</span></div>`;}).join('')||'<p class="d">Sem boletins.</p>'}</div>`;
 }
 function obraFichas(o){
