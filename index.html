@@ -739,6 +739,19 @@ body:has(#view-empresas:not(.hidden)) .brand{display:flex!important}
 .mc-card span{display:block;font-weight:700;font-size:13.5px;margin-top:4px}
 .mc-card small{display:block;color:#64748B;font-size:12px;margin-top:2px}
 @media(max-width:1100px){.mc-grid{grid-template-columns:repeat(3,1fr)}}
+
+/* ===== Ajustes finais do reteste ===== */
+.sb-content .tabview,.sb-content h2,.sb-content .panel{scroll-margin-top:150px}
+#view-empresa .sb-content{padding-top:8px}
+.rail{margin-bottom:14px}
+#central-topo .ho-pill{padding:6px 10px;font-size:11.5px}
+#central-topo .ho-pill b{font-size:15px}
+#central-topo h2{font-size:15px}
+#funil{display:flex;flex-wrap:nowrap;gap:6px}
+#funil .funil-fase{flex:1 1 0;min-width:0;padding:10px 6px}
+#funil .funil-fase b{font-size:22px}
+#funil .funil-fase span{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-empresas .wrap{max-width:none}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
@@ -814,6 +827,22 @@ body:has(#view-empresas:not(.hidden)) .brand{display:flex!important}
    <p class="eyebrow">Diretoria Certame360</p>
    <h2>Painel de empresas</h2>
    <p class="sub" style="margin-top:6px">Entre no portal de cada cliente para verificar licitações, prazos, obras e financeiro.</p>
+   <div style="display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin:0 0 22px">
+    <div class="panel" style="padding:18px">
+     <h3 style="margin:0 0 4px">Delegar tarefa</h3>
+     <p style="color:#64748B;font-size:13px;margin:0 0 12px">Escreva aqui e eu executo — Muse na hora nas rotinas, Claude na sincronização. O retorno aparece ao lado.</p>
+     <textarea id="tarefa-txt" rows="3" placeholder="Ex.: preparar o pacote de habilitação da sessão de amanhã e deixar para minha assinatura" style="width:100%;border:1px solid #E2E8F0;border-radius:12px;padding:12px;font:inherit;font-size:14px;resize:vertical"></textarea>
+     <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
+      <select id="tarefa-dest" style="border:1px solid #E2E8F0;border-radius:10px;padding:9px 12px;font:inherit;font-size:13.5px"><option value="muse">Para a Muse</option><option value="claude">Para o Claude</option><option value="equipe">Para a equipe</option></select>
+      <select id="tarefa-prio" style="border:1px solid #E2E8F0;border-radius:10px;padding:9px 12px;font:inherit;font-size:13.5px"><option value="normal">Prioridade normal</option><option value="alta">Alta</option><option value="urgente">Urgente</option></select>
+      <button class="btn btn-dark" onclick="enviarTarefa()">Delegar</button>
+     </div>
+    </div>
+    <div class="panel" style="padding:18px">
+     <h3 style="margin:0 0 8px">Tarefas delegadas</h3>
+     <div id="tarefas-lista"></div>
+    </div>
+   </div>
    <div id="minha-central" style="margin:18px 0 22px"></div>
    <div class="grid">
     <div class="emp">
@@ -1423,7 +1452,23 @@ function countUp(el){ const txt=el.textContent.replace(/[^0-9]/g,''); const end=
 function montarRail(){ const r=$('rail'); const c=document.querySelector('.sb-content'); if(r&&c&&r.parentNode!==c) c.prepend(r); }
 function montarCentralTopo(){ montarRail(); const h=document.querySelector('.hero-op'); if(!h||document.getElementById('central-topo')) return; h.id='central-topo'; const nav=document.querySelector('#app header .nav'); const dir=document.querySelector('.topo-dir'); if(nav&&dir) nav.insertBefore(h,dir); }
 
-function renderMinhaCentral(){
+
+async function enviarTarefa(){
+  const txt=$('tarefa-txt').value.trim(); if(!txt){alert('Escreva a tarefa.');return}
+  const dest=$('tarefa-dest').value, prio=$('tarefa-prio').value;
+  const {error}=await sb.from('tarefas_agentes').insert({empresa_id:EMPRESAS.rota.id,titulo:txt.slice(0,120),descricao:txt,destino:dest,prioridade:prio,status:'pendente',autor:'Lucas'});
+  if(error){alert('Não consegui registrar: '+error.message);return}
+  $('tarefa-txt').value=''; carregarTarefas();
+}
+async function carregarTarefas(){
+  const host=$('tarefas-lista'); if(!host) return;
+  const {data,error}=await sb.from('tarefas_agentes').select('*').order('created_at',{ascending:false}).limit(12);
+  if(error){host.innerHTML='<p style="color:#64748B;font-size:13px">Canal de tarefas em ativação.</p>';return}
+  if(!data.length){host.innerHTML='<p style="color:#64748B;font-size:13px">Nenhuma tarefa delegada ainda.</p>';return}
+  const cor={pendente:'#DC2626',em_andamento:'#D97706',concluida:'#16A34A',aguardando_lucas:'#7C3AED'};
+  host.innerHTML=data.map(t=>'<div style="display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #EEF2F7"><span style="width:9px;height:9px;border-radius:50%;background:'+(cor[t.status]||'#94A3B8')+';margin-top:5px;flex:none"></span><div style="min-width:0"><b style="font-size:13.5px">'+esc(t.titulo)+'</b><div style="font-size:12px;color:#64748B">'+esc(t.destino)+' · '+esc(t.status.replace('_',' '))+(t.retorno?' · '+esc(t.retorno):'')+'</div></div></div>').join('');
+}
+function renderMinhaCentral(){ carregarTarefas();
   const host=$('minha-central'); if(!host||!D) return;
   const hoje=new Date(); hoje.setHours(0,0,0,0);
   const em7=new Date(hoje); em7.setDate(em7.getDate()+7);
@@ -2470,7 +2515,7 @@ function abrirNotificacoes(){
  const sess=(D.licitacoes||[]).filter(l=>l.data_sessao&&new Date(l.data_sessao)>=hoje&&new Date(l.data_sessao)<=em7);
  const item=(t,d,tab,cor)=>`<div class="notif-item" onclick="irNotif('${tab}')"><span>${t}</span><b style="color:${cor}">${d}</b></div>`;
  p=document.createElement('div'); p.id='notif-panel';
- p.innerHTML=`<h3>Notificações</h3>${item('Obrigações vencidas',venc.length,'administrativo','#DC2626')}${item('Vencem em 7 dias',prox.length,'administrativo','#B97A00')}${item('Sessões nos próximos 7 dias',sess.length,'comercial','#2563EB')}<div style="border-top:1px solid #EEF1F6;margin-top:8px;padding-top:8px">${venc.slice(0,5).map(o=>`<div class="notif-item" onclick="irNotif('administrativo')"><span>${(o.descricao||'Obrigação').slice(0,44)}</span><span style="color:#DC2626">${fmtD(o.vencimento)}</span></div>`).join('')||'<p class="d" style="margin:4px 10px">Nada vencido. Tudo em dia.</p>'}</div>`;
+ p.innerHTML=`<h3>${document.body.classList.contains('na-empresa')?'Notificações da empresa':'Suas pendências'}</h3>${item('Obrigações vencidas',venc.length,'administrativo','#DC2626')}${item('Vencem em 7 dias',prox.length,'administrativo','#B97A00')}${item('Sessões nos próximos 7 dias',sess.length,'comercial','#2563EB')}<div style="border-top:1px solid #EEF1F6;margin-top:8px;padding-top:8px">${venc.slice(0,5).map(o=>`<div class="notif-item" onclick="irNotif('administrativo')"><span>${(o.descricao||'Obrigação').slice(0,44)}</span><span style="color:#DC2626">${fmtD(o.vencimento)}</span></div>`).join('')||'<p class="d" style="margin:4px 10px">Nada vencido. Tudo em dia.</p>'}</div>`;
  document.body.appendChild(p);
  setTimeout(()=>document.addEventListener('click',function _f(e){ if(!p.contains(e.target)){ p.remove(); document.removeEventListener('click',_f); } }),10);
 }
