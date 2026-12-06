@@ -313,7 +313,34 @@ body.em-tela .sb-content{margin-left:0}
 .topo-empresa .te-sub{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#B45309}
 body.na-empresa .topo-empresa{display:flex}
 body.na-empresa #app .brand{display:none}
+
+/* ===== Sem fundo escuro + proporções ===== */
+:root{--canvas:#FFFFFF;--stone:#F8FAFC;--navy:#0A1428;--hair:#E8EDF4}
+.panel,.side-card,.map-box,.emp,.kpi,.modal-card{background:rgba(255,255,255,.82)!important;border:1px solid #E8EDF4!important;color:#0A1428!important}
+.sb-content{max-width:1440px;margin-left:232px;margin-right:auto;padding:70px 28px 48px}
+body.em-tela .sb-content{margin-left:auto}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+@media(max-width:1000px){.grid2{grid-template-columns:1fr}}
+#mapa-obra{height:420px;border-radius:14px;overflow:hidden;border:1px solid #E8EDF4}
+#cad-svg{width:100%;height:420px;background:#F8FAFC;border:1px solid #E8EDF4;border-radius:14px}
+.tbl-xls{max-height:380px;overflow:auto}
+
+/* ===== Correção estrutural: sem área preta, sem sobreposição ===== */
+html,body,#app,#view-empresa,#view-empresas,.layout,.sb-content,.tab,section{background:#FFFFFF!important}
+.layout{display:block!important}
+.sb-content{max-width:1440px!important;margin:0 auto!important;padding:128px 28px 56px 260px!important}
+body.em-tela .sb-content{padding-left:28px!important}
+.sidebar{top:112px!important;left:0!important;width:232px!important;height:calc(100vh - 112px)!important;background:rgba(255,255,255,.85)!important;backdrop-filter:blur(14px)}
+.rail{z-index:30}
+#view-empresa .sb-content>*{max-width:100%}
+.panel,.kpi,.side-card,.emp,.map-box,.row,.tbl{background:#FFFFFF!important}
+.row:hover{background:#F8FAFC!important}
+#btn-voltar-empresas{position:relative;z-index:5;margin-top:4px}
+.topo-user .tu-nome{font-weight:700;color:#0A1428}
+.topo-user .tu-papel{font-size:11px;color:#64748B;text-transform:capitalize}
 </style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
 <body>
 <div class="marca-agua hidden" id="marca-agua" aria-hidden="true"><img src="icone.png" alt=""><div class="empresa-ma">ROTA<small>ENGENHARIA E AEROPORTOS</small></div></div>
@@ -409,7 +436,7 @@ body.na-empresa #app .brand{display:none}
   </div>
 
   <div id="view-empresa" class="hidden">
-   <button class="btn btn-soft" style="height:38px;margin-bottom:14px" onclick="voltarEmpresas()">← Painel de empresas</button>
+   <button id="btn-voltar-empresas" class="btn btn-soft" style="height:38px;margin-bottom:14px" onclick="voltarEmpresas()">← Painel de empresas</button>
    <p class="eyebrow">Portal do cliente</p>
    <h2>Rota Engenharia e Aeroportos</h2>
    <div class="kpis">
@@ -1449,14 +1476,14 @@ async function abrirObraPanel(codigo){
  renderObraTabs(); renderObraConteudo();
 }
 function voltarObra(){ $('view-obra').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); }
-const G_TABS=[['geral','Geral'],['painel','Painel'],['financeiro','Financeiro do contrato'],['cronograma','Cronograma'],['avanco','Avanço'],['rdo','RDO'],['materiais','Materiais'],['resultado','Resultado'],['abc','Curva ABC'],['conferencia','Conferência BM'],['fichas','Fichas'],['tarefas','Tarefas'],['encerramento','Encerramento']];
+const G_TABS=[['geral','Geral'],['geo','Mapa e arquivos'],['painel','Painel'],['financeiro','Financeiro do contrato'],['cronograma','Cronograma'],['avanco','Avanço'],['rdo','RDO'],['materiais','Materiais'],['resultado','Resultado'],['abc','Curva ABC'],['conferencia','Conferência BM'],['fichas','Fichas'],['tarefas','Tarefas'],['encerramento','Encerramento']];
 function renderObraTabs(){
  const o=OBRA_ATUAL; const nR=(D.raw&&D.raw.rdos||[]).filter(r=>String(r.obra_id||'')===String(o._raw.id||'')).length;
  $('obra-tabs').innerHTML=G_TABS.map(([k,t])=>`<button data-gtab="${k}" class="${OBRA_TAB===k?'on':''}" onclick="obraTab('${k}')">${t}${k==='rdo'&&nR?' · '+nR:''}${k==='tarefas'&&(o.tarefas||[]).length?' · '+o.tarefas.length:''}${k==='encerramento'&&(o.encerramento||[]).length?' · '+o.encerramento.length:''}</button>`).join('');
 }
 function obraTab(k){ OBRA_TAB=k; renderObraTabs(); renderObraConteudo(); }
 function kpiObra(l,v,s,cls){ return `<div class="kpi ${cls||''}"><b class="num" style="font-size:19px">${v}</b><span>${l}</span><div class="d" style="margin-top:4px">${s||''}</div></div>`; }
-function renderObraConteudo(){
+function renderObraConteudo(){ const _t=G_TAB;
  const o=OBRA_ATUAL; const c=$('obra-conteudo');
  if(OBRA_TAB==='geral') c.innerHTML=obraGeral(o);
  else if(OBRA_TAB==='painel') c.innerHTML=obraPainel(o);
@@ -1797,6 +1824,102 @@ function topoUsuario(){
 function topoEmpresa(nome){
  document.body.classList.add('na-empresa');
  if(nome){ $('te-nome').textContent=nome; $('te-marca').textContent=nome.trim()[0].toUpperCase(); }
+}
+
+/* ---------- Mapa, CAD e Excel ---------- */
+let MAPA=null,MAPA_PINOS=[];
+function obraGeo(o){
+ const coord=o.coordenadas||'';
+ return `<div class="panel"><h3>Mapa satelital e coordenadas</h3>
+ <p class="d">Fixe o projeto no mapa: informe as coordenadas (lat, lng), importe um KML/KMZ do Google Earth ou clique no mapa para marcar o ponto da obra.</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+  <input id="geo-coord" class="search" style="max-width:260px;margin:0" placeholder="-3.1190, -60.0217" value="${coord}">
+  <button class="btn btn-dark" style="height:42px" onclick="geoIr()">Ir para coordenadas</button>
+  <label class="btn btn-soft" style="height:42px;display:inline-flex;align-items:center;cursor:pointer">Importar KML<input type="file" accept=".kml,.kmz" style="display:none" onchange="geoKML(this)"></label>
+  <a class="btn btn-soft" style="height:42px;display:inline-flex;align-items:center" id="geo-earth" href="#" target="_blank" rel="noopener">Abrir no Google Earth</a>
+ </div>
+ <div id="mapa-obra"></div>
+ <p class="d" id="geo-msg" style="margin-top:8px"></p></div>
+ <div class="panel"><h3>Projeto CAD (DXF)</h3>
+ <p class="d">Visualize o desenho técnico no navegador. Para DWG, converta para DXF antes (conversor gratuito) e envie aqui.</p>
+ <label class="btn btn-soft" style="height:40px;display:inline-flex;align-items:center;cursor:pointer;margin:8px 0">Abrir DXF<input type="file" accept=".dxf" style="display:none" onchange="cadAbrir(this)"></label>
+ <svg id="cad-svg" viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid meet"></svg>
+ <p class="d" id="cad-msg"></p></div>
+ <div class="panel"><h3>Planilha Excel</h3>
+ <p class="d">Leia .xlsx ou .csv e importe como planilha contratual da obra (alimenta Curva ABC e Conferência BM).</p>
+ <label class="btn btn-soft" style="height:40px;display:inline-flex;align-items:center;cursor:pointer;margin:8px 0">Abrir planilha<input type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="xlsAbrir(this)"></label>
+ <button class="btn btn-dark" style="height:40px" onclick="xlsImportar('${o.codigo}')">Importar como planilha da obra</button>
+ <div class="tbl-xls" id="xls-preview" style="margin-top:10px"></div>
+ <p class="d" id="xls-msg"></p></div>`;
+}
+function geoInit(){
+ const el=$('mapa-obra'); if(!el||typeof L==='undefined') return;
+ if(MAPA){MAPA.remove();MAPA=null;}
+ MAPA=L.map('mapa-obra').setView([-14.2,-51.9],4);
+ L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'Esri World Imagery'}).addTo(MAPA);
+ MAPA.on('click',e=>{ geoMarcar(e.latlng.lat,e.latlng.lng); $('geo-coord').value=e.latlng.lat.toFixed(6)+', '+e.latlng.lng.toFixed(6); });
+ const c=($('geo-coord')||{}).value; if(c){ const p=c.split(',').map(Number); if(p.length===2&&!isNaN(p[0])){ MAPA.setView(p,15); geoMarcar(p[0],p[1]); } }
+}
+function geoMarcar(lat,lng){
+ if(!MAPA) return;
+ MAPA_PINOS.forEach(m=>m.remove()); MAPA_PINOS=[];
+ MAPA_PINOS.push(L.marker([lat,lng]).addTo(MAPA).bindPopup(lat.toFixed(6)+', '+lng.toFixed(6)).openPopup());
+ const a=$('geo-earth'); if(a) a.href=`https://earth.google.com/web/@${lat},${lng},500a,1000d,35y,0h,0t,0r`;
+}
+function geoIr(){ const p=($('geo-coord').value||'').split(',').map(Number); if(p.length!==2||isNaN(p[0])){ $('geo-msg').textContent='Informe as coordenadas no formato lat, lng.'; return; } MAPA.setView(p,16); geoMarcar(p[0],p[1]); $('geo-msg').textContent='Ponto fixado. Salve as coordenadas na ficha da obra para persistir.'; }
+function geoKML(input){
+ const f=input.files[0]; if(!f) return;
+ f.text().then(t=>{
+  const pts=[...t.matchAll(/<coordinates>([\s\S]*?)<\/coordinates>/g)].flatMap(m=>m[1].trim().split(/\s+/).map(c=>c.split(',').map(Number)).filter(c=>c.length>=2));
+  if(!pts.length){ $('geo-msg').textContent='Nenhuma coordenada encontrada no arquivo.'; return; }
+  const latlngs=pts.map(c=>[c[1],c[0]]);
+  L.polyline(latlngs,{color:'#F59E0B',weight:3}).addTo(MAPA);
+  MAPA.fitBounds(latlngs); geoMarcar(latlngs[0][0],latlngs[0][1]);
+  $('geo-msg').textContent=`KML importado: ${pts.length} pontos fixados no mapa.`;
+ });
+}
+function cadAbrir(input){
+ const f=input.files[0]; if(!f) return;
+ f.text().then(t=>{
+  const linhas=t.split(/\r?\n/); let ents=[],cur=null;
+  for(let i=0;i<linhas.length-1;i+=2){ const cod=linhas[i].trim(),val=linhas[i+1].trim();
+   if(cod==='0'){ if(cur)ents.push(cur); cur={tipo:val}; }
+   else if(cur){ (cur[cod]=cur[cod]||[]).push(val); } }
+  if(cur)ents.push(cur);
+  let minx=1e18,miny=1e18,maxx=-1e18,maxy=-1e18; const formas=[];
+  const P=(e,a,b)=>{ const x=parseFloat((e[a]||[])[0]),y=parseFloat((e[b]||[])[0]); if(isNaN(x)||isNaN(y))return null; minx=Math.min(minx,x);maxx=Math.max(maxx,x);miny=Math.min(miny,y);maxy=Math.max(maxy,y); return [x,y]; };
+  ents.forEach(e=>{
+   if(e.tipo==='LINE'){ const a=P(e,'10','20'),b=P(e,'11','21'); if(a&&b)formas.push(`<line x1="${a[0]}" y1="${-a[1]}" x2="${b[0]}" y2="${-b[1]}"/>`); }
+   if(e.tipo==='CIRCLE'){ const c=P(e,'10','20'),r=parseFloat((e['40']||[])[0]); if(c&&r)formas.push(`<circle cx="${c[0]}" cy="${-c[1]}" r="${r}" fill="none"/>`); }
+   if(e.tipo==='LWPOLYLINE'||e.tipo==='POLYLINE'){ const xs=(e['10']||[]).map(Number),ys=(e['20']||[]).map(Number); const pts=xs.map((x,i)=>{ minx=Math.min(minx,x);maxx=Math.max(maxx,x);miny=Math.min(miny,ys[i]);maxy=Math.max(maxy,ys[i]); return x+','+(-ys[i]); }).join(' '); if(pts)formas.push(`<polyline points="${pts}" fill="none"/>`); }
+   if(e.tipo==='POINT'){ const p=P(e,'10','20'); if(p)formas.push(`<circle cx="${p[0]}" cy="${-p[1]}" r="2" fill="#F59E0B"/>`); }
+  });
+  const svg=$('cad-svg'); const w=(maxx-minx)||1,h=(maxy-miny)||1;
+  svg.setAttribute('viewBox',`${minx-w*0.05} ${-maxy-h*0.05} ${w*1.1} ${h*1.1}`);
+  svg.innerHTML=`<g stroke="#0A1428" stroke-width="${Math.max(w,h)/400}">${formas.join('')}</g>`;
+  $('cad-msg').textContent=`DXF lido: ${formas.length} elementos desenhados de ${ents.length} entidades.`;
+ });
+}
+let XLS_LINHAS=[];
+function xlsAbrir(input){
+ const f=input.files[0]; if(!f) return;
+ f.arrayBuffer().then(buf=>{
+  const wb=XLSX.read(buf); const ws=wb.Sheets[wb.SheetNames[0]];
+  XLS_LINHAS=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
+  const cab=XLS_LINHAS[0]||[];
+  $('xls-preview').innerHTML='<table class="tbl"><thead><tr>'+cab.map(c=>`<th>${c}</th>`).join('')+'</tr></thead><tbody>'+XLS_LINHAS.slice(1,80).map(r=>'<tr>'+cab.map((_,i)=>`<td>${r[i]??''}</td>`).join('')+'</tr>').join('')+'</tbody></table>';
+  $('xls-msg').textContent=`Planilha lida: ${XLS_LINHAS.length-1} linhas. Confira e clique em importar.`;
+ });
+}
+function xlsImportar(codigo){
+ if(!XLS_LINHAS.length){ $('xls-msg').textContent='Abra uma planilha primeiro.'; return; }
+ const o=OBRAS_DET[codigo]; if(!o) return;
+ const cab=(XLS_LINHAS[0]||[]).map(c=>String(c).toLowerCase());
+ const iDesc=cab.findIndex(c=>/desc|item|servi/.test(c)), iQtd=cab.findIndex(c=>/qtd|quant/.test(c)), iPreco=cab.findIndex(c=>/pre|valor|unit/.test(c));
+ o.planilha=XLS_LINHAS.slice(1).filter(r=>r.some(c=>c!=='')).map(r=>({descricao:String(r[iDesc<0?0:iDesc]||''),quantidade:Number(r[iQtd<0?1:iQtd])||0,preco_unitario:Number(r[iPreco<0?2:iPreco])||0}));
+ const tot=o.planilha.reduce((a,p)=>a+p.quantidade*p.preco_unitario,0);
+ o.abc=o.planilha.map(p=>({descricao:p.descricao,valor:p.quantidade*p.preco_unitario})).sort((a,b)=>b.valor-a.valor).slice(0,40);
+ $('xls-msg').textContent=`Importado: ${o.planilha.length} itens, total ${fmtR(tot)}. Curva ABC atualizada nesta sessão.`;
 }
 /* ---------- Suporte ---------- */
 function abrirSuporte(){ const s=$('suporte'); s.classList.remove('hidden'); s.style.display='flex'; }
