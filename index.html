@@ -799,6 +799,14 @@ body:has(#view-empresas:not(.hidden)) .brand{display:flex!important}
 /* ===== Uma tela por vez ===== */
 body.na-empresa #view-empresas{display:none!important}
 body:not(.na-empresa) #view-empresa{display:none!important}
+
+/* ===== Grade definitiva v2 ===== */
+#view-empresa .layout{display:grid!important;grid-template-columns:248px minmax(0,1fr)!important;gap:0}
+#view-empresa .sb-content{margin-left:0!important;padding:14px 22px 40px!important;min-width:0;width:100%}
+body.na-empresa .sb-content{padding-top:14px!important}
+body.na-empresa .sidebar{top:76px!important;height:calc(100vh - 76px)!important}
+#view-empresa .rail{position:sticky!important;top:76px;z-index:30;margin:0 0 14px;width:100%}
+.sb-content .tabview{max-width:none}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
@@ -946,12 +954,7 @@ body:not(.na-empresa) #view-empresa{display:none!important}
    
    <div class="layout">
    
-   <nav class="rail" id="rail"><div class="rail-util">
- <div class="rail-busca" onclick="abrirBusca()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span>Buscar licitação, obra, órgão, documento…</span><span style="margin-left:auto;font-size:11px;background:#fff;border:1px solid #E2E8F0;border-radius:6px;padding:2px 6px">Ctrl K</span></div>
- <button class="rail-acao" onclick="irTab('comercial')">+ Indicar licitação</button>
- <button class="rail-acao" onclick="irTab('gestao')">Enviar documento</button>
- <button class="rail-acao" onclick="irTab('comercial')">Buscar no PNCP</button>
-</div></nav>
+   
    <aside class="sidebar">
     <div class="sb-brand"><img src="icone.png" alt="" onerror="this.style.display='none'">Certame360</div>
     <button data-tab="painel" class="on"><span class="sb-dot"></span>Início</button>
@@ -972,7 +975,12 @@ body:not(.na-empresa) #view-empresa{display:none!important}
    <div class="sb-sec">Referência</div>
     <button data-tab="noticias"><span class="sb-dot"></span>Notícias e leis</button>
    </aside>
-   <div class="sb-content">
+   <div class="sb-content"><nav class="rail" id="rail"><div class="rail-util">
+ <div class="rail-busca" onclick="abrirBusca()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span>Buscar licitação, obra, órgão, documento…</span><span style="margin-left:auto;font-size:11px;background:#fff;border:1px solid #E2E8F0;border-radius:6px;padding:2px 6px">Ctrl K</span></div>
+ <button class="rail-acao" onclick="irTab('comercial')">+ Indicar licitação</button>
+ <button class="rail-acao" onclick="irTab('gestao')">Enviar documento</button>
+ <button class="rail-acao" onclick="irTab('comercial')">Buscar no PNCP</button>
+</div></nav>
    <div class="sb-top"><span style="display:flex;gap:8px;align-items:center"><button class="btn btn-soft" style="height:32px" onclick="voltarEmpresas()">Rota Engenharia e Aeroportos ▾</button><span class="tag green">● conectado</span><span class="tag">sa-east-1</span></span><span style="display:flex;gap:8px;align-items:center"><button class="btn btn-soft" style="height:32px" onclick="abrirBusca()" title="Abrir busca (Ctrl+K)">Buscar…</button><span class="tag" id="top-user">diretoria</span></span></div>
 <div id="busca-overlay" class="hidden" style="position:fixed;inset:0;background:rgba(10,20,40,.55);z-index:9999;justify-content:center;align-items:flex-start;padding-top:150px" onclick="if(event.target===this)fecharBusca()">
  <div style="background:#1F1F1F;border:1px solid #333;border-radius:10px;width:min(620px,92vw);height:fit-content;max-height:70vh;overflow:auto">
@@ -1214,6 +1222,7 @@ let PERFIL=null;
 async function rest(path){ const {status,data}=await sb(path); return (status>=200&&status<300&&Array.isArray(data))?data:null; }
 async function load(){
  if(D)return D;
+ setTimeout(async()=>{ try{ if(!D||!(D.raw&&D.raw.licitacoes&&D.raw.licitacoes.length)){ const r=await fetch('dados.json?v=2'); const j=await r.json(); D={raw:j}; renderDash(); renderTelaNeutra(); } }catch(e){} },2500);
  try{
   const [lic,obr,obs,lan,perf,con,rdo,doc,org,par,apr,sol,ind,exi,fun,perfs,aud,emps]=await Promise.all([
    rest('/rest/v1/licitacoes_resumo?select=*&order=data_sessao.asc.nullslast&limit=500'),
@@ -1628,7 +1637,7 @@ function renderMinhaCentral(){ renderCalendario(); renderAgenda(); carregarPropo
    +card(recu.length,'Recursos com prazo','decisão e assinatura','#EA580C','juridico')
    +'</div>';
 }
-function renderDash(){ renderMinhaCentral(); montarCentralTopo();
+function renderDash(){ try{ renderMinhaCentral(); }catch(e){console.error(e)} try{ montarCentralTopo(); }catch(e){console.error(e)}
  const R=D.raw||{}; const lic=R.licitacoes||[], obr=R.obrigacoes||[], lan=R.lancamentos||[], obs=R.obras||[];
  const hoje=new Date(); hoje.setHours(0,0,0,0);
  const venc=obr.filter(o=>o.vencimento&&new Date(o.vencimento)<hoje&&!/conclu|pago/i.test(o.status||''));
