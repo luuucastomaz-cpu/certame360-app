@@ -827,20 +827,20 @@ body:has(#view-empresas:not(.hidden)) .brand{display:flex!important}
    <p class="eyebrow">Diretoria Certame360</p>
    <h2>Painel de empresas</h2>
    <p class="sub" style="margin-top:6px">Entre no portal de cada cliente para verificar licitações, prazos, obras e financeiro.</p>
-   <div style="display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin:0 0 22px">
-    <div class="panel" style="padding:18px">
-     <h3 style="margin:0 0 4px">Delegar tarefa</h3>
-     <p style="color:#64748B;font-size:13px;margin:0 0 12px">Escreva aqui e eu executo — Muse na hora nas rotinas, Claude na sincronização. O retorno aparece ao lado.</p>
-     <textarea id="tarefa-txt" rows="3" placeholder="Ex.: preparar o pacote de habilitação da sessão de amanhã e deixar para minha assinatura" style="width:100%;border:1px solid #E2E8F0;border-radius:12px;padding:12px;font:inherit;font-size:14px;resize:vertical"></textarea>
-     <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
-      <select id="tarefa-dest" style="border:1px solid #E2E8F0;border-radius:10px;padding:9px 12px;font:inherit;font-size:13.5px"><option value="muse">Para a Muse</option><option value="claude">Para o Claude</option><option value="equipe">Para a equipe</option></select>
-      <select id="tarefa-prio" style="border:1px solid #E2E8F0;border-radius:10px;padding:9px 12px;font:inherit;font-size:13.5px"><option value="normal">Prioridade normal</option><option value="alta">Alta</option><option value="urgente">Urgente</option></select>
-      <button class="btn btn-dark" onclick="enviarTarefa()">Delegar</button>
+   <div style="display:grid;grid-template-columns:1.05fr .95fr;gap:14px;margin:0 0 22px;align-items:start">
+    <div class="panel" style="padding:16px;display:flex;flex-direction:column;height:460px">
+     <h3 style="margin:0 0 2px">Conversa com a operação</h3>
+     <p style="color:#64748B;font-size:12.5px;margin:0 0 10px">Delibere aqui: Muse executa nas rotinas, Claude na sincronização. O retorno volta nesta conversa.</p>
+     <div id="chat-op" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px"></div>
+     <div style="display:flex;gap:8px;margin-top:10px">
+      <select id="tarefa-dest" style="border:1px solid #E2E8F0;border-radius:10px;padding:8px 10px;font:inherit;font-size:13px"><option value="muse">Muse</option><option value="claude">Claude</option><option value="equipe">Equipe</option></select>
+      <input id="tarefa-txt" placeholder="Escreva a tarefa ou informação…" style="flex:1;border:1px solid #E2E8F0;border-radius:10px;padding:9px 12px;font:inherit;font-size:13.5px" onkeydown="if(event.key==='Enter')enviarTarefa()">
+      <button class="btn btn-dark" onclick="enviarTarefa()">Enviar</button>
      </div>
     </div>
-    <div class="panel" style="padding:18px">
-     <h3 style="margin:0 0 8px">Tarefas delegadas</h3>
-     <div id="tarefas-lista"></div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+     <div class="panel" style="padding:16px"><h3 style="margin:0 0 10px">Calendário</h3><div id="cal-op"></div></div>
+     <div class="panel" style="padding:16px"><h3 style="margin:0 0 10px">Agenda — próximos 7 dias</h3><div id="agenda-op"></div></div>
     </div>
    </div>
    <div id="minha-central" style="margin:18px 0 22px"></div>
@@ -1457,18 +1457,18 @@ function montarCentralTopo(){ montarRail(); const h=document.querySelector('.her
 
 async function enviarTarefa(){
   const txt=$('tarefa-txt').value.trim(); if(!txt){alert('Escreva a tarefa.');return}
-  const dest=$('tarefa-dest').value, prio=$('tarefa-prio').value;
+  const dest=$('tarefa-dest').value, prio='normal';
   const {error}=await sb.from('tarefas_agentes').insert({empresa_id:EMPRESAS.rota.id,titulo:txt.slice(0,120),descricao:txt,destino:dest,prioridade:prio,status:'pendente',autor:'Lucas'});
   if(error){alert('Não consegui registrar: '+error.message);return}
   $('tarefa-txt').value=''; carregarTarefas();
 }
 async function carregarTarefas(){
-  const host=$('tarefas-lista'); if(!host) return;
+  const host=$('chat-op'); if(!host) return;
   const {data,error}=await sb.from('tarefas_agentes').select('*').order('created_at',{ascending:false}).limit(12);
   if(error){host.innerHTML='<p style="color:#64748B;font-size:13px">Canal de tarefas em ativação.</p>';return}
   if(!data.length){host.innerHTML='<p style="color:#64748B;font-size:13px">Nenhuma tarefa delegada ainda.</p>';return}
   const cor={pendente:'#DC2626',em_andamento:'#D97706',concluida:'#16A34A',aguardando_lucas:'#7C3AED'};
-  host.innerHTML=data.map(t=>'<div style="display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #EEF2F7"><span style="width:9px;height:9px;border-radius:50%;background:'+(cor[t.status]||'#94A3B8')+';margin-top:5px;flex:none"></span><div style="min-width:0"><b style="font-size:13.5px">'+esc(t.titulo)+'</b><div style="font-size:12px;color:#64748B">'+esc(t.destino)+' · '+esc(t.status.replace('_',' '))+(t.retorno?' · '+esc(t.retorno):'')+'</div></div></div>').join('');
+  host.innerHTML=data.slice().reverse().map(t=>'<div style="align-self:flex-end;max-width:85%;background:#0A1428;color:#fff;border-radius:14px 14px 4px 14px;padding:9px 12px;font-size:13.5px">'+esc(t.descricao||t.titulo)+'<div style="font-size:11px;opacity:.75;margin-top:3px">para '+esc(t.destino)+' · '+esc(t.status.replace('_',' '))+'</div></div>'+(t.retorno?'<div style="align-self:flex-start;max-width:85%;background:rgba(255,255,255,.75);border:1px solid #E2E8F0;border-radius:14px 14px 14px 4px;padding:9px 12px;font-size:13.5px">'+esc(t.retorno)+'<div style="font-size:11px;color:#64748B;margin-top:3px">'+esc(t.destino)+'</div></div>':'')).join(''); host.scrollTop=host.scrollHeight;
 }
 
 async function carregarPropostas(){
@@ -1498,7 +1498,41 @@ async function mudarStatusProposta(id,st){
   if(error){alert('Não consegui atualizar: '+error.message);return}
   carregarPropostas();
 }
-function renderMinhaCentral(){ carregarPropostas(); carregarTarefas();
+
+function corEvento(tipo){return {sessao:'#7C3AED',vencida:'#DC2626',vence:'#D97706',recurso:'#EA580C',pagamento:'#0891B2'}[tipo]||'#94A3B8'}
+function eventosOp(){
+  const ev=[]; const hoje=new Date(); hoje.setHours(0,0,0,0);
+  (D.licitacoes||[]).forEach(l=>{ if(l.data_sessao) ev.push({data:new Date(l.data_sessao),tipo:'sessao',txt:'Sessão '+(l.codigo||'')+' — '+(l.orgao||l.objeto||'')}); if(l.prazo_recurso) ev.push({data:new Date(l.prazo_recurso),tipo:'recurso',txt:'Recurso '+(l.codigo||'')+' até 23h59'}); });
+  (D.raw&&D.raw.obrigacoes||D.obrigacoes||[]).forEach(o=>{ if(o.vencimento&&!/conclu|pago/i.test(o.status||'')) ev.push({data:new Date(o.vencimento),tipo:new Date(o.vencimento)<hoje?'vencida':'vence',txt:(o.titulo||o.descricao||'Obrigação')}); });
+  (D.lancamentos||[]).forEach(l=>{ if(l.tipo==='despesa'&&l.status==='pendente'&&l.vencimento) ev.push({data:new Date(l.vencimento),tipo:'pagamento',txt:'Pagar: '+(l.descricao||'')}); });
+  return ev.sort((a,b)=>a.data-b.data);
+}
+function renderCalendario(){
+  const host=$('cal-op'); if(!host||!D) return;
+  const ev=eventosOp(); const hoje=new Date();
+  const ano=hoje.getFullYear(), mes=hoje.getMonth();
+  const primeiro=new Date(ano,mes,1), dias=new Date(ano,mes+1,0).getDate();
+  const porDia={}; ev.forEach(e=>{ if(e.data.getFullYear()===ano&&e.data.getMonth()===mes){ const d=e.data.getDate(); (porDia[d]=porDia[d]||[]).push(e); } });
+  let h='<div style="font-weight:800;margin-bottom:8px">'+primeiro.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})+'</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:11px;color:#64748B"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span>';
+  for(let i=0;i<primeiro.getDay();i++) h+='<span></span>';
+  for(let d=1;d<=dias;d++){
+    const ehHoje=d===hoje.getDate();
+    const dots=(porDia[d]||[]).slice(0,3).map(e=>'<span style="width:6px;height:6px;border-radius:50%;background:'+corEvento(e.tipo)+';display:inline-block"></span>').join(' ');
+    h+='<div title="'+(porDia[d]||[]).map(e=>esc(e.txt)).join(' · ')+'" style="padding:5px 0;border-radius:8px;'+(ehHoje?'background:#0A1428;color:#fff;font-weight:800':'background:rgba(255,255,255,.55)')+'"><div style="font-size:12.5px">'+d+'</div><div style="height:7px">'+dots+'</div></div>';
+  }
+  h+='</div><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:11.5px;color:#475569">'+[['sessao','Sessão'],['vencida','Vencida'],['vence','Vence'],['recurso','Recurso'],['pagamento','Pagamento']].map(x=>'<span><span style="width:8px;height:8px;border-radius:50%;background:'+corEvento(x[0])+';display:inline-block;margin-right:4px"></span>'+x[1]+'</span>').join('')+'</div>';
+  host.innerHTML=h;
+}
+function renderAgenda(){
+  const host=$('agenda-op'); if(!host||!D) return;
+  const hoje=new Date(); hoje.setHours(0,0,0,0);
+  const limite=new Date(hoje); limite.setDate(limite.getDate()+7);
+  const ev=eventosOp().filter(e=>e.data>=hoje&&e.data<=limite);
+  if(!ev.length){host.innerHTML='<p style="color:#64748B;font-size:13px">Nada nos próximos 7 dias.</p>';return}
+  const grupos={}; ev.forEach(e=>{ const k=e.data.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'}); (grupos[k]=grupos[k]||[]).push(e); });
+  host.innerHTML=Object.keys(grupos).map(k=>'<div style="margin-bottom:10px"><div style="font-weight:800;font-size:12.5px;text-transform:uppercase;color:#475569;margin-bottom:5px">'+k+'</div>'+grupos[k].map(e=>'<div style="display:flex;gap:8px;align-items:center;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.6);border-left:4px solid '+corEvento(e.tipo)+';margin-bottom:5px;font-size:13px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(e.txt)+'</span><b style="color:'+corEvento(e.tipo)+';font-size:11px;text-transform:uppercase">'+e.tipo+'</b></div>').join('')+'</div>').join('');
+}
+function renderMinhaCentral(){ renderCalendario(); renderAgenda(); carregarPropostas(); carregarTarefas();
   const host=$('minha-central'); if(!host||!D) return;
   const hoje=new Date(); hoje.setHours(0,0,0,0);
   const em7=new Date(hoje); em7.setDate(em7.getDate()+7);
