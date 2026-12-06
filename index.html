@@ -863,6 +863,10 @@ body.na-empresa .sidebar{top:76px!important;height:calc(100vh - 76px)!important}
 .central-topo .ct-pill{white-space:nowrap!important;flex:0 0 auto;padding:7px 12px!important;font-size:12.5px!important}
 .central-topo .ct-title{white-space:nowrap;flex:0 0 auto}
 .topbar{gap:14px!important}
+
+#cal-op{overflow:hidden}
+.central-topo{overflow:visible!important}
+.topbar{overflow:visible!important}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
@@ -1653,7 +1657,7 @@ function renderCalendario(){
   const ano=hoje.getFullYear(), mes=hoje.getMonth();
   const primeiro=new Date(ano,mes,1), dias=new Date(ano,mes+1,0).getDate();
   const porDia={}; ev.forEach(e=>{ if(e.data.getFullYear()===ano&&e.data.getMonth()===mes){ const d=e.data.getDate(); (porDia[d]=porDia[d]||[]).push(e); } });
-  let h='<div style="font-weight:800;margin-bottom:8px">'+primeiro.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})+'</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:11px;color:#64748B"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span>';
+  let h='<div style="font-weight:800;margin-bottom:8px">'+primeiro.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})+'</div><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:11px;color:#64748B"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span>';
   for(let i=0;i<primeiro.getDay();i++) h+='<span></span>';
   for(let d=1;d<=dias;d++){
     const ehHoje=d===hoje.getDate();
@@ -2479,8 +2483,10 @@ async function abrirSetor(nome){ document.querySelectorAll('.tabview').forEach(t
  'Gestão':[['Relatórios',"irTab('relatorios')"],['Usuários e acessos',"irTab('usuarios')"]],
  'Plataforma':[['Documentos',"irTab('documentos')"],['Relatórios',"irTab('relatorios')"],['Editor de tabelas',"irTab('editor')"],['Consultas',"irTab('consultas')"],['Usuários e acessos',"irTab('usuarios')"],['Logs',"irTab('logs')"],['Configurações',"irTab('config')"]],
  'Referência':[['Notícias e leis',"irTab('referencia')"]]};
- const cards=[...(atalhos[nome]||[]).map(([t,a])=>`<div class="sq-card" style="cursor:pointer" onclick="${a}"><div class="sq-top"><span class="tag gold">Função</span></div><div class="sq-tit">${t}</div><div class="sq-foot">Abrir →</div></div>`),
- ...doSetor.map(([k,m])=>`<div class="sq-card" style="cursor:pointer" onclick="abrirModulo('${k}')"><div class="sq-top"><span class="tag">${m.rows.length} registros</span></div><div class="sq-tit">${m.titulo}</div><div class="sq-foot">Abrir módulo →</div></div>`)].join('');
+ const R=(D&&D.raw)||{}; const hoje=new Date(); hoje.setHours(0,0,0,0);
+ const PREV={'Comercial — trilho do certame':[((R.licitacoes||[]).filter(l=>/sess/i.test(l.fase||'')).length)+' em sessão · '+(R.licitacoes||[]).length+' licitações','#F59E0B'],'Engenharia — contratos e obras':[((R.obras||[]).length)+' obras · '+(R.contratos||[]).length+' contratos','#2563EB'],'Administrativo — obrigações e financeiro':[((R.obrigacoes||[]).filter(o=>o.vencimento&&new Date(o.vencimento)<hoje&&!/conclu|pago/i.test(o.status||'')).length)+' obrigações vencidas','#DC2626'],'Jurídico — aprovações':[((R.aprovacoes||[]).filter(a=>/pend/i.test(a.status||'')).length)+' aprovações pendentes','#7C3AED'],'Trilho do certame e licitações':[((R.licitacoes||[]).length)+' licitações no funil','#F59E0B'],'Buscar no PNCP':['Editais novos do Brasil inteiro','#0E7490'],'Contratos e obras':[((R.contratos||[]).length)+' contratos · '+(R.obras||[]).length+' obras','#2563EB'],'Obrigações e certidões':[((R.obrigacoes||[]).length)+' obrigações acompanhadas','#059669'],'Financeiro da operação':[((R.lancamentos||[]).length)+' lançamentos no período','#16A34A'],'Aprovações e recursos':[((R.licitacoes||[]).filter(l=>/recurso/i.test(l.fase||'')).length)+' em recurso','#EA580C'],'Relatórios':['Visão consolidada da operação','#334155'],'Usuários e acessos':[((R.perfis||[]).length)+' usuários cadastrados','#0F766E'],'Documentos':[((R.documentos||[]).length)+' documentos no arquivo','#B45309'],'Editor de tabelas':['Edição direta dos registros','#475569'],'Consultas':['Busca em todas as tabelas','#0369A1'],'Logs':['Auditoria de alterações','#57534E'],'Configurações':['Ajustes do Portal','#1F2937'],'Notícias e leis':['Radar do mercado e normas','#7C2D12'],'Obras e medições a receber':[((R.obras||[]).length)+' obras em acompanhamento','#0284C7']};
+ const cards=[...(atalhos[nome]||[]).map(([t,a])=>{ const pv=PREV[t]||['Toque para abrir','#F59E0B']; return `<div class="sq-card" style="cursor:pointer;border-top:5px solid ${pv[1]}" onclick="${a}"><div class="sq-top"><span class="tag" style="background:${pv[1]}22;color:${pv[1]}">Função</span></div><div class="sq-tit">${t}</div><div class="sq-sub">${pv[0]}</div><div class="sq-foot">Abrir →</div></div>`; }),
+ ...doSetor.map(([k,m],ix)=>{ const CORES=['#2563EB','#059669','#7C3AED','#EA580C','#0E7490','#B45309','#DC2626','#0F766E']; const c=CORES[ix%CORES.length]; const venc=m.rows.filter(r=>(r.prazo||r.vencimento)&&new Date(r.prazo||r.vencimento)<hoje&&!/conclu|pago|aprov/i.test(r.status||'')).length; return `<div class="sq-card" style="cursor:pointer;border-top:5px solid ${c}" onclick="abrirModulo('${k}')"><div class="sq-top"><span class="tag" style="background:${c}22;color:${c}">${m.rows.length} registros</span>${venc?`<span class="tag red">${venc} vencidos</span>`:''}</div><div class="sq-tit">${m.titulo}</div><div class="sq-sub">${venc?('Atenção: '+venc+' itens vencidos'):'Em dia'}</div><div class="sq-foot">Abrir módulo →</div></div>`; })].join('');
  const v=$('view-modulo'); if(!v) return;
  document.querySelectorAll('#view-empresa .tab,#view-empresa .tabview').forEach(t=>t.classList.add('hidden')); const tp=$('tab-painel'); if(tp) tp.classList.add('hidden');
  v.classList.remove('hidden');
