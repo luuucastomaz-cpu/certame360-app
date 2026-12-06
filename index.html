@@ -374,6 +374,19 @@ body.em-tela .sb-content{padding-left:260px!important;padding-top:140px!importan
 .sidebar{z-index:25}
 .sb-content{padding-left:260px!important;padding-top:140px!important}
 @media(max-width:900px){.rail{left:0!important}.sb-content{padding-left:28px!important}}
+
+/* ===== Proporções dos cards ===== */
+.dash-cards{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.dcard{min-height:196px;display:flex;flex-direction:column}
+.dcard .dc-num{font-size:46px}
+.dcard .dc-det{flex:1}
+.dcard .dc-bar{margin-top:auto}
+.panel{padding:24px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.row{padding:14px 16px}
+.tbl td,.tbl th{padding:10px 12px;font-size:14px}
+h2{font-size:26px}
+.sb-content>*{margin-bottom:18px}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
