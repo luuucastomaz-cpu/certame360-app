@@ -1102,7 +1102,7 @@ function enter(s){
   sessao=s; $('btn-suporte').classList.remove('hidden');
   localStorage.setItem('c360-sessao', JSON.stringify({...s, refresh_token:sbRefresh}));
   $('login').style.display='none'; $('app').style.display='block';
-  load().then(()=>{ if(PERFIL && !PERFIL.acesso_global){ abrirEmpresa(); } });
+  load().then(()=>{ let _emp=null; try{_emp=localStorage.getItem('c360_empresa');}catch(e){} if(PERFIL && (!PERFIL.acesso_global || _emp)){ abrirEmpresa(); } });
   $('topo-nome').textContent=(s.nome? s.nome+' · ':'')+s.email;
   
   render(); renderUpload();
@@ -2268,9 +2268,9 @@ async function indicarLicitacao(){
  if(status>=200&&status<300){ showMsg('ind-msg','Indicação enviada. A equipe faz a triagem e retorna com a recomendação.','ok'); $('ind-titulo').value=''; $('ind-orgao').value=''; $('ind-link').value=''; $('ind-obs').value=''; }
  else showMsg('ind-msg', sbErro(data,'Não foi possível enviar a indicação.'),'err');
 }
-function abrirEmpresa(){ const ma=document.getElementById('marca-agua'); if(ma) ma.classList.remove('hidden'); topoEmpresa('Rota Engenharia e Aeroportos'); abrirEmpresaX(); }
+function abrirEmpresa(){ try{localStorage.setItem('c360_empresa','rota');}catch(e){} const ma=document.getElementById('marca-agua'); if(ma) ma.classList.remove('hidden'); topoEmpresa('Rota Engenharia e Aeroportos'); abrirEmpresaX(); }
 function abrirEmpresaX(){ $('view-empresas').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); window.scrollTo(0,0); }
-function voltarEmpresas(){ const ma=document.getElementById('marca-agua'); if(ma) ma.classList.add('hidden'); document.body.classList.remove('na-empresa'); $('view-empresa').classList.add('hidden'); $('view-empresas').classList.remove('hidden'); window.scrollTo(0,0); }
+function voltarEmpresas(){ try{localStorage.removeItem('c360_empresa');}catch(e){} const ma=document.getElementById('marca-agua'); if(ma) ma.classList.add('hidden'); document.body.classList.remove('na-empresa'); $('view-empresa').classList.add('hidden'); $('view-empresas').classList.remove('hidden'); window.scrollTo(0,0); }
 (async()=>{ try{
   const h=new URLSearchParams(location.hash.slice(1));
   if(h.get('access_token')){
