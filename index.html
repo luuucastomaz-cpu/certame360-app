@@ -590,6 +590,20 @@ body.em-tela .sb-content{padding:124px 28px 56px!important}
 .sq-card{min-height:255px!important}
 .sq-top{flex-wrap:wrap}
 .sq-card .tag{white-space:normal!important;max-width:58%;text-align:right;line-height:1.3}
+
+/* ===== Central na barra superior, ao lado da empresa ===== */
+#central-topo{display:none}
+body.na-empresa #central-topo{display:flex;align-items:center;gap:20px;flex-wrap:wrap;background:linear-gradient(100deg,#0A1428 55%,#1B2F57);color:#fff;padding:14px 28px;position:relative;overflow:hidden}
+#central-topo::before{content:"";position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1600&q=70&auto=format&fit=crop') center/cover;opacity:.25;animation:panImg 26s ease-in-out infinite;pointer-events:none}
+#central-topo>*{position:relative;z-index:1}
+#central-topo .ho-eyebrow{color:#F5B13D;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+#central-topo h2{margin:0;font-size:24px;color:#fff}
+#central-topo .ho-data{color:#C9D6EA;font-size:13px}
+#central-topo .ho-pills{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}
+body.na-empresa .rail{top:132px!important}
+body.na-empresa .sb-content{padding-top:196px!important}
+body.na-empresa .sidebar{top:132px!important;height:calc(100vh - 132px)!important}
+@media(max-width:760px){body.na-empresa .sb-content{padding-top:250px!important}body.na-empresa .rail{top:190px!important}}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
@@ -1268,7 +1282,9 @@ function donut(partes){
 }
 
 function countUp(el){ const txt=el.textContent.replace(/[^0-9]/g,''); const end=parseInt(txt||'0',10); if(!end||end>100000) return; const t0=performance.now(); const step=t=>{ const p=Math.min(1,(t-t0)/900); el.textContent=Math.round(end*(1-Math.pow(1-p,3))).toLocaleString('pt-BR'); if(p<1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
-function renderDash(){
+
+function montarCentralTopo(){ const h=document.querySelector('.hero-op'); if(!h||document.getElementById('central-topo')) return; h.id='central-topo'; const header=document.querySelector('#app header'); if(header) header.appendChild(h); }
+function renderDash(){ montarCentralTopo();
  const R=D.raw||{}; const lic=R.licitacoes||[], obr=R.obrigacoes||[], lan=R.lancamentos||[], obs=R.obras||[];
  const hoje=new Date(); hoje.setHours(0,0,0,0);
  const venc=obr.filter(o=>o.vencimento&&new Date(o.vencimento)<hoje&&!/conclu|pago/i.test(o.status||''));
