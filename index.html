@@ -2466,7 +2466,7 @@ function detalheMod(i){
 }
 
 
-async function abrirSetor(nome){
+async function abrirSetor(nome){ document.querySelectorAll('.tabview').forEach(t=>t.classList.add('hidden'));
  const mods=await carregarMods();
  const doSetor=Object.entries(mods).filter(([k,m])=>m.setor===nome&&m.rows&&m.rows.length);
  const atalhos={'Operação':[['Comercial — trilho do certame',"irTab('comercial')"],['Engenharia — contratos e obras',"irTab('engenharia')"],['Administrativo — obrigações e financeiro',"irTab('administrativo')"],['Jurídico — aprovações',"irTab('juridico')"]],
