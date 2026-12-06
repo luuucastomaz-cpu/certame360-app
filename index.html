@@ -2693,11 +2693,11 @@ async function abrirContrato(id){
 /* ---------- Módulos do Portal Rota ---------- */
 let MODS_CACHE=null, MOD_ATUAL=null;
 async function carregarMods(){ if(MODS_CACHE) return MODS_CACHE; const r=await fetch('modulos.json?v=1'); MODS_CACHE=await r.json(); return MODS_CACHE; }
-function voltarModulo(){ $('view-modulo').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); }
+function voltarModulo(){ $('view-modulo').classList.add('hidden'); const tp=$('tab-painel'); if(tp) tp.classList.remove('hidden'); }
 async function abrirModulo(nome){
  try{ const mods=await carregarMods(); const m=mods[nome]; if(!m){ alert('Módulo não encontrado: '+nome); return; } if(!m.rows) m.rows=[];
  MOD_ATUAL={nome,...m};
- $('view-empresa').classList.add('hidden'); $('view-modulo').classList.remove('hidden'); window.scrollTo(0,0);
+ document.querySelectorAll('[id^="tab-"]').forEach(t=>t.classList.add('hidden')); ['view-certame','view-obra','view-orgao'].forEach(id=>{const e=$(id); if(e) e.classList.add('hidden')}); $('view-modulo').classList.remove('hidden'); window.scrollTo(0,0);
  $('mod-titulo').textContent=m.titulo;
  $('mod-sub').textContent=m.setor+' · '+m.rows.length+' registros';
  const st={}; m.rows.forEach(r=>{const s=r.status||'Sem situação'; st[s]=(st[s]||0)+1;});
