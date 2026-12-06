@@ -162,6 +162,22 @@ header{background:#171717;border-bottom:1px solid var(--hair)}
 footer{color:#737373;border-top:1px solid #262626}
 #detalhe>div{background:#1F1F1F!important;color:#EDEDED!important;border:1px solid #333}
 .tbl-head{display:grid;grid-template-columns:1fr auto;gap:14px;padding:8px;border-bottom:1px solid #333;color:#8A8A8A;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+
+.v3d{position:relative;width:100%;aspect-ratio:16/10;min-height:320px;max-height:560px;border-radius:10px;overflow:hidden;background:radial-gradient(90% 80% at 50% 38%,#232323,transparent 75%);border:1px solid #2E2E2E}
+.v3d-cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+.v3d-cv:active{cursor:grabbing}
+.v3d-tag{position:absolute;left:0;top:0;pointer-events:none;background:#1F1F1F;border:1px solid #333;border-radius:8px;padding:7px 10px;font-size:12px;max-width:230px;display:flex;flex-direction:column;gap:2px;box-shadow:0 6px 24px rgba(0,0,0,.4);z-index:2;color:#EDEDED}
+.v3d-tag span{color:#A3A3A3}
+.v3d-rot{position:absolute;inset:0;pointer-events:none}
+.v3d-rot span{position:absolute;left:0;top:0;font-size:12px;font-weight:600;color:#A3A3A3;background:rgba(23,23,23,.7);padding:2px 8px;border-radius:999px;white-space:nowrap}
+.v3d-dica{position:absolute;left:10px;bottom:8px;margin:0;font-size:12px;color:#737373;pointer-events:none}
+.v3d-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.barra{height:8px;background:#262626;border-radius:99px;overflow:hidden}
+.barra>i{display:block;height:100%;background:#3ECF8E;border-radius:99px}
+.barra .prev{position:relative}
+.zona-svg{cursor:pointer}
+.zona-svg:hover{opacity:.75}
+.suporte-fab{position:fixed;right:18px;bottom:18px;z-index:55;background:#3ECF8E;color:#0B1F16;border:0;border-radius:99px;padding:12px 18px;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 </style>
 </head>
 <body>
@@ -267,19 +283,32 @@ footer{color:#737373;border-top:1px solid #262626}
    <div class="layout">
    <aside class="sidebar">
     <div class="sb-brand"><img src="icone.png" alt="" onerror="this.style.display='none'">Certame360</div>
+    <div class="sb-sec">Projeto</div>
+    <button data-tab="painel" class="on"><span class="sb-dot"></span>Início</button>
+    <button data-tab="tabelas"><span class="sb-dot"></span>Editor de tabelas</button>
+    <button data-tab="consultas"><span class="sb-dot"></span>Consultas</button>
     <div class="sb-sec">Operação</div>
-    <button data-tab="painel" class="on"><span class="sb-dot"></span>Painel</button>
     <button data-tab="comercial"><span class="sb-dot"></span>Comercial</button>
     <button data-tab="contratos"><span class="sb-dot"></span>Contratos e Obras</button>
-    <div class="sb-sec">Suporte</div>
     <button data-tab="administrativo"><span class="sb-dot"></span>Administrativo</button>
     <button data-tab="juridico"><span class="sb-dot"></span>Jurídico</button>
-    <button data-tab="gestao"><span class="sb-dot"></span>Gestão</button>
+    <div class="sb-sec">Plataforma</div>
+    <button data-tab="gestao"><span class="sb-dot"></span>Documentos</button>
+    <button data-tab="usuarios"><span class="sb-dot"></span>Usuários e acessos</button>
+    <button data-tab="logs"><span class="sb-dot"></span>Logs</button>
+    <button data-tab="relatorios"><span class="sb-dot"></span>Relatórios</button>
+    <button data-tab="config"><span class="sb-dot"></span>Configurações</button>
     <div class="sb-sec">Referência</div>
     <button data-tab="noticias"><span class="sb-dot"></span>Notícias e leis</button>
    </aside>
    <div class="sb-content">
-   <div class="sb-top"><span style="display:flex;gap:8px;align-items:center"><span class="tag">empresa</span><b style="color:#fff;font-size:14px">Rota Engenharia e Aeroportos</b></span><span style="display:flex;gap:8px"><span class="tag green">● conectado</span><span class="tag">sa-east-1</span></span></div><div class="sb-top"><span class="sb-crumb">Certame360 / <b>Rota Engenharia e Aeroportos</b> / <span id="sb-setor">Painel</span></span><span class="tag gold">dados vivos</span></div>
+   <div class="sb-top"><span style="display:flex;gap:8px;align-items:center"><button class="btn btn-soft" style="height:32px" onclick="voltarEmpresas()">Rota Engenharia e Aeroportos ▾</button><span class="tag green">● conectado</span><span class="tag">sa-east-1</span></span><span style="display:flex;gap:8px;align-items:center"><input class="search" id="busca-global" placeholder="Buscar em tudo…  (Ctrl+K)" style="height:32px;width:230px" onfocus="abrirBusca()"><span class="tag" id="top-user">diretoria</span></span></div>
+<div id="busca-overlay" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60;display:flex;justify-content:center;padding-top:8vh" onclick="if(event.target===this)fecharBusca()">
+ <div style="background:#1F1F1F;border:1px solid #333;border-radius:10px;width:min(620px,92vw);height:fit-content;max-height:70vh;overflow:auto">
+  <input class="search" id="busca-input" placeholder="Buscar licitações, obras, órgãos, documentos…" style="width:100%;height:48px;border:0!important;border-bottom:1px solid #333!important;border-radius:10px 10px 0 0">
+  <div id="busca-resultados" style="padding:8px"></div>
+ </div>
+</div><div class="sb-top"><span class="sb-crumb">Certame360 / <b>Rota Engenharia e Aeroportos</b> / <span id="sb-setor">Painel</span></span><span class="tag gold">dados vivos</span></div>
    <div class="panel" id="tab-painel">
     <h3 style="margin:0 0 4px">Radar de prazos</h3>
     <p style="color:var(--ink2);font-size:13px;margin:0 0 12px">Obrigações e prazos dominantes: garantia de proposta, recurso até 23h59, SICAF e pendências fiscais e trabalhistas.</p>
@@ -384,6 +413,49 @@ footer{color:#737373;border-top:1px solid #262626}
      </div>
     </div>
    </div>
+   
+   <div class="panel hidden" id="tab-tabelas">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+     <select id="tbl-nome" style="height:36px"><option value="licitacoes">licitacoes</option><option value="obrigacoes">obrigacoes</option><option value="obras">obras</option><option value="contratos">contratos</option><option value="lancamentos">lancamentos</option><option value="documentos">documentos</option><option value="orgaos">orgaos</option><option value="parceiros">parceiros</option><option value="solicitacoes">solicitacoes</option><option value="indicacoes">indicacoes</option><option value="aprovacoes">aprovacoes</option><option value="rdos">rdos</option></select>
+     <input class="search" id="tbl-q" placeholder="Filtrar…" style="height:36px;flex:1;min-width:160px">
+     <select id="tbl-ordem" style="height:36px"><option value="">Ordenar: padrão</option></select>
+     <span class="tag" id="tbl-total"></span>
+    </div>
+    <div style="overflow:auto"><table id="tbl-grid" style="width:100%;border-collapse:collapse;font-size:12.5px"></table></div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:12px"><button class="btn btn-soft" style="height:32px" onclick="tblPagina(-1)">← Anterior</button><span id="tbl-pag" class="d"></span><button class="btn btn-soft" style="height:32px" onclick="tblPagina(1)">Próxima →</button></div>
+   </div>
+   <div class="panel hidden" id="tab-consultas">
+    <p style="color:var(--ink2);font-size:13px;margin:0 0 10px">Consultas rápidas sobre os dados vivos da empresa. Clique para executar; o resultado abre clicável.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+     <button class="btn btn-soft" onclick="consulta('vencidas')">Obrigações vencidas</button>
+     <button class="btn btn-soft" onclick="consulta('semana')">Sessões desta semana</button>
+     <button class="btn btn-soft" onclick="consulta('recurso')">Em recurso</button>
+     <button class="btn btn-soft" onclick="consulta('apagar')">Contas a pagar</button>
+     <button class="btn btn-soft" onclick="consulta('receber')">A receber</button>
+     <button class="btn btn-soft" onclick="consulta('semdoc')">Licitações sem documentos</button>
+    </div>
+    <div id="consulta-out"></div>
+   </div>
+   <div class="panel hidden" id="tab-usuarios">
+    <h3 style="margin:0 0 4px">Usuários e acessos</h3>
+    <p style="color:var(--ink2);font-size:13px;margin:0 0 12px">Quem entra no portal desta empresa e com qual papel. A diretoria global (Lucas, Gabriel, Eula e Jhonatas) enxerga todas as empresas.</p>
+    <div id="usuarios-list"></div>
+   </div>
+   <div class="panel hidden" id="tab-logs">
+    <h3 style="margin:0 0 4px">Logs de auditoria</h3>
+    <p style="color:var(--ink2);font-size:13px;margin:0 0 12px">Toda gravação registra autor, data e fonte.</p>
+    <div id="logs-list"></div>
+   </div>
+   <div class="panel hidden" id="tab-relatorios">
+    <h3 style="margin:0 0 10px">Relatórios</h3>
+    <div class="kpis" style="margin-top:0" id="rel-kpis"></div>
+    <h3 style="margin:16px 0 6px">Funil por fase</h3><div id="rel-funil"></div>
+    <h3 style="margin:16px 0 6px">Financeiro por categoria</h3><div id="rel-fin"></div>
+   </div>
+   <div class="panel hidden" id="tab-config">
+    <h3 style="margin:0 0 10px">Configurações da empresa</h3>
+    <div id="config-corpo"></div>
+   </div>
    <div class="panel hidden" id="tab-noticias">
     <h3 style="margin-bottom:14px">Radar do mercado</h3>
     <div id="news-list"></div>
@@ -393,6 +465,69 @@ footer{color:#737373;border-top:1px solid #262626}
    </div>
    </div>
  </main>
+
+  <div id="view-obra" class="hidden">
+   <button class="btn btn-soft" style="height:36px;margin-bottom:12px" onclick="voltarObra()">← Voltar</button>
+   <p class="eyebrow">Obra</p>
+   <h2 id="obra-nome"></h2>
+   <p id="obra-sub" style="color:var(--ink2);font-size:13px;margin:4px 0 14px"></p>
+   <div class="kpis" id="obra-kpis"></div>
+   <div class="panel" style="margin-bottom:14px">
+    <h3 style="margin:0 0 4px">Projeto 3D da obra</h3>
+    <p style="color:var(--ink2);font-size:13px;margin:0 0 12px" id="obra-3d-fonte"></p>
+    <div id="obra-3d"></div>
+    <div class="v3d-bar">
+     <button class="btn btn-soft" style="height:34px" onclick="V3.cores='situacao';pintar3D()">Cores: situação</button>
+     <button class="btn btn-soft" style="height:34px" onclick="V3.cores='real';pintar3D()">Cores: aparência</button>
+     <button class="btn btn-soft" style="height:34px" onclick="V3.alvo=V3.alvo?0:1;pedir3D()" id="btn-telhado">Abrir telhado</button>
+     <button class="btn btn-soft" style="height:34px" onclick="enquadrar3D()">Centralizar</button>
+    </div>
+    <div id="obra-etapa-sel" style="margin-top:12px"></div>
+   </div>
+   <div class="panel" style="margin-bottom:14px">
+    <h3 style="margin:0 0 10px">Etapas e avanço físico</h3>
+    <div id="obra-etapas"></div>
+    <h3 style="margin:18px 0 8px">Curva S — previsto × executado</h3>
+    <div id="obra-curva"></div>
+   </div>
+   <div class="panel" style="margin-bottom:14px">
+    <h3 style="margin:0 0 10px">Desenho da obra por zonas</h3>
+    <div id="obra-desenho"></div>
+   </div>
+   <div class="panel" style="margin-bottom:14px">
+    <h3 style="margin:0 0 10px">Financeiro da obra</h3>
+    <div id="obra-fin"></div>
+   </div>
+   <div class="panel" style="margin-bottom:14px">
+    <h3 style="margin:0 0 10px">Diários de obra (RDO)</h3>
+    <div id="obra-rdos"></div>
+   </div>
+   <div class="panel">
+    <h3 style="margin:0 0 10px">Documentos da obra</h3>
+    <div id="obra-docs"></div>
+   </div>
+  </div>
+  <button class="suporte-fab hidden" id="btn-suporte" onclick="abrirSuporte()">Suporte</button>
+  <div id="suporte" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:65;display:flex;align-items:flex-end;justify-content:center" onclick="if(event.target===this)fecharSuporte()">
+   <div style="background:#1F1F1F;border:1px solid #333;width:min(640px,100%);max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:22px;color:#EDEDED">
+    <div style="display:flex;justify-content:space-between;align-items:start"><div><p class="eyebrow">Suporte Certame360</p><h3 style="margin:2px 0 0">Como podemos ajudar?</h3></div><button class="btn btn-soft" style="height:34px" onclick="fecharSuporte()">Fechar</button></div>
+    <div style="display:grid;gap:8px;margin-top:14px">
+     <button class="btn btn-soft" style="text-align:left" onclick="suporteTema('edital')">Tenho um edital para analisar</button>
+     <button class="btn btn-soft" style="text-align:left" onclick="suporteTema('prazo')">Prazo ou recurso urgente</button>
+     <button class="btn btn-soft" style="text-align:left" onclick="suporteTema('documento')">Documento ou certidão</button>
+     <button class="btn btn-soft" style="text-align:left" onclick="suporteTema('portal')">Dúvida sobre o Portal</button>
+    </div>
+    <div id="suporte-corpo" style="margin-top:14px"></div>
+    <h4 style="margin:18px 0 8px">Abrir chamado</h4>
+    <div style="display:grid;gap:8px">
+     <input class="search" id="sup-titulo" placeholder="Assunto do chamado">
+     <input class="search" id="sup-desc" placeholder="Descreva o que precisa">
+     <button class="btn" onclick="abrirChamado()">Enviar chamado para a equipe</button>
+     <p class="msg" id="sup-msg"></p>
+     <a class="btn btn-soft" style="text-align:center" href="https://wa.me/5594991893033?text=Ol%C3%A1%2C%20preciso%20de%20suporte%20no%20Portal%20Certame360" target="_blank" rel="noopener">Falar no WhatsApp da Certame360</a>
+    </div>
+   </div>
+  </div>
  <footer>Portal Certame360 · dados sincronizados em <span id="sync-date">06/12/2026</span> · acesso restrito</footer>
 </div>
 
@@ -408,7 +543,7 @@ async function rest(path){ const {status,data}=await sb(path); return (status>=2
 async function load(){
  if(D)return D;
  try{
-  const [lic,obr,obs,lan,perf,con,rdo,doc,org,par,apr,sol,ind,exi,fun]=await Promise.all([
+  const [lic,obr,obs,lan,perf,con,rdo,doc,org,par,apr,sol,ind,exi,fun,perfs,aud,emps]=await Promise.all([
    rest('/rest/v1/licitacoes_resumo?select=*&order=data_sessao.asc.nullslast&limit=500'),
    rest('/rest/v1/obrigacoes?select=*&order=vencimento.asc.nullslast&limit=1000'),
    rest('/rest/v1/obras?select=*&limit=200'),
@@ -423,14 +558,17 @@ async function load(){
    rest('/rest/v1/solicitacoes?select=*&order=created_at.desc&limit=200'),
    rest('/rest/v1/indicacoes?select=*&order=created_at.desc&limit=100'),
    rest('/rest/v1/livro_exito?select=*&limit=200'),
-   rest('/rest/v1/funil_licitacoes?select=*')]);
+   rest('/rest/v1/funil_licitacoes?select=*'),
+   rest('/rest/v1/perfis?select=*&order=created_at.asc&limit=100'),
+   rest('/rest/v1/auditoria?select=*&order=created_at.desc&limit=100'),
+   rest('/rest/v1/empresas?select=*')]);
   if(lic&&obr&&obs&&lan){
    PERFIL=perf&&perf[0]?perf[0]:null;
    D={licitacoes:lic.map(l=>({id:l.codigo||'',orgao:l.orgao_nome||'',numero:l.numero||'',objeto:l.objeto||'',fase:l.fase||'',data_sessao:l.data_sessao,valor_estimado:l.valor_estimado})),
       obrigacoes:obr.map(o=>({_id:o.id,descricao:o.descricao||o.item||'',responsavel:o.responsavel||'',status:o.status||'',vencimento:o.vencimento,lic:o.licitacao_codigo||''})),
       obras:obs.map(o=>({_id:o.id,codigo:o.codigo||'',nome:o.nome||'',cidade:(o.cidade||'')+(o.uf?'/'+o.uf:''),uf:'',contrato:o.contrato_numero||'',valor:o.valor_contrato,status:o.status||''})),
       lancamentos:lan.map(l=>({_id:l.id,descricao:l.descricao||'',categoria:l.categoria||'',tipo:l.tipo||'',status:l.status||'',valor:l.valor,vencimento:l.vencimento,competencia:l.competencia})),
-      raw:{licitacoes:lic,obrigacoes:obr,obras:obs,lancamentos:lan,contratos:con||[],rdos:rdo||[],documentos:doc||[],orgaos:org||[],parceiros:par||[],aprovacoes:apr||[],solicitacoes:sol||[],indicacoes:ind||[],exito:exi||[],funil:fun||[]}};
+      raw:{licitacoes:lic,obrigacoes:obr,obras:obs,lancamentos:lan,contratos:con||[],rdos:rdo||[],documentos:doc||[],orgaos:org||[],parceiros:par||[],aprovacoes:apr||[],solicitacoes:sol||[],indicacoes:ind||[],exito:exi||[],funil:fun||[],perfis:perfs||[],auditoria:aud||[],empresas:emps||[]}};
    $('sync-date').textContent=new Date().toLocaleDateString('pt-BR');
    return D;
   }
@@ -558,7 +696,7 @@ $('login-form').onsubmit=async e=>{
   if(r.ok) enter(r.sessao); else showMsg('login-msg', r.erro||'Não foi possível entrar.','err');
 };
 function enter(s){
-  sessao=s;
+  sessao=s; $('btn-suporte').classList.remove('hidden');
   localStorage.setItem('c360-sessao', JSON.stringify({...s, refresh_token:sbRefresh}));
   $('login').style.display='none'; $('app').style.display='block';
   load().then(()=>{ if(PERFIL && !PERFIL.acesso_global){ abrirEmpresa(); } });
@@ -615,7 +753,7 @@ async function render(){
  $('p-rec').textContent=fmt(rec);
  const fases=[...new Set(d.licitacoes.map(l=>l.fase).filter(Boolean))];
  $('lic-fase').innerHTML='<option value="">Todas as fases</option>'+fases.map(f=>`<option>${f}</option>`).join('');
- renderLic(); renderPrazos(); renderObras(); renderFin(); renderNoticias(); renderSetores();
+ renderLic(); renderPrazos(); renderObras(); renderFin(); renderNoticias(); renderSetores(); renderPlataforma();
 }
 function renderLic(){
  const q=($('lic-q').value||'').toLowerCase(), f=$('lic-fase').value;
@@ -647,7 +785,7 @@ function renderObras(){
    return `<g><circle cx="${xy[0]}" cy="${xy[1]}" r="${sel?11:8}" fill="${sel?'#F59E0B':'#38BDF8'}" stroke="#fff" stroke-width="2"/><text class="pin-label" x="${xy[0]+13}" y="${xy[1]+4}">${c.split('/')[0]} (${os.length})</text></g>`;
  }).join('');
  $('obra-list').innerHTML=D.obras.map(o=>{ const t=obraTipo(o); const c=(o.cidade||'').trim();
-   return `<div class="obra-card ${cidadeSel===c?'sel':''}" onclick="selCidade('${c.replace(/'/g,"\\'")}');detalheGen('obras','${o._id||''}')"><div class="t">${o.codigo||o.id||''} · ${o.nome||o.cidade||''}</div><div class="d">${o.cidade||''}${o.uf?'/'+o.uf:''} · Contrato ${o.contrato||'—'} · ${fmt(o.valor)}</div><span class="tag ${t.classe}" style="margin-top:6px;display:inline-block">${t.rotulo}</span> <span class="tag">${o.status||'em andamento'}</span></div>`;}).join('')||'<p class="d">Sem obras.</p>';
+   return `<div class="obra-card ${cidadeSel===c?'sel':''}" onclick="selCidade('${c.replace(/'/g,"\\'")}');abrirObraPanel('${o.codigo}')"><div class="t">${o.codigo||o.id||''} · ${o.nome||o.cidade||''}</div><div class="d">${o.cidade||''}${o.uf?'/'+o.uf:''} · Contrato ${o.contrato||'—'} · ${fmt(o.valor)}</div><span class="tag ${t.classe}" style="margin-top:6px;display:inline-block">${t.rotulo}</span> <span class="tag">${o.status||'em andamento'}</span></div>`;}).join('')||'<p class="d">Sem obras.</p>';
 }
 function selCidade(c){ cidadeSel = cidadeSel===c ? null : c; renderObras(); }
 function renderFin(){
@@ -707,7 +845,499 @@ function renderSetores(){
  $('aud-list').innerHTML='<p class="d">A auditoria completa fica no painel administrativo do banco; aqui aparecem as gravações recentes da sua empresa quando houver movimentação.</p>';
 }
 function filtrarFase(f){ $('lic-fase').value=f; renderLic(); document.querySelector('.sidebar button[data-tab="comercial"]').click(); window.scrollTo(0,0); }
-document.querySelectorAll('.sidebar button[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.sidebar button[data-tab]').forEach(x=>x.classList.remove('on'));b.classList.add('on');['painel','comercial','contratos','administrativo','juridico','gestao','noticias'].forEach(t=>$('tab-'+t).classList.toggle('hidden',t!==b.dataset.tab));$('sb-setor').textContent=b.textContent.trim();});
+const MAT3D={parede:"#ECE4D2",ornamento:"#9B1C1F",telha:"#B4552F",cumeeira:"#8C3B20",zinco:"#9FA8B2",madeira:"#8A5A35",janela:"#6F90B2",porta:"#7A4B2A",piso:"#8F8B84",concreto:"#BDB6AA",metal:"#6B7280",louca:"#F2F2EE",agua:"#4FA3E0",luz:"#FFE7A3",tapume:"#D5DBE3",placa:"#1F4FA8",vidro:"#9CC3E6",grama:"#7DA857",areia:"#D8BE8A",verde:"#3E9A4A",amarelo:"#E8C23A",asfalto:"#3A3F47",terra:"#9A6B45"};
+const OPAC3D={tapume:.6,vidro:.6,agua:.85};
+const S3D={zonaSel:null,etapaSel:null};
+  const LIFT3D = {telhado:3.6, forro:1.7};
+  const V3 = {cores:"situacao", abrir:0, alvo:0, regs:[], hover:null, cam:null, key:"", obra:null};
+  const tem3D = (o) => !!(o && o.modelo3d && Array.isArray(o.modelo3d.pecas) && o.modelo3d.pecas.length);
+
+  const v3 = {
+    sub: (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]], add: (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]], mul: (a, k) => [a[0]*k, a[1]*k, a[2]*k],
+    dot: (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2], cross: (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]],
+    norm: (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0]/l, a[1]/l, a[2]/l]; }
+  };
+  const m4persp = (fov, asp, n, f) => { const t = 1 / Math.tan(fov / 2), nf = 1 / (n - f); return [t/asp,0,0,0, 0,t,0,0, 0,0,(f+n)*nf,-1, 0,0,2*f*n*nf,0]; };
+  const m4look = (e, c, u) => { const z = v3.norm(v3.sub(e, c)), x = v3.norm(v3.cross(u, z)), y = v3.cross(z, x); return [x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0, -v3.dot(x,e),-v3.dot(y,e),-v3.dot(z,e),1]; };
+  const m4mul = (a, b) => { const o = new Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k*4+j] * b[i*4+k]; o[i*4+j] = s; } return o; };
+  const hexRGB = (s, fb) => { s = String(s || "").trim(); const m = /^#?([0-9a-f]{6})$/i.exec(s) || /^#?([0-9a-f]{3})$/i.exec(s); if (!m) return fb || [.5,.5,.5]; let x = m[1]; if (x.length === 3) x = x.split("").map((c) => c + c).join(""); return [0, 2, 4].map((i) => parseInt(x.slice(i, i + 2), 16) / 255); };
+  const mix3 = (a, b, t) => [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t];
+
+  function earcut3(P) {
+    const idx = P.map((_, i) => i), out = [];
+    const cr = (a, b, c) => (b[0]-a[0])*(c[1]-a[1]) - (b[1]-a[1])*(c[0]-a[0]);
+    let guarda = 0;
+    while (idx.length > 3 && guarda++ < 4000) {
+      let achou = false;
+      for (let i = 0; i < idx.length; i++) {
+        const ia = idx[(i - 1 + idx.length) % idx.length], ib = idx[i], ic = idx[(i + 1) % idx.length];
+        const a = P[ia], b = P[ib], c = P[ic];
+        if (cr(a, b, c) <= 1e-9) continue;
+        let ok = true;
+        for (const j of idx) { if (j === ia || j === ib || j === ic) continue; const p = P[j]; if (cr(a, b, p) > 1e-9 && cr(b, c, p) > 1e-9 && cr(c, a, p) > 1e-9) { ok = false; break; } }
+        if (!ok) continue;
+        out.push([ia, ib, ic]); idx.splice(i, 1); achou = true; break;
+      }
+      if (!achou) break;
+    }
+    if (idx.length === 3) out.push([idx[0], idx[1], idx[2]]);
+    return out;
+  }
+
+  // forma -> triângulos [x,y,z,nx,ny,nz]* e arestas [x,y,z]*
+  function geoForma3(f, T, L) {
+    const tri = (a, b, c, n) => { for (const v of [a, b, c]) T.push(v[0], v[1], v[2], n[0], n[1], n[2]); };
+    const quad = (a, b, c, d, n) => { tri(a, b, c, n); tri(a, c, d, n); };
+    const seg = (a, b) => L.push(a[0], a[1], a[2], b[0], b[1], b[2]);
+    if (f.tipo === "caixa" && Array.isArray(f.p) && Array.isArray(f.t)) {
+      const [x, y, z] = f.p.map(Number), [w, hh, d] = f.t.map(Number), X = x + w, Y = y + hh, Z = z + d;
+      const v = [[x,y,z],[X,y,z],[X,Y,z],[x,Y,z],[x,y,Z],[X,y,Z],[X,Y,Z],[x,Y,Z]];
+      quad(v[0],v[1],v[2],v[3],[0,0,-1]); quad(v[5],v[4],v[7],v[6],[0,0,1]); quad(v[4],v[0],v[3],v[7],[-1,0,0]);
+      quad(v[1],v[5],v[6],v[2],[1,0,0]); quad(v[3],v[2],v[6],v[7],[0,1,0]); quad(v[4],v[5],v[1],v[0],[0,-1,0]);
+      for (const [a, b] of [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]) seg(v[a], v[b]);
+    } else if (f.tipo === "cilindro" && Array.isArray(f.p)) {
+      const [cx, y, cz] = f.p.map(Number), r = Number(f.r) || .2, Y = y + (Number(f.h) || .2), n = 20;
+      const pt = (i, yy) => [cx + r * Math.cos(i / n * 2 * Math.PI), yy, cz + r * Math.sin(i / n * 2 * Math.PI)];
+      for (let i = 0; i < n; i++) {
+        const a = pt(i, y), b = pt(i + 1, y), c = pt(i + 1, Y), d = pt(i, Y), m = (i + .5) / n * 2 * Math.PI;
+        quad(a, b, c, d, [Math.cos(m), 0, Math.sin(m)]); tri([cx, Y, cz], d, c, [0,1,0]); tri([cx, y, cz], b, a, [0,-1,0]); seg(a, b); seg(d, c);
+      }
+    } else if (f.tipo === "prisma" && Array.isArray(f.perfil) && f.perfil.length >= 3) {
+      const P = f.perfil.map(([a, b]) => [Number(a), Number(b)]);
+      let ar = 0; for (let i = 0; i < P.length; i++) { const [a, b] = P[i], [c, d] = P[(i + 1) % P.length]; ar += a * d - c * b; }
+      if (ar < 0) P.reverse();
+      const M = f.eixo === "x" ? (a, b, e) => [e, b, a] : (a, b, e) => [a, b, e];
+      const de = Number(f.de) || 0, ate = Number(f.ate) || 0;
+      const nA = M(0, 0, 1), nD = M(0, 0, -1);
+      for (const [i, j, k] of earcut3(P)) { tri(M(...P[i], ate), M(...P[j], ate), M(...P[k], ate), nA); tri(M(...P[i], de), M(...P[k], de), M(...P[j], de), nD); }
+      for (let i = 0; i < P.length; i++) {
+        const p = P[i], q = P[(i + 1) % P.length], o = P[(i - 1 + P.length) % P.length];
+        const dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1;
+        quad(M(p[0], p[1], de), M(q[0], q[1], de), M(q[0], q[1], ate), M(p[0], p[1], ate), M(dy / l, -dx / l, 0));
+        seg(M(p[0], p[1], de), M(q[0], q[1], de)); seg(M(p[0], p[1], ate), M(q[0], q[1], ate));
+        const ax = p[0] - o[0], ay = p[1] - o[1];
+        if ((ax * dx + ay * dy) / ((Math.hypot(ax, ay) || 1) * l) < .94) seg(M(p[0], p[1], de), M(p[0], p[1], ate));
+      }
+    }
+  }
+
+  const VS3 = "attribute vec3 aP;attribute vec3 aN;uniform mat4 uM;uniform float uY;varying vec3 vN;void main(){vN=aN;gl_Position=uM*vec4(aP+vec3(0.,uY,0.),1.);}";
+  const FS3 = "precision mediump float;uniform vec3 uC;uniform float uA;uniform vec3 uE;uniform vec3 uL;uniform float uLit;varying vec3 vN;void main(){vec3 n=normalize(vN);float d=max(dot(n,uL),0.);float hm=.5+.5*n.y;vec3 c=uLit>.5?uC*(.36+.2*hm+.56*d):uC;gl_FragColor=vec4(c+uE,uA);}";
+
+  function iniciar3D() {
+    const cv = document.createElement("canvas"); cv.className="v3d-cv";
+    const el = document.createElement("div"); el.className="v3d"; el.setAttribute("role","application"); el.setAttribute("aria-label","Modelo 3D da obra. Arraste para girar, use a roda do mouse ou dois dedos para aproximar e toque numa parte para ver a etapa.");
+    const tag = document.createElement("div"); tag.className="v3d-tag"; tag.hidden=true;
+    const rot = document.createElement("div"); rot.className="v3d-rot"; rot.setAttribute("aria-hidden","true");
+    const dica=document.createElement("p"); dica.className="v3d-dica"; dica.textContent="Arraste para girar · roda ou pinça para zoom · botão direito ou dois dedos para mover";
+    el.append(cv, rot, tag, dica);
+    let gl = null;
+    try { gl = cv.getContext("webgl", {antialias:true, alpha:true, premultipliedAlpha:false}) || cv.getContext("experimental-webgl", {alpha:true, premultipliedAlpha:false}); } catch {}
+    if (!gl) { V3.falhou = true; return false; }
+    const sh = (tipo, src) => { const s = gl.createShader(tipo); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS3)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS3)); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { V3.falhou = true; return false; }
+    gl.useProgram(pr);
+    const U = {}; for (const n of ["uM","uY","uC","uA","uE","uL","uLit"]) U[n] = gl.getUniformLocation(pr, n);
+    Object.assign(V3, {el, cv, tag, rot, gl, pr, U, aP: gl.getAttribLocation(pr, "aP"), aN: gl.getAttribLocation(pr, "aN")});
+    gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+    // gestos
+    const pts = new Map(); let t0 = null, mov = 0;
+    const lim = (v, a, b) => Math.max(a, Math.min(b, v));
+    const pan = (dx, dy) => { const C = V3.cam, b = base3(); const k = C.dist * .0016; C.alvo = v3.add(C.alvo, v3.add(v3.mul(b.r, -dx * k), v3.mul(b.u, dy * k))); };
+    cv.addEventListener("pointerdown", (e) => { try { cv.setPointerCapture(e.pointerId); } catch {} pts.set(e.pointerId, {x:e.clientX, y:e.clientY}); if (pts.size === 1) { mov = 0; t0 = {b:e.button, mod:e.shiftKey || e.ctrlKey || e.metaKey}; } V3.tag.hidden = true; });
+    cv.addEventListener("pointermove", (e) => {
+      const p = pts.get(e.pointerId);
+      if (!p) { if (e.pointerType === "mouse") pairar3D(e); return; }
+      if (!V3.cam) return;
+      const dx = e.clientX - p.x, dy = e.clientY - p.y; mov += Math.abs(dx) + Math.abs(dy);
+      if (pts.size === 1) {
+        if (t0 && (t0.b === 2 || t0.mod)) pan(dx, dy);
+        else { V3.cam.az -= dx * .008; V3.cam.el = lim(V3.cam.el + dy * .006, .04, 1.5); }
+        p.x = e.clientX; p.y = e.clientY;
+      } else if (pts.size === 2) {
+        const [a, b] = [...pts.values()]; const d0 = Math.hypot(a.x - b.x, a.y - b.y);
+        p.x = e.clientX; p.y = e.clientY;
+        const [a2, b2] = [...pts.values()]; const d1 = Math.hypot(a2.x - b2.x, a2.y - b2.y);
+        if (d0 > 0 && d1 > 0) V3.cam.dist = lim(V3.cam.dist * d0 / d1, V3.cam.min, V3.cam.max);
+        pan(dx / 2, dy / 2);
+      }
+      pedir3D();
+    });
+    const solta = (e) => { if (pts.has(e.pointerId) && pts.size === 1 && mov < 7 && t0 && t0.b !== 2) clicar3D(e); pts.delete(e.pointerId); if (!pts.size) t0 = null; };
+    cv.addEventListener("pointerup", solta);
+    cv.addEventListener("pointercancel", (e) => { pts.delete(e.pointerId); if (!pts.size) t0 = null; });
+    cv.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !pts.size && V3.hover) { V3.hover = null; V3.tag.hidden = true; pintar3D(); } });
+    cv.addEventListener("wheel", (e) => { if (!V3.cam) return; e.preventDefault(); V3.cam.dist = lim(V3.cam.dist * Math.exp(e.deltaY * .0012), V3.cam.min, V3.cam.max); pedir3D(); }, {passive:false});
+    cv.addEventListener("contextmenu", (e) => e.preventDefault());
+    new ResizeObserver(() => { const r = window.devicePixelRatio > 1 ? Math.min(2, window.devicePixelRatio) : 1; const w = Math.round(el.clientWidth * r), hh = Math.round(el.clientHeight * r); if (w && hh && (cv.width !== w || cv.height !== hh)) { cv.width = w; cv.height = hh; pedir3D(); } }).observe(el);
+    return true;
+  }
+
+  function construir3D(spec) {
+    const gl = V3.gl;
+    for (const r of V3.regs) { gl.deleteBuffer(r.bt); gl.deleteBuffer(r.bl); }
+    V3.regs = [];
+    let mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
+    for (const p of spec.pecas || []) {
+      const grupos = {};
+      for (const f of (p.formas || [])) { const m = f.mat || p.mat || "parede"; (grupos[m] ||= []).push(f); }
+      for (const [mat, fs] of Object.entries(grupos)) {
+        const T = [], L = [];
+        for (const f of fs) geoForma3(f, T, L);
+        if (!T.length) continue;
+        for (let i = 0; i < T.length; i += 6) for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], T[i + k]); mx[k] = Math.max(mx[k], T[i + k]); }
+        const bt = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bt); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(T), gl.STATIC_DRAW);
+        const bl = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bl); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(L), gl.STATIC_DRAW);
+        V3.regs.push({p, mat, bt, nt: T.length / 6, bl, nl: L.length / 3, tri: T, y: 0, c: [1,1,1], a: 1, e: [0,0,0], lc: [0,0,0], la: .3});
+      }
+    }
+    if (!isFinite(mn[0])) { mn = [0,0,0]; mx = [1,1,1]; }
+    const c = [(mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2], sz = v3.sub(mx, mn);
+    V3.caixa = {mn, mx, c, sz};
+    // chão: disco, anéis e sombra
+    const R = Math.max(sz[0], sz[2]) * .62 + 2.5, n = 72, D = [], A = [], S2 = [];
+    for (let i = 0; i < n; i++) {
+      const a0 = i / n * 2 * Math.PI, a1 = (i + 1) / n * 2 * Math.PI;
+      D.push(c[0], -.02, c[2], 0,1,0, c[0] + R * Math.cos(a0), -.02, c[2] + R * Math.sin(a0), 0,1,0, c[0] + R * Math.cos(a1), -.02, c[2] + R * Math.sin(a1), 0,1,0);
+      for (const rr of [R, R * .955]) A.push(c[0] + rr * Math.cos(a0), -.015, c[2] + rr * Math.sin(a0), c[0] + rr * Math.cos(a1), -.015, c[2] + rr * Math.sin(a1));
+    }
+    const sx = sz[0] / 2 + .9, sz2 = sz[2] / 2 + .9;
+    for (let i = 0; i < n; i++) { const a0 = i / n * 2 * Math.PI, a1 = (i + 1) / n * 2 * Math.PI; S2.push(c[0], -.01, c[2], 0,1,0, c[0] + sx * Math.cos(a0), -.01, c[2] + sz2 * Math.sin(a0), 0,1,0, c[0] + sx * Math.cos(a1), -.01, c[2] + sz2 * Math.sin(a1), 0,1,0); }
+    const buf = (arr) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW); return b; };
+    if (V3.chao) for (const b of Object.values(V3.chao)) if (b && typeof b === "object") gl.deleteBuffer(b);
+    V3.chao = {disco: buf(D), nd: D.length / 6, aneis: buf(A), na: A.length / 3, sombra: buf(S2), ns: S2.length / 6};
+    // rótulos
+    V3.rot.replaceChildren(...(spec.rotulos || []).map((r) => { const s = h("span", {}, r.texto || ""); s._p = r.p; return s; }));
+  }
+
+  function enquadrar3D() {
+    const k = V3.caixa, spec = V3.spec || {}, cam = spec.camera || {};
+    if (!k) return;
+    const asp = V3.cv.clientWidth && V3.cv.clientHeight ? V3.cv.clientWidth / V3.cv.clientHeight : 1.6;
+    const raio = Math.hypot(k.sz[0], k.sz[1], k.sz[2]) / 2;
+    const dist = raio / Math.sin(.31) * (asp < 1.25 ? 1.25 / Math.max(.6, asp) * .74 : .76);
+    V3.cam = {az: -(Number(cam.az) || -143) * Math.PI / 180, el: (Number(cam.el) || 22) * Math.PI / 180, dist, min: raio * .5, max: raio * 7, alvo: [-k.c[0], k.mn[1] + k.sz[1] * .3, k.c[2]]};
+    pedir3D();
+  }
+  function base3() {
+    const C = V3.cam, ce = Math.cos(C.el);
+    const dir = [ce * Math.sin(C.az), Math.sin(C.el), ce * Math.cos(C.az)];
+    const olho = v3.add(C.alvo, v3.mul(dir, C.dist));
+    const f = v3.norm(v3.sub(C.alvo, olho)), r = v3.norm(v3.cross(f, [0,1,0])), u = v3.cross(r, f);
+    return {olho, f, r, u};
+  }
+
+  const LIGADAS3 = (o) => { const et = etapasDe(o); return et; };
+
+function etapasDe(o){ return (o&&o.etapas)||[]; }
+const ORDEM={done:4,ok:3,warn:2,bad:1,idle:0,none:-1};
+function statusEtapa(e,iniciada){
+ const v=+e.valor||0, ex=+e.executado||0, pct=v>0?ex/v*100:ex;
+ if(pct>=100) return {k:'done',t:'Concluída'};
+ if(pct>0) return {k:'ok',t:'Em execução · '+Math.round(pct)+'%'};
+ if(iniciada) return {k:'warn',t:'Não iniciada'};
+ return {k:'idle',t:'Aguardando início'};
+}
+  function pintar3D() {
+    const o = V3.obra; if (!o || !V3.regs.length) return;
+    const css = getComputedStyle(document.documentElement), cv = (n, fb) => hexRGB(css.getPropertyValue(n), fb);
+    const COR = {done: [.24,.81,.56], ok: [.24,.81,.56], warn: [.96,.69,.24], bad: [.97,.44,.44], idle: [.55,.65,.85], none: [.55,.55,.55]};
+    const ring = cv("--ring", [.2,.8,.9]);
+    V3.tema = {deck: cv("--deck", [.06,.08,.15]), ring, line: cv("--line", [.15,.19,.31]), fg: cv("--fg", [.9,.9,.95])};
+    const et = LIGADAS3(o), iniciada = !!o.data_os;
+    const porZona = {}; for (const e of et) (porZona[e.zona || "outros"] ||= []).push(e);
+    const stZ = (z) => { const l = porZona[z]; if (!l || !l.length) return null; return l.map((e) => statusEtapa(e, iniciada)).sort((a, b) => ORDEM[b.k] - ORDEM[a.k])[0]; };
+    const etapaDe = (r) => r.p.etapa ? et.find((e) => e.id === r.p.etapa) : null;
+    const selEt = et.find((e) => e.id === S3D.etapaSel);
+    let sel = V3.regs.filter((r) => S3D.zonaSel && r.p.zona === S3D.zonaSel && (!selEt || selEt.zona !== r.p.zona || !r.p.etapa || r.p.etapa === selEt.id));
+    if (selEt && !sel.length) sel = V3.regs.filter((r) => r.p.zona === S3D.zonaSel);
+    const haSel = sel.length > 0, hv = V3.hover;
+    for (const r of V3.regs) {
+      const e = etapaDe(r), s = e ? statusEtapa(e, iniciada) : stZ(r.p.zona), k = s ? s.k : "none";
+      const real = hexRGB(MAT3D[r.mat] || "#cccccc");
+      const op = OPAC3D[r.mat] || 1;
+      const ativo = sel.includes(r), passa = hv && hv.p === r.p;
+      r.c = V3.cores === "situacao" ? mix3(COR[k], real, k === "none" ? .55 : .22) : real;
+      if (V3.cores === "situacao" && r.mat === "luz") r.c = mix3(r.c, [1, .95, .7], .5);
+      r.a = haSel && !ativo ? .14 : op;
+      r.e = ativo ? v3.mul(ring, .3) : passa ? [.08, .08, .08] : [0, 0, 0];
+      r.lc = ativo ? ring : V3.cores === "situacao" ? v3.mul(COR[k], .45) : [0, 0, 0];
+      r.la = haSel && !ativo ? .1 : ativo ? 1 : V3.cores === "situacao" ? .85 : .32;
+      r.status = s ? s.t : "Sem etapa cadastrada"; r.etapaNome = e ? e.nome : (porZona[r.p.zona] || [])[0]?.nome || "";
+    }
+    // abre o telhado quando a seleção é interna
+    const chave = (S3D.zonaSel || "") + "|" + (S3D.etapaSel || "");
+    if (chave !== V3.selChave) { V3.selChave = chave; if (sel.some((r) => r.p.camada === "interno" || r.p.camada === "forro")) V3.alvo = 1; }
+    pedir3D();
+  }
+
+  function pedir3D() { if (!V3.raf && V3.gl) V3.raf = requestAnimationFrame(quadro3D); }
+  function quadro3D() {
+    V3.raf = null;
+    const gl = V3.gl, cv = V3.cv;
+    if (!V3.el || !V3.el.isConnected || !V3.cam || !cv.width) return;
+    const d = V3.alvo - V3.abrir;
+    if (Math.abs(d) > .002) { V3.abrir += d * .16; pedir3D(); } else V3.abrir = V3.alvo;
+    gl.viewport(0, 0, cv.width, cv.height);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    const b = base3(), P = m4persp(.62, cv.width / cv.height, .1, 600), M = m4mul(m4mul(P, m4look(b.olho, V3.cam.alvo, [0,1,0])), [-1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
+    V3.mvp = M; V3.b = b;
+    const U = V3.U;
+    gl.uniformMatrix4fv(U.uM, false, new Float32Array(M));
+    gl.uniform3fv(U.uL, v3.norm([-.45, .85, -.4]));
+    const tema = V3.tema || {deck:[.06,.08,.15], ring:[.2,.8,.9], line:[.15,.19,.31]};
+    const faces = (bf, n, c, a, e, y, lit) => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, bf);
+      gl.enableVertexAttribArray(V3.aP); gl.vertexAttribPointer(V3.aP, 3, gl.FLOAT, false, 24, 0);
+      gl.enableVertexAttribArray(V3.aN); gl.vertexAttribPointer(V3.aN, 3, gl.FLOAT, false, 24, 12);
+      gl.uniform3fv(U.uC, c); gl.uniform1f(U.uA, a); gl.uniform3fv(U.uE, e); gl.uniform1f(U.uY, y); gl.uniform1f(U.uLit, lit);
+      gl.drawArrays(gl.TRIANGLES, 0, n);
+    };
+    const linhas = (bf, n, c, a, y) => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, bf);
+      gl.enableVertexAttribArray(V3.aP); gl.vertexAttribPointer(V3.aP, 3, gl.FLOAT, false, 12, 0);
+      gl.disableVertexAttribArray(V3.aN); gl.vertexAttrib3f(V3.aN, 0, 1, 0);
+      gl.uniform3fv(U.uC, c); gl.uniform1f(U.uA, a); gl.uniform3fv(U.uE, [0,0,0]); gl.uniform1f(U.uY, y); gl.uniform1f(U.uLit, 0);
+      gl.drawArrays(gl.LINES, 0, n);
+    };
+    // chão
+    gl.depthMask(false);
+    const ch = V3.chao;
+    faces(ch.disco, ch.nd, mix3(tema.deck, tema.ring, .06), .9, [0,0,0], 0, 0);
+    faces(ch.sombra, ch.ns, [0,0,0], .22, [0,0,0], 0, 0);
+    linhas(ch.aneis, ch.na, tema.ring, .55, 0);
+    gl.depthMask(true);
+    // peças: opacas e depois transparentes (de trás para frente)
+    const ab = V3.abrir, ys = (r) => (LIFT3D[r.p.camada] || 0) * ab;
+    const op = V3.regs.filter((r) => r.a >= .99), tr = V3.regs.filter((r) => r.a < .99);
+    gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1);
+    for (const r of op) faces(r.bt, r.nt, r.c, 1, r.e, ys(r), 1);
+    gl.disable(gl.POLYGON_OFFSET_FILL);
+    for (const r of op) linhas(r.bl, r.nl, r.lc, r.la, ys(r));
+    const dist = (r) => { const t = r.tri; return v3.dot(v3.sub([-t[0], t[1], t[2]], b.olho), b.f); };
+    tr.sort((x, y) => dist(y) - dist(x));
+    gl.depthMask(false);
+    for (const r of tr) { faces(r.bt, r.nt, r.c, r.a, r.e, ys(r), 1); linhas(r.bl, r.nl, r.lc, r.la, ys(r)); }
+    gl.depthMask(true);
+    // rótulos HTML
+    const W = V3.cv.clientWidth, H = V3.cv.clientHeight;
+    for (const s of V3.rot.children) {
+      const p = s._p || [0,0,0], x = M[0]*p[0] + M[4]*p[1] + M[8]*p[2] + M[12], y = M[1]*p[0] + M[5]*p[1] + M[9]*p[2] + M[13], w = M[3]*p[0] + M[7]*p[1] + M[11]*p[2] + M[15];
+      if (w <= 0) { s.style.display = "none"; continue; }
+      s.style.display = ""; s.style.transform = `translate(${(x / w * .5 + .5) * W}px,${(1 - (y / w * .5 + .5)) * H}px) translate(-50%,-50%)`;
+    }
+  }
+
+  function pick3D(ev) {
+    if (!V3.b || !V3.cam) return null;
+    const rc = V3.cv.getBoundingClientRect();
+    const nx = (ev.clientX - rc.left) / rc.width * 2 - 1, ny = 1 - (ev.clientY - rc.top) / rc.height * 2;
+    const t = Math.tan(.31), asp = rc.width / rc.height, b = V3.b;
+    const dw = v3.norm(v3.add(b.f, v3.add(v3.mul(b.r, nx * t * asp), v3.mul(b.u, ny * t))));
+    const d = [-dw[0], dw[1], dw[2]], o = [-b.olho[0], b.olho[1], b.olho[2]]; let melhor = null, tmin = Infinity;
+    for (const r of V3.regs) {
+      if (r.a < .12) continue;
+      const y = (LIFT3D[r.p.camada] || 0) * V3.abrir, T = r.tri;
+      for (let i = 0; i < T.length; i += 18) {
+        const a = [T[i], T[i+1] + y, T[i+2]], b1 = [T[i+6], T[i+7] + y, T[i+8]], c = [T[i+12], T[i+13] + y, T[i+14]];
+        const e1 = v3.sub(b1, a), e2 = v3.sub(c, a), pv = v3.cross(d, e2), det = v3.dot(e1, pv);
+        if (Math.abs(det) < 1e-9) continue;
+        const inv = 1 / det, tv = v3.sub(o, a), u = v3.dot(tv, pv) * inv; if (u < 0 || u > 1) continue;
+        const qv = v3.cross(tv, e1), v = v3.dot(d, qv) * inv; if (v < 0 || u + v > 1) continue;
+        const tt = v3.dot(e2, qv) * inv; if (tt > .01 && tt < tmin) { tmin = tt; melhor = r; }
+      }
+    }
+    return melhor;
+  }
+  function clicar3D(ev) {
+    const r = pick3D(ev), o = V3.obra;
+    if (!r || !o) return;
+    const et = (o.etapas||[]);
+    const etapa = et.find((e) => e.id === r.p.etapa) || et.find((e) => e.zona === r.p.zona);
+    mostrarEtapa3D(r.p, etapa);
+  }
+  let pairando = false;
+  function pairar3D(ev) {
+    if (pairando) return; pairando = true;
+    requestAnimationFrame(() => {
+      pairando = false;
+      const r = pick3D(ev), ant = V3.hover;
+      V3.hover = r;
+      if (r) {
+        const rc = V3.el.getBoundingClientRect();
+        V3.tag.innerHTML = "<b>" + (r.p.nome || "Parte da obra") + "</b><span>" + (r.etapaNome ? r.etapaNome + " · " : "") + (r.status || "") + "</span>";
+        V3.tag.style.transform = `translate(${Math.min(ev.clientX - rc.left + 14, rc.width - 230)}px,${ev.clientY - rc.top + 14}px)`;
+        V3.tag.hidden = false;
+      } else V3.tag.hidden = true;
+      V3.cv.style.cursor = r ? "pointer" : "grab";
+      if ((ant && ant.p) !== (r && r.p)) pintar3D();
+    });
+  }
+
+
+/* ---------- Painel da obra (Portal Rota): 3D, etapas, curva S, desenho, financeiro ---------- */
+let OBRAS_DET=null;
+async function carregarObrasDet(){ if(OBRAS_DET) return OBRAS_DET; try{ const r=await fetch('obras-detalhe.json'); OBRAS_DET=await r.json(); }catch(e){ OBRAS_DET={}; } return OBRAS_DET; }
+function specGenerico(o){
+ const tipo=(o.tipo||'').toLowerCase(); const cx=(p,t,mat,nome,zona)=>({nome,zona,etapa:null,mat,formas:[{tipo:'caixa',p,t}]});
+ const pecas=[];
+ if(/ponte/.test(tipo)){
+  pecas.push(cx([-14,-0.2,-4],[28,0.2,8],'grama','Margens e rio','externa'));
+  pecas.push(cx([-6,0,-2.4],[1.4,3.4,4.8],'concreto','Pilar 1','meso'),cx([4.6,0,-2.4],[1.4,3.4,4.8],'concreto','Pilar 2','meso'));
+  pecas.push(cx([-11,3.4,-2.2],[22,0.7,4.4],'concreto','Vigas e tabuleiro','super'));
+  pecas.push(cx([-11,4.1,-2.2],[22,0.15,4.4],'asfalto','Pavimento do tabuleiro','tabuleiro'));
+  pecas.push(cx([-11,4.25,-2.3],[22,0.5,0.15],'metal','Guarda-corpo','acabamento'),cx([-11,4.25,2.15],[22,0.5,0.15],'metal','Guarda-corpo','acabamento'));
+ } else if(/via|aeroporto|aerodromo|balizamento/.test(tipo)){
+  pecas.push(cx([-16,-0.2,-6],[32,0.2,12],'grama','Faixa de domínio','externa'));
+  pecas.push(cx([-16,0,-2.6],[32,0.5,5.2],'terra','Terraplenagem','terraplenagem'));
+  pecas.push(cx([-16,0.5,-1.9],[32,0.18,3.8],'asfalto','Pavimento','pavimento'));
+  pecas.push(cx([-16,0.68,-0.08],[32,0.03,0.16],'amarelo','Sinalização horizontal','sinalizacao'));
+  for(let i=-3;i<=3;i++) pecas.push({nome:'Baliza '+(i+4),zona:'sinalizacao',etapa:null,mat:'luz',formas:[{tipo:'cilindro',p:[i*4.5,0.68,-2.1],r:0.12,h:0.5}]});
+ } else {
+  pecas.push(cx([-9,-0.2,-7],[18,0.2,14],'grama','Lote','externa'));
+  pecas.push(cx([-6,0,-4],[12,0.4,8],'concreto','Fundação','fundacao'));
+  pecas.push(cx([-6,0.4,-4],[12,3,0.25],'parede','Parede frontal','alvenaria'),cx([-6,0.4,3.75],[12,3,0.25],'parede','Parede posterior','alvenaria'),cx([-6,0.4,-4],[0.25,3,8],'parede','Parede lateral','alvenaria'),cx([5.75,0.4,-4],[0.25,3,8],'parede','Parede lateral','alvenaria'));
+  pecas.push(cx([-6.4,3.4,-4.4],[12.8,0.25,8.8],'telha','Cobertura','cobertura'));
+ }
+ return {pecas,fonte:'Modelo esquemático gerado a partir do tipo da obra (substitua pelo modelo do projeto quando disponível).'};
+}
+function pctEtapa(e){ const v=+e.valor||0; if(v>0) return Math.min(100,Math.round((+e.executado||0)/v*100)); return Math.min(100,Math.round(+e.executado||0)); }
+async function abrirObraPanel(codigo){
+ const det=await carregarObrasDet(); const o=det[codigo]||{};
+ const raw=(D.raw&&D.raw.obras||[]).find(x=>(x.codigo||'')===codigo)||{};
+ $('view-empresa').classList.add('hidden'); $('view-obra').classList.remove('hidden'); window.scrollTo(0,0);
+ $('obra-nome').textContent=o.nome||raw.nome||codigo;
+ $('obra-sub').textContent=[codigo,o.cidade||raw.cidade,o.contrato?('Contrato '+o.contrato):'',o.fiscal?('Fiscal: '+o.fiscal):'',o.data_os?('OS: '+fmtD(o.data_os)):''].filter(Boolean).join(' · ');
+ const etapas=o.etapas||[];
+ const totV=etapas.reduce((s,e)=>s+(+e.valor||0),0), totE=etapas.reduce((s,e)=>s+(+e.executado||0),0);
+ const pct=totV?Math.round(totE/totV*100):0;
+ $('obra-kpis').innerHTML=`<div class="kpi"><b class="num">${fmt(o.valor||raw.valor_contrato)}</b><span>valor do contrato</span></div><div class="kpi"><b class="num">${pct}%</b><span>avanço financeiro das etapas</span></div><div class="kpi"><b class="num">${etapas.length}</b><span>etapas</span></div><div class="kpi"><b class="num">${(o.documentos||[]).length}</b><span>documentos</span></div>`;
+ const spec=(o.modelo3d&&o.modelo3d.pecas&&o.modelo3d.pecas.length)?o.modelo3d:specGenerico(o);
+ $('obra-3d-fonte').textContent=spec.fonte||'Modelo 3D do projeto.';
+ const box=$('obra-3d'); box.innerHTML='';
+ if(!V3.gl&&!V3.falhou) iniciar3D();
+ if(V3.falhou){ box.innerHTML='<p class="d">WebGL não disponível neste navegador; use o desenho por zonas abaixo.</p>'; }
+ else { V3.obra={id:codigo,etapas}; V3.cam=null; V3.abrir=0; V3.alvo=0; construir3D(spec); box.appendChild(V3.el); pintar3D(); requestAnimationFrame(()=>enquadrar3D()); }
+ $('obra-etapa-sel').innerHTML='<p class="d">Toque numa parte do modelo para ver a etapa correspondente.</p>';
+ $('obra-etapas').innerHTML=etapas.map(e=>`<div class="row" style="cursor:pointer" onclick="mostrarEtapa3D(null,${JSON.stringify(e).replace(/"/g,'&quot;')})"><div style="flex:1"><div class="t">${e.nome||''}</div><div class="d">${fmt(e.executado)} de ${fmt(e.valor)}</div><div class="barra" style="margin-top:6px"><i style="width:${pctEtapa(e)}%"></i></div></div><span class="tag ${pctEtapa(e)>=100?'green':pctEtapa(e)>0?'gold':''}">${pctEtapa(e)}%</span></div>`).join('')||'<p class="d">Sem etapas cadastradas.</p>';
+ $('obra-curva').innerHTML=curvaS(etapas);
+ $('obra-desenho').innerHTML=desenhoZonas(o);
+ const lan=(D.raw&&D.raw.lancamentos||[]).filter(l=>String(l.descricao||'').toLowerCase().includes(String(o.cidade||'').toLowerCase().split('/')[0])||String(l.centro_custo||'')===codigo);
+ const saidas=lan.filter(l=>!/entrada|receb/i.test(l.tipo||'')).reduce((s,l)=>s+(+l.valor||0),0);
+ const entradas=lan.filter(l=>/entrada|receb/i.test(l.tipo||'')).reduce((s,l)=>s+(+l.valor||0),0);
+ $('obra-fin').innerHTML=`<div class="kpis" style="margin-top:0"><div class="kpi"><b class="num">${fmt(entradas)}</b><span>entradas vinculadas</span></div><div class="kpi"><b class="num">${fmt(saidas)}</b><span>saídas vinculadas</span></div><div class="kpi"><b class="num">${fmt(entradas-saidas)}</b><span>resultado parcial</span></div></div>`+lan.slice(0,15).map(r=>linhaGen('lancamentos',r,r.descricao||'',fmt(r.valor)+' · '+fmtD(r.vencimento),r.status)).join('')||'<p class="d">Sem lançamentos vinculados por centro de custo ainda.</p>';
+ const rdos=(D.raw&&D.raw.rdos||[]).filter(r=>String(r.obra_id||'')===String(raw.id||''));
+ $('obra-rdos').innerHTML=rdos.slice(0,20).map(r=>linhaGen('rdos',r,'RDO '+fmtD(r.data)+' · '+(r.autor_nome||''),(typeof r.conteudo==='string'?r.conteudo:'').slice(0,120),r.status)).join('')||'<p class="d">Sem RDOs vinculados.</p>';
+ const docsDb=(D.raw&&D.raw.documentos||[]).filter(d=>d.entidade_codigo===codigo);
+ $('obra-docs').innerHTML=[...(o.documentos||[]).map(d=>`<div class="row"><div><div class="t">${d.nome||''}</div><div class="d">${d.tipo||''}</div></div>${d.link?`<a class="tag" href="${d.link}" target="_blank" rel="noopener">abrir</a>`:''}</div>`),...docsDb.map(r=>linhaGen('documentos',r,r.nome||'',fmtD(r.created_at),r.categoria||''))].join('')||'<p class="d">Sem documentos.</p>';
+}
+function voltarObra(){ $('view-obra').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); }
+function mostrarEtapa3D(peca,etapa){
+ const el=$('obra-etapa-sel'); if(!el) return;
+ if(etapa){ S3D.etapaSel=etapa.id; el.innerHTML=`<div class="panel" style="background:#232323"><b>${etapa.nome||''}</b><p class="d" style="margin:6px 0">${fmt(etapa.executado)} executado de ${fmt(etapa.valor)} · ${pctEtapa(etapa)}%</p><div class="barra"><i style="width:${pctEtapa(etapa)}%"></i></div></div>`; }
+ else if(peca){ el.innerHTML=`<div class="panel" style="background:#232323"><b>${peca.nome||'Parte da obra'}</b><p class="d" style="margin:6px 0">${peca.obs||'Sem etapa vinculada a esta parte.'}</p></div>`; }
+ if(V3.gl) pintar3D();
+}
+function curvaS(etapas){
+ const meses=Math.max(0,...etapas.map(e=>(e.cronograma||[]).length)); if(!meses) return '<p class="d">Sem cronograma mensal nas etapas.</p>';
+ const tot=etapas.reduce((s,e)=>s+(+e.valor||0),0)||1; const execTot=etapas.reduce((s,e)=>s+(+e.executado||0),0);
+ let acum=0; const pts=[];
+ for(let m=0;m<meses;m++){ acum+=etapas.reduce((s,e)=>s+(+e.valor||0)*((e.cronograma||[])[m]||0)/100,0); pts.push(acum/tot*100); }
+ const W=640,H=180,pad=26;
+ const px=i=>pad+i*(W-2*pad)/Math.max(1,meses-1), py=v=>H-pad-(v/100)*(H-2*pad);
+ const linha=pts.map((v,i)=>(i?'L':'M')+px(i).toFixed(1)+' '+py(v).toFixed(1)).join(' ');
+ const execPct=execTot/tot*100;
+ return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto"><line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="#333"/><line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H-pad}" stroke="#333"/><path d="${linha}" fill="none" stroke="#3ECF8E" stroke-width="2.5"/><line x1="${pad}" y1="${py(execPct)}" x2="${W-pad}" y2="${py(execPct)}" stroke="#F5B13D" stroke-dasharray="5 4"/><text x="${W-pad-4}" y="${py(execPct)-6}" fill="#F5B13D" font-size="12" text-anchor="end">executado ${execPct.toFixed(0)}%</text><text x="${W-pad-4}" y="${py(100)-6}" fill="#3ECF8E" font-size="12" text-anchor="end">previsto 100%</text></svg>`;
+}
+function desenhoZonas(o){
+ const tipo=(o.tipo||'').toLowerCase();
+ const zonas=/ponte/.test(tipo)?[['Canteiro e mobilização','#2E4A7A'],['Acessos e aterros','#3E9A4A'],['Fundações','#8A5A35'],['Mesoestrutura','#BDB6AA'],['Superestrutura','#6B7280'],['Tabuleiro e pavimento','#3A3F47'],['Guarda-corpo e acabamentos','#E8C23A']]
+ :/via|aeroporto|balizamento/.test(tipo)?[['Canteiro e mobilização','#2E4A7A'],['Terraplenagem','#9A6B45'],['Drenagem','#4FA3E0'],['Pavimentação','#3A3F47'],['Sinalização','#E8C23A']]
+ :[['Canteiro e mobilização','#2E4A7A'],['Fundação','#8A5A35'],['Alvenaria e vedações','#ECE4D2'],['Esquadrias','#6F90B2'],['Cobertura','#B4552F'],['Revestimentos e pisos','#8F8B84'],['Instalações','#E8C23A']];
+ const w=640,h=170,bw=w/zonas.length;
+ return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto">${zonas.map(([n,c],i)=>`<g class="zona-svg" onclick="zonaClicada('${n.replace(/'/g,"\'")}')"><rect x="${i*bw+3}" y="${40+((i%3)*18)}" width="${bw-6}" height="${h-70-((i%3)*18)}" rx="6" fill="${c}" opacity="0.85"/><text x="${i*bw+bw/2}" y="${h-14}" fill="#A3A3A3" font-size="10.5" text-anchor="middle">${n.split(' ')[0]}</text></g>`).join('')}</svg><div id="zona-info"><p class="d">Clique numa zona para ver as etapas dela.</p></div>`;
+}
+function zonaClicada(nome){
+ const etapas=(V3.obra&&V3.obra.etapas)||[];
+ const rel=etapas.filter(e=>nome.toLowerCase().includes(String(e.nome||'').toLowerCase().split(' ')[0])||String(e.nome||'').toLowerCase().includes(nome.toLowerCase().split(' ')[0]));
+ $('zona-info').innerHTML=`<b>${nome}</b>`+(rel.length?rel.map(e=>`<div class="row"><div><div class="t">${e.nome}</div><div class="d">${fmt(e.executado)} de ${fmt(e.valor)}</div></div><span class="tag">${pctEtapa(e)}%</span></div>`).join(''):'<p class="d">Nenhuma etapa vinculada diretamente a esta zona.</p>');
+}
+/* ---------- Suporte ---------- */
+function abrirSuporte(){ const s=$('suporte'); s.classList.remove('hidden'); s.style.display='flex'; }
+function fecharSuporte(){ const s=$('suporte'); s.classList.add('hidden'); s.style.display='none'; }
+function suporteTema(t){
+ const textos={edital:'Envie o edital pela aba Comercial em "Indicar uma licitação" ou anexe o PDF em Documentos. A equipe faz a triagem e retorna com a recomendação e os prazos dominantes.',prazo:'Prazos de recurso e garantia aparecem no Radar de prazos do Painel. Para urgência, abra um chamado abaixo marcando o prazo no assunto — a equipe prioriza pelo vencimento.',documento:'Certidões e documentos vencendo aparecem em Administrativo → Obrigações. Para enviar um documento novo, use Documentos → envio com e-mail verificado.',portal:'O Portal mostra apenas os dados da sua empresa. Se algo parecer desatualizado, abra um chamado com o código da licitação ou da obra.'};
+ $('suporte-corpo').innerHTML=`<div class="panel" style="background:#232323"><p style="margin:0;font-size:14px">${textos[t]||''}</p></div>`;
+}
+async function abrirChamado(){
+ const titulo=$('sup-titulo').value.trim(), desc=$('sup-desc').value.trim();
+ if(!titulo){ $('sup-msg').textContent='Informe o assunto.'; return; }
+ if(!PERFIL||!PERFIL.empresa_id){ $('sup-msg').textContent='Seu perfil ainda não está vinculado a uma empresa.'; return; }
+ const {status,data}=await sb('/rest/v1/solicitacoes',{method:'POST',body:JSON.stringify({empresa_id:PERFIL.empresa_id,titulo,descricao:desc,setor_origem:'cliente',setor_destino:'suporte',status:'aberta',responsavel:'Equipe Certame360'})});
+ if(status>=200&&status<300){ $('sup-msg').textContent='Chamado aberto. A equipe responde por aqui e no seu e-mail.'; $('sup-titulo').value=''; $('sup-desc').value=''; D=null; render(); }
+ else $('sup-msg').textContent=sbErro(data,'Não foi possível abrir o chamado.');
+}
+
+/* ---------- Plataforma estilo painel: tabelas, consultas, busca, usuários, logs, relatórios, config ---------- */
+let TBL={nome:'licitacoes',q:'',ordem:'',pag:0};
+const COLS_TBL={licitacoes:['codigo','orgao_nome','fase','data_sessao','valor_estimado','responsavel'],obrigacoes:['descricao','vencimento','status','responsavel'],obras:['codigo','nome','cidade','status','valor_contrato'],contratos:['numero','titulo','status','valor_atual','vigencia_fim'],lancamentos:['descricao','tipo','status','valor','vencimento'],documentos:['nome','categoria','entidade_codigo','created_at'],orgaos:['nome','sigla','uf','esfera'],parceiros:['nome','tipo','uf','status'],solicitacoes:['titulo','setor_destino','status','prazo'],indicacoes:['titulo','orgao','status','created_at'],aprovacoes:['tipo','descricao','status','solicitado_por'],rdos:['data','autor_nome','status','versao']};
+function renderTabela(){
+ const R=D.raw||{}; const rows=(R[TBL.nome]||[]).slice();
+ const cols=COLS_TBL[TBL.nome]||Object.keys(rows[0]||{}).slice(0,6);
+ const sel=$('tbl-ordem'); if(sel.options.length<=1) cols.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent='Ordenar: '+(ROTULOS[c]||c);sel.appendChild(o);});
+ let f=rows.filter(r=>!TBL.q||JSON.stringify(r).toLowerCase().includes(TBL.q));
+ if(TBL.ordem) f.sort((a,b)=>String(a[TBL.ordem]??'').localeCompare(String(b[TBL.ordem]??''),'pt-BR',{numeric:true}));
+ const por=25, total=f.length, pags=Math.max(1,Math.ceil(total/por)); TBL.pag=Math.min(TBL.pag,pags-1);
+ const page=f.slice(TBL.pag*por,(TBL.pag+1)*por);
+ $('tbl-total').textContent=total+' registros';
+ $('tbl-pag').textContent='Página '+(TBL.pag+1)+' de '+pags;
+ $('tbl-grid').innerHTML='<thead><tr>'+cols.map(c=>`<th style="text-align:left;padding:8px;border-bottom:1px solid #333;color:#8A8A8A;font-size:11px;text-transform:uppercase;letter-spacing:.06em">${ROTULOS[c]||c}</th>`).join('')+'</tr></thead><tbody>'+
+  page.map(r=>'<tr style="cursor:pointer" onclick="detalheGen(\''+TBL.nome+'\',\''+r.id+'\')">'+cols.map(c=>{let v=r[c]; if(/valor|exito/.test(c)) v=fmt(v); else if(/data|vencimento|prazo|_at$/.test(c)) v=fmtD(v); return `<td style="padding:8px;border-bottom:1px solid #262626;color:#D4D4D4">${v??''}</td>`;}).join('')+'</tr>').join('')+'</tbody>';
+}
+function tblPagina(d){ TBL.pag=Math.max(0,TBL.pag+d); renderTabela(); }
+function consulta(tipo){
+ const R=D.raw||{}; const hoje=new Date(); hoje.setHours(0,0,0,0);
+ const sem=new Date(hoje); sem.setDate(sem.getDate()+7);
+ let html='';
+ if(tipo==='vencidas') html=(R.obrigacoes||[]).filter(o=>o.vencimento&&new Date(o.vencimento)<hoje&&!/conclu|pago/i.test(o.status||'')).map(r=>linhaGen('obrigacoes',r,(r.descricao||'').slice(0,110),'Venceu em '+fmtD(r.vencimento),r.status)).join('');
+ if(tipo==='semana') html=(R.licitacoes||[]).filter(l=>l.data_sessao&&new Date(l.data_sessao)>=hoje&&new Date(l.data_sessao)<=sem).map(r=>linhaGen('licitacoes',r,(r.codigo||'')+' · '+(r.orgao_nome||''),'Sessão '+fmtD(r.data_sessao),r.fase)).join('');
+ if(tipo==='recurso') html=(R.licitacoes||[]).filter(l=>/recurso/i.test(l.fase||'')).map(r=>linhaGen('licitacoes',r,(r.codigo||'')+' · '+(r.orgao_nome||''),r.objeto||'',r.fase)).join('');
+ if(tipo==='apagar') html=(R.lancamentos||[]).filter(l=>/pagar/i.test(l.status||'')&&!/entrada|receb/i.test(l.tipo||'')).slice(0,30).map(r=>linhaGen('lancamentos',r,r.descricao||'',fmt(r.valor)+' · vence '+fmtD(r.vencimento),r.status)).join('');
+ if(tipo==='receber') html=(R.lancamentos||[]).filter(l=>/receber|entrada/i.test((l.status||'')+(l.tipo||''))).slice(0,30).map(r=>linhaGen('lancamentos',r,r.descricao||'',fmt(r.valor)+' · '+fmtD(r.vencimento),r.status)).join('');
+ if(tipo==='semdoc'){ const comDoc=new Set((R.documentos||[]).map(d=>d.entidade_codigo)); html=(R.licitacoes||[]).filter(l=>!comDoc.has(l.codigo)).slice(0,30).map(r=>linhaGen('licitacoes',r,(r.codigo||'')+' · '+(r.orgao_nome||''),'Sem documentos vinculados',r.fase)).join(''); }
+ $('consulta-out').innerHTML=html||'<p class="d">Nenhum registro para esta consulta.</p>';
+}
+function abrirBusca(){ const o=$('busca-overlay'); o.classList.remove('hidden'); o.style.display='flex'; setTimeout(()=>$('busca-input').focus(),30); }
+function fecharBusca(){ const o=$('busca-overlay'); o.classList.add('hidden'); o.style.display='none'; }
+function buscarGlobal(q){
+ q=(q||'').toLowerCase().trim(); const R=D.raw||{}; if(q.length<2){ $('busca-resultados').innerHTML='<p class="d" style="padding:8px">Digite ao menos 2 letras.</p>'; return; }
+ const fontes=[['licitacoes','Licitações',r=>(r.codigo||'')+' · '+(r.orgao_nome||'')],['obras','Obras',r=>(r.codigo||'')+' · '+(r.nome||'')],['orgaos','Órgãos',r=>r.nome||''],['documentos','Documentos',r=>r.nome||''],['contratos','Contratos',r=>(r.numero||'')+' · '+(r.titulo||'')],['parceiros','Parceiros',r=>r.nome||'']];
+ let html='';
+ fontes.forEach(([t,rot,fn])=>{ const ms=(R[t]||[]).filter(r=>JSON.stringify(r).toLowerCase().includes(q)).slice(0,5); if(ms.length) html+=`<p style="color:#8A8A8A;font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin:10px 8px 4px">${rot}</p>`+ms.map(r=>`<div class="row" style="cursor:pointer" onclick="fecharBusca();detalheGen('${t}','${r.id}')"><div><div class="t">${fn(r)}</div></div></div>`).join(''); });
+ $('busca-resultados').innerHTML=html||'<p class="d" style="padding:8px">Nada encontrado.</p>';
+}
+function renderPlataforma(){
+ const R=D.raw||{};
+ if(PERFIL) $('top-user').textContent=PERFIL.acesso_global?'diretoria global':(PERFIL.papel||'usuário');
+ renderTabela();
+ $('usuarios-list').innerHTML=(R.perfis||[]).map(p=>`<div class="row" style="cursor:pointer" onclick="detalheGen('perfis','${p.id}')"><div><div class="t">${p.nome||p.email||''}</div><div class="d">${p.email||''} · ${p.acesso_global?'diretoria global':(p.papel||'')}</div></div><span class="tag ${p.ativo?'green':'red'}">${p.ativo?'ativo':'inativo'}</span></div>`).join('')||'<p class="d">Nenhum usuário ainda. Convide Gabriel, Eula e Jhonatas pelo cadastro do Portal.</p>';
+ $('logs-list').innerHTML=(R.auditoria||[]).slice(0,50).map(a=>`<div class="row"><div><div class="t">${a.acao||a.operacao||'Registro'} · ${a.tabela||a.entidade||''}</div><div class="d">${fmtD(a.created_at)} · ${a.autor_email||a.autor||'sistema'}</div></div></div>`).join('')||'<p class="d">Sem registros de auditoria visíveis ainda.</p>';
+ const lic=R.licitacoes||[], lan=R.lancamentos||[];
+ const venc=(R.obrigacoes||[]).filter(o=>o.vencimento&&new Date(o.vencimento)<new Date()&&!/conclu|pago/i.test(o.status||'')).length;
+ $('rel-kpis').innerHTML=`<div class="kpi"><b class="num">${lic.length}</b><span>licitações</span></div><div class="kpi"><b class="num">${(R.obras||[]).length}</b><span>obras</span></div><div class="kpi alert"><b class="num">${venc}</b><span>obrigações vencidas</span></div><div class="kpi"><b class="num">${fmt(lan.filter(l=>/pago/i.test(l.status||'')&&!/entrada/i.test(l.tipo||'')).reduce((s,l)=>s+(+l.valor||0),0))}</b><span>saídas pagas</span></div>`;
+ const cont={}; lic.forEach(l=>cont[l.fase]=(cont[l.fase]||0)+1);
+ $('rel-funil').innerHTML=Object.entries(cont).map(([f,n])=>`<div class="row" style="cursor:pointer" onclick="filtrarFase('${f}')"><div><div class="t">${f}</div></div><span class="tag">${n}</span></div>`).join('');
+ const cats={}; lan.forEach(l=>{const c=l.categoria||'Sem categoria'; cats[c]=(cats[c]||0)+(+l.valor||0);});
+ $('rel-fin').innerHTML=Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([c,v])=>`<div class="row"><div><div class="t">${c}</div></div><b>${fmt(v)}</b></div>`).join('')||'<p class="d">Sem lançamentos.</p>';
+ const emp=(R.empresas||[]).find(e=>/rota/i.test(e.nome||e.razao_social||''))||(R.empresas||[])[0];
+ $('config-corpo').innerHTML=emp?Object.entries(emp).filter(([k])=>!['id','created_at','updated_at'].includes(k)).map(([k,v])=>campo(k,v)).join('')+(PERFIL&&PERFIL.acesso_global?`<div style="margin-top:14px;display:flex;gap:8px;align-items:center"><label style="font-size:13px;color:var(--ink2)">Taxa de êxito (%)</label><input class="search" id="cfg-exito" style="width:90px;height:36px" value="${emp.exito_pct??2.5}"><button class="btn" style="height:36px" onclick="salvarExito('${emp.id}')">Salvar</button></div>`:''):'<p class="d">Empresa não localizada.</p>';
+}
+async function salvarExito(id){ const v=parseFloat(String($('cfg-exito').value).replace(',','.')); if(!(v>=0)){alert('Informe uma taxa válida.');return;} const {status,data}=await sb('/rest/v1/empresas?id=eq.'+id,{method:'PATCH',body:JSON.stringify({exito_pct:v})}); if(status>=200&&status<300){ alert('Taxa de êxito atualizada para '+v+'%.'); D=null; render(); } else alert(sbErro(data,'Não foi possível salvar.')); }
+
+document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){ e.preventDefault(); abrirBusca(); } if(e.key==='Escape') fecharBusca(); });
+document.querySelectorAll('.sidebar button[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.sidebar button[data-tab]').forEach(x=>x.classList.remove('on'));b.classList.add('on');['painel','tabelas','consultas','comercial','contratos','administrativo','juridico','gestao','usuarios','logs','relatorios','config','noticias'].forEach(t=>$('tab-'+t).classList.toggle('hidden',t!==b.dataset.tab));$('sb-setor').textContent=b.textContent.trim();});
 $('lic-q').oninput=renderLic; $('lic-fase').onchange=renderLic;
 async function indicarLicitacao(){
  const titulo=$('ind-titulo').value.trim();
