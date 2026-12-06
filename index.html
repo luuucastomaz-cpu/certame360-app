@@ -387,6 +387,16 @@ body.em-tela .sb-content{padding-left:260px!important;padding-top:140px!importan
 .tbl td,.tbl th{padding:10px 12px;font-size:14px}
 h2{font-size:26px}
 .sb-content>*{margin-bottom:18px}
+
+/* ===== Central de Operação (inspiração Rota) ===== */
+.hero-op{position:relative;border-radius:24px;overflow:hidden;background:linear-gradient(100deg,#0A1428 30%,rgba(10,20,40,.55) 65%,rgba(10,20,40,.25)),url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1600&q=80') center/cover;color:#fff;padding:34px 36px;margin-bottom:20px;box-shadow:0 20px 50px rgba(10,20,40,.25)}
+.hero-op .ho-eyebrow{font-size:11px;font-weight:800;letter-spacing:.28em;text-transform:uppercase;color:#F5B13D}
+.hero-op h2{font-size:44px;font-weight:900;letter-spacing:-.02em;color:#fff;margin:8px 0 6px;text-transform:uppercase}
+.hero-op .ho-data{font-size:15px;color:#D7E3F4}
+.hero-op .ho-pills{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.hero-op .ho-pill{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(8px);border-radius:999px;padding:9px 16px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.hero-op .ho-pill b{font-size:19px}
+.hero-op .ho-pill:hover{background:rgba(255,255,255,.2)}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
@@ -538,6 +548,7 @@ h2{font-size:26px}
  </div>
 </div><div class="sb-top"><span class="sb-crumb">Certame360 / <b>Rota Engenharia e Aeroportos</b> / <span id="sb-setor">Painel</span></span><span class="tag gold">dados vivos</span></div>
    <div class="panel" id="tab-painel">
+    <div class="hero-op"><div class="ho-eyebrow">Rota Engenharia e Aeroportos · Portal Certame360</div><h2>Central de Operação</h2><div class="ho-data" id="ho-data"></div><div class="ho-pills" id="ho-pills"></div></div>
     <div id="dash-kpis" class="kpis" style="margin-top:0"></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px">
      <div class="panel"><h3 style="margin:0 0 10px">Funil de licitações por fase</h3><div id="dash-funil"></div></div>
@@ -1069,6 +1080,10 @@ function renderDash(){
  const aPagar=lan.filter(l=>/pagar/i.test(l.status||'')&&!/entrada/i.test(l.tipo||'')).reduce((s,l)=>s+(+l.valor||0),0);
  const aReceber=lan.filter(l=>/receber/i.test(l.status||'')).reduce((s,l)=>s+(+l.valor||0),0);
  const totObr=obr.length||1, pctV=Math.round(venc.length/totObr*100);
+ const em7=obr.filter(o=>o.vencimento&&!/conclu|pago/i.test(o.status||'')&&new Date(o.vencimento)>=hoje&&new Date(o.vencimento)<=new Date(hoje.getTime()+7*864e5)).length;
+ const sessSem=lic.filter(l=>l.data_sessao&&new Date(l.data_sessao)>=hoje&&new Date(l.data_sessao)<=new Date(hoje.getTime()+7*864e5)).length;
+ const hd=$('ho-data'); if(hd) hd.textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+ const hp=$('ho-pills'); if(hp) hp.innerHTML=`<span class="ho-pill" onclick="irTab('administrativo')"><b style="color:#F87171">${venc.length}</b> obrigações vencidas</span><span class="ho-pill" onclick="irTab('administrativo')"><b style="color:#F5B13D">${em7}</b> vencem em 7 dias</span><span class="ho-pill" onclick="irTab('comercial')"><b>${sessSem}</b> sessões na semana</span><span class="ho-pill" onclick="irTab('contratos')"><b>${obs.length}</b> obras ativas</span>`;
  $('dash-kpis').className='dash-cards';
  $('dash-kpis').innerHTML=`
  <div class="dcard" onclick="irTab('comercial')"><div class="dc-top"><span class="dc-ic" style="background:#F59E0B">${setorIc('comercial')}</span><span><span class="dc-tit">Licitações</span><br><span class="dc-sub">funil comercial</span></span></div><div class="dc-num">${lic.length}</div><div class="dc-det"><b>${sessao}</b> em sessão agora<br>Toque para abrir o trilho do certame</div><div class="dc-bar"><i style="width:${lic.length?Math.round(sessao/lic.length*100):0}%;background:#F59E0B"></i></div></div>
