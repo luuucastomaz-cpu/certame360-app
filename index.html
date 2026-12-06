@@ -542,23 +542,16 @@ input,select,textarea{background:#fff!important;color:#111111!important}
 
   <div id="view-empresa" class="hidden">
    
-   <p class="eyebrow">Portal do cliente</p>
-   <h2>Rota Engenharia e Aeroportos</h2>
+
    
    <div class="layout">
    
-   <nav class="rail" id="rail">
-    <img class="rail-logo" src="icone.png" alt="Certame360">
-    <button data-rail="inicio" class="on" onclick="railIr('painel',this)"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Início</button>
-    <button data-rail="comercial" onclick="railIr('comercial',this)"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Comercial</button>
-    <button data-rail="obras" onclick="railIr('contratos',this)"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Obras</button>
-    <button data-rail="adm" onclick="railIr('administrativo',this)"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Adm.</button>
-    <button data-rail="juridico" onclick="railIr('juridico',this)"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 7h14M7 7l-3 6a3.5 3.5 0 0 0 6 0L7 7zm10 0l-3 6a3.5 3.5 0 0 0 6 0l-3-6zM8 21h8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Jurídico</button>
-    <button data-rail="tabelas" onclick="railIr('tabelas',this)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M3 9h18M9 9v11" stroke="currentColor" stroke-width="2"/></svg>Tabelas</button>
-    <button data-rail="docs" onclick="railIr('gestao',this)"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6V2z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M14 2v6h6" stroke="currentColor" stroke-width="2" fill="none"/></svg>Docs</button>
-    <div class="rail-spacer"></div>
-    <button data-rail="config" onclick="railIr('config',this)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9L19 19M19 5l-2.1 2.1M7.1 16.9L5 19" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Config</button>
-   </nav>
+   <nav class="rail" id="rail"><div class="rail-util">
+ <div class="rail-busca" onclick="abrirBusca()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span>Buscar licitação, obra, órgão, documento…</span><span style="margin-left:auto;font-size:11px;background:#fff;border:1px solid #E2E8F0;border-radius:6px;padding:2px 6px">Ctrl K</span></div>
+ <button class="rail-acao" onclick="irTab('comercial')">+ Indicar licitação</button>
+ <button class="rail-acao" onclick="irTab('gestao')">Enviar documento</button>
+ <button class="rail-acao" onclick="irTab('comercial')">Buscar no PNCP</button>
+</div></nav>
    <aside class="sidebar">
     <div class="sb-brand"><img src="icone.png" alt="" onerror="this.style.display='none'">Certame360</div>
     <div class="sb-sec">Projeto</div>
