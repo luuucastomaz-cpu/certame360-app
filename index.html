@@ -627,6 +627,15 @@ body.na-empresa .sidebar{top:136px!important;height:calc(100vh - 136px)!importan
 body.na-empresa .sb-content{padding-top:150px!important}
 @media(max-width:1100px){#central-topo .ho-data{display:none}}
 @media(max-width:760px){body.na-empresa #central-topo{margin:8px 0;flex-wrap:wrap}body.na-empresa .rail{top:170px!important;left:0!important;width:100%!important}body.na-empresa .sb-content{padding-top:236px!important}}
+
+/* ===== Regra de cores: pendente e vencido sempre em vermelho ===== */
+.tag.red{background:#FEE2E2!important;color:#991B1B!important;border:1px solid #FCA5A5}
+.tag.green{background:#DCFCE7!important;color:#166534!important;border:1px solid #86EFAC}
+.tag.gold{background:#FEF3C7!important;color:#92400E!important;border:1px solid #FCD34D}
+.row:has(.tag.red),.sq-card:has(.tag.red){border-left:5px solid #DC2626!important}
+.row:has(.tag.green),.sq-card:has(.tag.green){border-left:5px solid #22C55E!important}
+.row:has(.tag.gold),.sq-card:has(.tag.gold){border-left:5px solid #F59E0B!important}
+.num-alerta{color:#DC2626!important;font-weight:800}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
@@ -1288,7 +1297,7 @@ function detalheGen(tabela,id){
  acoesRegistro(tabela,r,$('cert-acoes'));
 }
 function linhaGenC(r,titulo,sub,tag){ return `<div class="row" style="cursor:pointer" onclick="abrirContrato('${r.id}')"><div><div class="t">${titulo}</div><div class="d">${sub||''}</div></div>${tag?`<span class="tag ${tagCls(tag)}">${tag}</span>`:''}</div>`; }
-function tagCls(t){ t=String(t||''); if(/conclu|pago|recebido|vigente|aprovad|ativo/i.test(t)) return 'green'; if(/vencid|perdid|recusad|inativ|encerrad/i.test(t)) return 'red'; if(/pendente|andamento|minuta|aguard|rascunho/i.test(t)) return 'gold'; return ''; }
+function tagCls(t){ t=String(t||''); if(/conclu|pago|recebido|vigente|aprovad|ativo|em dia/i.test(t)) return 'green'; if(/pendente|vencid|atrasad|perdid|recusad|inativ|encerrad|aberta|urgente|critic/i.test(t)) return 'red'; if(/andamento|minuta|aguard|rascunho|a vencer|em análise|em analise/i.test(t)) return 'gold'; return ''; }
 
 function rdoResumo(r){ let c=r.conteudo; if(typeof c==='string'){ try{ c=JSON.parse(c); }catch(e){ return c.slice(0,160); } } if(!c||typeof c!=='object') return ''; const partes=[]; if(c.clima) partes.push('Clima: '+c.clima); if(c.outros) partes.push(String(c.outros).slice(0,110)); if(Array.isArray(c.efetivo)&&c.efetivo.length) partes.push('Efetivo: '+c.efetivo.map(e=>(e.qtd||'')+' '+(e.funcao||'')).join(', ')); if(c.visitas&&c.visitas!=='Sem registro.') partes.push('Visitas: '+c.visitas); return partes.join(' · '); }
 function linhaGen(tabela,r,titulo,sub,tag){ return `<div class="row" style="cursor:pointer" onclick="detalheGen('${tabela}','${r.id}')"><div><div class="t">${titulo}</div><div class="d">${sub||''}</div></div>${tag?`<span class="tag ${tagCls(tag)}">${tag}</span>`:''}</div>`; }
