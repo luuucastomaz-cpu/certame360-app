@@ -1002,6 +1002,20 @@ body.setor-aberto #tab-painel{display:none!important}
 @media (max-width:1100px){.dash-cards{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:900px){.dash-cards{grid-template-columns:1fr}.dcard{min-height:132px}.dc-num{font-size:32px}}
 </style>
+
+<style id="mobile-fino">
+*{box-sizing:border-box}
+@media (max-width:900px){
+ .barra-h{flex-wrap:wrap;gap:2px 8px}
+ .barra-h b,.barra-h .v{margin-left:auto;white-space:nowrap}
+ .panel .panel{border:none!important;box-shadow:none!important;padding:0!important;background:transparent!important}
+ .topo-empresa .te-nome,.topo-empresa .te-sub{display:none!important}
+ .topo-empresa{gap:8px!important}
+ .user-chip span:last-child{display:none!important}
+ img,svg{max-width:100%}
+ .sb-content,.panel,.dcard,.sq-card{min-width:0}
+}
+</style>
 </head>
 <body>
 <div class="marca-agua hidden" id="marca-agua" aria-hidden="true"><img src="icone.png" alt=""><div class="empresa-ma">ROTA<small>ENGENHARIA E AEROPORTOS</small></div></div>
