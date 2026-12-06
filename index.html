@@ -310,7 +310,7 @@ body.em-tela .sb-content{margin-left:0}
 .topo-empresa{display:none;align-items:center;gap:10px}
 .topo-empresa .te-marca{width:36px;height:36px;border-radius:10px;background:#0A1428;color:#F59E0B;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px}
 .topo-empresa .te-nome{font-weight:800;font-size:16px;color:#0A1428;line-height:1.1}
-.topo-empresa .te-sub{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#B45309}
+.topo-empresa .te-sub{display:block;margin-top:2px;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#B45309}
 body.na-empresa .topo-empresa{display:flex}
 body.na-empresa #app .brand{display:none}
 
@@ -352,6 +352,28 @@ body.em-tela .sb-content{padding-left:28px!important}
 .dcard .dc-det{font-size:13.5px;color:#33415C;margin-top:8px;line-height:1.6}
 .dcard .dc-bar{height:8px;border-radius:99px;background:#EEF2F7;margin-top:14px;overflow:hidden}
 .dcard .dc-bar i{display:block;height:100%;border-radius:99px}
+
+/* ===== Lateral fixa sempre; topo utilitário ===== */
+body.em-tela .sidebar{display:flex!important}
+body.em-tela .sb-content{padding-left:260px!important;padding-top:140px!important}
+.rail{background:rgba(255,255,255,.9)!important;backdrop-filter:blur(14px);z-index:30}
+.rail .rail-nav{display:none}
+.rail .rail-util{display:flex;align-items:center;gap:10px;width:100%}
+.rail .rail-busca{flex:1;max-width:560px;display:flex;align-items:center;gap:8px;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:12px;padding:0 14px;height:40px;color:#64748B;cursor:pointer;font-size:14px}
+.rail .rail-busca:hover{background:#E8EEF6}
+.rail .rail-acao{height:40px;border-radius:12px;border:1px solid #E2E8F0;background:#fff;padding:0 14px;font-weight:700;font-size:13px;color:#0A1428;cursor:pointer}
+.rail .rail-acao:hover{border-color:#F59E0B;color:#B45309}
+#obra-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:14px}
+.obra-card{background:#fff;border:1px solid #E8EDF4;border-radius:16px;padding:16px;cursor:pointer;box-shadow:0 6px 20px rgba(10,20,40,.05)}
+.obra-card:hover{border-color:#2563EB}
+.map-grid{display:block}
+
+/* ===== Sem sobreposição: cada barra no seu espaço ===== */
+*{box-sizing:border-box}
+.rail{left:232px!important;right:0!important}
+.sidebar{z-index:25}
+.sb-content{padding-left:260px!important;padding-top:140px!important}
+@media(max-width:900px){.rail{left:0!important}.sb-content{padding-left:28px!important}}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
@@ -948,7 +970,7 @@ async function render(){
  $('p-rec').textContent=fmt(rec);
  const fases=[...new Set(d.licitacoes.map(l=>l.fase).filter(Boolean))];
  $('lic-fase').innerHTML='<option value="">Todas as fases</option>'+fases.map(f=>`<option>${f}</option>`).join('');
- renderLic();  renderObras(); renderFin(); renderNoticias(); renderSetores(); renderPlataforma(); renderDash(); topoUsuario(); renderModulosSidebar().then(aplicarSetores); aplicarSetores();
+ [renderLic,renderObras,renderFin,renderNoticias,renderSetores,renderPlataforma,renderDash,topoUsuario].forEach(f=>{try{f()}catch(e){console.warn(f.name,e)}}); renderModulosSidebar().then(aplicarSetores).catch(()=>{}); try{aplicarSetores()}catch(e){}
 }
 function renderLic(){
  const q=($('lic-q').value||'').toLowerCase(), f=$('lic-fase').value;
