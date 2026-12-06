@@ -1028,6 +1028,10 @@ body.setor-aberto #tab-painel{display:none!important}
  .dcard,.sq-card{min-height:0!important;height:auto!important;padding:14px!important}
  .row{padding:10px 12px!important;min-height:0!important;height:auto!important}
  .kpis{grid-template-columns:1fr 1fr!important}
+ .sidebar.aberta{display:flex!important;position:fixed!important;left:0;top:0;bottom:0;width:270px;max-width:85vw;z-index:1500;flex-direction:column;overflow-y:auto;background:#0A1428!important;padding:14px 10px}
+ .sidebar.aberta button{display:flex!important}
+ .sidebar.aberta .sb-sec{display:block!important}
+ #sb-overlay.on{display:block!important;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1490}
  .panel,.card{max-width:100%!important}
 }
 </style>
@@ -3001,7 +3005,7 @@ function voltarEmpresas(){ document.body.classList.remove('setor-aberto'); setTi
 <div id="sb-overlay" onclick="fecharMenu()"></div>
 <nav id="appbar">
  <button onclick="appIr('painel')"><span>⌂</span>Início</button>
- <button onclick="abrirSheetSetores()"><span>☰</span>Setores</button>
+ <button onclick="abrirMenu()"><span>☰</span>Setores</button>
  <button onclick="abrirBusca()"><span>⌕</span>Buscar</button>
  <button onclick="abrirNotificacoes()"><span>◔</span>Alertas</button>
 </nav>
