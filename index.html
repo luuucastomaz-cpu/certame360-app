@@ -795,6 +795,10 @@ body:has(#view-empresas:not(.hidden)) .brand{display:flex!important}
  #sb-overlay.on{opacity:1;pointer-events:auto}
  .sidebar.aberta{width:min(300px,84vw)!important;top:0!important;height:100%!important;overflow-y:auto}
 }
+
+/* ===== Uma tela por vez ===== */
+body.na-empresa #view-empresas{display:none!important}
+body:not(.na-empresa) #view-empresa{display:none!important}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
@@ -2692,7 +2696,7 @@ async function indicarLicitacao(){
  else showMsg('ind-msg', sbErro(data,'Não foi possível enviar a indicação.'),'err');
 }
 function abrirEmpresa(){ try{localStorage.setItem('c360_empresa','rota');}catch(e){} const ma=document.getElementById('marca-agua'); if(ma) ma.classList.remove('hidden'); topoEmpresa('Rota Engenharia e Aeroportos'); abrirEmpresaX(); }
-function abrirEmpresaX(){ $('view-empresas').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); window.scrollTo(0,0); }
+function abrirEmpresaX(){ document.body.classList.add('na-empresa'); $('view-empresas').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); window.scrollTo(0,0); }
 function voltarEmpresas(){ setTimeout(renderTelaNeutra,80); try{localStorage.removeItem('c360_empresa');}catch(e){} const ma=document.getElementById('marca-agua'); if(ma) ma.classList.add('hidden'); document.body.classList.remove('na-empresa'); $('view-empresa').classList.add('hidden'); $('view-empresas').classList.remove('hidden'); window.scrollTo(0,0); }
 (async()=>{ try{
   const h=new URLSearchParams(location.hash.slice(1));
