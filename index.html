@@ -444,6 +444,9 @@ input,select,textarea{background:#fff!important;color:#111111!important}
 .pager button:disabled{opacity:.4;cursor:default}
 .pager span{font-size:13px;color:#3F4756;font-weight:600}
 .lista-pag{flex:1;overflow:hidden}
+
+#btn-suporte{bottom:18px;right:18px}
+.sb-content{padding-bottom:90px}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
@@ -577,7 +580,7 @@ input,select,textarea{background:#fff!important;color:#111111!important}
    <div class="sb-top"><span style="display:flex;gap:8px;align-items:center"><button class="btn btn-soft" style="height:32px" onclick="voltarEmpresas()">Rota Engenharia e Aeroportos ▾</button><span class="tag green">● conectado</span><span class="tag">sa-east-1</span></span><span style="display:flex;gap:8px;align-items:center"><button class="btn btn-soft" style="height:32px" onclick="abrirBusca()" title="Abrir busca (Ctrl+K)">Buscar…</button><span class="tag" id="top-user">diretoria</span></span></div>
 <div id="busca-overlay" class="hidden" style="position:fixed;inset:0;background:rgba(10,20,40,.55);z-index:300;justify-content:center;align-items:flex-start;padding-top:10vh" onclick="if(event.target===this)fecharBusca()">
  <div style="background:#1F1F1F;border:1px solid #333;border-radius:10px;width:min(620px,92vw);height:fit-content;max-height:70vh;overflow:auto">
-  <input class="search" id="busca-input" placeholder="Buscar licitações, obras, órgãos, documentos…" style="width:100%;height:48px;border:0!important;border-bottom:1px solid #333!important;border-radius:10px 10px 0 0">
+  <input class="search" id="busca-input" oninput="buscarGlobal(this.value)" placeholder="Buscar licitações, obras, órgãos, documentos…" style="width:100%;height:48px;border:0!important;border-bottom:1px solid #333!important;border-radius:10px 10px 0 0">
   <div id="busca-resultados" style="padding:8px"></div>
  </div>
 </div><div class="sb-top"><span class="sb-crumb">Certame360 / <b>Rota Engenharia e Aeroportos</b> / <span id="sb-setor">Painel</span></span><span class="tag gold">dados vivos</span></div>
@@ -639,7 +642,7 @@ input,select,textarea{background:#fff!important;color:#111111!important}
     <h3 style="margin:20px 0 10px">Obras</h3>
     <div class="map-grid">
      <div class="map-box">
-      <svg id="obra-map" viewBox="0 0 400 380" role="img" aria-label="Mapa das obras" style="width:100%;height:auto;display:block">
+      <svg id="obra-map" viewBox="0 0 400 380" role="img" aria-label="Mapa das obras" style="width:min(400px,100%);height:auto;display:block;margin:0 auto">
        <path d="M150,38 L185,30 L215,42 L250,38 L285,52 L305,68 L318,88 L335,105 L352,122 L368,128 L382,142 L388,162 L380,182 L372,205 L362,228 L352,250 L342,272 L328,292 L305,308 L282,322 L258,338 L238,356 L216,352 L198,332 L184,308 L172,282 L158,256 L140,232 L118,212 L96,192 L84,168 L92,142 L108,116 L124,88 L136,60 Z" fill="#16294D" stroke="#2E4A7A" stroke-width="2"/>
        <g id="map-pins"></g>
       </svg>
@@ -1042,11 +1045,12 @@ function obraTipo(o){
  return {rotulo:'edificação', classe:'', cor:'#93C5FD'};
 }
 let cidadeSel=null;
+const CITY_XY={'Lagamar':[255,255],'Cidelândia':[235,150],'Paracatu':[250,240],'Açailândia':[240,120],'Imperatriz':[232,132],'Manaus':[150,95],'Belém':[262,105],'São Luís':[272,118],'Florianópolis':[245,335],'Chapecó':[225,325],'Timbó':[252,330],'Biguaçu':[250,338],'Itajaí':[255,332],'Guarda-Mor':[245,235],'Cascavel':[215,300],'Senador Canedo':[242,225],'Paragominas':[252,122],'Carauari':[120,110]};
 function renderObras(){
  const porCidade={};
  D.obras.forEach(o=>{ const c=(o.cidade||'').trim(); if(c){ (porCidade[c]=porCidade[c]||[]).push(o); } });
  $('map-pins').innerHTML=Object.entries(porCidade).map(([c,os])=>{
-   const xy=CITY_XY[c]; if(!xy) return '';
+   const xy=CITY_XY[c.split('/')[0].trim()]; if(!xy) return '';
    const sel=cidadeSel===c;
    return `<g><circle cx="${xy[0]}" cy="${xy[1]}" r="${sel?11:8}" fill="${sel?'#F59E0B':'#38BDF8'}" stroke="#fff" stroke-width="2"/><text class="pin-label" x="${xy[0]+13}" y="${xy[1]+4}">${c.split('/')[0]} (${os.length})</text></g>`;
  }).join('');
@@ -2078,6 +2082,17 @@ function consulta(tipo){
  if(tipo==='receber') html=(R.lancamentos||[]).filter(l=>/receber|entrada/i.test((l.status||'')+(l.tipo||''))).slice(0,30).map(r=>linhaGen('lancamentos',r,r.descricao||'',fmt(r.valor)+' · '+fmtD(r.vencimento),r.status)).join('');
  if(tipo==='semdoc'){ const comDoc=new Set((R.documentos||[]).map(d=>d.entidade_codigo)); html=(R.licitacoes||[]).filter(l=>!comDoc.has(l.codigo)).slice(0,30).map(r=>linhaGen('licitacoes',r,(r.codigo||'')+' · '+(r.orgao_nome||''),'Sem documentos vinculados',r.fase)).join(''); }
  $('consulta-out').innerHTML=html||'<p class="d">Nenhum registro para esta consulta.</p>';
+}
+
+function buscarGlobal(q){
+ const box=$('busca-resultados'); if(!box) return;
+ q=(q||'').toLowerCase().trim(); if(q.length<2){box.innerHTML='<p class="d" style="padding:8px">Digite ao menos 2 letras.</p>';return;}
+ const res=[];
+ (D.licitacoes||[]).filter(l=>JSON.stringify(l).toLowerCase().includes(q)).slice(0,6).forEach(l=>res.push(`<div class="row" style="cursor:pointer" onclick="fecharBusca();abrirCertame('${l.id}')"><div><div class="t">${l.id} · ${l.orgao||''}</div><div class="d">Licitação · ${l.fase||''}</div></div></div>`));
+ (D.obras||[]).filter(o=>JSON.stringify(o).toLowerCase().includes(q)).slice(0,6).forEach(o=>res.push(`<div class="row" style="cursor:pointer" onclick="fecharBusca();abrirObraPanel('${o.codigo}')"><div><div class="t">${o.codigo} · ${o.nome||o.cidade||''}</div><div class="d">Obra · ${o.cidade||''}</div></div></div>`));
+ ((D.raw&&D.raw.orgaos)||[]).filter(o=>JSON.stringify(o).toLowerCase().includes(q)).slice(0,4).forEach(o=>res.push(`<div class="row" style="cursor:pointer" onclick="fecharBusca();detalheGen('orgaos','${o.id}')"><div><div class="t">${o.nome||''}</div><div class="d">Órgão</div></div></div>`));
+ ((D.raw&&D.raw.documentos)||[]).filter(o=>JSON.stringify(o).toLowerCase().includes(q)).slice(0,4).forEach(o=>res.push(`<div class="row" style="cursor:pointer" onclick="fecharBusca();detalheGen('documentos','${o.id}')"><div><div class="t">${o.nome||''}</div><div class="d">Documento</div></div></div>`));
+ box.innerHTML=res.join('')||'<p class="d" style="padding:8px">Nada encontrado para essa busca.</p>';
 }
 function abrirBusca(){ if(window._buscaBloqueada) return; const o=$('busca-overlay'); o.classList.remove('hidden'); o.style.display='flex'; setTimeout(()=>$('busca-input').focus(),30); }
 function fecharBusca(){ const o=$('busca-overlay'); o.classList.add('hidden'); o.style.display='none'; }
