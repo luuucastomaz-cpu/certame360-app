@@ -262,6 +262,20 @@ label{color:#33415C;font-weight:600;font-size:13px}
 .topo-user .tu-nome{font-size:13px;font-weight:700;color:#0A1428;line-height:1.15}
 .topo-user .tu-papel{font-size:11px;color:#64748B;line-height:1.15}
 .sb-top{display:none}
+
+/* ===== Layout fixo em tela cheia ===== */
+html,body{background:#FFFFFF!important}
+body{background:#FFFFFF!important}
+#app .wrap{max-width:none;margin:0;padding:0}
+#app header .wrap{padding:0 20px}
+#view-empresa{padding:20px 24px 40px}
+#view-empresas,#view-obra,#view-certame,#view-modulo{padding:20px 24px 40px;max-width:1500px;margin:0 auto}
+.layout{display:block}
+.rail{position:fixed;left:0;top:60px;height:calc(100vh - 60px);width:64px}
+.sidebar{position:fixed;left:64px;top:60px;height:calc(100vh - 60px);width:232px;overflow-y:auto}
+.sb-content{margin-left:296px;padding:8px 4px 30px}
+.panel,.kpi{background:rgba(255,255,255,.75)!important;border:1px solid #E8EDF4!important;box-shadow:0 6px 24px rgba(10,20,40,.06)}
+@media(max-width:900px){.sidebar{display:none}.sidebar.aberta{display:block;left:56px;z-index:40}.sb-content{margin-left:56px}.rail{width:56px;top:60px}}
 </style>
 </head>
 <body>
