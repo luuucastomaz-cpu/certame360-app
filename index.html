@@ -1023,6 +1023,8 @@ h1{font-size:26px;letter-spacing:-.02em} h2{font-size:20px;letter-spacing:-.01em
 .est:nth-child(8) .est-c{border-color:#DC2626!important}
 
 body{background:linear-gradient(160deg,#E8EEF7 0%,#F4F7FB 45%,#EAF3EC 100%)!important;background-attachment:fixed!important}
+[id^="tab-"].hidden{display:none!important}
+.mod-extra-off{display:none!important}
 #central-topo{flex-wrap:wrap!important}
 #ho-pills{flex-wrap:wrap!important}
 .panel,.sq-card,.kpi,.lic-card2,.tipo-card{background:rgba(255,255,255,.55)!important}
@@ -3148,12 +3150,14 @@ document.addEventListener('click',function(e){
  function mover(){
   var vm=document.getElementById('view-modulo'); if(!vm) return;
   var mc=document.getElementById('mod-chart');
-  if(mc){var grid=mc.parentElement&&mc.parentElement.parentElement; if(grid&&grid.parentElement!==vm) vm.appendChild(grid);}
+  if(mc){var grid=mc.parentElement&&mc.parentElement.parentElement; if(grid&&grid.parentElement!==vm){grid.classList.add('mod-extra-off');grid.id='mod-extra-grid';vm.appendChild(grid);}}
   var mb=document.getElementById('mod-busca');
-  if(mb){var pan=mb.closest('.panel'); if(pan&&pan.parentElement!==vm) vm.appendChild(pan);}
+  if(mb){var pan=mb.closest('.panel'); if(pan&&pan.parentElement!==vm){pan.classList.add('mod-extra-off');pan.id='mod-extra-lista';vm.appendChild(pan);}}
  }
  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',mover); else mover();
  document.addEventListener('click',function(e){
+  if(e.target.closest('[onclick*="abrirModulo"]')){document.querySelectorAll('.mod-extra-off').forEach(function(el){el.classList.remove('mod-extra-off')});}
+  if(e.target.closest('.sb-sec,[onclick*="abrirSetor"],[onclick*="voltarModulo"]')){var g=document.getElementById('mod-extra-grid');if(g)g.classList.add('mod-extra-off');var p=document.getElementById('mod-extra-lista');if(p)p.classList.add('mod-extra-off');}
   if(e.target.closest('.sidebar button[data-tab]')){
    setTimeout(function(){window.scrollTo(0,0);document.querySelectorAll('main,.sb-content,.content').forEach(function(el){el.scrollTop=0});document.documentElement.scrollTop=0;document.body.scrollTop=0;},60);
   }
