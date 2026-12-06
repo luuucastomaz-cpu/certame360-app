@@ -2644,7 +2644,7 @@ function obraABC(o){
 }
 function obraConferencia(o){
  const meds=o.medicoes||[];
- const totM=meds.reduce((a,m)=>a+(+m.valor||+m.bruto||0),0), totR=meds.reduce((a,m)=>a+(+m.receb_valor||+m.liquido||0),0), totP=meds.reduce((a,m)=>a+(+m.valor_prev||0),0);
+ const totM=meds.reduce((a,m)=>a+(+m.valor||+m.bruto||+m.receb_valor||+m.liquido||0),0), totR=meds.reduce((a,m)=>a+(+m.receb_valor||+m.liquido||0),0), totP=meds.reduce((a,m)=>a+(+m.valor_prev||0),0);
  return `<div class="panel"><h3 style="margin:0 0 4px">Conferência de boletins (BM)</h3><p class="d" style="margin:0 0 12px">Previsto × medido × recebido por boletim, com divergências destacadas.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><span class="tag">Previsto ${fmt(totP)}</span><span class="tag gold">Medido ${fmt(totM)}</span><span class="tag green">Recebido ${fmt(totR)}</span><span class="tag ${totM-totR>0?'red':''}">A receber ${fmt(totM-totR)}</span></div>
  ${meds.map(m=>{const div=(m.valor_prev!=null&&m.valor!=null)?(+m.valor)-(+m.valor_prev):null;return `<div class="row"><div><div class="t">BM ${String(m.n||'').padStart(2,'0')} · ${m.mes_ref?String(m.mes_ref).slice(5,7)+'/'+String(m.mes_ref).slice(0,4):''}</div><div class="d">previsto ${fmt(m.valor_prev)} · medido ${fmt(m.valor)} · recebido ${fmt(m.receb_valor)}</div></div><span class="tag ${div!==null&&div<0?'red':div>0?'green':''}">${div===null?(m.status||''):fmt(div)}</span></div>`;}).join('')||'<p class="d">Sem boletins.</p>'}</div>`;
 }
@@ -2782,7 +2782,7 @@ async function abrirSetor(nome){ window.SETOR_ATUAL=nome; ['mod-titulo','mod-sub
  const atalhos={'Operação':[['Comercial — trilho do certame',"irTab('comercial')"],['Engenharia — contratos e obras',"irTab('engenharia')"],['Administrativo — obrigações e financeiro',"irTab('administrativo')"],['Jurídico — aprovações',"irTab('juridico')"]],
  'Financeiro':[['Financeiro da operação',"irTab('administrativo')"],['Obras e medições a receber',"irTab('engenharia')"],['Relatórios',"irTab('relatorios')"]],
  'Comercial':[['Trilho do certame e licitações',"irTab('comercial')"],['Buscar no PNCP',"irTab('comercial')"]],
- 'Engenharia':[['Contratos e obras',"irTab('engenharia')"]],
+ 'Engenharia':[['Contratos e obras',"irTab('contratos')"]],
  'Administrativo':[['Obrigações e certidões',"irTab('administrativo')"],['Financeiro da operação',"irTab('administrativo')"]],
  'Jurídico':[['Aprovações e recursos',"irTab('juridico')"]],
  'Gestão':[['Relatórios',"irTab('relatorios')"],['Usuários e acessos',"irTab('usuarios')"]],
