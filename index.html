@@ -295,6 +295,17 @@ div[style*="background:#232323"],div[style*="background:#1F1F1F"],div[style*="ba
 select option{background:#fff;color:#0A1428}
 th,td{color:#1E293B}
 ::selection{background:#FDE68A}
+
+/* ===== Navegação única: trilho no topo, lateral só no Início ===== */
+.rail{position:fixed;left:0;right:0;top:60px;height:52px;width:auto;flex-direction:row;justify-content:flex-start;padding:6px 16px;gap:6px;border-right:0;border-bottom:1px solid rgba(10,20,40,.08)}
+.rail .rail-logo{display:none}
+.rail button{width:auto;height:38px;flex-direction:row;padding:0 14px;gap:7px;font-size:12.5px}
+.rail .rail-spacer{flex:1}
+.sidebar{top:112px;height:calc(100vh - 112px);left:0;width:232px}
+.sb-content{margin-left:232px;padding-top:64px}
+body.em-tela .sidebar{display:none}
+body.em-tela .sb-content{margin-left:0}
+@media(max-width:900px){.sidebar{display:none}.sb-content{margin-left:0}.rail button span{display:none}}
 </style>
 </head>
 <body>
@@ -1763,7 +1774,7 @@ function aplicarSetores(){
  document.querySelectorAll('.sb-sec').forEach(el=>{ const nome=el.textContent.trim(); if(SETOR_META[nome]&&!el.dataset.ic){ el.dataset.ic=1; el.innerHTML=setorIc(nome)+nome; el.style.color=SETOR_META[nome].c; } });
 }
 
-function railIr(tab,btn){
+function railIr(tab,btn){ document.body.classList.toggle('em-tela',tab!=='painel');
  document.querySelectorAll('#rail button').forEach(b=>b.classList.remove('on')); if(btn) btn.classList.add('on');
  const alvo=document.querySelector(`.sidebar button[data-tab="${tab}"]`); if(alvo) alvo.click();
  const sb=document.querySelector('.sidebar'); if(sb&&window.innerWidth<=900) sb.classList.remove('aberta');
@@ -1871,5 +1882,6 @@ function voltarEmpresas(){ const ma=document.getElementById('marca-agua'); if(ma
 </script>
 
 <script>document.addEventListener('DOMContentLoaded',function(){var o=document.getElementById('busca-overlay');if(o){o.classList.add('hidden');o.style.display='none';o.addEventListener('click',function(e){if(e.target===o&&window.fecharBusca)fecharBusca();});}var m=document.getElementById('modal-det');if(m)m.classList.add('hidden');});</script>
+<script>document.addEventListener('click',function(e){var b=e.target.closest('.sidebar button[data-tab]');if(b){document.body.classList.toggle('em-tela',b.dataset.tab!=='painel');}});</script>
 </body>
 </html>
