@@ -1404,7 +1404,9 @@ function donut(partes){
 
 function countUp(el){ const txt=el.textContent.replace(/[^0-9]/g,''); const end=parseInt(txt||'0',10); if(!end||end>100000) return; const t0=performance.now(); const step=t=>{ const p=Math.min(1,(t-t0)/900); el.textContent=Math.round(end*(1-Math.pow(1-p,3))).toLocaleString('pt-BR'); if(p<1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
 
-function montarCentralTopo(){ const h=document.querySelector('.hero-op'); if(!h||document.getElementById('central-topo')) return; h.id='central-topo'; const nav=document.querySelector('#app header .nav'); const dir=document.querySelector('.topo-dir'); if(nav&&dir) nav.insertBefore(h,dir); }
+
+function montarRail(){ const r=$('rail'); const c=document.querySelector('.sb-content'); if(r&&c&&r.parentNode!==c) c.prepend(r); }
+function montarCentralTopo(){ montarRail(); const h=document.querySelector('.hero-op'); if(!h||document.getElementById('central-topo')) return; h.id='central-topo'; const nav=document.querySelector('#app header .nav'); const dir=document.querySelector('.topo-dir'); if(nav&&dir) nav.insertBefore(h,dir); }
 function renderDash(){ montarCentralTopo();
  const R=D.raw||{}; const lic=R.licitacoes||[], obr=R.obrigacoes||[], lan=R.lancamentos||[], obs=R.obras||[];
  const hoje=new Date(); hoje.setHours(0,0,0,0);
