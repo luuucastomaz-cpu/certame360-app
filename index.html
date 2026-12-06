@@ -1035,6 +1035,26 @@ body.setor-aberto #tab-painel{display:none!important}
  .panel,.card{max-width:100%!important}
 }
 </style>
+
+<style id="lic-cards">
+.lic-card2{background:#fff;border:1px solid #E8EDF4;border-top:4px solid #16A34A;border-radius:16px;padding:16px;box-shadow:0 8px 24px rgba(10,20,40,.06)}
+.lic-card2 h4{margin:6px 0 4px;font-size:16px;line-height:1.3}
+.lc-top{display:flex;justify-content:space-between;align-items:center}
+.lc-fase{color:#16A34A;font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.lc-id{color:#64748B;font-size:12px}
+.lc-obj{color:#334155;font-size:13px;margin:2px 0}
+.lc-meta{color:#64748B;font-size:12px;margin:2px 0}
+.lc-disp{font-size:13px;margin:8px 0}
+.lc-assert{display:flex;gap:12px;align-items:center;background:#F6F9FF;border-radius:12px;padding:10px 12px}
+.ring{width:52px;height:52px;border-radius:50%;background:conic-gradient(#16A34A calc(var(--p)*1%),#E8EDF4 0);display:flex;align-items:center;justify-content:center;flex:none}
+.ring span{background:#fff;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px}
+.ring-vazio{width:52px;height:52px;border-radius:50%;background:#EEF2F7;display:flex;align-items:center;justify-content:center;color:#94A3B8;flex:none}
+.lc-lab{font-size:11px;letter-spacing:.08em;color:#64748B;font-weight:700}
+.lc-part{background:#F8FAFC;border:1px solid #E8EDF4;border-radius:12px;padding:10px 12px;margin-top:10px}
+.lc-foot{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+#lic-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+@media(max-width:900px){#lic-list{grid-template-columns:minmax(0,1fr)}}
+</style>
 </head>
 <body>
 <div class="marca-agua hidden" id="marca-agua" aria-hidden="true"><img src="icone.png" alt=""><div class="empresa-ma">ROTA<small>ENGENHARIA E AEROPORTOS</small></div></div>
@@ -1666,7 +1686,21 @@ async function render(){
 function renderLic(){
  const q=($('lic-q').value||'').toLowerCase(), f=$('lic-fase').value;
  const list=D.licitacoes.filter(l=>(!f||l.fase===f)&&(!q||JSON.stringify(l).toLowerCase().includes(q))); window._repag=window._repag||{}; window._repag['lic-list']=renderLic;
- if(!list.length){$('lic-list').innerHTML='<p class="d">Nenhuma licitação encontrada.</p>';return;} paginar('lic-list',list,6,l=>`<div class="row" style="cursor:pointer;border-left-color:${/sess/i.test(l.fase||'')?'#F59E0B':/venc/i.test(l.fase||'')?'#16A34A':/recurso/i.test(l.fase||'')?'#7C3AED':/perd|desist/i.test(l.fase||'')?'#DC2626':'#2563EB'}" onclick="abrirCertame('${l.id}')"><div><div class="t">${l.id||''} · ${l.orgao||''}</div><div class="d">${l.objeto||l.numero||''}</div><div class="d">Sessão: ${fmtD(l.data_sessao)} · ${fmt(l.valor_estimado)}</div></div><span class="tag ${/sess/i.test(l.fase||'')?'gold':/venc/i.test(l.fase||'')?'green':''}">${l.fase||'—'}</span></div>`);
+ if(!list.length){$('lic-list').innerHTML='<p class="d">Nenhuma licitação encontrada.</p>';return;} paginar('lic-list',list,6,l=>{const x=(window.LICD||{})[l.id]||{};const pct=x.assertividade;const ring=pct==null?'<div class="ring-vazio">—</div>':'<div class="ring" style="--p:'+pct+'"><span>'+pct+'%</span></div>';return `<article class="lic-card2">
+<div class="lc-top"><span class="lc-fase">${esc(l.fase||'')}</span><span class="lc-id">${l.id||''}</span></div>
+<h4>${esc(l.orgao||'')}</h4>
+<p class="lc-obj">${esc(l.objeto||'')}</p>
+<p class="lc-meta">${esc(l.numero||'')}</p>
+<p class="lc-disp">🕐 Disputa: <b>${x.sessao?esc(String(x.sessao)):fmtD(l.data_sessao)}</b></p>
+<div class="lc-assert">${ring}<div><div class="lc-lab">ASSERTIVIDADE</div><div class="d">${x.aderencia?('Aderência '+esc(x.aderencia)):'triagem técnica pendente'}</div>${l.valor_estimado?'<b>'+fmt(l.valor_estimado)+'</b>':''}</div></div>
+${x.atencao&&x.atencao.length?'<div class="lc-cols"><div><div class="lc-lab">PONTOS DE ATENÇÃO</div>'+x.atencao.map(a=>'<p class="d">• '+esc(a.slice(0,140))+'</p>').join('')+'</div></div>':''}
+${x.obs?'<div class="lc-lab" style="margin-top:8px">OBSERVAÇÃO</div><p class="d">'+esc(x.obs)+'</p>':''}
+${x.resultado?'<div class="lc-part"><div class="lc-lab">PARTICIPAÇÃO / RESULTADO</div><p class="d">'+esc(String(x.resultado).slice(0,200))+'</p></div>':''}
+<div class="lc-foot"><span class="tag">${esc(l.fase||'')}</span><span style="flex:1"></span>
+<button class="btn btn-soft" onclick="abrirCertame('${l.id}')">Abrir →</button>
+${x.portal_link?'<a class="btn btn-soft" href="'+x.portal_link+'" target="_blank" rel="noopener">Portal ↗</a>':''}
+${x.pncp_link?'<a class="btn btn-soft" href="'+x.pncp_link+'" target="_blank" rel="noopener">PNCP ↗</a>':''}
+</div></article>`});
 }
 function obraTipo(o){
  const t=((o.nome||'')+' '+(o.cidade||'')).toLowerCase();
@@ -3010,5 +3044,5 @@ function voltarEmpresas(){ document.body.classList.remove('setor-aberto'); setTi
  <button onclick="abrirNotificacoes()"><span>◔</span>Alertas</button>
 </nav>
 <div id="sheet-setores" class="hidden" style="position:fixed;left:0;right:0;bottom:64px;z-index:1450;background:#0A1428;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
-<script>function abrirSheetSetores(){const sh=document.getElementById('sheet-setores');if(!sh.classList.contains('hidden')){sh.classList.add('hidden');return}const L=['Operação','Comercial','Engenharia','Financeiro','Administrativo','Jurídico','Gestão','Plataforma','Referência'];sh.innerHTML=L.map(function(n){return '<button style="background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:14px;font-size:14px" onclick="document.getElementById(\'sheet-setores\').classList.add(\'hidden\');abrirSetor(\''+n+'\')">'+n+'</button>'}).join('');sh.classList.remove('hidden')}</script></body>
+<script>function abrirSheetSetores(){const sh=document.getElementById('sheet-setores');if(!sh.classList.contains('hidden')){sh.classList.add('hidden');return}const L=['Operação','Comercial','Engenharia','Financeiro','Administrativo','Jurídico','Gestão','Plataforma','Referência'];sh.innerHTML=L.map(function(n){return '<button style="background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:14px;font-size:14px" onclick="document.getElementById(\'sheet-setores\').classList.add(\'hidden\');abrirSetor(\''+n+'\')">'+n+'</button>'}).join('');sh.classList.remove('hidden')}</script><script>window.LICD={};fetch('lic-detalhe.json').then(r=>r.json()).then(j=>{window.LICD=j;if(window._repag&&window._repag['lic-list'])window._repag['lic-list']()}).catch(()=>{})</script></body>
 </html>
