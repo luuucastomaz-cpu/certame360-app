@@ -995,6 +995,7 @@ body.setor-aberto #tab-painel{display:none!important}
 #mod-prazos .row,#mod-prazos .t{height:auto!important;min-height:0!important}
 #mod-prazos .t{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
 .panel{background:#fff!important}
+#funil{display:none!important}
 #view-modulo.hidden{display:none!important}
 .sq-card{border-top:1px solid #E8EDF4!important}
 .dash-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
@@ -3075,7 +3076,7 @@ function renderComercialExtra(){
  if(tr) tr.innerHTML='<div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 4px">Trilho do certame</h3><p class="d" style="margin:0 0 12px">Toque numa estação para filtrar.</p><div class="trilho">'+est.map(e=>'<button class="est" onclick="filtrarFase(\''+(e[0]==='Todas'?'':e[0])+'\')"><span class="est-c" style="border-color:'+e[2]+'">'+e[1]+'</span><b>'+e[0]+'</b></button>').join('')+'</div></div>';
  // Tipologia
  const novas=L.filter(l=>{const c=(det[l.id]||{}).criado_em; return c&&(Date.now()-new Date(c))<3*86400000}).length;
- const part=L.filter(l=>/participar/i.test((det[l.id]||{}).aderencia||'')&&!/não|nao|ressalva/i.test((det[l.id]||{}).aderencia||'')).length;
+ const part=L.filter(l=>{const x=det[l.id]||{};return (x.assertividade!=null&&x.assertividade>=50)||/alta/i.test(x.aderencia||'')}).length;
  const ress=L.filter(l=>/ressalva|média|media/i.test((det[l.id]||{}).aderencia||'')).length;
  const nao=L.filter(l=>/não participar|nao participar|baixa/i.test((det[l.id]||{}).aderencia||'')||/desist|não participar/i.test(l.fase||'')).length;
  const sem=L.filter(l=>!(det[l.id]||{}).aderencia).length;
@@ -3097,9 +3098,16 @@ function tipologiaResumo(L,det){
   const soma=arr.reduce((a,o)=>a+(o.l.valor_estimado||0),0);
   const com=arr.filter(o=>o.x.assertividade!=null);
   const media=com.length?Math.round(com.reduce((a,o)=>a+o.x.assertividade,0)/com.length):null;
-  const part=arr.filter(o=>/participar/i.test(o.x.aderencia||'')&&!/não|nao|ressalva/i.test(o.x.aderencia||'')).length;
+  const part=arr.filter(o=>(o.x.assertividade!=null&&o.x.assertividade>=50)||/alta/i.test(o.x.aderencia||'')).length;
   return '<div class="tipo-resumo"><div><b>'+esc(t)+'</b> <span class="tag">'+arr.length+'</span></div><div class="d">VALOR ESTIMADO <b>'+fmt(soma)+'</b> · DÁ PARA PARTICIPAR <b>'+part+' de '+arr.length+'</b>'+(media!=null?' · ASSERTIVIDADE MÉDIA <b>'+media+'%</b>':'')+'</div></div>'}).join('');
 }
+</script>
+
+<script>
+document.addEventListener('click',function(e){
+ var b=e.target.closest('.sidebar button[data-tab]');
+ if(b){['view-modulo','view-certame','view-obra','view-orgao','view-setor'].forEach(function(id){var v=document.getElementById(id);if(v)v.classList.add('hidden')});window.scrollTo({top:0});}
+});
 </script>
 </body>
 </html>
