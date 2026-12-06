@@ -306,6 +306,13 @@ th,td{color:#1E293B}
 body.em-tela .sidebar{display:none}
 body.em-tela .sb-content{margin-left:0}
 @media(max-width:900px){.sidebar{display:none}.sb-content{margin-left:0}.rail button span{display:none}}
+
+.topo-empresa{display:none;align-items:center;gap:10px}
+.topo-empresa .te-marca{width:36px;height:36px;border-radius:10px;background:#0A1428;color:#F59E0B;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px}
+.topo-empresa .te-nome{font-weight:800;font-size:16px;color:#0A1428;line-height:1.1}
+.topo-empresa .te-sub{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#B45309}
+body.na-empresa .topo-empresa{display:flex}
+body.na-empresa #app .brand{display:none}
 </style>
 </head>
 <body>
@@ -367,6 +374,7 @@ body.em-tela .sb-content{margin-left:0}
 <div id="app">
  <header><div class="wrap nav">
   <div class="brand"><img src="icone.png" alt="Certame360" onerror="this.style.display='none'"><span>Certame360<small>Licitações de ponta a ponta</small></span></div>
+  <div class="topo-empresa"><span class="te-marca" id="te-marca">R</span><span><span class="te-nome" id="te-nome">Rota Engenharia e Aeroportos</span><span class="te-sub">Portal operado pela Certame360</span></span></div>
   <div class="topo-dir">
    <button class="topo-acao" onclick="abrirBusca()" title="Buscar (Ctrl+K)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
    <button class="topo-acao" onclick="document.querySelector('.sidebar button[data-tab=administrativo]')&&document.querySelector('.sidebar button[data-tab=administrativo]').click()" title="Obrigações e prazos"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7M10 20a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="topo-badge" id="topo-vencidas" style="display:none"></span></button>
@@ -1785,6 +1793,11 @@ function topoUsuario(){
  const hoje=new Date(); const venc=(D.raw&&D.raw.obrigacoes||[]).filter(o=>o.vencimento&&new Date(o.vencimento)<hoje&&!/conclu|pago/i.test(o.status||'')).length;
  const b=$('topo-vencidas'); if(b){ b.textContent=venc; b.style.display=venc?'':'none'; }
 }
+
+function topoEmpresa(nome){
+ document.body.classList.add('na-empresa');
+ if(nome){ $('te-nome').textContent=nome; $('te-marca').textContent=nome.trim()[0].toUpperCase(); }
+}
 /* ---------- Suporte ---------- */
 function abrirSuporte(){ const s=$('suporte'); s.classList.remove('hidden'); s.style.display='flex'; }
 function fecharSuporte(){ const s=$('suporte'); s.classList.add('hidden'); s.style.display='none'; }
@@ -1861,9 +1874,9 @@ async function indicarLicitacao(){
  if(status>=200&&status<300){ showMsg('ind-msg','Indicação enviada. A equipe faz a triagem e retorna com a recomendação.','ok'); $('ind-titulo').value=''; $('ind-orgao').value=''; $('ind-link').value=''; $('ind-obs').value=''; }
  else showMsg('ind-msg', sbErro(data,'Não foi possível enviar a indicação.'),'err');
 }
-function abrirEmpresa(){ const ma=document.getElementById('marca-agua'); if(ma) ma.classList.remove('hidden'); abrirEmpresaX(); }
+function abrirEmpresa(){ const ma=document.getElementById('marca-agua'); if(ma) ma.classList.remove('hidden'); topoEmpresa('Rota Engenharia e Aeroportos'); abrirEmpresaX(); }
 function abrirEmpresaX(){ $('view-empresas').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); window.scrollTo(0,0); }
-function voltarEmpresas(){ const ma=document.getElementById('marca-agua'); if(ma) ma.classList.add('hidden'); $('view-empresa').classList.add('hidden'); $('view-empresas').classList.remove('hidden'); window.scrollTo(0,0); }
+function voltarEmpresas(){ const ma=document.getElementById('marca-agua'); if(ma) ma.classList.add('hidden'); document.body.classList.remove('na-empresa'); $('view-empresa').classList.add('hidden'); $('view-empresas').classList.remove('hidden'); window.scrollTo(0,0); }
 (async()=>{ try{
   const h=new URLSearchParams(location.hash.slice(1));
   if(h.get('access_token')){
