@@ -430,6 +430,20 @@ input::placeholder,textarea::placeholder{color:#9AA3B2}
 .row .t,.obra-card .t{color:#111111!important}
 .tbl td{color:#111111}
 input,select,textarea{background:#fff!important;color:#111111!important}
+
+/* ===== Tudo cabe na tela: páginas sem rolagem ===== */
+.sb-content{height:calc(100vh - 112px);overflow:hidden}
+.tab{height:100%;overflow:hidden;display:flex;flex-direction:column}
+.tab .panel{flex:none}
+.hero-op{padding:22px 28px;margin-bottom:14px}
+.hero-op h2{font-size:32px}
+.dcard{min-height:150px;padding:16px}
+.dcard .dc-num{font-size:34px}
+.pager{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:10px}
+.pager button{height:34px;padding:0 14px;border-radius:10px;border:1px solid #E2E8F0;background:#fff;font-weight:700;cursor:pointer}
+.pager button:disabled{opacity:.4;cursor:default}
+.pager span{font-size:13px;color:#3F4756;font-weight:600}
+.lista-pag{flex:1;overflow:hidden}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
@@ -1025,8 +1039,8 @@ async function render(){
 }
 function renderLic(){
  const q=($('lic-q').value||'').toLowerCase(), f=$('lic-fase').value;
- const list=D.licitacoes.filter(l=>(!f||l.fase===f)&&(!q||JSON.stringify(l).toLowerCase().includes(q))).slice(0,60);
- $('lic-list').innerHTML=list.map(l=>`<div class="row" style="cursor:pointer" onclick="abrirCertame('${l.id}')"><div><div class="t">${l.id||''} · ${l.orgao||''}</div><div class="d">${l.objeto||l.numero||''}</div><div class="d">Sessão: ${fmtD(l.data_sessao)} · ${fmt(l.valor_estimado)}</div></div><span class="tag ${/sess/i.test(l.fase||'')?'gold':/venc/i.test(l.fase||'')?'green':''}">${l.fase||'—'}</span></div>`).join('')||'<p class="d">Nenhuma licitação encontrada.</p>';
+ const list=D.licitacoes.filter(l=>(!f||l.fase===f)&&(!q||JSON.stringify(l).toLowerCase().includes(q))); window._repag=window._repag||{}; window._repag['lic-list']=renderLic;
+ if(!list.length){$('lic-list').innerHTML='<p class="d">Nenhuma licitação encontrada.</p>';return;} paginar('lic-list',list,6,l=>`<div class="row" style="cursor:pointer" onclick="abrirCertame('${l.id}')"><div><div class="t">${l.id||''} · ${l.orgao||''}</div><div class="d">${l.objeto||l.numero||''}</div><div class="d">Sessão: ${fmtD(l.data_sessao)} · ${fmt(l.valor_estimado)}</div></div><span class="tag ${/sess/i.test(l.fase||'')?'gold':/venc/i.test(l.fase||'')?'green':''}">${l.fase||'—'}</span></div>`);
 }
 function obraTipo(o){
  const t=((o.nome||'')+' '+(o.cidade||'')).toLowerCase();
@@ -2018,6 +2032,15 @@ function xlsImportar(codigo){
  $('xls-msg').textContent=`Importado: ${o.planilha.length} itens, total ${fmtR(tot)}. Curva ABC atualizada nesta sessão.`;
 }
 function irTab(t){ const b=document.querySelector(`.sidebar button[data-tab="${t}"]`); if(b) b.click(); document.body.classList.toggle('em-tela',t!=='painel'); }
+
+let PAG={};
+function paginar(id,itens,porPagina,renderItem){
+ const total=Math.max(1,Math.ceil(itens.length/porPagina));
+ PAG[id]=Math.min(PAG[id]||1,total);
+ const p=PAG[id], ini=(p-1)*porPagina;
+ const el=$(id); if(!el) return;
+ el.innerHTML=itens.slice(ini,ini+porPagina).map(renderItem).join('')+`<div class="pager"><button ${p<=1?'disabled':''} onclick="PAG['${id}']--;window._repag&&window._repag['${id}']()">Anterior</button><span>Página ${p} de ${total} · ${itens.length} itens</span><button ${p>=total?'disabled':''} onclick="PAG['${id}']++;window._repag&&window._repag['${id}']()">Próxima</button></div>`;
+}
 /* ---------- Suporte ---------- */
 function abrirSuporte(){ const s=$('suporte'); s.classList.remove('hidden'); s.style.display='flex'; }
 function fecharSuporte(){ const s=$('suporte'); s.classList.add('hidden'); s.style.display='none'; }
