@@ -872,6 +872,52 @@ body.na-empresa .sidebar{top:76px!important;height:calc(100vh - 76px)!important}
 #cal-op>div:nth-child(2)>*{min-width:0!important;overflow:hidden}
 .cal-agenda{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
 @media(max-width:900px){.cal-agenda{grid-template-columns:1fr!important}}
+
+.central-topo{flex:0 1 auto!important;width:auto!important;max-width:100%!important}
+.central-topo .ct-pill{font-size:11.5px!important;padding:6px 10px!important}
+.central-topo .ct-title{font-size:12px!important}
+.topbar .top-actions{flex:0 0 auto}
+@media(max-width:1300px){.topbar .user-chip .uc-info{display:none!important}}
+
+#cal-op .panel,#cal-op{display:block!important}
+#cal-op>div:nth-child(2)>div{width:auto!important;max-width:none!important;flex:none!important}
+#agenda-op *{white-space:normal!important;word-break:break-word}
+#tab-painel{display:block!important}
+body.setor-aberto #tab-painel{display:none!important}
+
+#agenda-op{max-height:420px;overflow-y:auto;padding-right:4px}
+#agenda-op .row{padding:7px 10px!important;margin:4px 0!important;font-size:12.5px}
+#agenda-op h4{margin:10px 0 4px!important;font-size:12px}
+.cal-agenda{align-items:start}
+
+@media(max-width:900px){
+ .wrap,main.wrap{padding:8px!important}
+ .layout{grid-template-columns:1fr!important}
+ .sb-content{padding:8px 10px 90px!important}
+ .sidebar{display:none!important}
+ .sidebar.aberta{display:block!important}
+ .topo-empresa .te-nome,.topo-empresa .te-sub{display:none!important}
+ .central-topo{display:none!important}
+ .grid,.grid2,.grid3,.kpis,.funil,.sq-grid,.cal-agenda,.neutra-grid{grid-template-columns:1fr!important}
+ .sq-card{min-height:0!important}
+ .panel{padding:12px!important}
+ .tbl-wrap,table{display:block;overflow-x:auto}
+ .chat-box{height:280px!important}
+ #appbar{display:flex!important}
+ .topbar{padding:8px 10px!important}
+ .rail-busca{display:none!important}
+ h1{font-size:22px!important} h2{font-size:17px!important}
+ .btn{min-height:42px}
+ #cal-op>div:nth-child(2)>div{font-size:11px!important;padding:3px 0!important}
+}
+
+body:has(#view-empresas:not(.hidden)){background:linear-gradient(160deg,#0A1428,#12275C 55%,#1D4ED8)!important}
+#view-empresas h1,#view-empresas .neutra-head h1{color:#fff!important}
+#view-empresas .neutra-head p,#view-empresas .eyebrow{color:#BFDBFE!important}
+#view-empresas .panel,#view-empresas .sq-card{background:rgba(255,255,255,.96)!important}
+#view-empresas .sq-tit{color:#0F172A!important}
+#view-empresas .sq-sub{color:#475569!important}
+#view-empresas h2,#view-empresas h3{color:#0F172A!important}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
