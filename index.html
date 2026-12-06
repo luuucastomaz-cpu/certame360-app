@@ -1006,6 +1006,29 @@ h1{font-size:26px;letter-spacing:-.02em} h2{font-size:20px;letter-spacing:-.01em
 .tag{white-space:normal!important}
 .lc-obs{display:block}
 
+/* cores por setor */
+#tab-comercial .panel{border-top:3px solid #2563EB!important}
+#tab-contratos .panel{border-top:3px solid #16A34A!important}
+#tab-administrativo .panel{border-top:3px solid #D97706!important}
+#tab-juridico .panel{border-top:3px solid #7C3AED!important}
+#tab-gestao .panel{border-top:3px solid #0F766E!important}
+#tab-tabelas .panel{border-top:3px solid #DB2777!important}
+#tab-noticias .panel{border-top:3px solid #0891B2!important}
+.tipo-card:nth-child(1){border-top:3px solid #F59E0B!important}
+.tipo-card:nth-child(2){border-top:3px solid #16A34A!important}
+.tipo-card:nth-child(3){border-top:3px solid #D97706!important}
+.tipo-card:nth-child(4){border-top:3px solid #DC2626!important}
+.tipo-card:nth-child(5){border-top:3px solid #64748B!important}
+.est:nth-child(7) .est-c{border-color:#16A34A!important}
+.est:nth-child(8) .est-c{border-color:#DC2626!important}
+
+body{background:linear-gradient(160deg,#E8EEF7 0%,#F4F7FB 45%,#EAF3EC 100%)!important;background-attachment:fixed!important}
+#central-topo{flex-wrap:wrap!important}
+#ho-pills{flex-wrap:wrap!important}
+.panel,.sq-card,.kpi,.lic-card2,.tipo-card{background:rgba(255,255,255,.55)!important}
+
+
+
 #view-modulo.hidden{display:none!important}
 .sq-card{border-top:1px solid #E8EDF4!important}
 .dash-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
@@ -2720,7 +2743,7 @@ obras:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="
 padrao:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 12h6M12 9v6"/></svg>'};
 function iconeDe(txt){ const t=(txt||'').toLowerCase(); if(/comercial|trilho|licita/.test(t))return ICONES.comercial; if(/engenharia|obra|contrato|projeto|cao|equipamento|material|subcontrat|preço|qualidade/.test(t))return ICONES.obras; if(/jurídico|juridico|aprova|recurso|processo|peça|modelo/.test(t))return ICONES.juridico; if(/financeiro|banco|dívida|divida|preço|mediç/.test(t))return ICONES.financeiro; if(/pncp|busca|consulta|lead/.test(t))return ICONES.busca; if(/documento|acervo|ofício|oficio|publica/.test(t))return ICONES.documentos; if(/usuário|usuario|rh|trabalhista|equipe/.test(t))return ICONES.usuarios; if(/relatório|relatorio|agenda|rotina/.test(t))return ICONES.relatorios; if(/config|log|editor|tabela/.test(t))return ICONES.config; if(/notícia|noticia|lei|aviso/.test(t))return ICONES.noticias; if(/administrativo|obrigação|obrigacao|certid|fiscal|sst|estoque|compra|cliente|pós-venda|posvenda|trabalho/.test(t))return ICONES.administrativo; return ICONES.padrao; }
 
-async function abrirSetor(nome){ document.querySelectorAll('.tabview').forEach(t=>t.classList.add('hidden'));
+async function abrirSetor(nome){ document.querySelectorAll('[id^="tab-"]').forEach(t=>t.classList.add('hidden'));
  const mods=await carregarMods();
  const doSetor=Object.entries(mods).filter(([k,m])=>m.setor===nome&&m.rows&&m.rows.length);
  const atalhos={'Operação':[['Comercial — trilho do certame',"irTab('comercial')"],['Engenharia — contratos e obras',"irTab('engenharia')"],['Administrativo — obrigações e financeiro',"irTab('administrativo')"],['Jurídico — aprovações',"irTab('juridico')"]],
