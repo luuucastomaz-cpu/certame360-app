@@ -3865,7 +3865,7 @@ document.addEventListener('click',function(e){
  const dd=(d)=>Math.round((new Date(String(d).slice(0,10)+'T00:00:00')-H())/864e5);
  const enc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const mi=v=>{v=Number(v)||0; return v>=1e6?'R$ '+(v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mi':'R$ '+v.toLocaleString('pt-BR',{maximumFractionDigits:0});};
- const kpi=(n,t,c)=>`<div class="kpi cz-kpi"><b class="num" style="color:${c||'#0A1428'}">${n}</b><span>${t}</span></div>`;
+ const kpi=(n,t,c)=>`<div class="kpi cz-kpi"><b class="num" style="color:${c||'#0A1428'}!important">${n}</b><span>${t}</span></div>`;
  function caixa(id,antes,html){ const alvo=document.getElementById(antes.split('|')[0]); if(!alvo) return; let el=document.getElementById(id); if(!el){ el=document.createElement('div'); el.id=id; el.className='cz-bloco'; if(antes.endsWith('|fim')) alvo.appendChild(el); else if(antes.endsWith('|ini')) alvo.insertBefore(el,alvo.firstChild); else alvo.parentNode.insertBefore(el,alvo); } el.innerHTML=html; }
  const FIM=/Vencida|Perdida|Desist|Não participar/i;
  function comercial(R){
