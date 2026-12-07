@@ -1328,6 +1328,7 @@ body.ja-aberta #ja-host{pointer-events:auto}body.ja-aberta .ja-fundo{opacity:1}b
  <button class="rail-acao" onclick="irTab('comercial')">+ Indicar licitação</button>
  <button class="rail-acao" onclick="irTab('gestao')">Enviar documento</button>
  <button class="rail-acao" onclick="irTab('comercial')">Buscar no PNCP</button>
+ <button class="rail-acao" onclick="abrirSuporte()">Suporte</button>
 </div></nav><div id="view-modulo" class="hidden">
    <button class="btn btn-soft" style="height:36px;margin-bottom:12px" onclick="voltarModulo()">← Voltar</button>
    <h2 id="mod-titulo" style="margin:0 0 4px"></h2>
@@ -1420,7 +1421,7 @@ body.ja-aberta #ja-host{pointer-events:auto}body.ja-aberta .ja-fundo{opacity:1}b
     </div>
     <p style="color:var(--ink2);font-size:13px;margin:20px 0 0">Os diários de obra (RDO) aparecem dentro de cada obra — abra um card de obra para ver os RDOs dela.</p>
    </div>
-   <div class="panel hidden" id="tab-administrativo">
+   <div class="panel hidden" id="tab-administrativo"><div id="adm-fin-bloco">
     <h3 style="margin:0 0 10px">Financeiro</h3>
     <div class="kpis" style="margin-top:0">
      <div class="kpi"><b class="num" id="f-pago">–</b><span>saídas pagas</span></div>
@@ -1429,6 +1430,7 @@ body.ja-aberta #ja-host{pointer-events:auto}body.ja-aberta .ja-fundo{opacity:1}b
     </div>
     <div class="tbl-head"><span>Lançamento</span><span>Status</span></div><div id="fin-list"></div>
     <div id="fin-panel"></div>
+    </div><div id="adm-resto-bloco">
     <h3 id="adm-obrigacoes" style="margin:20px 0 4px">Obrigações e certidões</h3>
     <div class="tbl-head"><span>Obrigação</span><span>Status</span></div><div id="obr-list"></div>
     <h3 style="margin:20px 0 4px">Solicitações</h3>
@@ -1439,7 +1441,7 @@ body.ja-aberta #ja-host{pointer-events:auto}body.ja-aberta .ja-fundo{opacity:1}b
     <div id="doc-list" style="margin-top:18px"></div>
     <h3 style="margin:20px 0 4px">Acervo de documentos</h3>
     <div class="tbl-head"><span>Documento</span><span>Status</span></div><div id="acervo-list"></div>
-   </div>
+   </div></div>
    <div class="panel hidden" id="tab-juridico">
     <h3 style="margin:0 0 4px">Aprovações humanas</h3>
     <p style="color:var(--ink2);font-size:13px;margin:0 0 12px">Proposta, preço mínimo, recurso e assinatura só avançam com aprovação registrada.</p>
@@ -3019,8 +3021,8 @@ async function abrirSetor(nome){ if(nome==='Administração') nome='Administrati
   ['Contratos e obras',"irTab('contratos')",CP],
   ['Clientes e órgãos',"irTab('comercial');setTimeout(function(){var e=document.getElementById('org-list');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},250)",RM],['Concorrentes e parceiros',"irTab('gestao')",RM],['Notícias e leis',"irTab('noticias')",RM]],
  'Engenharia':[['Obras dentro dos contratos',"irTab('contratos')",'Obras e contratos']],
- 'Financeiro':[['Financeiro da operação',"irTab('administrativo');setTimeout(function(){var e=document.getElementById('fin-panel');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},250)",'Financeiro']],
- 'Administrativo':[['Obrigações e certidões',"irTab('administrativo');setTimeout(function(){var e=document.getElementById('adm-obrigacoes');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},250)",'Administrativo']],
+ 'Financeiro':[['Financeiro da operação',"abrirAdm('fin')",'Financeiro']],
+ 'Administrativo':[['Obrigações e certidões',"abrirAdm('obrig')",'Administrativo']],
  'Jurídico':[['Aprovações e peças jurídicas',"irTab('juridico')",'Jurídico']],
  'Gestão':[
   ['Painel da diretoria',"irTab('gestao')",'Diretoria e plataforma'],['Relatórios',"irTab('relatorios')",'Diretoria e plataforma'],['Consultas',"irTab('consultas')",'Diretoria e plataforma'],['Usuários e acessos',"irTab('usuarios')",'Diretoria e plataforma'],['Editor de tabelas',"irTab('tabelas')",'Diretoria e plataforma'],['Logs',"irTab('logs')",'Diretoria e plataforma'],['Configurações',"irTab('config')",'Diretoria e plataforma']]};
@@ -4080,13 +4082,13 @@ document.addEventListener('click',function(e){
   el.innerHTML=`
   <div class="c3-top"><div><h2 class="c3-ola">${hr<12?'Bom dia':hr<18?'Boa tarde':'Boa noite'}${nome?', '+esc(nome):''}</h2><p class="d">${(s=>s.charAt(0).toUpperCase()+s.slice(1))(new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'}))} · Rota Engenharia e Aeroportos</p></div>
    <button class="c3-pill" onclick="irTab('comercial')">${svg(IC.plus)}Indicar licitação</button></div>
-  <section class="c3-card c3-urg"><div class="c3-h"><h3>Vence primeiro</h3><a onclick="irTab('administrativo');setTimeout(function(){var e=document.getElementById('adm-obrigacoes');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},250)">Ver todas (${ab.length})</a></div>
+  <section class="c3-card c3-urg"><div class="c3-h"><h3>Vence primeiro</h3><a onclick="abrirAdm('obrig')">Ver todas (${ab.length})</a></div>
    ${prim.map(x=>`<div class="c3-li" onclick="detalheGen('obrigacoes','${esc(x.o.id)}')"><span class="c3-bar ${x.n<=0?'red':x.n<=7?'gold':'green'}"></span><div><b title="${esc(x.o.descricao||x.o.item||'')}">${esc(corta(x.o.descricao||x.o.item||'Obrigação',70))}</b><small>${fmtD(x.o.vencimento)}${x.o.responsavel?' · '+esc(x.o.responsavel):''}</small></div>${chipDias(x.n)}</div>`).join('')||'<p class="d">Nenhuma obrigação com prazo em aberto.</p>'}</section>
   <div class="c3-setores">${setores.map(s=>`<button class="c3-set" onclick="${s==='Início'?"irTab('painel')":"c3Setor('"+s+"')"}">${setorIc(s)}<span>${s}</span></button>`).join('')}</div>
   <div class="c3-kpis">
    <div class="kpi c3-k" onclick="irTab('comercial')"><b class="num">${lic.length}</b><span>licitações no funil</span><em class="c3-var">${novas7&&novas7<lic.length?'+'+novas7+' em 7 dias':lic.filter(l=>/sess/i.test(l.fase||'')).length+' em sessão'}</em></div>
    <div class="kpi c3-k" onclick="irTab('comercial')"><b class="num">${semana.length}</b><span>sessões nos próximos 7 dias</span><em class="c3-var">${hojeN} hoje</em></div>
-   <div class="kpi c3-k alert" onclick="irTab('administrativo');setTimeout(function(){var e=document.getElementById('adm-obrigacoes');if(e)e.scrollIntoView({block:'start'})},250)"><b class="num">${venc.length}</b><span>obrigações vencidas</span><em class="c3-var gold">+${em7.length} vencem em 7d</em></div>
+   <div class="kpi c3-k alert" onclick="abrirAdm('obrig')"><b class="num">${venc.length}</b><span>obrigações vencidas</span><em class="c3-var gold">+${em7.length} vencem em 7d</em></div>
    <div class="kpi c3-k" onclick="irTab('contratos')"><b class="num">${obras.length}</b><span>obras</span><em class="c3-var">${execN} em execução</em></div></div>
   <div class="c3-grid"><div class="c3-col">
    <section class="c3-hero">${prox?`<small>PRÓXIMA SESSÃO</small><h3 onclick="abrirCertame('${esc(prox.l.codigo||'')}')">${esc(prox.l.codigo||'')} · ${esc(corta(prox.l.orgao_nome||prox.l.objeto||'',60))}</h3>
@@ -4096,7 +4098,7 @@ document.addEventListener('click',function(e){
   </div><div class="c3-col">
    <section class="c3-card"><div class="c3-h"><h3>Decisões do Lucas</h3><span class="c3-chip ${pend.length?'red':'green'}">${pend.length} pendente${pend.length===1?'':'s'}</span></div>
     ${pend.slice(0,6).map(a=>`<div class="c3-dec"><div onclick="detalheGen('aprovacoes','${esc(a.id)}')"><b>${esc(a.tipo||'Aprovação')}</b><small>${esc(corta(a.descricao||a.entidade_codigo||'',90))}${a.solicitado_por?' · pedido por '+esc(a.solicitado_por):''}</small></div><div class="c3-dec-bt"><button class="c3-pill" onclick="c3Decidir('${esc(a.id)}','aprovado')">Aprovar</button><button class="c3-pill c3-sec" onclick="c3Decidir('${esc(a.id)}','reprovado')">Rejeitar</button></div></div>`).join('')||'<p class="d">Nada esperando sua decisão agora. Proposta, apólice e recurso aparecem aqui quando a equipe pedir.</p>'}</section>
-   <section class="c3-card c3-saude" onclick="irTab('administrativo');setTimeout(function(){var e=document.getElementById('adm-obrigacoes');if(e)e.scrollIntoView({block:'start'})},250)"><div class="c3-h"><h3>Saúde documental</h3></div>
+   <section class="c3-card c3-saude" onclick="abrirAdm('obrig')"><div class="c3-h"><h3>Saúde documental</h3></div>
     <div class="c3-saude-in"><svg viewBox="0 0 100 100" class="c3-anel"><circle cx="50" cy="50" r="42" stroke="#E7E5E4" stroke-width="10" fill="none"/><circle cx="50" cy="50" r="42" stroke="${pct>=85?'#16A34A':pct>=70?'#F59E0B':'#DC2626'}" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="${(C*pct/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="55" text-anchor="middle" font-size="20" font-weight="800" fill="#0A1428">${pct}%</text></svg>
     <div class="c3-barras">${[['Concluídas',concl,'#16A34A'],['Em dia',Math.max(0,okN),'#16A34A'],['Vencem em 7 dias',em7.length,'#F59E0B'],['Vencidas',venc.length,'#DC2626']].map(([r,v,c])=>`<div><span>${r}</span><b>${v}</b><i><u style="width:${Math.round(100*v/tot)}%;background:${c}"></u></i></div>`).join('')}</div></div>
     <p class="d">${pct}% das ${obr.length} obrigações sem vencimento estourado.</p></section>
@@ -4113,6 +4115,10 @@ document.addEventListener('click',function(e){
  window.c3Setor=function(nome){ document.querySelectorAll('.sidebar .sb-sec').forEach(x=>x.classList.toggle('on',x.textContent.replace('›','').trim()===nome)); document.querySelectorAll('.sidebar button[data-tab]').forEach(x=>x.classList.remove('on')); abrirSetor(nome); c3Barra(); };
  window.c3Decidir=function(id,dec){ const a=((R()||{}).aprovacoes||[]).find(x=>String(x.id)===String(id)); if(!confirm((dec==='aprovado'?'Aprovar':'Rejeitar')+': '+((a&&(a.tipo||'')+' '+(a.descricao||''))||'esta solicitação')+'?')) return; decidirAprov(id,dec); };
 
+ // Administrativo: Obrigações e Financeiro como telas próprias (antes o atalho das obrigações abria o bloco do Financeiro)
+ if(typeof irTab==='function'){ const _it=irTab; irTab=function(t){ const ta=document.getElementById('tab-administrativo'); if(ta) delete ta.dataset.modo; const r=_it.apply(this,arguments);
+  if(/admin|financeiro/.test(String(t))) setTimeout(function(){ if(!document.getElementById('cz-salas')&&window.czCruzar) czCruzar(); },150); return r; }; }
+ window.abrirAdm=function(modo){ if(document.getElementById('view-empresa').classList.contains('hidden')&&typeof abrirEmpresa==='function') abrirEmpresa('rota'); irTab('administrativo'); const ta=document.getElementById('tab-administrativo'); if(ta) ta.dataset.modo=modo; window.scrollTo(0,0); const sc=document.querySelector('.sb-content'); if(sc) sc.scrollTop=0; if(typeof c3Barra==='function') c3Barra('setores'); };
  // barra inferior do celular
  function montarBarra(){ const b=document.getElementById('appbar'); if(!b||b.dataset.c3) return; b.dataset.c3=1;
   b.innerHTML=`<button data-d="inicio" onclick="appIr('painel');c3Barra()">${svg(IC.home)}<span>Início</span></button><button data-d="setores" onclick="abrirMenu();c3Barra('setores')">${svg(IC.grid)}<span>Setores</span></button><button class="c3-fab" data-d="acao" onclick="c3Acoes()" aria-label="Ações rápidas">${svg(IC.plus)}</button><button data-d="buscar" onclick="abrirBusca()">${svg(IC.busca)}<span>Buscar</span></button><button data-d="alertas" onclick="abrirNotificacoes()">${svg(IC.sino)}<span>Alertas</span></button>`; c3Barra(); }
@@ -4123,7 +4129,8 @@ document.addEventListener('click',function(e){
    <button onclick="c3Acoes();appIr('comercial')">${svg(IC.plus)}<b>Indicar licitação</b></button>
    <button onclick="c3Acoes();appIr('gestao')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><b>Enviar documento</b></button>
    <button onclick="c3Acoes();appIr('comercial');setTimeout(function(){var q=document.getElementById('pncp-q');if(q){q.scrollIntoView({block:'center'});q.focus();}},400)">${svg(IC.busca)}<b>Buscar no PNCP</b></button>
-   <button onclick="c3Acoes();appIr('administrativo');setTimeout(function(){var e=document.getElementById('adm-obrigacoes');if(e)e.scrollIntoView({block:'start'})},400)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg><b>Obrigações</b></button>
+   <button onclick="c3Acoes();abrirAdm('obrig')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg><b>Obrigações</b></button>
+   <button class="c3-larga" onclick="c3Acoes();abrirSuporte()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 13a8 8 0 0 1 16 0v4a2 2 0 0 1-2 2h-2v-6h4M4 13v4a2 2 0 0 0 2 2h2v-6H4"/></svg><b>Suporte Certame360</b></button>
   </div></div>`; document.body.appendChild(s); };
  // liga: depois de cada desenho do painel, e ao trocar de tela
  if(typeof renderDash==='function'){ const _rd=renderDash; renderDash=function(){ const r=_rd.apply(this,arguments); try{ renderHome(); }catch(e){ console.warn('renderHome',e); } return r; }; }
@@ -4190,6 +4197,12 @@ footer{color:#94A3B8!important;background:transparent!important}
 [data-din="neg"]{color:#DC2626!important}
 /* destino de atalho não fica escondido sob o topo fixo */
 #adm-obrigacoes,#fin-panel{scroll-margin-top:84px}
+/* Administrativo em duas telas: Obrigações (obrig) e Financeiro (fin) */
+#tab-administrativo[data-modo="obrig"] #adm-fin-bloco,#tab-administrativo[data-modo="fin"] #adm-resto-bloco{display:none!important}
+#tab-administrativo[data-modo="obrig"] #adm-obrigacoes{margin-top:0!important;font-size:20px!important}
+/* Suporte sai do botão flutuante (cobria o conteúdo): fica na barra de ações (PC) e nas ações rápidas (celular) */
+#btn-suporte,.suporte-fab{display:none!important}
+.c3-acoes-g .c3-larga{grid-column:1/-1;flex-direction:row!important;align-items:center!important}
 /* setor ativo no menu */
 .sidebar .sb-sec.on{border-color:#0A1428!important;background:#FFFFFF!important;box-shadow:inset 3px 0 0 #F59E0B!important}
 
