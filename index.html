@@ -1183,7 +1183,7 @@ body.na-empresa #central-topo{margin-top:9px!important;margin-bottom:9px!importa
  main.wrap,#app main{padding:0!important}
  #view-empresa{padding:0!important}
  #view-empresa .layout{display:block!important;width:100%!important;max-width:100%!important;margin:0!important;border:0!important;border-radius:0!important}
- .sb-content{width:100%!important;max-width:100%!important;margin:0!important;padding:10px 10px 96px!important;box-sizing:border-box!important;left:auto!important}
+ body #view-empresa .layout > .sb-content,body #view-empresa .sb-content{width:100%!important;max-width:100%!important;margin:0!important;padding:10px 10px 96px!important;box-sizing:border-box!important;left:auto!important}
  [id^="tab-"],#view-modulo,#view-certame,#view-obra{width:100%!important;max-width:100%!important;box-sizing:border-box!important;margin-left:0!important;margin-right:0!important}
  .sidebar:not(.aberta){transform:translateX(-110%)!important;box-shadow:none!important}
  .sidebar.aberta{transform:none!important;left:0!important;z-index:1000!important}
@@ -1193,6 +1193,13 @@ body.na-empresa #central-topo{margin-top:9px!important;margin-bottom:9px!importa
  #app header .topo-empresa img{max-height:26px!important;max-width:72px!important;object-fit:contain}
  #btn-voltar-empresas{max-width:40px!important;min-width:40px!important;padding:0 12px!important;overflow:hidden!important;white-space:nowrap!important;flex:none!important}
  #app header .topo-dir{flex:none!important;gap:6px!important}
+ #btn-voltar-empresas{font-size:0!important;display:inline-flex!important;align-items:center;justify-content:center}
+ #btn-voltar-empresas::before{content:"←";font-size:18px;line-height:1}
+ #view-modulo,#view-certame,#view-obra{padding:0!important}
+ .cert-tab,#view-obra .tabs button,#view-obra .gtabs button{height:34px!important;padding:0 12px!important;font-size:12.5px!important;flex:0 0 auto!important}
+ /* gaveta de setores clara e legível */
+ .sidebar.aberta{background:#F8FAFC!important;border-right:1px solid #E2E8F0!important;box-shadow:12px 0 40px rgba(10,20,40,.28)!important}
+ .sidebar.aberta .sb-sec,.sidebar.aberta button[data-tab="painel"]{background:#FFFFFF!important;color:#0A1428!important;border:1px solid #E2E8F0!important}
  /* Central de Operação: números em grade 2x2, sem vazar */
  .hero-op{padding:12px!important;border-radius:14px!important}
  .hero-op h2{font-size:18px!important}
