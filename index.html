@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261207173235">
+<meta name="c360-build" content="20261207175120">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -5050,6 +5050,99 @@ body.sem-neutra #btn-voltar-empresas{display:none!important}
  };
 })();
 </script>
+<script id="bancos-saldo">
+/* 07/12 14:48 (Lucas): Bancos e contas com o saldo do dia e a baixa de cada lançamento, por conta.
+   Baixa = lançamento com status PAGO ou RECEBIDO; data da baixa = pagamento (ou vencimento, se faltar).
+   Saldo do dia = saldo inicial informado (extrato, com data) + entradas − saídas baixadas desde essa data até hoje.
+   Sem saldo inicial: "a informar" (nunca inventa número); mostra só o movimento baixado, com esse nome. */
+(function(){
+ const E=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const R$=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+ const fD=d=>d?String(d).slice(0,10).split('-').reverse().join('/'):'';
+ const hoje=()=>{ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+ const norm=s=>String(s||'').trim().toUpperCase();
+ const baixado=l=>/^(PAGO|RECEBIDO)$/i.test(String(l.status||'').trim());
+ const ent=l=>/^ENTRADA/i.test(String(l.tipo||'').normalize('NFD').replace(/[̀-ͯ]/g,''));
+ const dataB=l=>String(l.pagamento||l.vencimento||'').slice(0,10);
+ const SEM='(sem conta informada)';
+ let LAN=[], CONTAS=[], LINHAS=[], CARREG=0;
+ async function carregar(forcar){
+  if(!forcar&&LAN.length&&Date.now()-CARREG<60000) return;
+  const [l,m]=await Promise.all([rest('/rest/v1/lancamentos?select=id,id_origem,descricao,categoria,tipo,valor,status,pagamento,vencimento,conta,fornecedor&limit=10000'),rest('/rest/v1/modulos?select=linhas&chave=eq.bancos')]);
+  LAN=l||[]; LINHAS=(m&&m[0]&&m[0].linhas)||[]; CARREG=Date.now();
+  CONTAS=LINHAS.map((x,i)=>({i,nome:x.nome,banco:x.banco||'',agencia:x.agencia||'',conta:x.conta||'',saldo:(x.saldo_inicial===''||x.saldo_inicial==null)?null:+x.saldo_inicial,data:x.data_saldo||'',obs_saldo:x.obs_saldo||''}));
+  const conhecidas=new Set(CONTAS.map(c=>norm(c.nome)));
+  if(LAN.some(l=>baixado(l)&&!conhecidas.has(norm(l.conta)))) CONTAS.push({i:-1,nome:SEM,saldo:null,data:''});
+ }
+ function movs(c){ const nomes=new Set(CONTAS.filter(x=>x.i>=0).map(x=>norm(x.nome)));
+  return LAN.filter(l=> c.i<0 ? !nomes.has(norm(l.conta)) : norm(l.conta)===norm(c.nome)); }
+ function resumo(c){ const H=hoje(); const M=movs(c); const B=M.filter(l=>baixado(l)&&dataB(l)&&dataB(l)<=H);
+  const soma=(arr,e)=>arr.filter(l=>ent(l)===e).reduce((s,l)=>s+(+l.valor||0),0);
+  const desde=c.saldo!=null&&c.data?B.filter(l=>dataB(l)>c.data):B;
+  const r={B,entTot:soma(B,true),saiTot:soma(B,false),entHoje:soma(B.filter(l=>dataB(l)===H),true),saiHoje:soma(B.filter(l=>dataB(l)===H),false),
+   aBaixar:M.filter(l=>!baixado(l)).length, ult:B.map(dataB).sort().pop()||''};
+  r.saldo=c.saldo!=null&&c.data?c.saldo+soma(desde,true)-soma(desde,false):null; r.liq=r.entTot-r.saiTot; return r; }
+ const cel=(v,cls,on,tit)=>`<td class="${cls||''}${on?' bs-clic':''}"${on?` onclick="${on}" role="button" tabindex="0" title="${E(tit||'ver os lançamentos')}"`:''}>${v}</td>`;
+ function desenhar(){
+  const host=document.getElementById('mod-lista'); if(!host) return;
+  const H=hoje(); let tot={saldo:0,falta:0,eh:0,sh:0,et:0,st:0};
+  const linhas=CONTAS.map((c,k)=>{ const r=resumo(c); if(r.saldo==null&&c.i>=0) tot.falta++; else if(r.saldo!=null) tot.saldo+=r.saldo; tot.eh+=r.entHoje; tot.sh+=r.saiHoje; tot.et+=r.entTot; tot.st+=r.saiTot;
+   const sal=c.i<0?'<span class="bs-cinza">não se aplica</span>':r.saldo==null?`<span class="bs-falta">a informar</span>`:`<b class="${r.saldo<0?'bs-neg':''}">${R$(r.saldo)}</b><small>extrato de ${fD(c.data)} + baixas seguintes</small>`;
+   return `<tr>${cel(`<b>${E(c.nome)}</b>${c.agencia?`<small>ag. ${E(c.agencia)}${c.conta?' · '+E(c.conta):''}</small>`:''}`,'bs-nome',`bsExtrato(${k})`,'ver o extrato com o saldo de cada dia')}
+    ${cel(sal,'bs-num',c.i>=0?`bsSaldo(${k})`:'',r.saldo==null?'informar o saldo do extrato':'atualizar o saldo do extrato')}
+    ${cel(r.entHoje?R$(r.entHoje):'—','bs-num bs-ent',r.entHoje?`bsExtrato(${k},'hoje','E')`:'')}
+    ${cel(r.saiHoje?R$(r.saiHoje):'—','bs-num bs-sai',r.saiHoje?`bsExtrato(${k},'hoje','S')`:'')}
+    ${cel(R$(r.entTot),'bs-num bs-ent',`bsExtrato(${k},'','E')`)}
+    ${cel(R$(r.saiTot),'bs-num bs-sai',`bsExtrato(${k},'','S')`)}
+    ${cel(fD(r.ult)||'—','bs-num',r.ult?`bsExtrato(${k},'${r.ult}')`:'')}
+    ${cel(r.aBaixar?r.aBaixar+' a baixar':'—','bs-num',r.aBaixar?`bsAbaixar(${k})`:'')}</tr>`; }).join('');
+  host.innerHTML=`<div class="pl-box bs-box"><div class="bs-topo"><div><h3>Saldo do dia · ${fD(H)}</h3><p>Baixa = lançamento PAGO ou RECEBIDO, pela data do pagamento. Clique na conta para ver o extrato com o saldo de cada dia; clique em qualquer valor para ver os lançamentos.</p></div><button class="btn bs-atual" onclick="bsAtualizar()">Atualizar</button></div>
+   ${tot.falta?`<div class="bs-aviso"><b>${tot.falta} conta(s) sem saldo inicial.</b> Clique em "a informar" e digite o saldo do extrato com a data. A partir daí o saldo do dia é calculado sozinho com as baixas.</div>`:''}
+   <div class="bs-rola"><table class="pl-tab bs-tab"><thead><tr><th>Conta</th><th>Saldo do dia</th><th>Entradas hoje</th><th>Saídas hoje</th><th>Entradas baixadas</th><th>Saídas baixadas</th><th>Última baixa</th><th>Em aberto</th></tr></thead><tbody>${linhas}</tbody>
+   <tfoot><tr><td><b>Total</b></td><td class="bs-num">${tot.falta?`<span class="bs-falta">a informar (${tot.falta})</span>`:`<b>${R$(tot.saldo)}</b>`}</td><td class="bs-num bs-ent">${R$(tot.eh)}</td><td class="bs-num bs-sai">${R$(tot.sh)}</td><td class="bs-num bs-ent">${R$(tot.et)}</td><td class="bs-num bs-sai">${R$(tot.st)}</td><td></td><td></td></tr></tfoot></table></div>
+   <p class="bs-nota">Entradas e saídas baixadas somam todo o histórico da conta. Diferença baixada (entradas − saídas): ${CONTAS.map(c=>{const r=resumo(c);return E(c.nome.replace(' - ROTA',''))+' '+R$(r.liq);}).join(' · ')}. Isso não é saldo: sem o saldo inicial do extrato, o saldo fica "a informar".</p></div>`;
+ }
+ window.bsAtualizar=async function(){ await carregar(true); desenhar(); };
+ // ---------- extrato por conta, agrupado por dia, com saldo no fim de cada dia ----------
+ function janela(tit,sub,html){ let ov=document.getElementById('bs-ov'); if(!ov){ ov=document.createElement('div'); ov.id='bs-ov'; ov.onclick=e=>{ if(e.target===ov) ov.classList.remove('on'); }; document.body.appendChild(ov); }
+  ov.innerHTML=`<div class="bs-jan"><div class="bs-jcab"><div><h3>${tit}</h3><p>${sub}</p></div><button class="bs-x" onclick="document.getElementById('bs-ov').classList.remove('on')" aria-label="Fechar">×</button></div><div class="bs-jcorpo">${html}</div></div>`; ov.classList.add('on'); }
+ window.bsExtrato=function(k,dia,lado){ const c=CONTAS[k]; if(!c) return; const r=resumo(c); const H=hoje();
+  let B=r.B.slice().sort((a,b)=>dataB(a).localeCompare(dataB(b))||String(a.id_origem||'').localeCompare(String(b.id_origem||'')));
+  const base=c.saldo!=null&&c.data; let corre=base?c.saldo:0; const dias={};
+  B.forEach(l=>{ const d=dataB(l); const v=(+l.valor||0)*(ent(l)?1:-1); if(!base||d>c.data) corre+=v; (dias[d]=dias[d]||{l:[],e:0,s:0,fim:0}).l.push(l); if(ent(l)) dias[d].e+=+l.valor||0; else dias[d].s+=+l.valor||0; dias[d].fim=corre; });
+  let ds=Object.keys(dias).sort().reverse(); if(dia==='hoje') ds=ds.filter(d=>d===H); else if(dia) ds=ds.filter(d=>d===dia);
+  const filtroL=l=>!lado||(lado==='E'?ent(l):!ent(l));
+  const corpo=ds.map(d=>{ const o=dias[d]; const its=o.l.filter(filtroL); if(!its.length) return '';
+   const fim=base?(d>c.data?`saldo no fim do dia <b>${R$(o.fim)}</b>`:(d===c.data?`saldo do extrato <b>${R$(c.saldo)}</b>`:'antes do saldo do extrato')):`movimento acumulado ${R$(o.fim)}`;
+   return `<tr class="bs-dia"><td colspan="3"><b>${fD(d)}</b> · entradas ${R$(o.e)} · saídas ${R$(o.s)}</td><td colspan="2" class="bs-num">${fim}</td></tr>`+
+    its.map(l=>`<tr class="bs-clic" onclick="document.getElementById('bs-ov').classList.remove('on');detalheGen('lancamentos','${E(l.id)}')"><td>${E(l.id_origem||'')}</td><td>${E(l.descricao||'')}<small>${E([l.fornecedor,l.categoria].filter(Boolean).join(' · '))}</small></td><td>${E(l.status||'')}</td><td class="bs-num bs-ent">${ent(l)?R$(l.valor):''}</td><td class="bs-num bs-sai">${ent(l)?'':R$(l.valor)}</td></tr>`).join(''); }).join('');
+  const titulo=E(c.nome)+(dia==='hoje'?' · baixas de hoje':dia?' · baixas de '+fD(dia):' · extrato das baixas')+(lado==='E'?' · entradas':lado==='S'?' · saídas':'');
+  const sub=base?`Saldo do extrato ${R$(c.saldo)} no fim de ${fD(c.data)}${c.obs_saldo?' ('+E(c.obs_saldo)+')':''}. Saldo de hoje: <b>${R$(r.saldo)}</b>.`:(c.i<0?'Baixas sem conta: defina a conta de cada uma no Financeiro.':'Saldo inicial a informar: os valores do fim do dia são só o movimento acumulado, não o saldo.');
+  janela(titulo,sub,corpo?`<table class="pl-tab bs-tab bs-ext"><thead><tr><th>Nº</th><th>Lançamento</th><th>Situação</th><th>Entrada</th><th>Saída</th></tr></thead><tbody>${corpo}</tbody></table>`:'<p class="bs-vazio">Nenhuma baixa neste filtro.</p>'); };
+ window.bsAbaixar=function(k){ const c=CONTAS[k]; const L=movs(c).filter(l=>!baixado(l)).sort((a,b)=>String(a.vencimento||'').localeCompare(String(b.vencimento||'')));
+  janela(E(c.nome)+' · em aberto','Lançados ou a pagar, ainda sem baixa. Clique para abrir e dar a baixa.',`<table class="pl-tab bs-tab bs-ext"><thead><tr><th>Nº</th><th>Lançamento</th><th>Vencimento</th><th>Situação</th><th>Valor</th></tr></thead><tbody>${L.map(l=>`<tr class="bs-clic" onclick="document.getElementById('bs-ov').classList.remove('on');detalheGen('lancamentos','${E(l.id)}')"><td>${E(l.id_origem||'')}</td><td>${E(l.descricao||'')}<small>${ent(l)?'entrada':'saída'}</small></td><td>${fD(l.vencimento)}</td><td>${E(l.status||'')}</td><td class="bs-num ${ent(l)?'bs-ent':'bs-sai'}">${R$(l.valor)}</td></tr>`).join('')}</tbody></table>`); };
+ // ---------- informar o saldo do extrato (gravado no servidor, com autor e data) ----------
+ window.bsSaldo=function(k){ const c=CONTAS[k]; if(!c||c.i<0) return;
+  janela('Saldo do extrato · '+E(c.nome),'Digite o saldo que aparece no extrato do banco e a data dele. O Portal soma as baixas dos dias seguintes para dar o saldo do dia.',
+   `<form class="bs-form" onsubmit="event.preventDefault();bsGravarSaldo(${k})"><label>Saldo no extrato (R$)<input id="bs-v" inputmode="decimal" placeholder="ex.: 12.345,67" value="${c.saldo!=null?String(c.saldo).replace('.',','):''}" required></label>
+    <label>Data do extrato (saldo no fim deste dia; as baixas dos dias seguintes somam)<input id="bs-d" type="date" value="${E(c.data||hoje())}" required></label>
+    <label>Fonte (opcional)<input id="bs-o" placeholder="ex.: extrato C6 de 07/12" value="${E(c.obs_saldo||'')}"></label>
+    <div id="bs-m" class="bs-m"></div><div class="bs-acoes"><button type="button" class="bs-sec" onclick="document.getElementById('bs-ov').classList.remove('on')">Cancelar</button><button type="submit" class="bs-pri" id="bs-ok">Gravar saldo</button></div></form>`); };
+ window.bsGravarSaldo=async function(k){ const c=CONTAS[k]; const m=document.getElementById('bs-m'), ok=document.getElementById('bs-ok');
+  const tv=document.getElementById('bs-v').value.trim().replace(/[R$\s]/g,''); const v=/,/.test(tv)?+tv.replace(/\./g,'').replace(',','.'):+tv; const d=document.getElementById('bs-d').value;
+  if(!isFinite(v)||tv===''){ m.textContent='Digite o saldo em reais, por exemplo 12.345,67.'; return; } if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){ m.textContent='Escolha a data do saldo.'; return; }
+  ok.disabled=true; ok.textContent='Gravando…';
+  const quem=(typeof sessao!=='undefined'&&sessao&&(sessao.nome||sessao.email))||(PERFIL&&PERFIL.nome)||'Portal';
+  const rows=await rest('/rest/v1/modulos?select=linhas&chave=eq.bancos'); const linhas=(rows&&rows[0]&&rows[0].linhas)||LINHAS.slice();
+  const i=linhas.findIndex(x=>norm(x.nome)===norm(c.nome)); if(i<0){ m.textContent='Conta não encontrada. Atualize a tela.'; ok.disabled=false; ok.textContent='Gravar saldo'; return; }
+  linhas[i]={...linhas[i],saldo_inicial:Math.round(v*100)/100,data_saldo:d,obs_saldo:document.getElementById('bs-o').value.trim(),saldo_por:quem,saldo_em:new Date().toISOString()};
+  const r=await sb('/rest/v1/modulos?chave=eq.bancos',{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({linhas,autor:quem,atualizado_em:new Date().toISOString()})});
+  if(r.status<200||r.status>=300){ m.textContent='O saldo não foi gravado: '+sbErro(r.data,'erro '+r.status); ok.disabled=false; ok.textContent='Gravar saldo'; return; }
+  try{ MODS_CACHE=null; }catch(e){} document.getElementById('bs-ov').classList.remove('on'); await carregar(true); desenhar(); };
+ // ---------- liga no módulo ----------
+ const f=window.renderModuloLista; if(typeof f==='function'&&!f._bs){ const g=function(){ const r=f.apply(this,arguments); const fim=async()=>{ try{ if(typeof MOD_ATUAL!=='undefined'&&MOD_ATUAL&&MOD_ATUAL.nome==='bancos'){ await carregar(); if(MOD_ATUAL&&MOD_ATUAL.nome==='bancos') desenhar(); } }catch(e){ console.warn('bancos-saldo',e); } }; if(r&&typeof r.then==='function') return r.then(v=>{ fim(); return v; }); fim(); return r; }; g._bs=1; g._c3pl=f._c3pl; window.renderModuloLista=g; renderModuloLista=g; }
+})();
+</script>
 <style id="linha-aprovada">
 /* =====================================================================
    LINHA VISUAL APROVADA (Lucas, 07/12) — bloco único consolidado.
@@ -5389,6 +5482,38 @@ footer{color:#94A3B8!important;background:transparent!important}
 #sv-ov .sv-pri{background:#F59E0B;color:#0A1428;border:0}
 #sv-ov .sv-sec{background:#fff;color:#0A1428;border:1.5px solid #0A1428}
 #sv-ov button:hover{filter:brightness(.95)}
+
+/* Bancos e contas: saldo do dia e baixas (bancos-saldo) */
+.bs-box .bs-topo{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:10px}
+.bs-box h3{margin:0 0 4px;color:#0A1428;font-size:17px}.bs-box .bs-topo p,.bs-nota{margin:0;font-size:12.5px;color:#57534E;line-height:1.45}
+.bs-nota{margin-top:10px}
+.bs-atual{background:#fff!important;color:#0A1428!important;border:1.5px solid #0A1428!important;height:36px;border-radius:10px;padding:0 14px;font-weight:800;white-space:nowrap}
+.bs-aviso{background:#FFFBEB;border:1px solid #F59E0B;border-radius:10px;padding:9px 12px;font-size:13px;color:#0A1428;margin-bottom:10px}
+.bs-rola{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.bs-tab{width:100%;border-collapse:collapse;font-size:13px;color:#0A1428}
+.bs-tab td,.bs-tab th{padding:9px 10px;border-bottom:1px solid #E7E5E4;text-align:left;vertical-align:top}
+.bs-tab td small{display:block;font-size:11.5px;color:#78716C;margin-top:2px;font-weight:400}
+.bs-tab .bs-num{text-align:right;white-space:nowrap}
+.bs-tab tfoot td{border-top:2px solid #0A1428;font-weight:700;background:#FAFAF9}
+.bs-ent{color:#166534}.bs-sai{color:#B91C1C}.bs-neg{color:#B91C1C}.bs-cinza{color:#A8A29E}
+.bs-falta{display:inline-block;background:#FEF3C7;color:#92400E;border-radius:999px;padding:2px 9px;font-weight:800;font-size:12px}
+.bs-clic{cursor:pointer}.bs-tab td.bs-clic:hover,.bs-tab tr.bs-clic:hover td{background:#FFF7E6;color:#0A1428}
+.bs-tab tr.bs-dia td{background:#F5F5F4;font-size:12.5px;border-top:1px solid #D6D3D1}
+#bs-ov{position:fixed;inset:0;z-index:99990;background:rgba(10,20,40,.7);display:none;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
+#bs-ov.on{display:flex}
+#bs-ov .bs-jan{background:#fff;border:1px solid #D6D3D1;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.35);width:100%;max-width:900px;color:#0A1428}
+#bs-ov .bs-jcab{display:flex;justify-content:space-between;gap:10px;padding:16px 18px;border-bottom:1px solid #E7E5E4}
+#bs-ov h3{margin:0 0 4px;font-size:17px;color:#0A1428}#bs-ov .bs-jcab p{margin:0;font-size:12.5px;color:#57534E}
+#bs-ov .bs-x{background:#fff;border:1.5px solid #0A1428;color:#0A1428;border-radius:10px;width:36px;height:36px;font-size:20px;cursor:pointer;flex:none}
+#bs-ov .bs-jcorpo{padding:12px 18px 18px;overflow-x:auto}
+#bs-ov .bs-vazio{color:#57534E;font-size:13px}
+.bs-form label{display:block;font-size:12.5px;font-weight:700;margin-bottom:10px;color:#0A1428}
+.bs-form input{display:block;width:100%;box-sizing:border-box;margin-top:4px;height:42px;border:1px solid #D6D3D1!important;border-radius:10px;padding:0 12px;font:inherit;font-size:15px;color:#0A1428;background:#fff}
+.bs-m{min-height:18px;color:#B91C1C;font-size:12.5px;margin-bottom:6px}
+.bs-acoes{display:flex;gap:10px;justify-content:flex-end}
+.bs-acoes button{height:42px;border-radius:10px;padding:0 16px;font:inherit;font-weight:800;cursor:pointer}
+.bs-pri{background:#F59E0B;color:#0A1428;border:0}.bs-sec{background:#fff;color:#0A1428;border:1.5px solid #0A1428}
+@media (max-width:900px){.bs-box .bs-topo{flex-direction:column}.bs-tab{font-size:12.5px}.bs-tab td,.bs-tab th{padding:8px 7px}}
 /* ============================ CELULAR ============================ */
 @media (max-width:900px){
  html,body{width:100%;max-width:100vw;overflow-x:hidden!important}
