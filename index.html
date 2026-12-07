@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261207190657">
+<meta name="c360-build" content="20261207190823">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -4701,7 +4701,10 @@ body.sem-neutra #btn-voltar-empresas{display:none!important}
   const DEC=[];
   AP.forEach(a=>DEC.push({area:'Aprovação',t:(a.tipo||'Aprovação')+(a.entidade_codigo?' · '+a.entidade_codigo:''),d:a.descricao||'',ref:a.entidade_codigo,desde:a.created_at,auto:true}));
   TA.forEach(t=>DEC.push({area:'Tarefa',t:t.titulo||'Tarefa aguardando o Lucas',d:String(t.descricao||'').slice(0,160),desde:t.created_at,auto:true}));
-  LP.forEach(l=>{ const h=Array.isArray(l.historico)?l.historico:[]; const tem=h.some(x=>x&&x.marco&&new Date(x.em||0)>=new Date(l.data_sessao)); if(!tem) DEC.push({area:'Sessão',t:'Registrar o desfecho · '+l.codigo+(l.cidade?' '+l.cidade:''),d:'Sessão de '+diaBR(l.data_sessao)+' '+hhmm(l.data_sessao)+' sem resultado registrado (fase '+l.fase+'). Abra a ficha e use "Registrar resultado ou marco".',ref:l.codigo,desde:l.data_sessao,auto:true}); });
+  const PREP=[]; LP.forEach(l=>{ const h=Array.isArray(l.historico)?l.historico:[]; const tem=h.some(x=>x&&x.marco&&new Date(x.em||0)>=new Date(l.data_sessao)); if(tem) return;
+   if(/Em prepara/i.test(l.fase||'')){ PREP.push(l); return; }
+   DEC.push({area:'Sessão',t:'Registrar o desfecho · '+l.codigo+(l.cidade?' '+l.cidade:''),d:'Sessão de '+diaBR(l.data_sessao)+' '+hhmm(l.data_sessao)+' sem resultado registrado (fase '+l.fase+'). Abra a ficha e use "Registrar resultado ou marco".',ref:l.codigo,desde:l.data_sessao,auto:true}); });
+  if(PREP.length) DEC.push({area:'Sessão',t:'Sessão já passou e a licitação segue "Em preparação" · '+PREP.length,d:'Participou ou desistiu? '+PREP.map(l=>l.codigo).join(', '),auto:true,prep:PREP});
   if(semDono.length) DEC.push({area:'Salas',t:'Definir o dono das salas · '+semDono.length+' sem dono',d:semDono.map(s=>s.cod+' '+hhmm(s.quando)).join(', '),auto:true,salas:true});
   LIN.forEach((x,i)=>{ if(x.tipo==='decisao'&&!/resolv|conclu/i.test(x.status||'')) DEC.push({area:x.area||'Geral',t:x.titulo,d:x.detalhe||'',ref:x.ref,dono:x.dono,prazo:x.prazo,idx:i}); });
   /* 3. FEITO HOJE e EM ANDAMENTO */
@@ -4742,7 +4745,7 @@ body.sem-neutra #btn-voltar-empresas{display:none!important}
   x.dono=nome.trim()||'a definir'; x.autor=quem(); x.em=new Date().toISOString(); if(await cgGravar(L)) controleGeral(); };
  const abrirCod=cod=>{ if(cod&&/^L-\d+/.test(cod)&&typeof abrirCertame==='function'){ abrirCertame(cod.match(/^L-\d+/)[0]); return true; } return false; };
  window.cgAbrirSessao=function(i){ const s=(window._CG||{}).S[i]; if(!s) return; if(!abrirCod(s.cod)) c3Lista(s.cod+' · '+hhmm(s.quando),[{t:s.o_que||s.cod,d:(s.fase||'')+(s.dono?' · dono '+s.dono:'')}]); };
- window.cgAbrirDec=function(i){ const x=(window._CG||{}).DEC[i]; if(!x) return; if(x.salas){ const S=(window._CG.S||[]); c3Lista('Salas sem dono',S.map((s,j)=>({t:hhmm(s.quando)+' · '+s.cod+' '+(s.o_que||''),d:s.dono||'sem dono',go:()=>cgDono(j)})),'Toque para definir o dono'); return; }
+ window.cgAbrirDec=function(i){ const x=(window._CG||{}).DEC[i]; if(!x) return; if(x.prep){ c3Lista('Sessão passada, ainda em preparação',x.prep.map(l=>({t:l.codigo+' '+(l.cidade||''),d:'Sessão '+diaBR(l.data_sessao)+' '+hhmm(l.data_sessao),go:()=>abrirCod(l.codigo)})),'Toque para abrir a ficha e registrar o desfecho ou a desistência'); return; } if(x.salas){ const S=(window._CG.S||[]); c3Lista('Salas sem dono',S.map((s,j)=>({t:hhmm(s.quando)+' · '+s.cod+' '+(s.o_que||''),d:s.dono||'sem dono',go:()=>cgDono(j)})),'Toque para definir o dono'); return; }
   if(abrirCod(x.ref)) return; c3Lista(x.t,[{t:x.t,d:[x.area,x.d,x.dono?'dono '+x.dono:'',x.prazo?'prazo '+fmtD(x.prazo):''].filter(Boolean).join(' · '),go:x.idx!=null?()=>cgMarcar(x.idx,'resolvido'):null}],x.idx!=null?'Toque no item para marcar como resolvido':'Item automático: some quando o dado de origem mudar'); };
  window.cgAbrirLin=function(idx){ const x=((CG&&CG.linhas)||[])[idx]; if(!x) return; if(abrirCod(x.ref)) return; c3Lista(x.titulo,[{t:x.titulo,d:[x.detalhe,x.dono?'dono '+x.dono:'',x.status,x.autor?'registrado por '+x.autor:''].filter(Boolean).join(' · ')}]); };
  window.cgListaOC=function(){ const O=(window._CG||{}).OC||[]; c3Lista('Obrigações concluídas hoje',O.map(o=>({t:o.descricao||'—',d:(o.setor||'')+' · '+hhmm(o.updated_at)}))); };
