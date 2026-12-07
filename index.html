@@ -1170,6 +1170,9 @@ body.na-empresa #central-topo{margin-top:9px!important;margin-bottom:9px!importa
 .tag.gold{background:#FEF3C7!important;color:#B45309!important;border-color:#FCD34D!important}
 /* Painel: listas de prazos e contratos compactas */
 #dash-contratos .row,#dash-prazos .row{min-height:0!important;padding:10px 12px!important}
+/* Módulos: painel de prazos some quando não há prazo; lista dentro da área ao lado do menu */
+.panel:has(> #mod-prazos:not(:has(.row))){display:none!important}
+#mod-extra-grid:has(.panel:has(> #mod-prazos:not(:has(.row)))){grid-template-columns:1fr!important}
 </style>
 </head>
 <body>
@@ -2893,13 +2896,14 @@ async function abrirContrato(id){
 let MODS_CACHE=null, MOD_ATUAL=null;
 async function carregarMods(){ if(MODS_CACHE) return MODS_CACHE; if(!sbToken) return {}; const rows=await rest('/rest/v1/modulos?select=chave,setor,titulo,campos,linhas&order=chave.asc&limit=200'); if(!rows) return {}; MODS_CACHE={}; rows.forEach(x=>{ if(x&&x.chave) MODS_CACHE[x.chave]={setor:x.setor||'',titulo:x.titulo||x.chave,campos:x.campos||[],rows:x.linhas||[]}; }); return MODS_CACHE; }
 function esconderCabModulo(){ ['mod-titulo','mod-sub','mod-kpis'].forEach(function(id){var e=document.getElementById(id); if(e) e.style.display='none'}); }
-function voltarModulo(){ esconderCabModulo(); setTimeout(esconderCabModulo,400); setTimeout(esconderCabModulo,1200); $('view-modulo').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); var _set=(window.MOD_ATUAL&&MOD_ATUAL.setor)||window.SETOR_ATUAL; if(_set){ abrirSetor(_set); } else { const tp=$('tab-painel'); if(tp) tp.classList.remove('hidden') }; }
+function voltarModulo(){ const _seq=window._modSeq=(window._modSeq||0)+1; const _esc=()=>{ if(window._modSeq===_seq) esconderCabModulo(); }; esconderCabModulo(); setTimeout(_esc,400); setTimeout(_esc,1200); $('view-modulo').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); var _set=(window.MOD_ATUAL&&MOD_ATUAL.setor)||window.SETOR_ATUAL; if(_set){ abrirSetor(_set); } else { const tp=$('tab-painel'); if(tp) tp.classList.remove('hidden') }; }
 async function abrirModulo(nome){
+ window._modSeq=(window._modSeq||0)+1;
  var _sc2=document.getElementById('setor-corpo'); if(_sc2) _sc2.style.display='none'; Array.prototype.forEach.call(document.getElementById('view-modulo').children,function(ch){ if(ch!==_sc2) ch.style.display=''; });
  ['mod-titulo','mod-sub','mod-kpis'].forEach(function(id){var e=document.getElementById(id); if(e) e.style.display=''}); var _vmh2=document.getElementById('view-modulo'); if(_vmh2){var b=_vmh2.querySelector('button[onclick*="voltarModulo"]'); if(b) b.style.display=''}
  try{ const mods=await carregarMods(); const m=mods[nome]; if(!m){ alert('Módulo não encontrado: '+nome); return; } if(!m.rows) m.rows=[];
  MOD_ATUAL={nome,...m};
- $('view-empresa').classList.add('hidden'); ['view-certame','view-obra','view-orgao'].forEach(id=>{const e=$(id); if(e) e.classList.add('hidden')}); $('view-modulo').classList.remove('hidden'); window.scrollTo(0,0);
+ $('view-empresa').classList.remove('hidden'); document.querySelectorAll('[id^="tab-"]').forEach(t=>t.classList.add('hidden')); ['view-certame','view-obra','view-orgao'].forEach(id=>{const e=$(id); if(e) e.classList.add('hidden')}); $('view-modulo').classList.remove('hidden'); window.scrollTo(0,0);
  $('mod-titulo').textContent=m.titulo;
  $('mod-sub').textContent=m.setor+' · '+m.rows.length+' registros';
  const st={}; m.rows.forEach(r=>{const s=r.status||'Sem situação'; st[s]=(st[s]||0)+1;});
@@ -2907,7 +2911,7 @@ async function abrirModulo(nome){
  const hoje=new Date(); const venc=m.rows.filter(r=>(r.prazo||r.vencimento||r.validade)&&new Date(r.prazo||r.vencimento||r.validade)<hoje&&!/conclu|aprov|entreg|pago/i.test(r.status||''));
  $('mod-kpis').innerHTML=`<div class="kpi"><b class="num">${m.rows.length}</b><span>registros</span></div><div class="kpi"><b class="num">${Object.keys(st).length}</b><span>situações</span></div>${totalValor?`<div class="kpi"><b class="num">${fmt(totalValor)}</b><span>valor total</span></div>`:''}<div class="kpi ${venc.length?'alert':''}"><b class="num">${venc.length}</b><span>com prazo vencido</span></div>`;
  const maxS=Math.max(1,...Object.values(st));
- $('mod-chart').innerHTML=Object.entries(st).sort((a,b)=>b[1]-a[1]).map(([s,n])=>barraH(s,n,maxS,'#3ECF8E',`document.getElementById('mod-filtro').value='${s.replace(/'/g,"\'")}';renderModuloLista()`)).join('');
+ $('mod-chart').innerHTML=Object.entries(st).sort((a,b)=>b[1]-a[1]).map(([s,n])=>barraH(esc(s),n,maxS,(window.corSit?corSit(s):'#3ECF8E'),`document.getElementById('mod-filtro').value='${s.replace(/'/g,"\'")}';renderModuloLista()`)).join('');
  const prox=m.rows.filter(r=>r.prazo||r.vencimento||r.validade).sort((a,b)=>String(a.prazo||a.vencimento||a.validade).localeCompare(String(b.prazo||b.vencimento||b.validade))).slice(0,6);
  $('mod-prazos').innerHTML=prox.map(r=>{const d=Math.ceil((new Date(r.prazo||r.vencimento||r.validade)-hoje)/86400000);return `<div class="row"><div><div class="t">${(r.nome||r.titulo||r.numero||'Registro').slice(0,70)}</div><div class="d">${fmtD(r.prazo||r.vencimento||r.validade)}</div></div><span class="tag ${d<0?'red':d<=7?'gold':''}">${d<0?Math.abs(d)+'d vencido':d+'d'}</span></div>`;}).join('')||'<p class="d">Sem prazos neste módulo.</p>';
  $('mod-filtro').innerHTML='<option value="">Todas as situações</option>'+Object.keys(st).map(s=>`<option>${s}</option>`).join('');
@@ -3570,7 +3574,7 @@ document.addEventListener('click',function(e){
   var vm=document.getElementById('view-modulo'); if(!vm) return;
   var sc=document.querySelector('.sb-content');
   if(sc){ document.querySelectorAll('[id^="tab-"]').forEach(function(p){ if(p.parentElement!==sc) sc.appendChild(p); }); }
-  var ve=document.getElementById('view-empresa'); if(ve&&ve.contains(vm)&&ve.parentNode) ve.parentNode.appendChild(vm);
+  if(sc&&vm.parentElement!==sc) sc.appendChild(vm);
   var mc=document.getElementById('mod-chart');
   if(mc){var grid=mc.parentElement&&mc.parentElement.parentElement; if(grid&&grid.parentElement!==vm){grid.classList.add('mod-extra-off');grid.id='mod-extra-grid';vm.appendChild(grid);}}
   var mb=document.getElementById('mod-busca');
@@ -3594,7 +3598,7 @@ document.addEventListener('click',function(e){
   if(/vencid|atras|paralis|suspens|cancel|perdid|inabilit|desclassif|rescis|bloque/.test(s)) return '#DC2626';
   if(/execu|andamento|prepara|sess|recurso|triagem|proposta|lan[cç]ad|a pagar|a receber|confirmar|minuta|iniciar/.test(s)) return '#F59E0B';
   return '#94A3B8'; };
- const ALVOS=[['org-list',12],['acervo-list',12],['par-list',12],['logs-list',15],['jur-list',12],['contrato-list',12,':scope > .card-grid'],['obra-list',12],['lic-list',12],['ind-list',12],['propostas-panel',6,'.cards'],['dash-contratos',5],['dash-prazos',5],['consulta-out',12]];
+ const ALVOS=[['org-list',12],['acervo-list',12],['par-list',12],['logs-list',15],['jur-list',12],['contrato-list',12,':scope > .card-grid'],['obra-list',12],['lic-list',12],['ind-list',12],['propostas-panel',6,'.cards'],['dash-contratos',5],['dash-prazos',5],['consulta-out',12],['mod-lista',12]];
  function caixa(el){ return (el._sel&&el.querySelector(el._sel))||el; }
  function aplicar(el){
   const box=caixa(el); const PG=el._n||12; const st=el._pg||(el._pg={p:0,q:''});
@@ -3621,6 +3625,8 @@ document.addEventListener('click',function(e){
  ALVOS.forEach(([id,n,sel])=>{ const el=document.getElementById(id); if(!el) return; el._n=n; el._sel=sel||'';
   new MutationObserver(()=>aplicar(el)).observe(el,{childList:true});
   aplicar(el); });
+ // Ao escolher uma tela no menu lateral, a tela de setor/módulo fecha (uma tela por vez)
+ document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('.sidebar button[data-tab]')){ const v=document.getElementById('view-modulo'); if(v) v.classList.add('hidden'); } },true);
  // Consultas: ao abrir a tela sem resultado, já mostra as obrigações vencidas
  document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.sidebar button[data-tab="consultas"]'); if(!b) return;
   setTimeout(()=>{ const o=document.getElementById('consulta-out'); if(o&&!o.textContent.trim()&&typeof consulta==='function'&&D&&!D._vazio) consulta('vencidas'); },60); });
