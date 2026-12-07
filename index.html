@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261207141247">
+<meta name="c360-build" content="20261207141705">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -4356,6 +4356,7 @@ window.c3Part=async function(){
 .rr-st{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:800}
 .rr-st.v{background:#FEE2E2;color:#B91C1C}.rr-st.a{background:#FEF3C7;color:#92400E}.rr-st.c{background:#DCFCE7;color:#166534}.rr-st.n{background:#F1F5F9;color:#334155}
 #rr-minhas .rr-bt2{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+body.sem-neutra #btn-voltar-empresas{display:none!important}
 #rr-minhas .rr-bt2 button{padding:5px 10px;font-size:12px;height:auto}
 </style>
 <script id="retroalimentacao">
@@ -4641,6 +4642,11 @@ window.c3Part=async function(){
  window.rrStatus=async function(id,st){ const obs=st==='concluida'?(prompt('Quer deixar um retorno para quem pediu? (opcional)')||''):''; const cur=(await get('/rest/v1/tarefas_agentes?select=retorno&id=eq.'+enc(id)+'&limit=1'))[0]||{};
   const ret=((cur.retorno||'')+' ['+(st==='concluida'?'Concluída':'Em andamento')+': '+quem()+' em '+agoraBR()+']'+(obs?' '+obs:'')).trim();
   const r=await sb('/rest/v1/tarefas_agentes?id=eq.'+enc(id),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({status:st,retorno:ret})}); if(!(r.status>=200&&r.status<300)) alert('Não gravou: '+sbErro(r.data,'erro '+r.status)); else minhasTarefas(); };
+ /* TELA NEUTRA (Painel de empresas / Minha central) só para quem tem acesso global — hoje Lucas e Gabriel (decisão 07/12).
+    Os demais logins (ex.: Alice, diretoria provisória) veem todos os setores da própria empresa, mas não voltam para a tela neutra. */
+ const temNeutra=()=>typeof PERFIL!=='undefined'&&PERFIL&&PERFIL.acesso_global===true;
+ if(typeof voltarEmpresas==='function'){ const _ve=voltarEmpresas; voltarEmpresas=function(){ if(typeof PERFIL!=='undefined'&&PERFIL&&!temNeutra()){ try{ abrirEmpresa(); }catch(e){} return; } return _ve.apply(this,arguments); }; }
+ setInterval(()=>{ if(typeof PERFIL==='undefined'||!PERFIL) return; const sem=!temNeutra(); document.body.classList.toggle('sem-neutra',sem); if(sem){ const ve=document.getElementById('view-empresas'); if(ve&&!ve.classList.contains('hidden')){ try{ abrirEmpresa(); }catch(e){} } } },1500);
  /* REGISTRO DE ACESSO (07/12): cada entrada no Portal grava e-mail, papel e hora na auditoria (1 registro a cada 30 min por pessoa).
     Se o banco não aceitar a gravação direta na auditoria, toca o próprio perfil: o gatilho do banco audita o UPDATE com autor e hora. */
  async function registrarAcesso(){ if(typeof sbToken==='undefined'||!sbToken||typeof PERFIL==='undefined'||!PERFIL||!PERFIL.id||M.acessoOk) return; M.acessoOk=true;
