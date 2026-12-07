@@ -2724,7 +2724,8 @@ async function abrirContrato(id){
  $('cert-nome').textContent=con.titulo||con.contraparte||'Contrato';
  $('cert-sub').textContent=[con.contraparte,con.lei].filter(Boolean).join(' · ');
  const docs=(D.raw&&D.raw.documentos||[]).filter(d=>d.entidade_codigo===con.codigo||d.entidade_id===con.id);
- const lan=(D.raw&&D.raw.lancamentos||[]).filter(l=>String(l.contrato||'')===String(con.numero||''));
+ const _num=String(con.numero||'').trim(), _cod=String(con.codigo||'').trim();
+ const lan=(D.raw&&D.raw.lancamentos||[]).filter(l=>{const c=String(l.contrato||'').trim(); return c!==''&&((_num!==''&&c===_num)||(_cod!==''&&c===_cod));});
  $('cert-conteudo').innerHTML=`
  <div class="kpis" style="margin-top:0">${kpiObra('Valor do contrato',fmt(con.valor_atual||con.valor),'')}${kpiObra('Assinatura',fmtD(con.data_assinatura),'')}${kpiObra('Vigência até',fmtD(con.vigencia_fim),'')}${kpiObra('Garantia',con.garantia_pct!=null?con.garantia_pct+'%':'—',con.garantia_validade?('válida até '+fmtD(con.garantia_validade)):'')}</div>
  <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Ficha do contrato</h3>${Object.entries(con).filter(([k])=>!['id','empresa_id','id_origem','licitacao_id','orgao_id'].includes(k)).map(([k,v])=>campo(k,v)).join('')}</div>
