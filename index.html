@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261207134224">
+<meta name="c360-build" content="20261207134529">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -4380,8 +4380,8 @@ window.c3Part=async function(){
  function du(base,n){ const x=new Date(base); x.setHours(12,0,0,0); let c=0; const s=n<0?-1:1; while(c<Math.abs(n)){ x.setDate(x.getDate()+s); const w=x.getDay(); if(w!==0&&w!==6) c++; } return x; }
  const hm=v=>{ const m=String(v||'').match(/T(\d{2}):(\d{2})/); return m?(' até '+m[1]+'h'+(m[2]!=='00'?m[2]:'')):''; };
  const aberta=o=>window.C360?C360.aberta(o):!/conclu|pago|baixad/i.test((o&&o.status)||'');
- const M={sujo:new Set(),t:null,rodando:false,ult:{},log:[],feitos:[],ultimaRodada:null,simular:window.C360R_SIMULAR!==undefined?!!window.C360R_SIMULAR:true,sim:[]}; // ENSAIO (07/12): o motor só registra em C360R.sim o que faria; vira gravação real quando simular=false
- window.C360R=M;
+ const M={sujo:new Set(),t:null,rodando:false,ult:{},log:[],feitos:[],ultimaRodada:null,simular:!!window.C360R_SIMULAR,sim:[]}; // ensaio aprovado 07/12 10:45 (105 ações simuladas, 0 erros): gravação real ligada
+ window.C360R=M; M.rodar=()=>agendar(0);
 
  /* ---------- (a) gancho: toda gravação do Portal acorda o motor ---------- */
  const _sb=sb;
@@ -4420,10 +4420,11 @@ window.c3Part=async function(){
 
  async function motor(){
   const D0=window.C360R_DESDE||DESDE; let n=0; const feito=t=>{ n++; M.feitos.unshift({em:new Date().toISOString(),t}); M.feitos=M.feitos.slice(0,60); };
-  const [L,O,C,P,DOC]=await Promise.all([
+  const [L,O,C,OB,P,DOC]=await Promise.all([
    get('/rest/v1/licitacoes?select=id,empresa_id,codigo,fase,historico,triagem,data_sessao,orgao_nome,cidade,uf,objeto,responsavel,created_at,updated_at&or=(updated_at.gte."'+D0+'",created_at.gte."'+D0+'")&limit=300'),
    get('/rest/v1/obrigacoes?select=id,empresa_id,licitacao_id,id_origem,descricao,item,tipo,setor,status,vencimento,recorrencia,responsavel,valor,link,notas,baixa_em,updated_at&or=(id_origem.like.AUTO-*,updated_at.gte."'+D0+'")&limit=1000'),
    get('/rest/v1/contratos?select=id,licitacao_id&limit=500'),
+   get('/rest/v1/obras?select=id,licitacao_id&limit=500'),
    get('/rest/v1/aprovacoes?select=*&or=(created_at.gte."'+D0+'",updated_at.gte."'+D0+'")&limit=300'),
    get('/rest/v1/documentos?select=id,empresa_id,nome,categoria,validade,status,documento_pai_id,entidade_codigo,notas,created_at&limit=1000')]);
   const porOrig={}; O.forEach(o=>{ if(o.id_origem) porOrig[o.id_origem]=o; });
@@ -4495,7 +4496,7 @@ window.c3Part=async function(){
     await garantirObr(K(l,'recurso'),Object.assign(base(l),{descricao:'Janela de recurso — intenção, razões ou contrarrazões — '+l.codigo,setor:'Jurídico e Regularidade',vencimento:iso(v)}),origem); }
    else if(f!=='Sessão'){ await baixarObr(K(l,'recurso'),'licitação passou para '+f); await baixarObr(K(l,'razoes'),'licitação passou para '+f); }
    if(f!=='Sessão'&&f!=='Recurso') await baixarObr(K(l,'habilitacao'),'licitação passou para '+f);
-   if(f==='Vencida'&&!C.some(c=>c.licitacao_id===l.id)) await pacoteContrato(l,null,origem);
+   if(f==='Vencida'&&!C.some(c=>c.licitacao_id===l.id)&&!OB.some(o=>o.licitacao_id===l.id)&&(!sess||(Date.now()-sess.getTime())<120*864e5)) await pacoteContrato(l,null,origem); // vitória recente sem contrato/obra ligados
    if(FIM.test(f)) for(const k of Object.keys(porOrig).filter(k=>k.startsWith('AUTO-'+l.codigo+'-'))) await baixarObr(k,'licitação encerrada: '+f);
   }
 
