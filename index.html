@@ -1556,10 +1556,11 @@ function vencida(o){return o.vencimento && new Date(o.vencimento)<hoje && !/conc
 let PERFIL=null;
 async function rest(path){ const {status,data}=await sb(path); return (status>=200&&status<300&&Array.isArray(data))?data:null; }
 async function load(){
- if(D)return D;
- setTimeout(async()=>{ try{ if(!D||!(D.raw&&D.raw.licitacoes&&D.raw.licitacoes.length)){ const r=await fetch('dados.json?v=2'); const j=await r.json(); D={raw:j}; renderDash(); renderTelaNeutra(); } }catch(e){} },2500);
+ if(D&&!D._vazio)return D;
+ // Dados operacionais vêm SOMENTE do Supabase, com sessão autenticada. Sem login, nada é carregado.
+ if(!sbToken){ D=dadosVazios(); return D; }
  try{
-  const [lic,obr,obs,lan,perf,con,rdo,doc,org,par,apr,sol,ind,exi,fun,perfs,aud,emps]=await Promise.all([
+  const [lic,obr,obs,lan,perf,con,rdo,doc,org,par,apr,sol,ind,exi,fun,perfs,aud,emps,licd]=await Promise.all([
    rest('/rest/v1/licitacoes_resumo?select=*&order=data_sessao.asc.nullslast&limit=500'),
    rest('/rest/v1/obrigacoes?select=*&order=vencimento.asc.nullslast&limit=1000'),
    rest('/rest/v1/obras?select=*&limit=200'),
@@ -1577,7 +1578,8 @@ async function load(){
    rest('/rest/v1/funil_licitacoes?select=*'),
    rest('/rest/v1/perfis?select=*&order=created_at.asc&limit=100'),
    rest('/rest/v1/auditoria?select=*&order=created_at.desc&limit=100'),
-   rest('/rest/v1/empresas?select=*')]);
+   rest('/rest/v1/empresas?select=*'),
+   rest('/rest/v1/licitacoes_detalhe?select=codigo,dados&limit=1000')]);
   if(lic&&obr&&obs&&lan){
    PERFIL=perf&&perf[0]?perf[0]:null;
    D={licitacoes:lic.map(l=>({id:l.codigo||'',orgao:l.orgao_nome||'',numero:l.numero||'',objeto:l.objeto||'',fase:l.fase||'',data_sessao:l.data_sessao,valor_estimado:l.valor_estimado})),
@@ -1585,12 +1587,15 @@ async function load(){
       obras:obs.map(o=>({_id:o.id,codigo:o.codigo||'',nome:o.nome||'',cidade:(o.cidade||'')+(o.uf?'/'+o.uf:''),uf:'',contrato:o.contrato_numero||'',valor:o.valor_contrato,status:o.status||''})),
       lancamentos:lan.map(l=>({_id:l.id,descricao:l.descricao||'',categoria:l.categoria||'',tipo:l.tipo||'',status:l.status||'',valor:l.valor,vencimento:l.vencimento,competencia:l.competencia})),
       raw:{licitacoes:lic,obrigacoes:obr,obras:obs,lancamentos:lan,contratos:con||[],rdos:rdo||[],documentos:doc||[],orgaos:org||[],parceiros:par||[],aprovacoes:apr||[],solicitacoes:sol||[],indicacoes:ind||[],exito:exi||[],funil:fun||[],perfis:perfs||[],auditoria:aud||[],empresas:emps||[]}};
+   const _ld={}; (licd||[]).forEach(x=>{ if(x&&x.codigo) _ld[x.codigo]=x.dados||{}; }); window.LICD=_ld;
    $('sync-date').textContent=new Date().toLocaleDateString('pt-BR');
    return D;
   }
- }catch(e){}
- const r=await fetch('dados.json'); D=await r.json(); return D;
+ }catch(e){ console.error(e); }
+ $('sync-date').textContent='falha ao carregar os dados — recarregue a página';
+ D=dadosVazios(); return D;
 }
+function dadosVazios(){ return {_vazio:true,licitacoes:[],obrigacoes:[],obras:[],lancamentos:[],raw:{licitacoes:[],obrigacoes:[],obras:[],lancamentos:[],contratos:[],rdos:[],documentos:[],orgaos:[],parceiros:[],aprovacoes:[],solicitacoes:[],indicacoes:[],exito:[],funil:[],perfis:[],auditoria:[],empresas:[]}}; }
 
 /* ============================================================
    AUTENTICAÇÃO — Supabase Auth (projeto certame360-portal)
@@ -2396,7 +2401,7 @@ function statusEtapa(e,iniciada){
 
 /* ---------- Painel da obra (Portal Rota): 3D, etapas, curva S, desenho, financeiro ---------- */
 let OBRAS_DET=null;
-async function carregarObrasDet(){ if(OBRAS_DET) return OBRAS_DET; try{ const r=await fetch('obras-detalhe.json'); OBRAS_DET=await r.json(); }catch(e){ OBRAS_DET={}; } return OBRAS_DET; }
+async function carregarObrasDet(){ if(OBRAS_DET) return OBRAS_DET; if(!sbToken) return {}; const rows=await rest('/rest/v1/obras_detalhe?select=codigo,dados&limit=500'); if(!rows) return {}; OBRAS_DET={}; rows.forEach(x=>{ if(x&&x.codigo) OBRAS_DET[x.codigo]=x.dados||{}; }); return OBRAS_DET; }
 function specGenerico(o){
  const tipo=(o.tipo||'').toLowerCase(); const cx=(p,t,mat,nome,zona)=>({nome,zona,etapa:null,mat,formas:[{tipo:'caixa',p,t}]});
  const pecas=[];
@@ -2821,7 +2826,7 @@ async function abrirContrato(id){
 
 /* ---------- Módulos do Portal Rota ---------- */
 let MODS_CACHE=null, MOD_ATUAL=null;
-async function carregarMods(){ if(MODS_CACHE) return MODS_CACHE; const r=await fetch('modulos.json?v=1'); MODS_CACHE=await r.json(); return MODS_CACHE; }
+async function carregarMods(){ if(MODS_CACHE) return MODS_CACHE; if(!sbToken) return {}; const rows=await rest('/rest/v1/modulos?select=chave,setor,titulo,campos,linhas&order=chave.asc&limit=200'); if(!rows) return {}; MODS_CACHE={}; rows.forEach(x=>{ if(x&&x.chave) MODS_CACHE[x.chave]={setor:x.setor||'',titulo:x.titulo||x.chave,campos:x.campos||[],rows:x.linhas||[]}; }); return MODS_CACHE; }
 function esconderCabModulo(){ ['mod-titulo','mod-sub','mod-kpis'].forEach(function(id){var e=document.getElementById(id); if(e) e.style.display='none'}); }
 function voltarModulo(){ esconderCabModulo(); setTimeout(esconderCabModulo,400); setTimeout(esconderCabModulo,1200); $('view-modulo').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); var _set=(window.MOD_ATUAL&&MOD_ATUAL.setor)||window.SETOR_ATUAL; if(_set){ abrirSetor(_set); } else { const tp=$('tab-painel'); if(tp) tp.classList.remove('hidden') }; }
 async function abrirModulo(nome){
@@ -3114,7 +3119,7 @@ function xlsAbrir(input){
 }
 function xlsImportar(codigo){
  if(!XLS_LINHAS.length){ $('xls-msg').textContent='Abra uma planilha primeiro.'; return; }
- const o=OBRAS_DET[codigo]; if(!o) return;
+ const o=(OBRAS_DET||{})[codigo]; if(!o) return;
  const cab=(XLS_LINHAS[0]||[]).map(c=>String(c).toLowerCase());
  const iDesc=cab.findIndex(c=>/desc|item|servi/.test(c)), iQtd=cab.findIndex(c=>/qtd|quant/.test(c)), iPreco=cab.findIndex(c=>/pre|valor|unit/.test(c));
  o.planilha=XLS_LINHAS.slice(1).filter(r=>r.some(c=>c!=='')).map(r=>({descricao:String(r[iDesc<0?0:iDesc]||''),quantidade:Number(r[iQtd<0?1:iQtd])||0,preco_unitario:Number(r[iPreco<0?2:iPreco])||0}));
@@ -3258,7 +3263,7 @@ function voltarEmpresas(){ document.body.classList.remove('setor-aberto'); setTi
     showMsg('cad-msg','E-mail confirmado. Agora defina sua senha para concluir o cadastro.','ok');
     return;
   }
-  const saved=JSON.parse(localStorage.getItem('c360-sessao')||'null'); if(saved){ sbRefresh=saved.refresh_token||null; renovarSessao().then(()=>enter(saved)); }
+  const saved=JSON.parse(localStorage.getItem('c360-sessao')||'null'); if(saved){ sbRefresh=saved.refresh_token||null; renovarSessao().then(ok=>{ if(ok) enter(saved); else localStorage.removeItem('c360-sessao'); }); }
 }catch(e){} })();
 </script>
 
@@ -3272,7 +3277,7 @@ function voltarEmpresas(){ document.body.classList.remove('setor-aberto'); setTi
  <button onclick="abrirNotificacoes()"><span>◔</span>Alertas</button>
 </nav>
 <div id="sheet-setores" class="hidden" style="position:fixed;left:0;right:0;bottom:64px;z-index:1450;background:#0A1428;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
-<script>function abrirSheetSetores(){const sh=document.getElementById('sheet-setores');if(!sh.classList.contains('hidden')){sh.classList.add('hidden');return}const L=['Operação','Comercial','Engenharia','Financeiro','Administrativo','Jurídico','Gestão','Plataforma','Referência'];sh.innerHTML=L.map(function(n){return '<button style="background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:14px;font-size:14px" onclick="document.getElementById(\'sheet-setores\').classList.add(\'hidden\');abrirSetor(\''+n+'\')">'+n+'</button>'}).join('');sh.classList.remove('hidden')}</script><script>window.LICD={};fetch('lic-detalhe.json').then(r=>r.json()).then(j=>{window.LICD=j;if(window._repag&&window._repag['lic-list'])window._repag['lic-list']()}).catch(()=>{})</script>
+<script>function abrirSheetSetores(){const sh=document.getElementById('sheet-setores');if(!sh.classList.contains('hidden')){sh.classList.add('hidden');return}const L=['Operação','Comercial','Engenharia','Financeiro','Administrativo','Jurídico','Gestão','Plataforma','Referência'];sh.innerHTML=L.map(function(n){return '<button style="background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:14px;font-size:14px" onclick="document.getElementById(\'sheet-setores\').classList.add(\'hidden\');abrirSetor(\''+n+'\')">'+n+'</button>'}).join('');sh.classList.remove('hidden')}</script><script>window.LICD=window.LICD||{};</script>
 <script>
 function renderComercialExtra(){
  const L=D.licitacoes||[]; const det=window.LICD||{};
