@@ -1828,6 +1828,12 @@ function campo(k,v){ if(v==null||v==='') return ''; const rot=ROTULOS[k]||k.repl
  if(typeof v==='object'){ if(k==='conteudo'){ val=rdoResumo({conteudo:v})||''; if(!val) return ''; } else if(Array.isArray(v)){ val=v.map(x=>typeof x==='object'?Object.entries(x).map(([a,b])=>a+': '+b).join(', '):x).join(' · '); } else { val=Object.entries(v).map(([a,b])=>a+': '+(Array.isArray(b)?b.map(x=>typeof x==='object'?Object.entries(x).map(([c,d])=>c+': '+d).join(', '):x).join(', '):b)).join(' · '); } }
  else if(/valor|exito/.test(k)) val=fmt(v); else if(/data|vencimento|prazo|competencia|_at$/.test(k)) val=fmtD(v);
  return `<div style="display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid #EEF1F6"><span style="color:#33475F;font-size:13px;text-transform:capitalize">${rot}</span><b style="font-size:13px;text-align:right">${val}</b></div>`; }
+async function darBaixaObrig(id){ if(!confirm('Dar baixa nesta obrigação? Ela será marcada como concluída.')) return; const {status}=await sb('/rest/v1/obrigacoes?id=eq.'+id,{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({status:'concluída'})}); if(status>=200&&status<300){ D=null; voltarEmpresa(); render(); } else alert('Não foi possível dar baixa agora.'); }
+async function decidirAprov(id,dec){ const {status}=await sb('/rest/v1/aprovacoes?id=eq.'+id,{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({status:dec})}); if(status>=200&&status<300){ D=null; voltarEmpresa(); render(); } else alert('Não foi possível registrar a decisão agora.'); }
+function acoesRegistro(tabela,r,el){ if(!el) return; let h='';
+ if(tabela==='obrigacoes'&&!/conclu|pago/i.test(r.status||'')) h+='<button class="btn" style="background:#16A34A;color:#fff" onclick="darBaixaObrig(\''+r.id+'\')">Dar baixa (concluir)</button>';
+ if(tabela==='aprovacoes'&&/pendente/i.test(r.status||'')) h+='<button class="btn" style="background:#16A34A;color:#fff" onclick="decidirAprov(\''+r.id+'\',\'aprovada\')">Aprovar</button><button class="btn btn-soft" onclick="decidirAprov(\''+r.id+'\',\'recusada\')">Recusar</button>';
+ el.innerHTML=h; }
 function detalheGen(tabela,id){
  const r=(D.raw&&D.raw[tabela]||[]).find(x=>String(x.id)===String(id)); if(!r) return;
  $('view-empresa').classList.add('hidden'); $('view-certame').classList.remove('hidden'); window.scrollTo(0,0);
@@ -2005,7 +2011,7 @@ function renderDash(){ if(typeof D==='undefined'||!D||!D.raw){ try{ load().then(
  const cons=(R.contratos||[]).slice(0,8);
  $('dash-contratos').innerHTML=cons.map(c=>`<div class="row" style="cursor:pointer" onclick="abrirContrato('${c.id}')"><div><div class="t">${c.numero||c.codigo||''} · ${c.titulo||c.contraparte||''}</div><div class="d">vigência até ${fmtD(c.vigencia_fim)}</div></div><b>${fmt(c.valor_atual||c.valor)}</b></div>`).join('')||'<p class="d">Sem contratos.</p>';
  const prox=obr.filter(o=>!/conclu|pago/i.test(o.status||'')&&o.vencimento).sort((a,b)=>String(a.vencimento).localeCompare(String(b.vencimento))).slice(0,6);
- document.querySelectorAll('.dc-num').forEach(countUp); $('dash-prazos').innerHTML=prox.map(o=>{const d=Math.ceil((new Date(o.vencimento)-hoje)/86400000);return `<div class="row" style="cursor:pointer" onclick="detalheGen('obrigacoes','${o.id}')"><div><div class="t">${(o.descricao||'').slice(0,80)}</div><div class="d">${fmtD(o.vencimento)}</div></div><span class="tag ${d<0?'red':d<=7?'gold':''}">${d<0?Math.abs(d)+'d vencida':d===0?'hoje':d+'d'}</span></div>`;}).join('')||'<p class="d">Sem prazos próximos.</p>';
+ document.querySelectorAll('.dc-num').forEach(countUp); $('dash-prazos').innerHTML=prox.map(o=>{const d=Math.ceil((new Date(o.vencimento)-hoje)/86400000);return `<div class="row" style="cursor:pointer" onclick="detalheGen('obrigacoes','${o.id}')"><div><div class="t">${(o.descricao||'').slice(0,80)}</div><div class="d">${fmtD(o.vencimento)}</div></div><span class="tag ${d<0?'red':d<=7?'gold':''}">${d<0?Math.abs(d)+'d vencida':d===0?'hoje':d+'d'}</span><button class="btn" style="background:#16A34A;color:#fff;padding:5px 10px;font-size:12px" onclick="event.stopPropagation();darBaixaObrig('${o.id}')">Dar baixa</button></div>`;}).join('')||'<p class="d">Sem prazos próximos.</p>';
 }
 function renderSetores(){
  const R=D.raw||{};
