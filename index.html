@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261207181703">
+<meta name="c360-build" content="20261207190657">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -4668,7 +4668,87 @@ body.sem-neutra #btn-voltar-empresas{display:none!important}
   if(!(r&&r.status>=200&&r.status<300)) await _sb('/rest/v1/perfis?id=eq.'+PERFIL.id,{method:'PATCH',headers:{'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({ativo:PERFIL.ativo!==false})}); }
  setInterval(registrarAcesso,20000); setTimeout(registrarAcesso,4000);
  async function acessosHoje(){ const h0=new Date(); h0.setHours(0,0,0,0); const a=await get('/rest/v1/auditoria?select=usuario_id,usuario_nome,acao,entidade,entidade_id,dados,criado_em&entidade=in.(acesso,perfis)&criado_em=gte.'+h0.toISOString()+'&order=criado_em.desc&limit=300'); return a; }
- if(typeof renderMinhaCentral==='function'){ const _rmc=renderMinhaCentral; renderMinhaCentral=function(){ const r=_rmc.apply(this,arguments); try{ producao(); }catch(e){ console.warn('producao',e); } return r; }; }
+ /* CONTROLE GERAL DA OPERAÇÃO (decisão do Lucas 07/12 16:05): fica só no Portal, na Minha central.
+    Três blocos alimentados pelos dados vivos + motor de retroalimentação; o que não tem tabela própria
+    vive em modulos chave=controle_geral (servidor, com autor e data). Tipos: sala | decisao | feito | andamento. */
+ const CG_CH='controle_geral'; let CG=null;
+ const hojeISO=()=>{ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+ const hhmm=iso=>{ const d=new Date(iso); return isNaN(d)?'':d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); };
+ const diaBR=iso=>{ const d=new Date(iso); return isNaN(d)?'':d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'}); };
+ async function cgLer(){ const r=await get('/rest/v1/modulos?chave=eq.'+CG_CH+'&select=linhas,atualizado_em,autor&limit=1'); CG=r[0]||null; return CG; }
+ async function cgGravar(linhas){ const body={linhas,autor:quem(),atualizado_em:new Date().toISOString()};
+  const r=await sb('/rest/v1/modulos?chave=eq.'+CG_CH,{method:'PATCH',headers:{'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(body)});
+  if(!(r.status>=200&&r.status<300)){ alert('Não gravou no servidor: '+sbErro(r.data,'erro '+r.status)); return false; } if(CG) CG.linhas=linhas; return true; }
+ const FIM_F=/Vencida|Perdida|Desist|Não participar/i;
+ async function controleGeral(){ const host=document.getElementById('minha-central'); if(!host||typeof D==='undefined'||!D||!D.raw) return;
+  let el=document.getElementById('rr-controle'); if(!el){ el=document.createElement('div'); el.id='rr-controle'; el.className='panel'; el.style.margin='18px 0'; host.parentNode.insertBefore(el,host); }
+  const agora=new Date(), ini=new Date(agora.getTime()-3*36e5), fim=new Date(agora); fim.setDate(fim.getDate()+2); fim.setHours(0,0,0,0);
+  const h0=new Date(); h0.setHours(0,0,0,0); const sete=new Date(Date.now()-7*864e5);
+  const [cg,LS,LP,AP,TA,OC,TC]=await Promise.all([cgLer(),
+   get('/rest/v1/licitacoes?select=id,codigo,fase,data_sessao,plataforma,cidade,orgao_nome,responsavel&data_sessao=gte.'+ini.toISOString()+'&data_sessao=lt.'+fim.toISOString()+'&order=data_sessao'),
+   get('/rest/v1/licitacoes?select=codigo,fase,data_sessao,cidade,historico&data_sessao=gte.'+sete.toISOString()+'&data_sessao=lt.'+new Date(Date.now()-2*36e5).toISOString()+'&fase=in.'+encodeURIComponent('("Sessão","Em preparação","Proposta enviada")')),
+   get('/rest/v1/aprovacoes?select=id,tipo,descricao,entidade_codigo,created_at&status=eq.pendente&order=created_at'),
+   get('/rest/v1/tarefas_agentes?select=id,titulo,descricao,created_at&status=eq.aguardando_lucas&order=created_at'),
+   get('/rest/v1/obrigacoes?select=id,descricao,setor,baixa_em,updated_at&status=eq.Concluído&updated_at=gte.'+h0.toISOString()+'&order=updated_at.desc&limit=200'),
+   get('/rest/v1/tarefas_agentes?select=id,titulo,destino,updated_at&status=eq.concluida&updated_at=gte.'+h0.toISOString()+'&order=updated_at.desc&limit=100')]);
+  const LIN=(cg&&Array.isArray(cg.linhas))?cg.linhas:[]; const salas=LIN.filter(x=>x.tipo==='sala');
+  /* 1. PRÓXIMAS SESSÕES: licitações com sessão de agora até o fim de amanhã + compromissos de sala sem sessão no banco */
+  const S=LS.filter(l=>!FIM_F.test(l.fase||'')).map(l=>{ const s=salas.find(x=>x.ref===l.codigo); return {cod:l.codigo,quando:l.data_sessao,o_que:(l.cidade||l.orgao_nome||'')+(l.plataforma?' · '+String(l.plataforma).replace(/\s*\(.*$/,''):''),fase:l.fase,dono:(s&&s.dono)||l.responsavel||'',sala:s}; });
+  salas.filter(x=>x.quando&&!S.some(s=>s.cod===x.ref)&&new Date(x.quando)>=ini&&new Date(x.quando)<fim&&!/conclu|resolv/i.test(x.status||'')).forEach(x=>S.push({cod:x.ref,quando:x.quando,o_que:x.titulo,fase:x.detalhe||'',dono:x.dono||'',sala:x}));
+  S.sort((a,b)=>String(a.quando).localeCompare(String(b.quando)));
+  const semDono=S.filter(s=>!s.dono||/definir/i.test(s.dono));
+  /* 2. DECISÕES DO LUCAS: aprovações pendentes + tarefas aguardando o Lucas + sessões sem desfecho + salas sem dono + fila manual */
+  const DEC=[];
+  AP.forEach(a=>DEC.push({area:'Aprovação',t:(a.tipo||'Aprovação')+(a.entidade_codigo?' · '+a.entidade_codigo:''),d:a.descricao||'',ref:a.entidade_codigo,desde:a.created_at,auto:true}));
+  TA.forEach(t=>DEC.push({area:'Tarefa',t:t.titulo||'Tarefa aguardando o Lucas',d:String(t.descricao||'').slice(0,160),desde:t.created_at,auto:true}));
+  LP.forEach(l=>{ const h=Array.isArray(l.historico)?l.historico:[]; const tem=h.some(x=>x&&x.marco&&new Date(x.em||0)>=new Date(l.data_sessao)); if(!tem) DEC.push({area:'Sessão',t:'Registrar o desfecho · '+l.codigo+(l.cidade?' '+l.cidade:''),d:'Sessão de '+diaBR(l.data_sessao)+' '+hhmm(l.data_sessao)+' sem resultado registrado (fase '+l.fase+'). Abra a ficha e use "Registrar resultado ou marco".',ref:l.codigo,desde:l.data_sessao,auto:true}); });
+  if(semDono.length) DEC.push({area:'Salas',t:'Definir o dono das salas · '+semDono.length+' sem dono',d:semDono.map(s=>s.cod+' '+hhmm(s.quando)).join(', '),auto:true,salas:true});
+  LIN.forEach((x,i)=>{ if(x.tipo==='decisao'&&!/resolv|conclu/i.test(x.status||'')) DEC.push({area:x.area||'Geral',t:x.titulo,d:x.detalhe||'',ref:x.ref,dono:x.dono,prazo:x.prazo,idx:i}); });
+  /* 3. FEITO HOJE e EM ANDAMENTO */
+  const hj=hojeISO(); const FEI=LIN.map((x,i)=>Object.assign({idx:i},x)).filter(x=>x.tipo==='feito'&&String(x.dia||'').slice(0,10)===hj);
+  const AND=LIN.map((x,i)=>Object.assign({idx:i},x)).filter(x=>x.tipo==='andamento'&&!/conclu/i.test(x.status||''));
+  window._CG={S,DEC,FEI,AND,OC,TC};
+  const stCls=s=>/vencid|atras|bloq/i.test(s||'')?'v':/conclu|feito|resolv/i.test(s||'')?'c':/execu|andamento|prepar/i.test(s||'')?'a':'n';
+  const linha=(t,sub,dir,go,acoes)=>`<div class="rr-lin cg-it" role="button" tabindex="0" onclick="${go}"><span><b>${E(t)}</b>${sub?`<br><small>${sub}</small>`:''}</span><span style="display:flex;gap:6px;align-items:center;flex-shrink:0">${dir||''}${acoes||''}</span></div>`;
+  const btn=(txt,fn)=>`<button class="btn" style="padding:3px 9px;font-size:11.5px" onclick="event.stopPropagation();${fn}">${txt}</button>`;
+  const amanha=new Date(h0.getTime()+864e5);
+  const grpS=d=>new Date(d)<amanha?'Hoje':'Amanhã · '+amanha.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+  let ultG=''; const htmlS=S.map((s,i)=>{ const g=grpS(s.quando); const cab=g!==ultG?`<div class="cg-g">${E(g)}</div>`:''; ultG=g; const dono=s.dono&&!/definir/i.test(s.dono)?`<span class="rr-st c">${E(s.dono)}</span>`:`<span class="rr-st v">sem dono</span>`;
+   return cab+linha(hhmm(s.quando)+' · '+(s.cod||'')+' '+(s.o_que||''),E(s.fase||''),dono,`cgAbrirSessao(${i})`,btn('Dono',`cgDono(${i})`)); }).join('')||'<p class="d">Nenhuma sessão de agora até o fim de amanhã.</p>';
+  const htmlD=DEC.map((x,i)=>linha(x.t,E((x.area?x.area+' · ':'')+(x.d||'').slice(0,150))+(x.prazo?' · prazo '+fmtD(x.prazo):''),x.auto?'<span class="rr-st a">automático</span>':'',`cgAbrirDec(${i})`,x.idx!=null?btn('Resolvido',`cgMarcar(${x.idx},'resolvido')`):'')).join('')||'<p class="d">Nada esperando o Lucas.</p>';
+  const htmlF=FEI.map(x=>linha(x.titulo,E(x.detalhe||'')+(x.dono?' · '+E(x.dono):''),'<span class="rr-st c">feito</span>',`cgAbrirLin(${x.idx})`)).join('')
+   +(OC.length?linha('Obrigações concluídas hoje: '+OC.length,'baixas no banco (pessoas e motor automático)','<span class="rr-st c">'+OC.length+'</span>','cgListaOC()'):'')
+   +(TC.length?linha('Tarefas concluídas hoje: '+TC.length,'equipe e agentes','<span class="rr-st c">'+TC.length+'</span>','cgListaTC()'):'');
+  const htmlA=AND.map(x=>linha(x.titulo,E(x.detalhe||'')+(x.dono?' · '+E(x.dono):''),`<span class="rr-st ${stCls(x.status)}">${E(x.status||'em andamento')}</span>`,`cgAbrirLin(${x.idx})`,btn('Concluir',`cgMarcar(${x.idx},'concluido')`))).join('')||'<p class="d">Nenhuma frente em andamento registrada.</p>';
+  const atu=cg&&cg.atualizado_em?' · fila manual atualizada '+new Date(cg.atualizado_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+(cg.autor?' por '+E(cg.autor):''):'';
+  el.innerHTML=`<h3 style="margin:0 0 2px">Controle geral da operação</h3><p class="d" style="margin:0 0 12px">Tudo aqui sai do banco e se atualiza sozinho a cada gravação${atu}. Toque em qualquer linha para abrir.</p>
+   <div class="cg-grid">
+    <section class="cg-col"><div class="cg-h"><b>Próximas sessões</b><span class="rr-st ${semDono.length?'v':'n'}">${S.length}</span></div>${htmlS}</section>
+    <section class="cg-col"><div class="cg-h"><b>Decisões do Lucas</b><span class="rr-st ${DEC.length?'v':'c'}">${DEC.length}</span></div>${htmlD}${cgForm('decisao')}</section>
+    <section class="cg-col"><div class="cg-h"><b>Feito hoje</b><span class="rr-st c">${FEI.length+OC.length+TC.length}</span></div>${htmlF||'<p class="d">Nada registrado hoje ainda.</p>'}${cgForm('feito')}
+     <div class="cg-h" style="margin-top:14px"><b>Em andamento</b><span class="rr-st a">${AND.length}</span></div>${htmlA}${cgForm('andamento')}</section>
+   </div>`;
+ }
+ const cgForm=tipo=>`<details class="cg-add"><summary>+ incluir</summary><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px"><input id="cg-t-${tipo}" placeholder="${tipo==='decisao'?'O que o Lucas precisa decidir':tipo==='feito'?'O que foi feito':'Frente em andamento'}"><input id="cg-d-${tipo}" placeholder="Detalhe (opcional)"><div style="display:flex;gap:6px"><input id="cg-o-${tipo}" placeholder="Dono" style="flex:1">${tipo==='feito'?'':`<input id="cg-p-${tipo}" type="date" title="Prazo" style="flex:1">`}</div><button class="btn btn-dark" onclick="cgIncluir('${tipo}')">Gravar</button></div></details>`;
+ window.cgIncluir=async function(tipo){ const v=k=>((document.getElementById('cg-'+k+'-'+tipo)||{}).value||'').trim(); const t=v('t'); if(!t){ alert('Escreva o item.'); return; }
+  await cgLer(); const L=(CG&&CG.linhas)||[]; L.push({tipo,titulo:t,detalhe:v('d'),dono:v('o'),prazo:v('p')||'',status:tipo==='feito'?'feito':tipo==='andamento'?'em andamento':'aberta',dia:hojeISO(),autor:quem(),em:new Date().toISOString()});
+  if(await cgGravar(L)) controleGeral(); };
+ window.cgMarcar=async function(idx,st){ await cgLer(); const L=(CG&&CG.linhas)||[]; const x=L[idx]; if(!x) return; const obs=prompt('Registrar como "'+st+'": '+x.titulo+'\nObservação (opcional):'); if(obs===null) return;
+  x.status=st; x.fechado_em=new Date().toISOString(); x.fechado_por=quem(); if(obs) x.detalhe=(x.detalhe?x.detalhe+' | ':'')+obs;
+  if(st==='concluido') L.push({tipo:'feito',titulo:x.titulo,detalhe:obs||x.detalhe||'',dono:x.dono||'',status:'feito',dia:hojeISO(),autor:quem(),em:new Date().toISOString()});
+  if(await cgGravar(L)) controleGeral(); };
+ window.cgDono=async function(i){ const s=(window._CG||{}).S[i]; if(!s) return; const nome=prompt('Quem fica na sala de '+s.cod+' ('+hhmm(s.quando)+')?',s.dono&&!/definir/i.test(s.dono)?s.dono:''); if(nome===null) return;
+  await cgLer(); const L=(CG&&CG.linhas)||[]; let x=L.find(y=>y.tipo==='sala'&&y.ref===s.cod); if(!x){ x={tipo:'sala',ref:s.cod,titulo:s.o_que,quando:s.quando,status:'agendada'}; L.push(x); }
+  x.dono=nome.trim()||'a definir'; x.autor=quem(); x.em=new Date().toISOString(); if(await cgGravar(L)) controleGeral(); };
+ const abrirCod=cod=>{ if(cod&&/^L-\d+/.test(cod)&&typeof abrirCertame==='function'){ abrirCertame(cod.match(/^L-\d+/)[0]); return true; } return false; };
+ window.cgAbrirSessao=function(i){ const s=(window._CG||{}).S[i]; if(!s) return; if(!abrirCod(s.cod)) c3Lista(s.cod+' · '+hhmm(s.quando),[{t:s.o_que||s.cod,d:(s.fase||'')+(s.dono?' · dono '+s.dono:'')}]); };
+ window.cgAbrirDec=function(i){ const x=(window._CG||{}).DEC[i]; if(!x) return; if(x.salas){ const S=(window._CG.S||[]); c3Lista('Salas sem dono',S.map((s,j)=>({t:hhmm(s.quando)+' · '+s.cod+' '+(s.o_que||''),d:s.dono||'sem dono',go:()=>cgDono(j)})),'Toque para definir o dono'); return; }
+  if(abrirCod(x.ref)) return; c3Lista(x.t,[{t:x.t,d:[x.area,x.d,x.dono?'dono '+x.dono:'',x.prazo?'prazo '+fmtD(x.prazo):''].filter(Boolean).join(' · '),go:x.idx!=null?()=>cgMarcar(x.idx,'resolvido'):null}],x.idx!=null?'Toque no item para marcar como resolvido':'Item automático: some quando o dado de origem mudar'); };
+ window.cgAbrirLin=function(idx){ const x=((CG&&CG.linhas)||[])[idx]; if(!x) return; if(abrirCod(x.ref)) return; c3Lista(x.titulo,[{t:x.titulo,d:[x.detalhe,x.dono?'dono '+x.dono:'',x.status,x.autor?'registrado por '+x.autor:''].filter(Boolean).join(' · ')}]); };
+ window.cgListaOC=function(){ const O=(window._CG||{}).OC||[]; c3Lista('Obrigações concluídas hoje',O.map(o=>({t:o.descricao||'—',d:(o.setor||'')+' · '+hhmm(o.updated_at)}))); };
+ window.cgListaTC=function(){ const T=(window._CG||{}).TC||[]; c3Lista('Tarefas concluídas hoje',T.map(t=>({t:t.titulo||'—',d:'para '+(t.destino||'')+' · '+hhmm(t.updated_at)}))); };
+ window.controleGeral=controleGeral;
+ if(typeof renderMinhaCentral==='function'){ const _rmc=renderMinhaCentral; renderMinhaCentral=function(){ const r=_rmc.apply(this,arguments); try{ producao(); }catch(e){ console.warn('producao',e); } try{ controleGeral(); }catch(e){ console.warn('controleGeral',e); } return r; }; }
 })();
 </script>
 
@@ -5157,6 +5237,19 @@ body.sem-neutra #btn-voltar-empresas{display:none!important}
  const f=window.renderModuloLista; if(typeof f==='function'&&!f._bs){ const g=function(){ const r=f.apply(this,arguments); const fim=async()=>{ try{ if(typeof MOD_ATUAL!=='undefined'&&MOD_ATUAL&&MOD_ATUAL.nome==='bancos'){ await carregar(); if(MOD_ATUAL&&MOD_ATUAL.nome==='bancos') desenhar(); } }catch(e){ console.warn('bancos-saldo',e); } }; if(r&&typeof r.then==='function') return r.then(v=>{ fim(); return v; }); fim(); return r; }; g._bs=1; g._c3pl=f._c3pl; window.renderModuloLista=g; renderModuloLista=g; }
 })();
 </script>
+<style id="controle-geral-css">
+/* Controle geral (Minha central) */
+#rr-controle .cg-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#rr-controle .cg-col{background:#fff;border:1px solid #D6D3D1;border-top:4px solid #F59E0B;border-radius:12px;padding:12px 14px;min-width:0}
+#rr-controle .cg-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;color:#0A1428;font-size:14.5px}
+#rr-controle .cg-g{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#64748B;font-weight:800;margin:8px 0 2px}
+#rr-controle .cg-it{cursor:pointer;border-radius:8px;padding-left:4px;padding-right:4px}
+#rr-controle .cg-it:hover{background:#FFF4DD}
+#rr-controle .cg-it:focus-visible{outline:2px solid #F59E0B;outline-offset:2px}
+#rr-controle .cg-add{margin-top:8px;font-size:12.5px;color:#0A1428}#rr-controle .cg-add summary{cursor:pointer;color:#B45309;font-weight:700}
+#rr-controle .cg-add input{border:1px solid #D6D3D1;border-radius:8px;padding:6px 8px;font:inherit;font-size:12.5px}
+@media (max-width:900px){#rr-controle .cg-grid{grid-template-columns:1fr}}
+</style>
 <style id="linha-aprovada">
 /* =====================================================================
    LINHA VISUAL APROVADA (Lucas, 07/12) — bloco único consolidado.
