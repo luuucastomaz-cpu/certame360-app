@@ -2824,8 +2824,47 @@ async function abrirModulo(nome){
  const prox=m.rows.filter(r=>r.prazo||r.vencimento||r.validade).sort((a,b)=>String(a.prazo||a.vencimento||a.validade).localeCompare(String(b.prazo||b.vencimento||b.validade))).slice(0,6);
  $('mod-prazos').innerHTML=prox.map(r=>{const d=Math.ceil((new Date(r.prazo||r.vencimento||r.validade)-hoje)/86400000);return `<div class="row"><div><div class="t">${(r.nome||r.titulo||r.numero||'Registro').slice(0,70)}</div><div class="d">${fmtD(r.prazo||r.vencimento||r.validade)}</div></div><span class="tag ${d<0?'red':d<=7?'gold':''}">${d<0?Math.abs(d)+'d vencido':d+'d'}</span></div>`;}).join('')||'<p class="d">Sem prazos neste módulo.</p>';
  $('mod-filtro').innerHTML='<option value="">Todas as situações</option>'+Object.keys(st).map(s=>`<option>${s}</option>`).join('');
- $('mod-busca').value=''; renderModuloLista();
+ $('mod-busca').value=''; renderModuloLista(); if(nome==='financeiro') setTimeout(finPainel,60);
  }catch(e){ console.error(e); alert('Não consegui abrir o módulo.'); } }
+function finPainel(){
+ let host=document.getElementById('fin-panel');
+ if(!host){ host=document.createElement('div'); host.id='fin-panel';
+  const lista=document.getElementById('mod-extra-lista')||document.getElementById('mod-lista');
+  if(lista&&lista.parentElement) lista.parentElement.insertBefore(host,lista); else document.getElementById('view-modulo').appendChild(host); }
+ const L=(D.raw&&D.raw.lancamentos||[]);
+ const soma=(arr)=>arr.reduce((a,l)=>a+(+l.valor||0),0);
+ const ent=L.filter(l=>l.tipo==='ENTRADA'), sai=L.filter(l=>l.tipo==='SAIDA');
+ const rec=soma(ent.filter(l=>l.status==='RECEBIDO')), pago=soma(sai.filter(l=>l.status==='PAGO'));
+ const aRec=soma(ent.filter(l=>l.status!=='RECEBIDO')), aPag=soma(sai.filter(l=>l.status==='A PAGAR'||l.status==='LANCADO'));
+ const res=rec-pago;
+ const conN={}; (D.raw.contratos||[]).forEach(c=>conN[c.id]=(c.numero||c.codigo||c.contraparte||'Contrato'));
+ const obrN={}; (D.raw.obras||[]).forEach(o=>obrN[o.id]=(o.codigo||o.titulo||'Obra'));
+ const porC={};
+ L.forEach(l=>{ const k=l.contrato_id?('C:'+l.contrato_id):l.obra_id?('O:'+l.obra_id):'SEM'; const n=l.contrato_id?(conN[l.contrato_id]||'Contrato'):l.obra_id?(obrN[l.obra_id]||'Obra'):'Sem contrato (operação)'; const o=porC[k]=porC[k]||{n,cus:0,rec:0,arec:0}; if(l.tipo==='SAIDA'&&l.status==='PAGO')o.cus+=+l.valor||0; if(l.tipo==='ENTRADA'&&l.status==='RECEBIDO')o.rec+=+l.valor||0; if(l.tipo==='ENTRADA'&&l.status!=='RECEBIDO')o.arec+=+l.valor||0; });
+ const pc=Object.values(porC).sort((a,b)=>(b.cus+b.rec)-(a.cus+a.rec)).slice(0,10);
+ const grupos={}; sai.filter(l=>l.status==='PAGO').forEach(l=>{const g=l.grupo||'Sem grupo'; grupos[g]=(grupos[g]||0)+(+l.valor||0);});
+ const gMax=Math.max(1,...Object.values(grupos));
+ const hoje=new Date(); const em30=new Date(hoje.getTime()+30*86400000);
+ const pagar=sai.filter(l=>(l.status==='A PAGAR'||l.status==='LANCADO')&&l.vencimento&&new Date(l.vencimento)<=em30).sort((a,b)=>String(a.vencimento).localeCompare(String(b.vencimento))).slice(0,8);
+ const meses={}; L.forEach(l=>{const k=String(l.competencia||l.vencimento||'').slice(0,7); if(!k)return; const m=meses[k]=meses[k]||{e:0,s:0}; if(l.tipo==='ENTRADA'&&l.status==='RECEBIDO')m.e+=+l.valor||0; if(l.tipo==='SAIDA'&&l.status==='PAGO')m.s+=+l.valor||0;});
+ const mk=Object.keys(meses).sort().slice(-6); const mMax=Math.max(1,...mk.map(k=>Math.max(meses[k].e,meses[k].s)));
+ host.innerHTML=`<div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Financeiro — visão da operação</h3>
+ <div class="kpis" style="margin:0 0 6px">
+  <div class="kpi"><b class="num" style="color:#16A34A">${fmt(rec)}</b><span>entradas recebidas</span></div>
+  <div class="kpi"><b class="num">${fmt(pago)}</b><span>saídas pagas</span></div>
+  <div class="kpi"><b class="num" style="color:${res>=0?'#16A34A':'#DC2626'}">${fmt(res)}</b><span>resultado (recebido − pago)</span></div>
+  <div class="kpi"><b class="num" style="color:#16A34A">${fmt(aRec)}</b><span>a receber</span></div>
+  <div class="kpi ${aPag?'alert':''}"><b class="num">${fmt(aPag)}</b><span>a pagar</span></div>
+ </div></div>
+ <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Por contrato e obra (só o que está vinculado)</h3>
+ ${pc.map(o=>`<div class="row"><div><div class="t">${esc(o.n)}</div><div class="d">custos ${fmt(o.cus)} · recebido ${fmt(o.rec)}${o.arec?' · a receber '+fmt(o.arec):''}</div></div><b style="color:${(o.rec-o.cus)>=0?'#16A34A':'#DC2626'}">${fmt(o.rec-o.cus)}</b></div>`).join('')||'<p class="d">Sem lançamentos.</p>'}</div>
+ <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Gasto por grupo</h3>
+ ${Object.entries(grupos).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([g,v])=>barraH(g,v,gMax,'#D97706','')).join('')||'<p class="d">Sem saídas pagas.</p>'}</div>
+ <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Fluxo dos últimos meses (competência)</h3>
+ ${mk.map(k=>`<div style="margin-bottom:8px"><div class="d" style="font-weight:700">${k}</div>${barraH('Entradas',meses[k].e,mMax,'#16A34A','')}${barraH('Saídas',meses[k].s,mMax,'#DC2626','')}</div>`).join('')||'<p class="d">Sem dados de competência.</p>'}</div>
+ <div class="panel"><h3 style="margin:0 0 10px">Contas a pagar — próximos 30 dias</h3>
+ ${pagar.map(l=>`<div class="row"><div><div class="t">${esc((l.descricao||'').slice(0,80))}</div><div class="d">${fmtD(l.vencimento)}${l.fornecedor?' · '+esc(l.fornecedor):''}</div></div><b>${fmt(l.valor)}</b></div>`).join('')||'<p class="d">Nada a pagar nos próximos 30 dias.</p>'}</div>`;
+}
 function renderModuloLista(){
  const m=MOD_ATUAL; if(!m) return;
  const q=($('mod-busca').value||'').toLowerCase(); const f=$('mod-filtro').value;
