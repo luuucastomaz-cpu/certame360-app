@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261207142853">
+<meta name="c360-build" content="20261207142905">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -4809,7 +4809,7 @@ body.sem-neutra #btn-voltar-empresas{display:none!important}
   document.querySelectorAll('#mod-chart .c3-bar').forEach((b,k)=>b.classList.toggle('on',k===i));
   const lista=document.getElementById('mod-lista'); if(!lista) return; let chip=document.getElementById('mod-chip');
   if(!chip){ chip=document.createElement('div'); chip.id='mod-chip'; lista.parentNode.insertBefore(chip,lista); }
-  const n=lista.children.length; chip.innerHTML=s?`<span>Mostrando <b>${n}</b> ${n===1?'item':'itens'} em <b>${E(s==='__venc'?'com prazo vencido':s)}</b></span><button class="btn btn-soft" onclick="modSit('')">Ver todos</button>`:'';
+  const n=lista.querySelector('.pl-tab')?lista.querySelectorAll('.pl-tab tbody tr[onclick]').length:lista.children.length; chip.innerHTML=s?`<span>Mostrando <b>${n}</b> ${n===1?'item':'itens'} em <b>${E(s==='__venc'?'com prazo vencido':s)}</b></span><button class="btn btn-soft" onclick="modSit('')">Ver todos</button>`:'';
   (chip.innerHTML?chip:lista).scrollIntoView({behavior:'smooth',block:'start'}); };
  // ---------- Financeiro filtrado ----------
  window.finVer=function(o){ o=o||{}; if(typeof abrirAdm==='function') abrirAdm('fin');
