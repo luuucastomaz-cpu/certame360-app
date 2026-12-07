@@ -2745,7 +2745,7 @@ function diasUteisAntes(d,n){ const x=new Date(d); let c=0; while(c<n){ x.setDat
 function certTab(t){ window.CERT_ABA=t; document.querySelectorAll('.cert-aba').forEach(e=>e.classList.add('hidden')); const el=$('cert-aba-'+t); if(el) el.classList.remove('hidden'); document.querySelectorAll('.cert-tab').forEach(b=>b.classList.toggle('gold',b.dataset.t===t)); }
 function gerarPacote(cod){ const r=(D.raw.licitacoes||[]).find(x=>x.codigo===cod); if(!r) return; const props=(D.raw.propostas||[]).filter(p=>p.licitacao_id===r.id); const decl=declGet(cod).filter(d=>d.ok); const chk=chkGet(cod); const hoje=new Date().toLocaleDateString('pt-BR');
  const html='<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Pacote de participação — '+esc(cod)+'</title><style>body{font-family:Arial,sans-serif;margin:40px;color:#111;line-height:1.55}h1{font-size:19px}h2{font-size:15px;margin-top:26px;border-bottom:2px solid #0A1428;padding-bottom:4px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:6px 8px;font-size:13px;text-align:left}.ass{margin-top:60px;text-align:center}</style></head><body>'
- +'<h1>PROPOSTA E DOCUMENTOS DE PARTICIPAÇÃO</h1><p><b>'+esc(r.orgao_nome)+'</b> — '+esc(r.numero)+'<br>'+esc(r.objeto)+'<br>Empresa: '+esc(EMP_ATUAL?EMP_ATUAL.nome:'')+' · Gerado em '+hoje+' pelo Portal Certame360</p>'
+ +'<h1>PROPOSTA E DOCUMENTOS DE PARTICIPAÇÃO</h1><p><b>'+esc(r.orgao_nome)+'</b> — '+esc(r.numero)+'<br>'+esc(r.objeto)+'<br>Empresa: '+esc(((typeof EMP_ATUAL!=='undefined'&&EMP_ATUAL)||(window.motorDocs?window.motorDocs.empresaAtual(r):null)||{}).nome||'')+' · Gerado em '+hoje+' pelo Portal Certame360</p>'
  +'<h2>1. Proposta</h2>'+(props.length?'<table><tr><th>Descrição</th><th>Valor</th><th>Desconto</th></tr>'+props.map(p=>'<tr><td>'+esc(p.descricao||'Proposta')+'</td><td>'+fmt(p.valor)+'</td><td>'+(p.desconto_pct!=null?esc(p.desconto_pct)+'%':'—')+'</td></tr>').join('')+'</table>':'<p>Valor estimado: '+fmt(r.valor_estimado)+' · Valor da proposta: '+fmt(r.valor_proposta)+'</p>')
  +'<h2>2. Declarações ('+decl.length+')</h2>'+(decl.map((d,i)=>'<p><b>'+(i+1)+'.</b> '+esc(d.t)+' — A empresa declara, sob as penas da lei, a veracidade do presente item, nos termos da Lei nº 14.133/2021 e do edital.</p>').join('')||'<p>Nenhuma declaração marcada no Montar participação.</p>')
  +'<h2>3. Checklist de habilitação ('+chk.filter(c=>c.ok).length+' de '+chk.length+')</h2><table>'+chk.map(c=>'<tr><td>'+(c.ok?'☑':'☐')+'</td><td>'+esc(c.grupo)+'</td><td>'+esc(c.item)+'</td></tr>').join('')+'</table>'
@@ -2825,7 +2825,7 @@ function abrirCertame(cod){
   <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Declarações do edital (${decl.filter(d=>d.ok).length} de ${decl.length} marcadas)</h3>
    ${decl.map((d,i)=>`<label style="display:flex;gap:8px;align-items:flex-start;padding:4px 0;cursor:pointer"><input type="checkbox" ${d.ok?'checked':''} onchange="declToggle('${cod}',${i})" style="margin-top:3px"><span>${esc(d.t)}</span></label>`).join('')}
   </div>
-  <div class="panel"><h3 style="margin:0 0 10px">Gerar pacote de participação</h3><p class="d" style="margin:0 0 10px">Monta o documento com a proposta, as declarações marcadas e o checklist — pronto para imprimir/salvar em PDF e assinar.</p><button class="btn" style="background:#16A34A;color:#fff" onclick="gerarPacote('${cod}')">Gerar pacote de participação</button></div>
+  <div class="panel"><h3 style="margin:0 0 10px">Gerar pacote de participação</h3><p class="d" style="margin:0 0 10px">Monta o documento com a proposta, as declarações marcadas e o checklist — pronto para imprimir/salvar em PDF e assinar.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" style="background:#16A34A;color:#fff" onclick="gerarPacote('${cod}')">Gerar pacote de participação</button><button class="btn" style="background:#1D4ED8;color:#fff" data-cod="${esc(cod)}" onclick="motorDocsGerar(this.dataset.cod)" title="Baixa um .docx editável com a proposta de preços e uma página por declaração marcada">Word: proposta e declarações</button></div></div>
  </div>
  <div class="cert-aba hidden" id="cert-aba-andamento">
   <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Prazos e obrigações do certame</h3>${obrs.map(x=>linhaGen('obrigacoes',x,(x.descricao||'').slice(0,110),'Vencimento: '+fmtD(x.vencimento),x.status)).join('')||'<p class="d">Nenhuma obrigação vinculada.</p>'}</div>
@@ -3299,6 +3299,183 @@ function voltarEmpresas(){ document.body.classList.remove('setor-aberto'); setTi
  <button onclick="abrirNotificacoes()"><span>◔</span>Alertas</button>
 </nav>
 <script>window.LICD=window.LICD||{};</script>
+<script>
+/* ============================================================
+   MOTOR DE DOCUMENTOS (.docx no navegador)
+   Gera, sem dependências externas, um Word com a proposta de preços
+   e uma página por declaração marcada no painel do certame.
+   Bloco isolado: só expõe window.motorDocs e window.motorDocsGerar.
+   ============================================================ */
+(function(){
+ 'use strict';
+ const LACUNA='______________';
+ const MES_EXT=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+
+ // ---------- números e textos ----------
+ const nfmt=(v,d=2,max=d)=>(Number(v)||0).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:max});
+ function extenso(valor){
+  const U=['','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','quatorze','quinze','dezesseis','dezessete','dezoito','dezenove'];
+  const D=['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'];
+  const C=['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
+  const ate999=(n)=>{ if(!n) return ''; if(n===100) return 'cem'; const c=Math.floor(n/100), r=n%100; const p=[]; if(c) p.push(C[c]); if(r){ if(r<20) p.push(U[r]); else { const d=Math.floor(r/10), u=r%10; p.push(D[d]+(u?' e '+U[u]:'')); } } return p.join(' e '); };
+  const inteiro=(n)=>{
+   if(!n) return 'zero';
+   const grupos=[]; let x=n; while(x>0){ grupos.push(x%1000); x=Math.floor(x/1000); }
+   const nomes=[['',''],['mil','mil'],['milhão','milhões'],['bilhão','bilhões']];
+   const partes=[];
+   for(let i=grupos.length-1;i>=0;i--){ const g=grupos[i]; if(!g) continue; const t=i===1&&g===1?'mil':ate999(g)+(i?' '+nomes[i][g===1?0:1]:''); partes.push({t,g,i}); }
+   let s='';
+   partes.forEach((p,k)=>{ if(k===0) s=p.t; else { const ult=k===partes.length-1; s+=(ult&&(p.g<100||p.g%100===0)?' e ':', ')+p.t; } });
+   return s;
+  };
+  const v=Math.round(Math.abs(Number(valor)||0)*100), re=Math.floor(v/100), ce=v%100;
+  let s='';
+  if(re){ s=inteiro(re); const milh=re>=1e6&&re%1e6===0; s+=(milh?' de':'')+(re===1?' real':' reais'); }
+  if(ce) s+=(re?' e ':'')+inteiro(ce)+(ce===1?' centavo':' centavos');
+  return (s||'zero real').toUpperCase();
+ }
+ const extensoInt=(n)=>{ const s=extenso(n).toLowerCase().replace(/\s*reais?.*$/i,'').replace(/\s*real$/,'').trim(); return s||String(n); };
+ const dataExtenso=(d)=>{ const x=d instanceof Date?d:(d?new Date(String(d).length<=10?String(d)+'T12:00:00':d):new Date()); const y=isNaN(x)?new Date():x; return `${y.getDate()} de ${MES_EXT[y.getMonth()]} de ${y.getFullYear()}`; };
+ const xesc=(s)=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
+ const nomeArq=(s)=>String(s||'').replace(/[\\/:*?"<>|\u0000-\u001f]+/g,'-').replace(/\s+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'').slice(0,80)||'certame';
+
+ // ---------- ZIP sem compressão (stored) ----------
+ const CRC_T=(()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; t[n]=c>>>0; } return t; })();
+ const crc32=(b)=>{ let c=0xFFFFFFFF; for(let i=0;i<b.length;i++) c=CRC_T[(c^b[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; };
+ function zipar(files){
+  const enc=new TextEncoder(), partes=[], central=[]; let off=0;
+  const u16=(v)=>[v&255,(v>>>8)&255], u32=(v)=>[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];
+  for(const f of files){
+   const nome=enc.encode(f.name), dados=typeof f.data==='string'?enc.encode(f.data):f.data, crc=crc32(dados);
+   const loc=new Uint8Array([...u32(0x04034b50),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(dados.length),...u32(dados.length),...u16(nome.length),...u16(0)]);
+   partes.push(loc,nome,dados);
+   central.push(new Uint8Array([...u32(0x02014b50),...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(dados.length),...u32(dados.length),...u16(nome.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nome);
+   off+=loc.length+nome.length+dados.length;
+  }
+  const tamC=central.reduce((s,x)=>s+x.length,0);
+  const fim=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(tamC),...u32(off),...u16(0)]);
+  return new Blob([...partes,...central,fim]);
+ }
+
+ // ---------- empresa (dados vêm do cadastro; campo ausente vira lacuna) ----------
+ const pick=(o,ks)=>{ for(const k of ks){ const v=o&&o[k]; if(v!=null&&String(v).trim()!=='') return String(v).trim(); } return ''; };
+ function empresaAtual(r){
+  if(typeof EMP_ATUAL!=='undefined'&&EMP_ATUAL) return EMP_ATUAL;
+  const L=(typeof D!=='undefined'&&D&&D.raw&&D.raw.empresas)||[];
+  const id=(r&&r.empresa_id)||(typeof PERFIL!=='undefined'&&PERFIL&&PERFIL.empresa_id)||null;
+  return (id&&L.find(e=>e.id===id))||(L.length===1?L[0]:null)||{};
+ }
+ function empresaCtx(e){
+  e=e||{};
+  const cid=pick(e,['cidade','municipio']), uf=pick(e,['uf','estado']);
+  const end=pick(e,['endereco','endereco_completo','endereco_sede','logradouro']);
+  const endFull=end?(end+(cid&&end.indexOf(cid)<0?', '+cid+(uf?'/'+uf:''):'')+(pick(e,['cep'])&&end.indexOf(pick(e,['cep']))<0?', CEP '+pick(e,['cep']):'')):'';
+  const v=(x)=>x||LACUNA;
+  return {
+   razao:v(pick(e,['razao_social','razao','nome'])), cnpj:v(pick(e,['cnpj'])), endereco:v(endFull),
+   local:cid?cid+(uf?' - '+uf:''):LACUNA,
+   rep_nome:v(pick(e,['rep_nome','representante','representante_legal','representante_nome','responsavel','socio_administrador'])),
+   rep_cargo:pick(e,['rep_cargo','representante_cargo','cargo_representante','cargo'])||'representante legal',
+   rep_qualif:v(pick(e,['rep_qualif','representante_qualificacao','qualificacao'])),
+   rep_rg:v(pick(e,['rep_rg','representante_rg','rg'])), rep_cpf:v(pick(e,['rep_cpf','representante_cpf','cpf'])),
+   telefone:v(pick(e,['telefone','fone','celular','whatsapp'])), email:v(pick(e,['email','email_contato'])),
+   banco:v(pick(e,['banco'])), agencia:v(pick(e,['agencia'])), conta:v(pick(e,['conta','conta_corrente']))
+  };
+ }
+ const qualifTxt=(E)=>`A empresa ${E.razao}, inscrita no CNPJ sob o nº ${E.cnpj}, com sede na ${E.endereco}, neste ato representada por seu ${String(E.rep_cargo).toLowerCase()}, Sr(a). ${String(E.rep_nome).toUpperCase()}, ${E.rep_qualif}, portador(a) da Cédula de Identidade nº ${E.rep_rg} e inscrito(a) no CPF sob o nº ${E.rep_cpf}, DECLARA`;
+
+ // ---------- declarações formais (Lei 14.133/2021) ----------
+ const DECLS={
+  habilitacao:{t:'DECLARAÇÃO DE CUMPRIMENTO DOS REQUISITOS DE HABILITAÇÃO',txt:(c)=>` ao(à) ${c.orgao} que atende a todas as condições de habilitação do ${c.cert}, que tomou conhecimento de todas as informações e das condições locais para o cumprimento das obrigações objeto da licitação e que, até a presente data, inexistem fatos impeditivos para sua habilitação, ciente da obrigatoriedade de declarar ocorrências posteriores.`,extra:'Declara ainda que conhece e concorda com todos os termos do Edital e assume responsabilidade civil e criminal por eventual falsidade.'},
+  supervenientes:{t:'DECLARAÇÃO DE INEXISTÊNCIA DE FATOS SUPERVENIENTES',txt:(c)=>`, para os fins legais, em especial para efeitos do ${c.cert}, sob as penas da lei, que inexistem fatos supervenientes ao cadastramento/habilitação impeditivos do direito de licitar, bem como não estar impedida de licitar em qualquer órgão ou entidade da Administração Pública direta, indireta ou fundacional, federal, estadual, distrital ou municipal, assumindo a obrigação de declarar qualquer ocorrência posterior, pelo prazo de vigência desta licitação e do contrato dela proveniente, e de manter as condições de habilitação durante o mesmo período.`},
+  menor:{t:'DECLARAÇÃO QUE NÃO EMPREGA MENOR',txt:()=>`, para fins do disposto no inciso VI do art. 68 da Lei nº 14.133/2021, que não emprega menor de 18 (dezoito) anos em trabalho noturno, perigoso ou insalubre e não emprega menor de 16 (dezesseis) anos, salvo menor, a partir de 14 (quatorze) anos, na condição de aprendiz, nos termos do inciso XXXIII do art. 7º da Constituição Federal.`,extra:'Declara ainda ser conhecedora de que a violação, a qualquer tempo, do dispositivo legal mencionado implica a rescisão de futuro contrato administrativo, sem prejuízo das sanções penais cabíveis.'},
+  meepp:{t:'DECLARAÇÃO DE ENQUADRAMENTO COMO MICROEMPRESA OU EMPRESA DE PEQUENO PORTE',txt:(c)=>`, sob as penas da lei e para fins do ${c.cert}, que está enquadrada como microempresa ou empresa de pequeno porte, cumprindo os requisitos do art. 3º da Lei Complementar nº 123/2006, apta a usufruir do tratamento favorecido dos seus arts. 42 a 49, observado o disposto nos §§ 1º a 3º do art. 4º da Lei nº 14.133/2021.`,extra:'Declara, ainda, estar ciente de que a falsidade desta declaração sujeitará a declarante às sanções previstas na Lei nº 14.133/2021 e no Edital.'},
+  local:{t:'DECLARAÇÃO DE CONHECIMENTO DO LOCAL E DAS CONDIÇÕES DE EXECUÇÃO',txt:(c)=>`, sob as penas da lei e para fins do ${c.cert} e do art. 63, § 3º, da Lei nº 14.133/2021, que tem pleno conhecimento dos locais e das condições de realização dos serviços objeto da licitação, inclusive quanto às condições de acesso, logística, disponibilidade de materiais, equipamentos e mão de obra, e às demais peculiaridades que possam influir na execução e na formação dos preços.`,extra:'Declara, ainda, ciente de que lhe foi assegurado o direito de realização de vistoria prévia, que assume total responsabilidade por esse conhecimento, não podendo alegar desconhecimento das condições locais para pleitear modificações nos preços, nos prazos ou nas condições contratuais.'},
+  servidor:{t:'DECLARAÇÃO QUE NÃO EMPREGA E NÃO POSSUI VÍNCULO COM SERVIDOR PÚBLICO',txt:(c)=>`, sob as penas da lei e nos termos do art. 14, inciso IV, da Lei nº 14.133/2021, na qualidade de proponente do ${c.cert}, instaurado pelo(a) ${c.orgao}, que não integra em seu corpo social, nem em seu quadro de empregados, servidor público, empregado público ou membro comissionado do órgão ou entidade contratante, nem pessoa que com eles mantenha vínculo de natureza técnica, comercial, econômica, financeira, trabalhista ou civil, ou que seja cônjuge, companheiro ou parente até o terceiro grau de dirigente do órgão contratante ou de agente público que atue na licitação.`},
+  degradante:{t:'DECLARAÇÃO DE INEXISTÊNCIA DE TRABALHO DEGRADANTE OU FORÇADO',txt:(c)=>`, para fins do ${c.cert}, que não possui empregados executando trabalho degradante ou forçado, observando o disposto nos incisos III e IV do art. 1º e no inciso III do art. 5º da Constituição Federal.`},
+  pcd:{t:'DECLARAÇÃO DE CUMPRIMENTO DA RESERVA DE CARGOS PARA PESSOA COM DEFICIÊNCIA E REABILITADO DA PREVIDÊNCIA SOCIAL',txt:(c)=>`, para fins do ${c.cert} e do art. 63, inciso IV, da Lei nº 14.133/2021, que cumpre as exigências de reserva de cargos para pessoa com deficiência e para reabilitado da Previdência Social, previstas em lei e em outras normas específicas, em especial no art. 93 da Lei nº 8.213/1991.`}
+ };
+ // título do painel (DECL_MODELO) -> declaração formal
+ const CASA=[[/requisitos de habilita/i,'habilitacao'],[/fato impeditivo|fatos? supervenientes?/i,'supervenientes'],[/menor/i,'menor'],[/ME\/EPP|microempresa|pequeno porte/i,'meepp'],[/visita t[eé]cnica|conhecimento do local/i,'local'],[/v[ií]nculo com agentes? p[uú]blicos?|servidor p[uú]blico/i,'servidor'],[/degradante|for[cç]ado/i,'degradante'],[/reserva de cargos|PCD|defici[eê]ncia/i,'pcd']];
+ const declFormal=(titulo)=>{ const m=CASA.find(([re])=>re.test(titulo||'')); return m?DECLS[m[1]]:null; };
+ const declGenerica=(titulo)=>({t:String(titulo||'Declaração').replace(/\s*\((se aplicável|quando exigida)\)\s*$/i,'').toUpperCase(),
+  txt:(c)=>`, para fins do ${c.cert}, instaurado pelo(a) ${c.orgao}, sob as penas da lei, que atende ao item "${String(titulo||'').replace(/\s*\((se aplicável|quando exigida)\)\s*$/i,'')}" exigido no Edital, nos termos da Lei nº 14.133/2021, responsabilizando-se pela veracidade e pela atualidade desta declaração e comprometendo-se a apresentar, quando solicitado, os documentos que a comprovem.`});
+
+ // ---------- contexto do certame ----------
+ function ctx(lic,emp,props,decls){
+  lic=lic||{};
+  const num=String(lic.numero||'').trim(), mod=String(lic.modalidade||'').trim();
+  const cert=num?(mod&&num.toLowerCase().indexOf(mod.toLowerCase())<0?`${mod} nº ${num}`:num):(mod||'certame');
+  return {lic,E:empresaCtx(emp),props:Array.isArray(props)?props:[],decls:Array.isArray(decls)?decls:[],cert,orgao:String(lic.orgao_nome||'').trim()||LACUNA,dataTxt:dataExtenso(new Date())};
+ }
+ // ---------- páginas (blocos) ----------
+ function blocos(X){
+  const {lic,E}=X, pags=[];
+  const objeto=String(lic.objeto||'').trim();
+  const topo=(titulo)=>[{t:String(lic.orgao_nome||LACUNA).toUpperCase(),b:true},{t:'A/C: Agente de Contratação'},X.cert?{t:X.cert}:null,objeto?{t:'Objeto: '+objeto,sp:1}:null,{t:titulo,b:true,al:'c',sp:1}].filter(Boolean);
+  const assina=()=>[{t:`${E.local}, ${X.dataTxt}.`,al:'r',sp:2},{t:'_______________________________________________',al:'c'},{t:`${E.razao} – CNPJ ${E.cnpj}`,al:'c',b:true},{t:String(E.rep_nome).toUpperCase(),al:'c'},{t:E.rep_cargo.charAt(0).toUpperCase()+E.rep_cargo.slice(1),al:'c'}];
+  // (a) proposta de preços
+  const its=X.props.length?X.props.map((p,i)=>({item:String(i+1),desc:p.descricao||objeto||'Proposta',un:'global',qtd:1,unit:p.valor!=null&&p.valor!==''?Number(p.valor):null,desc_pct:p.desconto_pct}))
+   :[{item:'1',desc:objeto,un:'global',qtd:1,unit:lic.valor_proposta!=null&&lic.valor_proposta!==''?Number(lic.valor_proposta):null}];
+  const tot=its.reduce((s,it)=>s+(Number(it.qtd)||0)*(Number(it.unit)||0),0);
+  const desc=its.filter(it=>it.desc_pct!=null&&it.desc_pct!=='');
+  pags.push([...topo('PROPOSTA DE PREÇOS'),
+   {t:'1. Dados do proponente',b:true},
+   {tab:{w:[2600,6400],rows:[['Empresa',E.razao],['CNPJ',E.cnpj],['Endereço',E.endereco],['Representante legal',E.rep_nome],['Telefone',E.telefone],['E-mail',E.email]]}},
+   {t:'2. Preços propostos',b:true,sp:0},objeto?{t:objeto,j:true}:null,
+   {tab:{w:[700,3900,700,900,1500,1500],head:true,rows:[['Item','Descrição','Un.','Qtd.','Valor unitário (R$)','Valor total (R$)'],...its.map(it=>[it.item,it.desc,it.un,nfmt(it.qtd,0,4),it.unit!=null?nfmt(it.unit):'__________',it.unit!=null?nfmt((Number(it.qtd)||0)*(Number(it.unit)||0)):'__________']),['','VALOR GLOBAL DA PROPOSTA','','','',tot?nfmt(tot):'__________']]}},
+   {t:'Valor global por extenso: '+(tot?'('+extenso(tot)+')':'(____________________________________________)'),sp:desc.length?0:1},
+   desc.length?{t:'Desconto ofertado: '+desc.map(it=>nfmt(it.desc_pct,2,4)+'%').join(' / ')+'.',sp:1}:null,
+   {t:'3. Condições da proposta',b:true},
+   {t:'Declaramos que nos preços propostos encontram-se incluídos todos os tributos, encargos sociais, frete e quaisquer outros ônus que porventura possam recair sobre o objeto da presente licitação.',j:true},
+   {t:`Declaramos que examinamos, conhecemos e nos submetemos às condições contidas no Edital do ${X.cert}, bem como verificamos todas as especificações nele exaradas, não havendo qualquer discrepância nas informações e/ou documentos que dela fazem parte.`,j:true},
+   {t:'Declaramos, ainda, que estamos cientes de todas as condições que possam, de qualquer forma, influir nos custos, assumindo total responsabilidade por erros ou omissões existentes nesta proposta, bem como qualquer despesa relativa à realização integral do seu objeto.',j:true},
+   {t:`Prazo de validade da proposta: 60 (${extensoInt(60)}) dias, contados da data de sua apresentação.`},
+   {t:'4. Dados bancários',b:true},
+   {tab:{w:[2600,6400],rows:[['Banco',E.banco],['Agência',E.agencia],['Conta corrente',E.conta],['Correntista',E.razao],['CNPJ',E.cnpj]]},sp:1},
+   ...assina()].filter(Boolean));
+  // (b) uma página por declaração marcada
+  for(const d of X.decls){
+   const titulo=d&&(d.t||d.titulo)||'';
+   const f=declFormal(titulo)||declGenerica(titulo);
+   pags.push([...topo(f.t),{t:qualifTxt(E)+f.txt(X),j:true,sp:1},f.extra?{t:f.extra,j:true,sp:1}:null,...assina()].filter(Boolean));
+  }
+  return pags;
+ }
+
+ // ---------- .docx (sem cabeçalho/papel timbrado) ----------
+ function docx(pags){
+  const run=(t,b,cor,sz)=>`<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>${b?'<w:b/>':''}<w:sz w:val="${sz||21}"/>${cor?`<w:color w:val="${xesc(cor)}"/>`:''}</w:rPr><w:t xml:space="preserve">${xesc(t)}</w:t></w:r>`;
+  const par=(x,quebra)=>`<w:p><w:pPr>${quebra?'<w:pageBreakBefore/>':''}<w:spacing w:before="0" w:after="${80+(x.sp||0)*160}" w:line="264" w:lineRule="auto"/>${x.al==='c'?'<w:jc w:val="center"/>':x.al==='r'?'<w:jc w:val="right"/>':x.j?'<w:jc w:val="both"/>':''}</w:pPr>${run(x.t,x.b,x.cor,x.sz)}</w:p>`;
+  const tab=(x)=>{ const T=x.tab; const borda='<w:tblBorders><w:top w:val="single" w:sz="4" w:space="0" w:color="808080"/><w:left w:val="single" w:sz="4" w:space="0" w:color="808080"/><w:bottom w:val="single" w:sz="4" w:space="0" w:color="808080"/><w:right w:val="single" w:sz="4" w:space="0" w:color="808080"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="808080"/><w:insideV w:val="single" w:sz="4" w:space="0" w:color="808080"/></w:tblBorders>';
+   return `<w:tbl><w:tblPr><w:tblW w:w="${T.w.reduce((a,b)=>a+b,0)}" w:type="dxa"/>${borda}<w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${T.w.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${T.rows.map((r,i)=>`<w:tr>${r.map((c,j)=>`<w:tc><w:tcPr><w:tcW w:w="${T.w[j]}" w:type="dxa"/>${(T.head&&i===0)||(!T.head&&j===0)?'<w:shd w:val="clear" w:color="auto" w:fill="E7ECF3"/>':''}</w:tcPr><w:p><w:pPr><w:spacing w:before="20" w:after="20"/>${/^[\d.,\s_-]+$/.test(String(c))&&j>0?'<w:jc w:val="right"/>':''}</w:pPr>${run(String(c??''),(T.head&&i===0)||(!T.head&&j===0)||(i===T.rows.length-1&&/VALOR GLOBAL/.test(r.join(''))),null,18)}</w:p></w:tc>`).join('')}</w:tr>`).join('')}</w:tbl><w:p><w:pPr><w:spacing w:before="0" w:after="${80+(x.sp||0)*160}"/></w:pPr></w:p>`; };
+  const corpo=pags.map((pg,i)=>pg.map((x,j)=>x.tab?tab(x):par(x,i>0&&j===0)).join('')).join('');
+  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>${corpo}<w:sectPr><w:pgSz w:w="11909" w:h="16834"/><w:pgMar w:top="1700" w:right="1300" w:bottom="1500" w:left="1300" w:header="600" w:footer="600" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const R=(id,t,tg)=>`<Relationship Id="${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/${t}" Target="${tg}"/>`;
+  return new Blob([zipar([
+   {name:'[Content_Types].xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`},
+   {name:'_rels/.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${R('rId1','officeDocument','word/document.xml')}</Relationships>`},
+   {name:'word/document.xml',data:doc}])],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+ }
+
+ function baixar(blob,nome){
+  const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=nome; a.rel='noopener'; a.style.display='none';
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); },4000);
+ }
+ // Gera e baixa o Word do certame aberto no painel.
+ function gerar(cod){
+  try{
+   const r=((typeof D!=='undefined'&&D&&D.raw&&D.raw.licitacoes)||[]).find(x=>(x.codigo||'')===cod); if(!r){ alert('Certame não encontrado.'); return; }
+   const props=((D.raw&&D.raw.propostas)||[]).filter(p=>p.licitacao_id===r.id);
+   const decls=(typeof declGet==='function'?declGet(cod):[]).filter(d=>d.ok);
+   const X=ctx(r,empresaAtual(r),props,decls);
+   baixar(docx(blocos(X)),'Proposta-e-declaracoes-'+nomeArq(cod||r.numero)+'.docx');
+  }catch(e){ console.error(e); alert('Não foi possível gerar o Word agora.'); }
+ }
+ const api={nfmt,extenso,extensoInt,dataExtenso,xesc,crc32,zipar,empresaCtx,empresaAtual,qualifTxt,declFormal,declGenerica,ctx,blocos,docx,gerar,LACUNA};
+ if(typeof window!=='undefined'){ window.motorDocs=api; window.motorDocsGerar=gerar; }
+})();
+</script>
 <script>
 function renderComercialExtra(){
  const L=D.licitacoes||[]; const det=window.LICD||{};
