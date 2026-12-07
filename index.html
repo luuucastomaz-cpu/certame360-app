@@ -2690,7 +2690,7 @@ function abrirCertame(cod){
  </div>
  <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Ficha do certame</h3>
   ${Object.entries(r).filter(([k])=>!['id','empresa_id','id_origem','orgao_id'].includes(k)).map(([k,v])=>campo(k,v)).join('')}
-  ${r.portal_link?`<a class="btn btn-soft" style="margin-top:12px" href="${r.portal_link}" target="_blank" rel="noopener">Abrir no portal da licitação</a>`:''}
+  ${(()=>{const x=(window.LICD||{})[cod]||{};const pl=r.portal_link||x.portal_link||'';const pn=r.pncp_link||x.pncp_link||'';return (pl?`<a class="btn btn-soft" style="margin-top:12px" href="${pl}" target="_blank" rel="noopener">Abrir no portal da licitação ↗</a>`:'')+(pn?` <a class="btn btn-soft" style="margin-top:12px" href="${pn}" target="_blank" rel="noopener">Ver no PNCP ↗</a>`:'');})()}
  </div>
  <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 4px">Edital, projetos e anexos</h3><p class="d" style="margin:0 0 12px">${docs.length} documento(s)${falta.length?' · ainda falta: '+falta.join(', ').toLowerCase():''}</p>
   ${docs.map(d=>linhaGen('documentos',d,d.nome||'',fmtD(d.created_at),d.categoria||'')).join('')||'<p class="d">Envie o edital, o termo de referência, os projetos e as planilhas.</p>'}
@@ -3064,7 +3064,7 @@ function abrirNotificacoes(){
  const sess=(D.licitacoes||[]).filter(l=>l.data_sessao&&new Date(l.data_sessao)>=hoje&&new Date(l.data_sessao)<=em7);
  const item=(t,d,tab,cor)=>`<div class="notif-item" onclick="irNotif('${tab}')"><span>${t}</span><b style="color:${cor}">${d}</b></div>`;
  p=document.createElement('div'); p.id='notif-panel';
- p.innerHTML=`<h3>${document.body.classList.contains('na-empresa')?'Notificações da empresa':'Suas pendências'}</h3>${item('Obrigações vencidas',venc.length,'administrativo','#DC2626')}${item('Vencem em 7 dias',prox.length,'administrativo','#B97A00')}${item('Sessões nos próximos 7 dias',sess.length,'comercial','#2563EB')}<div style="border-top:1px solid #EEF1F6;margin-top:8px;padding-top:8px">${venc.slice(0,5).map(o=>`<div class="notif-item" onclick="irNotif('administrativo')"><span>${(o.descricao||'Obrigação').slice(0,44)}</span><span style="color:#DC2626">${fmtD(o.vencimento)}</span></div>`).join('')||'<p class="d" style="margin:4px 10px">Nada vencido. Tudo em dia.</p>'}</div>`;
+ p.innerHTML=`<h3>${document.body.classList.contains('na-empresa')?'Notificações da empresa':'Suas pendências'}</h3>${item('Obrigações vencidas',venc.length,'administrativo','#DC2626')}${item('Vencem em 7 dias',prox.length,'administrativo','#B97A00')}${item('Sessões nos próximos 7 dias',sess.length,'comercial','#2563EB')}${sess.slice(0,4).map(l=>`<div class="notif-item" onclick="abrirCertame('${l.codigo||''}')"><span>${(l.orgao_nome||'Sessão').slice(0,40)}</span><span style="color:#2563EB">${fmtD(l.data_sessao)}</span></div>`).join('')}<div style="border-top:1px solid #EEF1F6;margin-top:8px;padding-top:8px">${venc.slice(0,5).map(o=>`<div class="notif-item" onclick="irNotif('administrativo')"><span>${(o.descricao||'Obrigação').slice(0,44)}</span><span style="color:#DC2626">${fmtD(o.vencimento)}</span></div>`).join('')||'<p class="d" style="margin:4px 10px">Nada vencido. Tudo em dia.</p>'}</div>`;
  document.body.appendChild(p);
  setTimeout(()=>document.addEventListener('click',function _f(e){ if(!p.contains(e.target)){ p.remove(); document.removeEventListener('click',_f); } }),10);
 }
