@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261207111654">
+<meta name="c360-build" content="20261207112012">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -1404,7 +1404,7 @@ body.ja-aberta #ja-host{pointer-events:auto}body.ja-aberta .ja-fundo{opacity:1}b
     <div class="tbl-head"><span>Órgão</span><span>Status</span></div><div id="org-list"></div>
    </div>
    <div class="panel hidden" id="tab-contratos">
-    <h3 style="margin:0 0 4px">Comercial — contratos e obras</h3><p style="color:#33475F;font-size:13px;margin:0 0 12px">Contratos, obras, mapa e diários juntos: abra um card para ver tudo do contrato e da obra.</p><div id="eng-modulos" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px"></div><h3 style="margin:0 0 10px">Contratos</h3>
+    <h3 style="margin:0 0 4px">Engenharia — contratos e obras</h3><p style="color:#33475F;font-size:13px;margin:0 0 12px">Contratos, obras, mapa e diários juntos: abra um card para ver tudo do contrato e da obra.</p><div id="eng-modulos" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px"></div><h3 style="margin:0 0 10px">Contratos</h3>
     <div id="contrato-list"></div>
     <h3 style="margin:20px 0 10px">Obras</h3>
     <div class="map-grid">
@@ -1592,7 +1592,7 @@ window.C360={
  vencidas(){ return C360.obr().filter(C360.vencida); },
  em7(){ return C360.obr().filter(C360.vence7); },
  setorDe(o){ const t=String((o&&o.setor)||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-  if(/financ/.test(t)) return 'Financeiro'; if(/juridic/.test(t)) return 'Jurídico'; if(/gest|diretor/.test(t)) return 'Gestão'; if(/comerc|licit/.test(t)) return 'Comercial'; if(/engenh|obra|tecnic/.test(t)) return 'Engenharia'; if(/admin|rh|pessoal|fiscal|contab/.test(t)) return 'Administrativo'; return 'Administrativo'; }
+  if(/financ|contab|fiscal/.test(t)) return 'Financeiro'; if(/juridic|regularid/.test(t)) return 'Jurídico'; if(/gest|diretor/.test(t)) return 'Gestão'; if(/comerc|licit|habilit|orcament/.test(t)) return 'Comercial'; if(/engenh|obra|tecnic/.test(t)) return 'Engenharia'; return 'Administrativo'; }
 };
 let PERFIL=null;
 async function rest(path){ const {status,data}=await sb(path); return (status>=200&&status<300&&Array.isArray(data))?data:null; }
@@ -2693,8 +2693,8 @@ function obraRDO(o){
   const eq=Array.isArray(c.equipamentos)?c.equipamentos.map(e=>(e.qtd||'')+' '+(e.nome||e.tipo||'')).join(', '):(c.equipamentos||'');
   const sv=Array.isArray(c.servicos)?c.servicos.map(x=>x.nome||x.descricao||x).join('; '):(c.servicos||c.atividades||'');
   const oc=c.ocorrencias||c.outros||'';
-  return `<div class="panel rdo-card" style="margin-bottom:10px;cursor:pointer" onclick="janela('rdos','${esc(r.id)}')"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>RDO ${fmtD(r.data)}${r.versao>1?' · v'+r.versao:''}</b><span class="tag ${tagCls(r.status)}">${esc(r.status||'')}</span></div>
-  <div class="d" style="margin:2px 0 8px">${esc(r.autor_nome||'')}${r.fechado_em?' · fechado em '+fmtD(r.fechado_em):''}${r.validado_em?' · validado':''}</div>
+  return `<div class="panel rdo-card" style="margin-bottom:10px;cursor:pointer" onclick="janela('rdos','${esc(r.id)}')"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>RDO ${fmtD(r.data)} · ${(C360.dia(r.data)||new Date(NaN)).toLocaleDateString('pt-BR',{weekday:'long'})}${r.versao>1?' · v'+r.versao:''}</b><span class="tag ${tagCls(r.status)}">${esc(r.status||'')}</span></div>
+  <div class="d" style="margin:2px 0 8px">${r.autor_nome?'Registrado por '+esc(String(r.autor_nome).replace(/^Sexta-feira \(pedido do Lucas/,'assistente (pedido do Lucas')):''}${r.fechado_em?' · fechado em '+fmtD(r.fechado_em):''}${r.validado_em?' · validado':''}</div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">
   ${c.clima?`<div><div class="d">Clima</div><b style="font-size:13px">${esc(String(c.clima))}</b></div>`:''}
   ${ef?`<div><div class="d">Efetivo</div><b style="font-size:13px">${esc(String(ef))}</b></div>`:''}
@@ -2735,9 +2735,10 @@ function obraABC(o){
 }
 function obraConferencia(o){
  const meds=o.medicoes||[];
- const totM=meds.reduce((a,m)=>a+(+m.valor||+m.bruto||+m.receb_valor||+m.liquido||0),0), totR=meds.reduce((a,m)=>a+(+m.receb_valor||+m.liquido||0),0), totP=meds.reduce((a,m)=>a+(+m.valor_prev||0),0);
+ const vM=m=>(+m.valor||+m.bruto||0), vR=m=>(+m.receb_valor||+m.liquido||0), vP=m=>(+m.valor_prev||0);
+ const totM=meds.reduce((a,m)=>a+vM(m),0), totR=meds.reduce((a,m)=>a+vR(m),0), totP=meds.reduce((a,m)=>a+vP(m),0);
  return `<div class="panel"><h3 style="margin:0 0 4px">Conferência de boletins (BM)</h3><p class="d" style="margin:0 0 12px">Previsto × medido × recebido por boletim, com divergências destacadas.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><span class="tag">Previsto ${fmt(totP)}</span><span class="tag gold">Medido ${fmt(totM)}</span><span class="tag green">Recebido ${fmt(totR)}</span><span class="tag ${totM-totR>0?'red':''}">A receber ${fmt(totM-totR)}</span></div>
- ${meds.map(m=>{const div=(m.valor_prev!=null&&m.valor!=null)?(+m.valor)-(+m.valor_prev):null;return `<div class="row"><div><div class="t">BM ${String(m.n||'').padStart(2,'0')} · ${m.mes_ref?String(m.mes_ref).slice(5,7)+'/'+String(m.mes_ref).slice(0,4):''}</div><div class="d">previsto ${fmt(m.valor_prev)} · medido ${fmt(m.valor)} · recebido ${fmt(m.receb_valor)}</div></div><span class="tag ${div!==null&&div<0?'red':div>0?'green':''}">${div===null?(m.status||''):fmt(div)}</span></div>`;}).join('')||'<p class="d">Sem boletins.</p>'}</div>`;
+ ${meds.map(m=>{const div=(vP(m)&&vM(m))?vM(m)-vP(m):null;return `<div class="row"><div><div class="t">BM ${String(m.n||'').padStart(2,'0')} · ${m.mes_ref?String(m.mes_ref).slice(5,7)+'/'+String(m.mes_ref).slice(0,4):''}</div><div class="d">previsto ${vP(m)?fmt(vP(m)):'não informado'} · medido ${vM(m)?fmt(vM(m)):'não informado'} · recebido ${vR(m)?fmt(vR(m)):'não informado'}</div></div><span class="tag ${div!==null&&div<0?'red':div>0?'green':''}">${div===null?(m.status||''):fmt(div)}</span></div>`;}).join('')||'<p class="d">Sem boletins.</p>'}</div>`;
 }
 function obraFichas(o){
  const f=(o.gestao&&o.gestao.fichas)||[];
@@ -2974,7 +2975,7 @@ function finPainel(){
  <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Fluxo dos últimos meses (competência)</h3>
  ${mk.map(k=>`<div style="margin-bottom:8px"><div class="d" style="font-weight:700">${k}</div>${barraH('Entradas',meses[k].e,mMax,'#16A34A','')}${barraH('Saídas',meses[k].s,mMax,'#DC2626','')}</div>`).join('')||'<p class="d">Sem dados de competência.</p>'}</div>
  <div class="panel"><h3 style="margin:0 0 10px">Contas a pagar — próximos 30 dias</h3>
- ${pagar.map(l=>`<div class="row"><div><div class="t">${esc(corta(l.descricao||'',80))}</div><div class="d">${fmtD(l.vencimento)}${l.fornecedor?' · '+esc(l.fornecedor):''}</div></div><b>${fmt(l.valor)}</b></div>`).join('')||'<p class="d">Nada a pagar nos próximos 30 dias.</p>'}</div>`;
+ ${pagar.map(l=>`<div class="row" style="cursor:pointer" onclick="detalheGen('lancamentos','${esc(l.id||l._id)}')"><div><div class="t">${esc(corta(l.descricao||'',80))}</div><div class="d">${fmtD(l.vencimento)}${l.fornecedor?' · '+esc(l.fornecedor):''}</div></div><b>${fmt(l.valor)}</b></div>`).join('')||'<p class="d">Nada a pagar nos próximos 30 dias.</p>'}</div>`;
 }
 function renderModuloLista(){
  const m=MOD_ATUAL; if(!m) return;
@@ -3039,9 +3040,9 @@ async function abrirSetor(nome){ if(nome==='Administração') nome='Administrati
  'Engenharia':[['Obras dentro dos contratos',"irTab('contratos')",'Obras e contratos']],
  'Financeiro':[['Financeiro da operação',"abrirAdm('fin')",'Financeiro']],
  'Administrativo':[['Obrigações e certidões',"abrirAdm('obrig')",'Administrativo']],
- 'Jurídico':[['Aprovações e peças jurídicas',"irTab('juridico')",'Jurídico']],
+ 'Jurídico':[['Prazos jurídicos',"abrirPrazosJur()",'Jurídico'],['Aprovações e peças jurídicas',"irTab('juridico')",'Jurídico']],
  'Gestão':[
-  ['Painel da diretoria',"irTab('gestao')",'Diretoria e plataforma'],['Relatórios',"irTab('relatorios')",'Diretoria e plataforma'],['Consultas',"irTab('consultas')",'Diretoria e plataforma'],['Usuários e acessos',"irTab('usuarios')",'Diretoria e plataforma'],['Editor de tabelas',"irTab('tabelas')",'Diretoria e plataforma'],['Logs',"irTab('logs')",'Diretoria e plataforma'],['Configurações',"irTab('config')",'Diretoria e plataforma']]};
+  ['Propostas',"abrirPropostasGestao()",'Diretoria e plataforma'],['Painel da diretoria',"irTab('gestao')",'Diretoria e plataforma'],['Relatórios',"irTab('relatorios')",'Diretoria e plataforma'],['Consultas',"irTab('consultas')",'Diretoria e plataforma'],['Usuários e acessos',"irTab('usuarios')",'Diretoria e plataforma'],['Editor de tabelas',"irTab('tabelas')",'Diretoria e plataforma'],['Logs',"irTab('logs')",'Diretoria e plataforma'],['Configurações',"irTab('config')",'Diretoria e plataforma']]};
  const R=(D&&D.raw)||{}; const hoje=new Date(); hoje.setHours(0,0,0,0);
  const PREV={'Comercial — trilho do certame':[((R.licitacoes||[]).filter(l=>/sess/i.test(l.fase||'')).length)+' em sessão · '+(R.licitacoes||[]).length+' licitações','#F59E0B'],'Engenharia — contratos e obras':[((R.obras||[]).length)+' obras · '+(R.contratos||[]).length+' contratos','#334155'],'Administrativo — obrigações e financeiro':[((R.obrigacoes||[]).filter(o=>o.vencimento&&new Date(o.vencimento)<hoje&&!/conclu|pago/i.test(o.status||'')).length)+' obrigações vencidas','#DC2626'],'Jurídico — aprovações':[((R.aprovacoes||[]).filter(a=>/pend/i.test(a.status||'')).length)+' aprovações pendentes','#7F1D1D'],'Trilho do certame e licitações':[((R.licitacoes||[]).length)+' licitações no funil','#F59E0B'],'Buscar no PNCP':['Editais novos do Brasil inteiro','#78716C'],'Contratos e obras':[((R.contratos||[]).length)+' contratos · '+(R.obras||[]).length+' obras','#334155'],'Obrigações e certidões':[((R.obrigacoes||[]).length)+' obrigações acompanhadas','#78716C'],'Financeiro da operação':[((R.lancamentos||[]).length)+' lançamentos no período','#166534'],'Aprovações e recursos':[((R.licitacoes||[]).filter(l=>/recurso/i.test(l.fase||'')).length)+' em recurso','#EA580C'],'Relatórios':['Visão consolidada da operação','#334155'],'Usuários e acessos':[((R.perfis||[]).length)+' usuários cadastrados','#0F766E'],'Documentos':[((R.documentos||[]).length)+' documentos no arquivo','#B45309'],'Editor de tabelas':['Edição direta dos registros','#475569'],'Consultas':['Busca em todas as tabelas','#0369A1'],'Logs':['Auditoria de alterações','#57534E'],'Configurações':['Ajustes do Portal','#1F2937'],'Notícias e leis':['Radar do mercado e normas','#7C2D12'],'Obras e medições a receber':[((R.obras||[]).length)+' obras em acompanhamento','#0284C7']};
  Object.assign(PREV,{'Esteira de triagem':[((R.licitacoes||[]).filter(l=>/triagem/i.test(l.fase||'')).length)+' em triagem agora','#F59E0B'],'Propostas e fila de envio':[((R.licitacoes||[]).filter(l=>/prepara|proposta/i.test(l.fase||'')).length)+' em preparação ou com proposta','#EA580C'],'Contratos e obras':[((R.contratos||[]).length)+' contratos · '+(R.obras||[]).length+' obras dentro deles','#334155'],'Obras dentro dos contratos':[((R.obras||[]).length)+' obras · abra o contrato para ver a obra','#334155'],'Clientes e órgãos':[((R.orgaos||[]).length)+' órgãos','#78716C'],'Concorrentes e parceiros':[((R.parceiros||[]).length)+' empresas','#78716C'],'Aprovações e peças jurídicas':[((R.aprovacoes||[]).filter(a=>/pend/i.test(a.status||'')).length)+' aprovações pendentes','#7F1D1D']});
@@ -3053,7 +3054,7 @@ async function abrirSetor(nome){ if(nome==='Administração') nome='Administrati
  document.querySelectorAll('#view-empresa .tab,#view-empresa .tabview').forEach(t=>t.classList.add('hidden')); const tp=$('tab-painel'); if(tp) tp.classList.add('hidden');
  v.classList.remove('hidden'); const _sc=document.querySelector('.sb-content'); if(_sc) _sc.scrollTop=0; window.scrollTo(0,0); let _vm=document.getElementById('setor-corpo'); if(!_vm){ _vm=document.createElement('div'); _vm.id='setor-corpo'; v.appendChild(_vm);} Array.prototype.forEach.call(v.children,function(ch){ if(ch!==_vm) ch.style.display='none'; }); _vm.style.display=''; const _pend=[]; doSetor.forEach(([k,m])=>m.rows.forEach((r,ix)=>{ const dt=dataOk(r.prazo||r.vencimento); if(!dt||/conclu|pago|aprov|encerr|arquiv/i.test(r.status||'')) return; _pend.push({k,m,r,ix,dt,d:C360.dias(r.prazo||r.vencimento)??Math.ceil((dt-hoje)/86400000)}); })); C360.obr().filter(o=>C360.aberta(o)&&C360.dia(o.vencimento)&&C360.setorDe(o)===nome).forEach(o=>_pend.push({k:'__obr',r:o,dt:C360.dia(o.vencimento),d:C360.dias(o.vencimento)})); _pend.sort((a,b)=>a.dt-b.dt); const _obrV=_pend.filter(p=>p.k==='__obr'&&p.d<0).length, _totV=C360.vencidas().length;
  const pendHtml=_pend.slice(0,10).map(p=>{ const ob=p.k==='__obr'; const tit=ob?(p.r.descricao||p.r.item||'Obrigação'):tituloReg(p.r,p.k); return `<div class="row" style="cursor:pointer" onclick="${ob?`janela('obrigacoes','${esc(p.r.id)}')`:`abrirModulo('${p.k}').then(function(){detalheMod(${p.ix})})`}"><div><div class="t" title="${esc(tit)}">${esc(corta(tit,80))}</div><div class="d">${ob?'Obrigação':esc(p.m.titulo)} · ${fmtD(p.r.prazo||p.r.vencimento)}${p.r.responsavel?' · '+esc(p.r.responsavel):''}</div></div><span class="tag ${p.d<0?'red':p.d<=7?'gold':'green'}">${p.d<0?Math.abs(p.d)+'d vencido':p.d===0?'hoje':p.d+'d'}</span></div>`; }).join('');
- _vm.innerHTML=`<div class="panel"><h3 style="margin:0">${nome}</h3><p class="d" style="margin:6px 0 0">Funções e módulos do setor. Toque em um card para abrir.</p><div class="hub-grupos">${cardsHtml||'<p class="d">Sem funções neste setor.</p>'}</div></div><div class="panel setor-pend"><h3 style="margin:0 0 4px">Prazos e pendências do setor</h3><p class="d" style="margin:0 0 8px">${_pend.length?(_pend.filter(p=>p.d<0).length+' vencidos · '+_pend.filter(p=>p.d>=0&&p.d<=7).length+' vencem em 7 dias · '+_pend.length+' em aberto com data'):'Nenhum registro com prazo em aberto neste setor.'}${' · <b class="c360-link" onclick="abrirVencidas()" style="cursor:pointer;text-decoration:underline">'+_obrV+' obrigações vencidas deste setor (de '+_totV+' no total)</b>'}</p>${pendHtml}</div>`;
+ _vm.innerHTML=`<div class="panel"><h3 style="margin:0">${nome}</h3><p class="d" style="margin:6px 0 0">Funções e módulos do setor. Toque em um card para abrir.</p><div class="hub-grupos">${cardsHtml||'<p class="d">Sem funções neste setor.</p>'}</div></div><div class="panel setor-pend"><h3 style="margin:0 0 4px">Prazos e pendências do setor</h3><p class="d" style="margin:0 0 8px">${_pend.length?(_obrV+' obrigações vencidas (de '+_totV+' no total) · '+_pend.filter(p=>p.k!=='__obr'&&p.d<0).length+' prazos vencidos em módulos · '+_pend.filter(p=>p.d>=0&&p.d<=7).length+' vencem em 7 dias · '+_pend.length+' em aberto com data'):'Nenhum registro com prazo em aberto neste setor.'}${' · <b class="c360-link" onclick="abrirVencidas()" style="cursor:pointer;text-decoration:underline">ver as '+_totV+' obrigações vencidas</b>'}</p>${pendHtml}</div>`;
  window.scrollTo(0,0);
 }
 
@@ -4293,6 +4294,25 @@ if(typeof window.abrirAdm==='function'){ const _aa=window.abrirAdm; window.abrir
  async function checar(){ try{ const t=await fetch('/?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()); const m=t.match(/name="c360-build" content="(\d+)"/); if(m&&m[1]!==atual){
    const ocupado=document.querySelector('#fp-novo .fp-form,#ja-corpo input:focus,textarea:focus,input:focus'); if(ocupado) return; location.reload(); } }catch(e){} }
  setInterval(checar,180000); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checar(); }); setTimeout(checar,8000);
+})();
+</script>
+<script id="prazos-propostas">
+/* P5 (07/12): módulo de Prazos do Jurídico e de Propostas na Gestão, abertos dentro da tela do setor. */
+(function(){ const E=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ async function tela(setor,titulo,sub,html){ await abrirSetor(setor); const c=document.getElementById('setor-corpo'); if(!c) return; c.innerHTML=`<div class="panel"><button class="btn btn-soft" style="height:36px;margin-bottom:10px" onclick="abrirSetor('${setor}')">← ${setor}</button><h3 style="margin:0">${titulo}</h3><p class="d" style="margin:6px 0 10px">${sub}</p>${html}</div>`; }
+ const tag=n=>n==null?'<span class="tag">sem data</span>':n<0?`<span class="tag red">${-n}d vencido</span>`:n===0?'<span class="tag red">hoje</span>':n<=7?`<span class="tag gold">em ${n}d</span>`:`<span class="tag green">em ${n}d</span>`;
+ window.abrirPrazosJur=async function(){ const R=(D&&D.raw)||{}; const it=[];
+  C360.obr().filter(o=>C360.aberta(o)&&C360.setorDe(o)==='Jurídico').forEach(o=>it.push({n:C360.dias(o.vencimento),t:o.descricao||o.item||'Obrigação',d:'Obrigação · '+(o.vencimento?fmtD(o.vencimento):'sem data')+(o.responsavel?' · '+o.responsavel:''),on:`janela('obrigacoes','${E(o.id)}')`}));
+  (R.licitacoes||[]).forEach(l=>{ [['prazo_recurso','Recurso'],['prazo_contrarrazoes','Contrarrazões'],['prazo_impugnacao','Impugnação'],['prazo_esclarecimento','Esclarecimento']].forEach(([k,r])=>{ if(l[k]&&C360.dias(l[k])>=-3) it.push({n:C360.dias(l[k]),t:r+' · '+(l.codigo||'')+' '+(l.orgao_nome||''),d:'Licitação · prazo '+fmtD(l[k]),on:`abrirCertame('${E(l.codigo||'')}')`}); }); });
+  it.sort((a,b)=>(a.n==null?1e9:a.n)-(b.n==null?1e9:b.n));
+  await tela('Jurídico','Prazos jurídicos',`${it.filter(x=>x.n!=null&&x.n<0).length} vencidos · ${it.filter(x=>x.n!=null&&x.n>=0&&x.n<=7).length} nos próximos 7 dias · ${it.length} em aberto. Obrigações do Jurídico e prazos de recurso/impugnação das licitações, na mesma fonte das demais telas.`,
+   it.map(x=>`<div class="row" style="cursor:pointer" onclick="${x.on}"><div><div class="t">${E(corta(x.t,90))}</div><div class="d">${E(x.d)}</div></div>${tag(x.n)}</div>`).join('')||'<p class="d">Nenhum prazo jurídico em aberto.</p>'); };
+ window.abrirPropostasGestao=async function(){ await tela('Gestão','Propostas','Carregando…',''); let P=(D.raw&&D.raw.propostas)||null;
+  if(!P){ try{ P=await rest('/rest/v1/propostas?select=*&order=created_at.desc&limit=300'); D.raw.propostas=P||[]; }catch(e){ P=[]; } }
+  const L=(D.raw.licitacoes||[]); const lic=id=>L.find(l=>l.id===id)||{}; const c=document.getElementById('setor-corpo'); if(!c) return;
+  const rows=(P||[]).map(p=>{ const l=lic(p.licitacao_id); const val=p.validade||p.validade_ate; const n=val?C360.dias(val):null; return `<div class="row" style="cursor:pointer" onclick="abrirCertame('${E(l.codigo||'')}')"><div><div class="t">${E((l.codigo||'')+' · '+corta(l.orgao_nome||l.objeto||p.titulo||'Proposta',70))}</div><div class="d">${p.valor||p.valor_total?fmt(p.valor||p.valor_total):'valor não informado'}${p.versao?' · v'+E(p.versao):''}${val?' · validade '+fmtD(val):''}</div></div><span class="tag ${tagCls(p.status)}">${E(p.status||'—')}</span></div>`; }).join('');
+  const p=c.querySelector('p.d'); if(p) p.textContent=`${(P||[]).length} propostas registradas no servidor. Toque para abrir a ficha da licitação.`;
+  c.querySelector('.panel').insertAdjacentHTML('beforeend',rows||'<p class="d">Nenhuma proposta registrada ainda.</p>'); };
 })();
 </script>
 <style id="linha-aprovada">
