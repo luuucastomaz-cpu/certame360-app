@@ -4079,6 +4079,7 @@ body,body.na-empresa,#view-empresa,.sb-content{background:var(--c360-stone)!impo
 .hero-op::before,.hero-op::after{display:none!important}
 .hero-op .ho-pill{background:#FFFFFF!important;color:#0A1428!important;border:1px solid var(--c360-hair)!important;border-top:3px solid var(--c360-lar)!important;backdrop-filter:none!important;border-radius:12px!important}
 .hero-op .ho-pill b{color:var(--c360-lar)}
+.hero-op h2,.hero-op .ho-eyebrow{color:#FFFFFF!important}
 
 /* dinheiro com semântica: negativo vermelho, valor comum marinha; cor explícita (verde/vermelho do cálculo) prevalece */
 [data-din="val"]:not([style*="color"]){color:#0A1428!important}
@@ -4119,6 +4120,8 @@ body,body.na-empresa,#view-empresa,.sb-content{background:var(--c360-stone)!impo
  [id^="tab-"],#view-modulo,#view-certame,#view-obra{width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important}
  #view-modulo,#view-certame,#view-obra{padding:0!important}
  .rail,.rail-busca{display:none!important}
+ /* .wrap e .layout não podem criar camada própria: senão a gaveta fica presa abaixo do véu e o toque não chega nela */
+ main.wrap,.wrap,.layout,#view-empresa .layout,#view-empresa{z-index:auto!important;transform:none!important;isolation:auto!important}
 
  /* grades viram coluna única; nada maior que a tela */
  .grid,.grid2,.grid3,.dash-cards,.dash-grid,.card-grid,.setor-hub-grid,.sq-grid,.tipo-grid,.rel-barras,.charts,.home-charts,.emp-grid,.prop-grid,.cal-agenda,.neutra-grid,.map-grid,#org-list,#lic-list,#obra-list,#propostas-lista{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
