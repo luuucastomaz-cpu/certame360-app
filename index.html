@@ -4040,6 +4040,98 @@ document.addEventListener('click',function(e){
   else if(tab){ document.querySelectorAll('.sidebar .sb-sec').forEach(function(x){x.classList.remove('on')}); } },true);
 })();
 </script>
+<script id="home-estrutura">
+/* Estrutura da tela inicial (modelos dos 3 reels, paleta aprovada): saudação + ação em pílula, "Vence primeiro",
+   setores em círculos, KPIs com chip, herói "Próxima sessão" com contagem regressiva, agenda com faixa de dias,
+   "Decisões do Lucas" (aprovar/rejeitar), saúde documental com anel; no celular, barra inferior com pílula ativa e botão central laranja. */
+(function(){
+ const IC={home:'<path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5"/>',grid:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',busca:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',sino:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/>'};
+ const svg=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
+ const DIA=864e5; const h0=()=>{const d=new Date(); d.setHours(0,0,0,0); return d;};
+ const dt=v=>{ if(!v) return null; const d=new Date(String(v).length<=10?String(v)+'T00:00:00':v); return isNaN(d)?null:d; };
+ const dias=d=>Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-h0())/DIA);
+ const chipDias=n=>n<0?`<span class="c3-chip red">${-n}d vencida</span>`:n===0?'<span class="c3-chip red">hoje</span>':n<=7?`<span class="c3-chip gold">em ${n}d</span>`:`<span class="c3-chip green">em ${n}d</span>`;
+ const aberta=o=>!/conclu|pago|baixad|cancel/i.test(o.status||'');
+ let DIA_SEL=0, CD_T=null, ALVO=null;
+ function R(){ return (typeof D!=='undefined'&&D&&D.raw)||null; }
+
+ window.renderHome=function(){ const raw=R(); const tp=document.getElementById('tab-painel'); if(!raw||!tp) return;
+  let el=document.getElementById('c3-home'); if(!el){ el=document.createElement('div'); el.id='c3-home'; tp.insertBefore(el,tp.firstChild); }
+  const hoje=h0(); const hr=new Date().getHours(); const nome=((typeof PERFIL!=='undefined'&&PERFIL&&PERFIL.nome)||'').split(' ')[0];
+  const lic=raw.licitacoes||[], obr=raw.obrigacoes||[], obras=raw.obras||[], apr=raw.aprovacoes||[];
+  // vence primeiro
+  const ab=obr.filter(o=>aberta(o)&&dt(o.vencimento)).map(o=>({o,n:dias(dt(o.vencimento))}));
+  const venc=ab.filter(x=>x.n<0), em7=ab.filter(x=>x.n>=0&&x.n<=7);
+  const prim=[...ab.filter(x=>x.n<=0).sort((a,b)=>b.n-a.n),...ab.filter(x=>x.n>0).sort((a,b)=>a.n-b.n)].slice(0,6);
+  // sessões
+  const ses=lic.map(l=>({l,d:dt(l.data_sessao)})).filter(x=>x.d);
+  const futuras=ses.filter(x=>x.d>=new Date(Date.now()-3*3600e3)&&!/vencid|perdid|desist|não partic|nao partic/i.test(x.l.fase||'')).sort((a,b)=>a.d-b.d);
+  const prox=futuras[0]; ALVO=prox?prox.d:null;
+  const semana=ses.filter(x=>{const n=dias(x.d); return n>=0&&n<7;});
+  const hojeN=ses.filter(x=>dias(x.d)===0).length;
+  const novas7=lic.filter(l=>{const c=dt(l.created_at); return c&&(Date.now()-c)<=7*DIA;}).length;
+  const execN=obras.filter(o=>/execu|andamento/i.test(o.status||'')).length;
+  const pend=apr.filter(a=>/pend/i.test(a.status||''));
+  // saúde documental
+  const tot=obr.length||1, concl=obr.filter(o=>!aberta(o)).length, okN=tot-venc.length-em7.length-concl;
+  const pct=Math.round(100*(tot-venc.length)/tot); const C=2*Math.PI*42;
+  const setores=['Início','Comercial','Engenharia','Financeiro','Administrativo','Jurídico','Gestão'];
+  el.innerHTML=`
+  <div class="c3-top"><div><h2 class="c3-ola">${hr<12?'Bom dia':hr<18?'Boa tarde':'Boa noite'}${nome?', '+esc(nome):''}</h2><p class="d">${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'})} · Rota Engenharia e Aeroportos</p></div>
+   <button class="c3-pill" onclick="irTab('comercial')">${svg(IC.plus)}Indicar licitação</button></div>
+  <section class="c3-card c3-urg"><div class="c3-h"><h3>Vence primeiro</h3><a onclick="irTab('administrativo');setTimeout(function(){var e=document.getElementById('adm-obrigacoes');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},250)">Ver todas (${ab.length})</a></div>
+   ${prim.map(x=>`<div class="c3-li" onclick="detalheGen('obrigacoes','${esc(x.o.id)}')"><span class="c3-bar ${x.n<=0?'red':x.n<=7?'gold':'green'}"></span><div><b title="${esc(x.o.descricao||x.o.item||'')}">${esc(corta(x.o.descricao||x.o.item||'Obrigação',70))}</b><small>${fmtD(x.o.vencimento)}${x.o.responsavel?' · '+esc(x.o.responsavel):''}</small></div>${chipDias(x.n)}</div>`).join('')||'<p class="d">Nenhuma obrigação com prazo em aberto.</p>'}</section>
+  <div class="c3-setores">${setores.map(s=>`<button class="c3-set" onclick="${s==='Início'?"irTab('painel')":"c3Setor('"+s+"')"}">${setorIc(s)}<span>${s}</span></button>`).join('')}</div>
+  <div class="c3-kpis">
+   <div class="kpi c3-k" onclick="irTab('comercial')"><b class="num">${lic.length}</b><span>licitações no funil</span><em class="c3-var">+${novas7} em 7 dias</em></div>
+   <div class="kpi c3-k" onclick="irTab('comercial')"><b class="num">${semana.length}</b><span>sessões nos próximos 7 dias</span><em class="c3-var">${hojeN} hoje</em></div>
+   <div class="kpi c3-k alert" onclick="irTab('administrativo');setTimeout(function(){var e=document.getElementById('adm-obrigacoes');if(e)e.scrollIntoView({block:'start'})},250)"><b class="num">${venc.length}</b><span>obrigações vencidas</span><em class="c3-var gold">+${em7.length} vencem em 7d</em></div>
+   <div class="kpi c3-k" onclick="irTab('contratos')"><b class="num">${obras.length}</b><span>obras</span><em class="c3-var">${execN} em execução</em></div></div>
+  <div class="c3-grid"><div class="c3-col">
+   <section class="c3-hero">${prox?`<small>PRÓXIMA SESSÃO</small><h3 onclick="abrirCertame('${esc(prox.l.codigo||'')}')">${esc(prox.l.codigo||'')} · ${esc(corta(prox.l.orgao_nome||prox.l.objeto||'',60))}</h3>
+    <div class="c3-cd" id="c3-cd"></div><p>${prox.d.toLocaleString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}${prox.l.plataforma?' · '+esc(prox.l.plataforma):''}</p>
+    <div class="c3-next">${futuras.slice(1,4).map(x=>`<div onclick="abrirCertame('${esc(x.l.codigo||'')}')"><span>${x.d.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span><b>${esc(corta((x.l.codigo||'')+' · '+(x.l.orgao_nome||''),46))}</b><i class="c3-chip gold">${esc(x.l.fase||'—')}</i></div>`).join('')}</div>`:'<small>PRÓXIMA SESSÃO</small><h3>Nenhuma sessão marcada</h3>'}</section>
+   <section class="c3-card"><div class="c3-h"><h3>Agenda de sessões</h3></div><div class="c3-dias" id="c3-dias"></div><div id="c3-dia-lista"></div></section>
+  </div><div class="c3-col">
+   <section class="c3-card"><div class="c3-h"><h3>Decisões do Lucas</h3><span class="c3-chip ${pend.length?'red':'green'}">${pend.length} pendente${pend.length===1?'':'s'}</span></div>
+    ${pend.slice(0,6).map(a=>`<div class="c3-dec"><div onclick="detalheGen('aprovacoes','${esc(a.id)}')"><b>${esc(a.tipo||'Aprovação')}</b><small>${esc(corta(a.descricao||a.entidade_codigo||'',90))}${a.solicitado_por?' · pedido por '+esc(a.solicitado_por):''}</small></div><div class="c3-dec-bt"><button class="c3-pill" onclick="c3Decidir('${esc(a.id)}','aprovado')">Aprovar</button><button class="c3-pill c3-sec" onclick="c3Decidir('${esc(a.id)}','reprovado')">Rejeitar</button></div></div>`).join('')||'<p class="d">Nada esperando sua decisão agora. Proposta, apólice e recurso aparecem aqui quando a equipe pedir.</p>'}</section>
+   <section class="c3-card c3-saude" onclick="irTab('administrativo');setTimeout(function(){var e=document.getElementById('adm-obrigacoes');if(e)e.scrollIntoView({block:'start'})},250)"><div class="c3-h"><h3>Saúde documental</h3></div>
+    <div class="c3-saude-in"><svg viewBox="0 0 100 100" class="c3-anel"><circle cx="50" cy="50" r="42" stroke="#E7E5E4" stroke-width="10" fill="none"/><circle cx="50" cy="50" r="42" stroke="${pct>=85?'#16A34A':pct>=70?'#F59E0B':'#DC2626'}" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="${(C*pct/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="55" text-anchor="middle" font-size="20" font-weight="800" fill="#0A1428">${pct}%</text></svg>
+    <div class="c3-barras">${[['Concluídas',concl,'#16A34A'],['Em dia',Math.max(0,okN),'#16A34A'],['Vencem em 7 dias',em7.length,'#F59E0B'],['Vencidas',venc.length,'#DC2626']].map(([r,v,c])=>`<div><span>${r}</span><b>${v}</b><i><u style="width:${Math.round(100*v/tot)}%;background:${c}"></u></i></div>`).join('')}</div></div>
+    <p class="d">${pct}% das ${obr.length} obrigações sem vencimento estourado.</p></section>
+  </div></div>`;
+  c3Dias(); tick(); if(!CD_T) CD_T=setInterval(tick,1000);
+ };
+ function tick(){ const e=document.getElementById('c3-cd'); if(!e||!ALVO) return; let s=Math.max(0,Math.floor((ALVO-Date.now())/1000)); const d=Math.floor(s/86400); s%=86400; const h=Math.floor(s/3600); s%=3600; const m=Math.floor(s/60); s%=60;
+  e.innerHTML=(d?`<span><b>${d}</b>dia${d===1?'':'s'}</span>`:'')+`<span><b>${String(h).padStart(2,'0')}</b>h</span><span><b>${String(m).padStart(2,'0')}</b>min</span><span><b>${String(s).padStart(2,'0')}</b>s</span>`; }
+ window.c3Dias=function(sel){ if(sel!=null) DIA_SEL=sel; const raw=R(); const box=document.getElementById('c3-dias'); if(!raw||!box) return; const lic=raw.licitacoes||[]; const hoje=h0();
+  const doDia=n=>lic.filter(l=>{const d=dt(l.data_sessao); return d&&dias(d)===n;});
+  box.innerHTML=[0,1,2,3,4,5,6].map(n=>{ const d=new Date(hoje.getTime()+n*DIA); const q=doDia(n).length; return `<button class="${n===DIA_SEL?'on':''}" onclick="c3Dias(${n})"><small>${d.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')}</small><b>${d.getDate()}</b>${q?`<i>${q}</i>`:'<i class="z"></i>'}</button>`; }).join('');
+  const l=doDia(DIA_SEL).sort((a,b)=>dt(a.data_sessao)-dt(b.data_sessao));
+  document.getElementById('c3-dia-lista').innerHTML=l.map(x=>{const d=dt(x.data_sessao); return `<div class="c3-li" onclick="abrirCertame('${esc(x.codigo||'')}')"><span class="c3-bar gold"></span><div><b>${esc(corta((x.codigo||'')+' · '+(x.orgao_nome||''),70))}</b><small>${d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}${x.plataforma?' · '+esc(x.plataforma):''}</small></div><span class="c3-chip gold">${esc(x.fase||'—')}</span></div>`;}).join('')||'<p class="d">Nenhuma sessão neste dia.</p>'; };
+ window.c3Setor=function(nome){ document.querySelectorAll('.sidebar .sb-sec').forEach(x=>x.classList.toggle('on',x.textContent.replace('›','').trim()===nome)); document.querySelectorAll('.sidebar button[data-tab]').forEach(x=>x.classList.remove('on')); abrirSetor(nome); c3Barra(); };
+ window.c3Decidir=function(id,dec){ const a=((R()||{}).aprovacoes||[]).find(x=>String(x.id)===String(id)); if(!confirm((dec==='aprovado'?'Aprovar':'Rejeitar')+': '+((a&&(a.tipo||'')+' '+(a.descricao||''))||'esta solicitação')+'?')) return; decidirAprov(id,dec); };
+
+ // barra inferior do celular
+ function montarBarra(){ const b=document.getElementById('appbar'); if(!b||b.dataset.c3) return; b.dataset.c3=1;
+  b.innerHTML=`<button data-d="inicio" onclick="appIr('painel');c3Barra()">${svg(IC.home)}<span>Início</span></button><button data-d="setores" onclick="abrirMenu();c3Barra('setores')">${svg(IC.grid)}<span>Setores</span></button><button class="c3-fab" data-d="acao" onclick="c3Acoes()" aria-label="Ações rápidas">${svg(IC.plus)}</button><button data-d="buscar" onclick="abrirBusca()">${svg(IC.busca)}<span>Buscar</span></button><button data-d="alertas" onclick="abrirNotificacoes()">${svg(IC.sino)}<span>Alertas</span></button>`; c3Barra(); }
+ window.c3Barra=function(forca){ const b=document.getElementById('appbar'); if(!b) return; let at=forca||''; if(!at){ const tp=document.getElementById('tab-painel'), ve=document.getElementById('view-empresa'); if(tp&&!tp.classList.contains('hidden')&&ve&&!ve.classList.contains('hidden')) at='inicio'; else at='setores'; }
+  b.querySelectorAll('button[data-d]').forEach(x=>x.classList.toggle('ativo',x.dataset.d===at)); };
+ window.c3Acoes=function(){ let s=document.getElementById('c3-acoes'); if(s){ s.remove(); return; } s=document.createElement('div'); s.id='c3-acoes';
+  s.innerHTML=`<div class="c3-acoes-fundo" onclick="c3Acoes()"></div><div class="c3-acoes-painel"><h4>Ações rápidas</h4><div class="c3-acoes-g">
+   <button onclick="c3Acoes();appIr('comercial')">${svg(IC.plus)}<b>Indicar licitação</b></button>
+   <button onclick="c3Acoes();appIr('gestao')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><b>Enviar documento</b></button>
+   <button onclick="c3Acoes();appIr('comercial');setTimeout(function(){var q=document.getElementById('pncp-q');if(q){q.scrollIntoView({block:'center'});q.focus();}},400)">${svg(IC.busca)}<b>Buscar no PNCP</b></button>
+   <button onclick="c3Acoes();appIr('administrativo');setTimeout(function(){var e=document.getElementById('adm-obrigacoes');if(e)e.scrollIntoView({block:'start'})},400)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg><b>Obrigações</b></button>
+  </div></div>`; document.body.appendChild(s); };
+ // liga: depois de cada desenho do painel, e ao trocar de tela
+ if(typeof renderDash==='function'){ const _rd=renderDash; renderDash=function(){ const r=_rd.apply(this,arguments); try{ renderHome(); }catch(e){ console.warn('renderHome',e); } return r; }; }
+ document.addEventListener('click',function(){ setTimeout(function(){ c3Barra(document.querySelector('.sidebar.aberta')?'setores':''); },150); });
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',montarBarra); else montarBarra();
+ setTimeout(function(){ try{ if(R()&&!document.getElementById('c3-home')) renderHome(); }catch(e){} },1500);
+})();
+</script>
 <style id="linha-aprovada">
 /* =====================================================================
    LINHA VISUAL APROVADA (Lucas, 07/12) — bloco único consolidado.
@@ -4091,6 +4183,88 @@ body,body.na-empresa,#view-empresa,.sb-content{background:var(--c360-stone)!impo
 
 /* Suporte: laranja com texto marinha */
 #btn-suporte,.suporte-fab{background:var(--c360-lar)!important;color:#0A1428!important;border:0!important}
+
+/* ---- Tela inicial (estrutura dos 3 reels; paleta aprovada) ---- */
+#tab-painel .hero-op{display:none!important}
+#c3-home{display:flex;flex-direction:column;gap:14px;margin-bottom:16px}
+.c3-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.c3-ola{font-size:28px!important;font-weight:800;letter-spacing:-.02em;margin:0;color:#0A1428}
+.c3-top .d{margin:4px 0 0;text-transform:capitalize}
+.c3-pill{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 18px;border-radius:999px;border:1px solid #F59E0B;background:#F59E0B;color:#0A1428;font:inherit;font-weight:800;font-size:14px;cursor:pointer;white-space:nowrap}
+.c3-pill svg{width:16px;height:16px}
+.c3-pill.c3-sec{background:transparent;border-color:#0A1428;color:#0A1428}
+.c3-pill:active,.c3-set:active,.c3-li:active,.c3-k:active{background:var(--c360-toque)!important}
+.c3-card{background:#FFFFFF;border:1px solid var(--c360-hair);border-radius:16px;padding:14px 16px;box-shadow:var(--c360-sombra)}
+.c3-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.c3-h h3{margin:0;font-size:16px;color:#0A1428}
+.c3-h a{font-size:13px;font-weight:700;color:#0A1428;text-decoration:underline;cursor:pointer}
+.c3-li{display:flex;align-items:center;gap:10px;padding:9px 4px;border-top:1px solid #F0EFED;cursor:pointer;border-radius:8px}
+.c3-li:first-of-type{border-top:0}
+.c3-li>div{flex:1;min-width:0}
+.c3-li b{display:block;font-size:14px;color:#0A1428;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c3-li small{display:block;font-size:12px;color:#57534E}
+.c3-bar{width:4px;align-self:stretch;border-radius:4px;flex:none}
+.c3-bar.red{background:#DC2626}.c3-bar.gold{background:#F59E0B}.c3-bar.green{background:#16A34A}
+.c3-chip{display:inline-flex;align-items:center;white-space:nowrap;font-style:normal;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;background:#F5F5F4;color:#0A1428;flex:none}
+.c3-chip.red{background:#FEE2E2;color:#B91C1C}.c3-chip.gold{background:#FEF3C7;color:#92400E}.c3-chip.green{background:#DCFCE7;color:#166534}
+.c3-urg{border-top:3px solid #DC2626}
+.c3-setores{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.c3-set{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:6px 2px;border-radius:14px;cursor:pointer;font:inherit;color:#0A1428}
+.c3-set .setor-ic{width:54px!important;height:54px!important;border-radius:50%!important;margin:0!important;box-shadow:0 2px 8px rgba(10,20,40,.14)}
+.c3-set .setor-ic svg{width:24px;height:24px}
+.c3-set span{font-size:12px;font-weight:700;text-align:center;line-height:1.2}
+.c3-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.c3-k{cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:14px!important;border-radius:14px!important}
+.c3-k b{font-size:30px!important;line-height:1.05}
+.c3-k span{font-size:12.5px;font-weight:700}
+.c3-var{align-self:flex-start;margin-top:6px;font-style:normal;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;background:#F5F5F4;color:#0A1428}
+.c3-var.gold{background:#FEF3C7;color:#92400E}
+.c3-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
+.c3-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.c3-hero{background:#0A1428;color:#FFFFFF;border-radius:18px;padding:18px;box-shadow:var(--c360-sombra)}
+.c3-hero small{font-size:11px;font-weight:800;letter-spacing:.16em;color:#F59E0B}
+.c3-hero h3{margin:6px 0 10px;font-size:19px;color:#FFFFFF!important;cursor:pointer}
+.c3-hero p{margin:8px 0 0;font-size:13px;color:#CBD5E1;text-transform:capitalize}
+.c3-cd{display:flex;gap:8px}
+.c3-cd span{display:flex;flex-direction:column;align-items:center;min-width:58px;padding:8px 6px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font-size:11px;color:#CBD5E1}
+.c3-cd b{font-size:24px;color:#F59E0B;font-variant-numeric:tabular-nums;line-height:1.1}
+.c3-next{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.c3-next>div{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06);cursor:pointer}
+.c3-next span{font-size:12px;color:#CBD5E1;flex:none}
+.c3-next b{flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c3-dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.c3-dias button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;border-radius:14px;border:1px solid var(--c360-hair);background:#FFFFFF;color:#0A1428;font:inherit;cursor:pointer}
+.c3-dias button small{font-size:11px;text-transform:capitalize;color:#57534E}
+.c3-dias button b{font-size:17px}
+.c3-dias button i{width:18px;height:18px;border-radius:9px;background:#FEF3C7;color:#92400E;font-style:normal;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.c3-dias button i.z{background:transparent}
+.c3-dias button.on{background:#0A1428;border-color:#0A1428;color:#FFFFFF}
+.c3-dias button.on small{color:#CBD5E1}
+.c3-dias button.on i{background:#F59E0B;color:#0A1428}
+.c3-dec{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #F0EFED}
+.c3-dec:first-of-type{border-top:0}
+.c3-dec>div:first-child{flex:1;min-width:0;cursor:pointer}
+.c3-dec b{display:block;font-size:14px;color:#0A1428}
+.c3-dec small{display:block;font-size:12px;color:#57534E}
+.c3-dec-bt{display:flex;gap:6px;flex:none}
+.c3-dec-bt .c3-pill{height:34px;padding:0 12px;font-size:13px}
+.c3-saude{cursor:pointer}
+.c3-saude-in{display:flex;align-items:center;gap:16px}
+.c3-anel{width:110px;height:110px;flex:none}
+.c3-barras{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.c3-barras>div{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:12.5px;color:#0A1428}
+.c3-barras b{font-weight:800}
+.c3-barras i{grid-column:1/-1;height:7px;border-radius:4px;background:#F0EFED;overflow:hidden;display:block}
+.c3-barras u{display:block;height:100%;border-radius:4px}
+#c3-acoes{position:fixed;inset:0;z-index:2100}
+.c3-acoes-fundo{position:absolute;inset:0;background:transparent}
+.c3-acoes-painel{position:absolute;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:460px;margin:0 auto;background:#FFFFFF;border:1px solid var(--c360-hair);border-radius:18px;padding:14px;box-shadow:0 10px 30px rgba(10,20,40,.18)}
+.c3-acoes-painel h4{margin:0 0 10px;font-size:14px;color:#0A1428}
+.c3-acoes-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.c3-acoes-g button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px;border-radius:14px;border:1px solid var(--c360-hair);background:#F5F5F4;color:#0A1428;font:inherit;text-align:left;cursor:pointer}
+.c3-acoes-g button svg{width:22px;height:22px;color:#0A1428}
+.c3-acoes-g button b{font-size:13.5px}
+.c3-acoes-g button:active{background:var(--c360-toque)}
 
 /* ============================ CELULAR ============================ */
 @media (max-width:900px){
@@ -4210,6 +4384,33 @@ body,body.na-empresa,#view-empresa,.sb-content{background:var(--c360-stone)!impo
  /* toque: fundo laranja claro, nunca escurecer */
  .row:active,.sq-card:active,.dcard:active,.kpi:active,.ho-pill:active,.notif-item:active,#funil .fase:active{background:var(--c360-toque)!important;filter:none!important}
  [onclick]:active{filter:none!important}
+ /* tela inicial no celular: urgência primeiro, uma coluna */
+ .c3-top{align-items:flex-start}
+ .c3-ola{font-size:22px!important}
+ .c3-top .c3-pill{height:36px;padding:0 12px;font-size:13px}
+ .c3-setores{display:flex;overflow-x:auto;gap:4px;margin:0 -12px;padding:0 12px 4px;scrollbar-width:none}
+ .c3-setores::-webkit-scrollbar{display:none}
+ .c3-set{flex:0 0 72px}
+ .c3-set .setor-ic{width:50px!important;height:50px!important}
+ .c3-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .c3-k b{font-size:26px!important}
+ .c3-grid{grid-template-columns:minmax(0,1fr)}
+ .c3-cd span{min-width:0;flex:1}
+ .c3-dec{flex-wrap:wrap}
+ .c3-dec-bt{width:100%}
+ .c3-dec-bt .c3-pill{flex:1;justify-content:center}
+ .c3-anel{width:92px;height:92px}
+ /* barra inferior: branca, destino ativo vira pílula marinha com ícone + nome, botão central laranja */
+ #appbar{background:#FFFFFF!important;border-top:1px solid var(--c360-hair)!important;box-shadow:0 -4px 16px rgba(10,20,40,.08)!important;align-items:center;gap:2px!important;padding:8px 10px calc(8px + env(safe-area-inset-bottom))!important}
+ #appbar button{color:#57534E!important;flex:1 1 0!important;flex-direction:row!important;gap:6px!important;height:44px;padding:0 6px!important;border-radius:999px!important}
+ #appbar button svg{width:22px;height:22px;flex:none}
+ #appbar button span{display:none;font-size:12.5px!important;font-weight:800;white-space:nowrap}
+ #appbar button.ativo{flex:1.9 1 0!important;background:#0A1428!important;color:#FFFFFF!important}
+ #appbar button.ativo span{display:inline}
+ #appbar button.c3-fab{flex:0 0 56px!important;width:56px;height:56px;margin-top:-26px;border-radius:50%!important;background:#F59E0B!important;color:#0A1428!important;box-shadow:0 6px 16px rgba(245,158,11,.45);border:4px solid #FFFFFF!important}
+ #appbar button.c3-fab svg{width:26px;height:26px}
+ #appbar button:active{background:var(--c360-toque)!important}
+ #appbar button.ativo:active{background:#1E293B!important}
  #notif-panel{max-width:calc(100vw - 24px)!important;right:12px!important;left:auto!important}
 }
 @media (max-width:520px){ .mc-grid{grid-template-columns:1fr!important} }
