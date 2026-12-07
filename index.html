@@ -4141,7 +4141,17 @@ document.addEventListener('click',function(e){
    Todo o layout do celular (até 900px) vive aqui; não há outras regras de celular.
    ===================================================================== */
 :root{--c360-navy:#0A1428;--c360-lar:#F59E0B;--c360-stone:#F5F5F4;--c360-hair:#D6D3D1;--c360-card:#FFFFFF;--c360-sombra:0 1px 2px rgba(10,20,40,.06),0 4px 14px rgba(10,20,40,.07);--c360-ink2:#57534E;--c360-toque:rgba(245,158,11,.16)}
-body,body.na-empresa,#view-empresa,.sb-content{background:var(--c360-stone)!important;color:#0A1428}
+/* FUNDO DEFINITIVO: marinha #0A1428 atrás de tudo; cartões brancos por cima (Lucas, 07/12 07:42) */
+html,body,body.na-empresa,#app,#view-empresa,#view-empresas,.layout,#view-empresa .layout,.sb-content,body #view-empresa .sb-content,main.wrap,.wrap{background:#0A1428!important;color:#0A1428}
+#view-empresa .layout{border-color:rgba(255,255,255,.10)!important}
+footer{color:#94A3B8!important;background:transparent!important}
+/* telas-container ficam transparentes para os cartões brancos aparecerem sobre o marinha */
+#tab-painel.panel,#tab-painel,#setor-corpo>.panel:first-child{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+#tab-painel>h2,#tab-painel>h3,#tab-painel>p,#setor-corpo>.panel:first-child>h3,#setor-corpo .hub-grupo h4,.c3-ola,.c3-set span{color:#FFFFFF!important}
+#setor-corpo>.panel:first-child>.d,.c3-top .d,#tab-painel>.d{color:#CBD5E1!important}
+.c3-set .setor-ic{box-shadow:0 0 0 2px rgba(255,255,255,.9),0 4px 12px rgba(0,0,0,.35)!important}
+#c3-home section.c3-hero{border:1px solid rgba(255,255,255,.22)!important;background:#111C33!important}
+.panel,.card,.sq-card,.dcard,.kpi,.cz-kpi,.c3-card{box-shadow:0 1px 2px rgba(0,0,0,.25),0 8px 22px rgba(0,0,0,.28)!important}
 
 /* cartões brancos, borda definida e sombra leve sobre o canvas stone */
 .panel,.card,.mod-card,.hub-card,.dash-card,.sq-card,.dcard,.lic-card2,.tipo-card,.tipo-resumo,.obra-card,.mc-card,.fila-data,.est-c,.side-card,.modal-card,.emp{background:var(--c360-card)!important;border:1px solid var(--c360-hair)!important;box-shadow:var(--c360-sombra)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:#0A1428}
