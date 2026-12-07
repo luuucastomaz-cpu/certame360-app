@@ -1828,11 +1828,11 @@ function campo(k,v){ if(v==null||v==='') return ''; const rot=ROTULOS[k]||k.repl
  if(typeof v==='object'){ if(k==='conteudo'){ val=rdoResumo({conteudo:v})||''; if(!val) return ''; } else if(Array.isArray(v)){ val=v.map(x=>typeof x==='object'?Object.entries(x).map(([a,b])=>a+': '+b).join(', '):x).join(' · '); } else { val=Object.entries(v).map(([a,b])=>a+': '+(Array.isArray(b)?b.map(x=>typeof x==='object'?Object.entries(x).map(([c,d])=>c+': '+d).join(', '):x).join(', '):b)).join(' · '); } }
  else if(/valor|exito/.test(k)) val=fmt(v); else if(/data|vencimento|prazo|competencia|_at$/.test(k)) val=fmtD(v);
  return `<div style="display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid #EEF1F6"><span style="color:#33475F;font-size:13px;text-transform:capitalize">${rot}</span><b style="font-size:13px;text-align:right">${val}</b></div>`; }
-async function darBaixaObrig(id){ const {status}=await sb('/rest/v1/obrigacoes?id=eq.'+id,{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({status:'concluída'})}); if(status>=200&&status<300){ D=null; render(); if(!$('view-certame').classList.contains('hidden')) voltarEmpresa(); } else alert('Não foi possível dar baixa agora.'); }
+async function darBaixaObrig(id){ const {status}=await sb('/rest/v1/obrigacoes?id=eq.'+id,{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({status:'Concluído',baixa_em:new Date().toISOString().slice(0,10)})}); if(status>=200&&status<300){ D=null; render(); if(!$('view-certame').classList.contains('hidden')) voltarEmpresa(); } else alert('Não foi possível dar baixa agora.'); }
 async function decidirAprov(id,dec){ const {status}=await sb('/rest/v1/aprovacoes?id=eq.'+id,{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({status:dec})}); if(status>=200&&status<300){ D=null; voltarEmpresa(); render(); } else alert('Não foi possível registrar a decisão agora.'); }
 function acoesRegistro(tabela,r,el){ if(!el) return; let h='';
  if(tabela==='obrigacoes'&&!/conclu|pago/i.test(r.status||'')) h+='<button class="btn" style="background:#16A34A;color:#fff" onclick="darBaixaObrig(\''+r.id+'\')">Dar baixa (concluir)</button>';
- if(tabela==='aprovacoes'&&/pendente/i.test(r.status||'')) h+='<button class="btn" style="background:#16A34A;color:#fff" onclick="decidirAprov(\''+r.id+'\',\'aprovada\')">Aprovar</button><button class="btn btn-soft" onclick="decidirAprov(\''+r.id+'\',\'recusada\')">Recusar</button>';
+ if(tabela==='aprovacoes'&&/pendente/i.test(r.status||'')) h+='<button class="btn" style="background:#16A34A;color:#fff" onclick="decidirAprov(\''+r.id+'\',\'aprovado\')">Aprovar</button><button class="btn btn-soft" onclick="decidirAprov(\''+r.id+'\',\'reprovado\')">Recusar</button>';
  el.innerHTML=h; }
 function detalheGen(tabela,id){
  const r=(D.raw&&D.raw[tabela]||[]).find(x=>String(x.id)===String(id)); if(!r) return;
@@ -2698,7 +2698,7 @@ function abrirCertame(cod){
  $('view-empresa').classList.add('hidden'); $('view-certame').classList.remove('hidden'); window.scrollTo(0,0);
  const X=(window.LICD||{})[cod]||{};
  const hoje0=new Date(); hoje0.setHours(0,0,0,0);
- const ds=r.data_sessao?Math.ceil((new Date(r.data_sessao)-hoje0)/86400000):null;
+ const _so=r.data_sessao?new Date(r.data_sessao):null; const ds=_so?Math.round((new Date(_so.getFullYear(),_so.getMonth(),_so.getDate())-hoje0)/86400000):null;
  const pillSessao=ds===0?'<span class="tag red">Sessão hoje</span>':ds===1?'<span class="tag red">Sessão amanhã</span>':'';
  $('cert-pills').innerHTML=`<span class="tag gold">${r.codigo||''}</span><span class="tag">${r.fase||''}</span>${pillSessao}${r.plataforma?`<span class="tag">${r.plataforma}</span>`:''}${r.modalidade?`<span class="tag">${r.modalidade}</span>`:''}`;
  $('cert-nome').textContent=(r.orgao_nome||'')+' — '+(r.numero||'');
