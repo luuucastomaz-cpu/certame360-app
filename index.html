@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261207143030">
+<meta name="c360-build" content="20261207143102">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -5562,7 +5562,7 @@ body.ed-aberta #ed-host{pointer-events:auto}body.ed-aberta .ed-fundo{opacity:1}b
   else { const rel=sub(t.pasta); pc=PC+'\\'+rel; srv=SRV+'\\'+rel; }
   const ext=(S.arq&&(S.arq.name.match(/\.[a-z0-9]+$/i)||[''])[0].toLowerCase())||'';
   const dd=(S.v.data||S.v.emissao||hojeISO()); const nome=limpa([t.curto,v&&v.nome,S.v.numero,S.v.competencia&&!S.v.data?S.v.competencia.split('-').reverse().join('-'):null,dd.split('-').reverse().join('-')].filter(Boolean).join(' - ')).slice(0,150)+ext;
-  const etipo={colaborador:'colaborador',licitacao:'licitacao',contrato:'contrato',obra:'obra',certidao:'empresa',lancamento:'fiscal'}[t.vinc]||'empresa';
+  const etipo=t.vinc==='obra'&&v?'obra':'empresa'; // o banco só aceita obra/empresa (documentos_entidade_tipo_check); o vínculo real vai em entidade_codigo + entidade_id
   const ecod=!v?(S.lanc?'lancamentos:'+S.lanc:'envio:'+t.id):(t.vinc==='colaborador'?'colaborador:'+v.nome:t.vinc==='certidao'?v.id:t.vinc==='lancamento'?'lancamentos:'+v.id:(v.cod||t.vinc+':'+v.id));
   const eid=(v&&/^[0-9a-f-]{36}$/i.test(String(v.id)))?v.id:((t.vinc==='lancamento'||!v)&&S.lanc?S.lanc:null);
   return {pc,srv,nome,etipo,ecod,eid,v,mesSrv}; }
@@ -5626,7 +5626,7 @@ body.ed-aberta #ed-host{pointer-events:auto}body.ed-aberta .ed-fundo{opacity:1}b
     if(!up.ok){ msg('<b>O arquivo não subiu</b> (erro '+up.status+'). Nada foi gravado. Tente de novo.'); if(bt){bt.disabled=false;bt.textContent='Enviar documento';} return; } }
    catch(e){ msg('<b>Sem conexão com o servidor.</b> Nada foi gravado. Tente de novo.'); if(bt){bt.disabled=false;bt.textContent='Enviar documento';} return; }
    const ins=await sb('/rest/v1/documentos',{method:'POST',headers:{'Prefer':'return=representation'},body:JSON.stringify(doc)});
-   if(!(ins.status>=200&&ins.status<300)){ msg('<b>O arquivo subiu, mas o registro não gravou</b>: '+E(typeof sbErro==='function'?sbErro(ins.data,'erro '+ins.status):ins.status)+'. Avise o Lucas.'); if(bt){bt.disabled=false;bt.textContent='Enviar documento';} return; }
+   if(!(ins.status>=200&&ins.status<300)){ try{ await fetch(SUPABASE_URL+'/storage/v1/object/documentos/'+path.split('/').map(encodeURIComponent).join('/'),{method:'DELETE',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+sbToken}}); }catch(e){} msg('<b>O registro não gravou e o arquivo foi retirado</b> (nada ficou pela metade): '+E(typeof sbErro==='function'?sbErro(ins.data,'erro '+ins.status):ins.status)+'. Avise o Lucas.'); if(bt){bt.disabled=false;bt.textContent='Enviar documento';} return; }
    const row=Array.isArray(ins.data)?ins.data[0]:null; docId=row&&row.id; if(row&&RAW().documentos) RAW().documentos.unshift(row);
    if(S.lanc){ const l=(achar('lancamento',S.lanc)||{}).l; if(l){ const campos={obs:((l.obs||'')+' [Documento vinculado: '+d.nome+' · '+carimbo+' · '+quem()+']').trim()}; if(!l.comprovante) campos.comprovante=path; const r=await sb('/rest/v1/lancamentos?id=eq.'+encodeURIComponent(l.id),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify(campos)}); if(r.status>=200&&r.status<300) Object.assign(l,campos); } }
    tarefa.descricao+='\nDocumento: '+docId; await sb('/rest/v1/tarefas_agentes',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify(tarefa)});
