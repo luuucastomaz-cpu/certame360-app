@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261207175411">
+<meta name="c360-build" content="20261207175941">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -1609,7 +1609,7 @@ async function load(){
    rest('/rest/v1/obrigacoes?select=*&order=vencimento.asc.nullslast&limit=1000'),
    rest('/rest/v1/obras?select=*&limit=200'),
    rest('/rest/v1/lancamentos?select=*&order=vencimento.desc.nullslast&limit=1000'),
-   rest('/rest/v1/perfis?select=*&limit=1'),
+   rest('/rest/v1/perfis?select=*&id=eq.'+encodeURIComponent(meuId()||'00000000-0000-0000-0000-000000000000')+'&limit=1'),
    rest('/rest/v1/contratos?select=*&limit=200'),
    rest('/rest/v1/rdos?select=*&order=data.desc.nullslast&limit=300'),
    rest('/rest/v1/documentos?select=*&order=created_at.desc&limit=300'),
@@ -1662,6 +1662,7 @@ async function sb(path, opts={}){
   const data = await r.json().catch(()=>({}));
   return {status:r.status, data};
 }
+function meuId(){ try{ return JSON.parse(atob(String(sbToken||'').split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub||null; }catch(e){ return null; } }
 function sbErro(data, fallback){
   return (data && (data.msg||data.message||data.error_description||data.error)) || fallback;
 }
@@ -1773,7 +1774,12 @@ function enter(s){
   
   render(); renderUpload();
 }
-$('logout').onclick=()=>{ localStorage.removeItem('c360-sessao'); sessionStorage.removeItem('c360-user'); location.reload(); };
+async function sairDaSessao(){ // logout completo: revoga a sessão no servidor (só deste aparelho) e limpa tudo do navegador
+  const tk=sbToken; sbToken=null; sbRefresh=null; PERFIL=null; sessao=null; window._c360Saindo=true;
+  try{ localStorage.removeItem('c360-sessao'); localStorage.removeItem('c360_empresa'); sessionStorage.clear(); }catch(e){}
+  if(tk){ try{ await fetch(SUPABASE_URL+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+tk}}); }catch(e){} }
+  location.reload(); }
+$('logout').onclick=sairDaSessao;
 
 /* ---------- Documentos: upload só com e-mail verificado ---------- */
 const docsEnviados=[];
@@ -4955,18 +4961,22 @@ body.sem-neutra #btn-voltar-empresas{display:none!important}
  const F=window.fetch.bind(window), BASE=SUPABASE_URL;
  let renovando=null, relogin=null;
  const expDe=t=>{ try{ return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).exp*1000; }catch(e){ return 0; } };
- function guardarSessao(){ try{ const s=JSON.parse(localStorage.getItem('c360-sessao')||'null')||(typeof sessao!=='undefined'&&sessao?{...sessao}:null); if(s){ s.refresh_token=sbRefresh; localStorage.setItem('c360-sessao',JSON.stringify(s)); } }catch(e){} }
+ const euEmail=()=>String((typeof sessao!=='undefined'&&sessao&&sessao.email)||'').toLowerCase();
+ // grava o refresh girado SÓ por cima da sessão do mesmo usuário; nunca recria uma sessão apagada (sair) nem pisa em outro usuário
+ function guardarSessao(criar){ try{ if(window._c360Saindo||!euEmail()) return; const s=JSON.parse(localStorage.getItem('c360-sessao')||'null');
+  if(s&&String(s.email||'').toLowerCase()!==euEmail()) return; if(!s&&!criar) return;
+  localStorage.setItem('c360-sessao',JSON.stringify({...(s||sessao),refresh_token:sbRefresh})); }catch(e){} }
  // renova uma vez só, mesmo com várias chamadas ao mesmo tempo; usa o refresh mais novo (outra aba pode ter girado o token)
  async function renovar(){
   if(renovando) return renovando;
   renovando=(async()=>{
-   const cands=[]; try{ const s=JSON.parse(localStorage.getItem('c360-sessao')||'null'); if(s&&s.refresh_token) cands.push(s.refresh_token); }catch(e){}
+   if(window._c360Saindo) return 'morta'; const cands=[]; try{ const s=JSON.parse(localStorage.getItem('c360-sessao')||'null'); if(s&&s.refresh_token&&euEmail()&&String(s.email||'').toLowerCase()===euEmail()) cands.push(s.refresh_token); }catch(e){}
    if(sbRefresh&&!cands.includes(sbRefresh)) cands.push(sbRefresh);
    let rede=false;
    for(const rt of cands){
     try{ const r=await F(BASE+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:rt})});
      const d=await r.json().catch(()=>({}));
-     if(r.ok&&d.access_token){ sbToken=d.access_token; sbRefresh=d.refresh_token||rt; guardarSessao(); return 'ok'; }
+     if(r.ok&&d.access_token){ if(window._c360Saindo) return 'morta'; sbToken=d.access_token; sbRefresh=d.refresh_token||rt; guardarSessao(); return 'ok'; }
     }catch(e){ rede=true; }
    }
    return rede?'rede':'morta';
@@ -4986,7 +4996,7 @@ body.sem-neutra #btn-voltar-empresas{display:none!important}
    const txt=await r.clone().text().catch(()=> '');
    if(venceu(r.status,txt)){
     let st=await renovar();
-    if(st==='morta'){ if(!(await pedirLogin())) return r; st='ok'; }
+    if(st==='morta'){ if(window._c360Saindo||!euEmail()) return r; if(!(await pedirLogin())) return r; st='ok'; }
     if(st==='ok') r=await F(input,comToken(init));
    }
   }
@@ -5006,16 +5016,16 @@ body.sem-neutra #btn-voltar-empresas{display:none!important}
      <label>E-mail<input id="sv-email" type="email" autocomplete="username" required></label>
      <label>Senha<input id="sv-senha" type="password" autocomplete="current-password" required></label>
      <div id="sv-msg" class="sv-msg"></div>
-     <div class="sv-acoes"><button type="button" class="sv-sec" id="sv-cancel">Agora não</button><button type="submit" class="sv-pri" id="sv-ok">Entrar e continuar</button></div></form>`;
+     <div class="sv-acoes"><button type="button" class="sv-sec" id="sv-outro" onclick="sairDaSessao()">Outro usuário</button><button type="button" class="sv-sec" id="sv-cancel">Agora não</button><button type="submit" class="sv-pri" id="sv-ok">Entrar e continuar</button></div></form>`;
     document.body.appendChild(ov); }
    const em=document.getElementById('sv-email'), se=document.getElementById('sv-senha'), msg=document.getElementById('sv-msg'), ok=document.getElementById('sv-ok');
-   em.value=(typeof sessao!=='undefined'&&sessao&&sessao.email)||em.value||''; se.value=''; msg.textContent=''; ov.classList.add('on');
+   em.value=(typeof sessao!=='undefined'&&sessao&&sessao.email)||em.value||''; em.readOnly=!!em.value; /* mesma pessoa; para trocar de usuário, use Sair */ se.value=''; msg.textContent=''; ov.classList.add('on');
    setTimeout(()=>{ (em.value?se:em).focus(); },50);
    const fim=v=>{ ov.classList.remove('on'); relogin=null; res(v); };
    document.getElementById('sv-cancel').onclick=()=>{ fim(false); };
    document.getElementById('sv-form').onsubmit=async e=>{ e.preventDefault(); ok.disabled=true; ok.textContent='Entrando…'; msg.textContent='';
     try{ const r=await entrar(em.value.trim().toLowerCase(), se.value);
-     if(r.ok){ if(typeof sessao!=='undefined'&&sessao&&sessao.email!==r.sessao.email){ sessao=r.sessao; try{ document.getElementById('topo-nome').textContent=(r.sessao.nome?r.sessao.nome+' · ':'')+r.sessao.email; }catch(e){} } guardarSessao(); se.value=''; fim(true); }
+     if(r.ok){ if(typeof sessao!=='undefined'&&sessao&&sessao.email!==r.sessao.email){ sessao=r.sessao; try{ document.getElementById('topo-nome').textContent=(r.sessao.nome?r.sessao.nome+' · ':'')+r.sessao.email; }catch(e){} } guardarSessao(true); se.value=''; fim(true); }
      else msg.textContent='E-mail ou senha não conferem. Tente de novo.';
     }catch(err){ msg.textContent='Sem conexão agora. Confira a internet e tente de novo.'; }
     ok.disabled=false; ok.textContent='Entrar e continuar'; };
@@ -5023,6 +5033,9 @@ body.sem-neutra #btn-voltar-empresas{display:none!important}
   return relogin;
  }
  window.c360PedirLogin=pedirLogin;
+ window.addEventListener('storage',e=>{ if(e.key!=='c360-sessao'&&e.key!==null) return; if(!euEmail()) return;
+  let novo=null; try{ novo=JSON.parse(localStorage.getItem('c360-sessao')||'null'); }catch(x){}
+  if(!novo||String(novo.email||'').toLowerCase()!==euEmail()){ window._c360Saindo=true; sbToken=null; sbRefresh=null; try{ PERFIL=null; }catch(x){} location.reload(); } });
 
  // ---------- nunca mostrar erro técnico cru ----------
  function amigavel(t){ const s=String(t==null?'':t);
