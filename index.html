@@ -3080,7 +3080,7 @@ async function abrirSetor(nome){ if(nome==='Administração') nome='Administrati
  'Administrativo':[['Obrigações e certidões',"irTab('administrativo')",'Administrativo']],
  'Jurídico':[['Aprovações e peças jurídicas',"irTab('juridico')",'Jurídico']],
  'Gestão':[
-  ['Relatórios',"irTab('relatorios')",'Diretoria e plataforma'],['Consultas',"irTab('consultas')",'Diretoria e plataforma'],['Usuários e acessos',"irTab('usuarios')",'Diretoria e plataforma'],['Editor de tabelas',"irTab('tabelas')",'Diretoria e plataforma'],['Logs',"irTab('logs')",'Diretoria e plataforma'],['Configurações',"irTab('config')",'Diretoria e plataforma']]};
+  ['Painel da diretoria',"irTab('gestao')",'Diretoria e plataforma'],['Relatórios',"irTab('relatorios')",'Diretoria e plataforma'],['Consultas',"irTab('consultas')",'Diretoria e plataforma'],['Usuários e acessos',"irTab('usuarios')",'Diretoria e plataforma'],['Editor de tabelas',"irTab('tabelas')",'Diretoria e plataforma'],['Logs',"irTab('logs')",'Diretoria e plataforma'],['Configurações',"irTab('config')",'Diretoria e plataforma']]};
  const R=(D&&D.raw)||{}; const hoje=new Date(); hoje.setHours(0,0,0,0);
  const PREV={'Comercial — trilho do certame':[((R.licitacoes||[]).filter(l=>/sess/i.test(l.fase||'')).length)+' em sessão · '+(R.licitacoes||[]).length+' licitações','#F59E0B'],'Engenharia — contratos e obras':[((R.obras||[]).length)+' obras · '+(R.contratos||[]).length+' contratos','#2563EB'],'Administrativo — obrigações e financeiro':[((R.obrigacoes||[]).filter(o=>o.vencimento&&new Date(o.vencimento)<hoje&&!/conclu|pago/i.test(o.status||'')).length)+' obrigações vencidas','#DC2626'],'Jurídico — aprovações':[((R.aprovacoes||[]).filter(a=>/pend/i.test(a.status||'')).length)+' aprovações pendentes','#7C3AED'],'Trilho do certame e licitações':[((R.licitacoes||[]).length)+' licitações no funil','#F59E0B'],'Buscar no PNCP':['Editais novos do Brasil inteiro','#0E7490'],'Contratos e obras':[((R.contratos||[]).length)+' contratos · '+(R.obras||[]).length+' obras','#2563EB'],'Obrigações e certidões':[((R.obrigacoes||[]).length)+' obrigações acompanhadas','#059669'],'Financeiro da operação':[((R.lancamentos||[]).length)+' lançamentos no período','#16A34A'],'Aprovações e recursos':[((R.licitacoes||[]).filter(l=>/recurso/i.test(l.fase||'')).length)+' em recurso','#EA580C'],'Relatórios':['Visão consolidada da operação','#334155'],'Usuários e acessos':[((R.perfis||[]).length)+' usuários cadastrados','#0F766E'],'Documentos':[((R.documentos||[]).length)+' documentos no arquivo','#B45309'],'Editor de tabelas':['Edição direta dos registros','#475569'],'Consultas':['Busca em todas as tabelas','#0369A1'],'Logs':['Auditoria de alterações','#57534E'],'Configurações':['Ajustes do Portal','#1F2937'],'Notícias e leis':['Radar do mercado e normas','#7C2D12'],'Obras e medições a receber':[((R.obras||[]).length)+' obras em acompanhamento','#0284C7']};
  Object.assign(PREV,{'Esteira de triagem':[((R.licitacoes||[]).filter(l=>/triagem/i.test(l.fase||'')).length)+' em triagem agora','#F59E0B'],'Propostas e fila de envio':[((R.licitacoes||[]).filter(l=>/prepara|proposta/i.test(l.fase||'')).length)+' em preparação ou com proposta','#EA580C'],'Contratos e obras':[((R.contratos||[]).length)+' contratos · '+(R.obras||[]).length+' obras dentro deles','#2563EB'],'Obras dentro dos contratos':[((R.obras||[]).length)+' obras · abra o contrato para ver a obra','#2563EB'],'Clientes e órgãos':[((R.orgaos||[]).length)+' órgãos','#0E7490'],'Concorrentes e parceiros':[((R.parceiros||[]).length)+' empresas','#0F766E'],'Aprovações e peças jurídicas':[((R.aprovacoes||[]).filter(a=>/pend/i.test(a.status||'')).length)+' aprovações pendentes','#7C3AED']});
@@ -3714,6 +3714,93 @@ document.addEventListener('click',function(e){
  // Consultas: ao abrir a tela sem resultado, já mostra as obrigações vencidas
  document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.sidebar button[data-tab="consultas"]'); if(!b) return;
   setTimeout(()=>{ const o=document.getElementById('consulta-out'); if(o&&!o.textContent.trim()&&typeof consulta==='function'&&D&&!D._vazio) consulta('vencidas'); },60); });
+})();
+</script>
+<style id="cruzamento-css">
+.cz-kpis{margin:0 0 16px!important}
+.cz-kpi .num{font-size:24px;font-weight:800;letter-spacing:-.01em}
+.cz-vazio{border:1.5px dashed #CBD5E1;border-radius:14px;padding:18px;text-align:center;color:#64748B;font-size:13px;background:rgba(255,255,255,.55)}
+.cz-card{min-height:0!important}
+.cz-tab{background:rgba(255,255,255,.8);border:1px solid #E8EDF4;border-radius:14px;overflow:hidden}
+.cz-linha{display:grid;grid-template-columns:2.2fr 1fr 1fr 1fr .7fr;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid #EEF2F7;font-size:13px;cursor:pointer;transition:background .15s}
+.cz-linha.cz-l4{grid-template-columns:2.2fr 1.2fr 1fr 1fr}
+.cz-linha:hover{background:rgba(245,158,11,.10)}
+.cz-linha small{color:#64748B}
+.cz-cab{background:#F1F5F9;font-weight:800;color:#33475F;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;cursor:default;border-top:0}
+.cz-cab:hover{background:#F1F5F9}
+.cz-nums{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#33475F}.cz-nums b{font-size:20px;margin-right:3px}
+.cz-graf{margin-top:4px}
+.cz-meses{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;height:150px;margin-top:12px;align-items:end}
+.cz-mes{display:flex;flex-direction:column;align-items:center;height:100%}
+.cz-bars{flex:1;display:flex;gap:3px;align-items:flex-end;width:100%;justify-content:center}
+.cz-bars i{display:block;width:40%;max-width:16px;border-radius:4px 4px 0 0;min-height:2px}
+.cz-mes small{font-size:11px;color:#64748B;margin-top:4px}
+@media(max-width:900px){.cz-linha,.cz-linha.cz-l4{grid-template-columns:1fr 1fr;row-gap:4px}.cz-linha>span:first-child{grid-column:1/-1}.cz-cab{display:none}.cz-meses{gap:3px;height:120px}}
+</style>
+<script id="cruzamento-rota">
+/* Cruzamento com o mapeamento do Portal Rota (07/12): componentes parciais/ausentes trazidos para as telas Comercial, Contratos e obras, Administrativo e Gestão. */
+(function(){
+ const H=()=>{const d=new Date();d.setHours(0,0,0,0);return d;};
+ const dd=(d)=>Math.round((new Date(String(d).slice(0,10)+'T00:00:00')-H())/864e5);
+ const enc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const mi=v=>{v=Number(v)||0; return v>=1e6?'R$ '+(v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mi':'R$ '+v.toLocaleString('pt-BR',{maximumFractionDigits:0});};
+ const kpi=(n,t,c)=>`<div class="kpi cz-kpi"><b class="num" style="color:${c||'#0A1428'}">${n}</b><span>${t}</span></div>`;
+ function caixa(id,antes,html){ const alvo=document.getElementById(antes.split('|')[0]); if(!alvo) return; let el=document.getElementById(id); if(!el){ el=document.createElement('div'); el.id=id; el.className='cz-bloco'; if(antes.endsWith('|fim')) alvo.appendChild(el); else if(antes.endsWith('|ini')) alvo.insertBefore(el,alvo.firstChild); else alvo.parentNode.insertBefore(el,alvo); } el.innerHTML=html; }
+ const FIM=/Vencida|Perdida|Desist|Não participar/i;
+ function comercial(R){
+  const L=R.licitacoes||[]; const and=L.filter(l=>!FIM.test(l.fase||''));
+  const s7=L.filter(l=>l.data_sessao&&dd(l.data_sessao)>=0&&dd(l.data_sessao)<=7).length;
+  const ven=L.filter(l=>/Vencida/i.test(l.fase||'')).length, per=L.filter(l=>/Perdida/i.test(l.fase||'')).length;
+  const tx=(ven+per)?Math.round(ven*100/(ven+per)):0;
+  const disputa=and.reduce((a,l)=>a+(Number(l.valor_estimado)||0),0);
+  const prox=L.filter(l=>l.data_sessao&&dd(l.data_sessao)>=0&&dd(l.data_sessao)<=15&&!FIM.test(l.fase||'')).sort((a,b)=>String(a.data_sessao).localeCompare(String(b.data_sessao)));
+  const card=l=>{const d=dd(l.data_sessao); const c=d<=2?'#DC2626':d<=7?'#F59E0B':'#2563EB'; return `<div class="sq-card cz-card" onclick="abrirCertame('${enc(l.codigo||l.id)}')" style="border-top:5px solid ${c}"><div class="sq-top"><span class="tag" style="background:${c}1f;color:${c}">${d===0?'Hoje':d===1?'Amanhã':'em '+d+' dias'}</span><span class="tag">${enc(l.fase||'')}</span></div><div class="sq-tit">${enc(l.codigo||'')} · ${enc(l.orgao_nome||'')}</div><div class="sq-sub">${enc((l.objeto||'').slice(0,90))}</div><div class="sq-foot">Sessão ${fmtD(l.data_sessao)}${l.valor_estimado?' · <b style="color:#EA580C">'+mi(l.valor_estimado)+'</b>':''}</div></div>`;};
+  caixa('cz-com','trilho2',`<div class="kpis cz-kpis">${kpi(and.length,'certames em andamento','#F59E0B')}${kpi(s7,'sessões nos próximos 7 dias',s7?'#EA580C':'#16A34A')}${kpi(mi(disputa),'em disputa (valor estimado)','#EA580C')}${kpi(tx+'%','taxa de vitória ('+ven+' vencidas × '+per+' perdidas)',tx>=30?'#16A34A':'#DC2626')}</div>`);
+  caixa('cz-sessoes','fila-envio',`<h3 style="margin:18px 0 4px">Próximas sessões · 15 dias</h3><p class="d" style="margin:0 0 10px">${prox.length} sessões. Vermelho até 2 dias, âmbar até 7. Toque para abrir o certame.</p>${prox.length?`<div class="setor-hub-grid">${prox.slice(0,12).map(card).join('')}</div>`:'<div class="cz-vazio">Nenhuma sessão marcada nos próximos 15 dias.</div>'}`);
+ }
+ function obras(R){
+  const O=R.obras||[], RD=R.rdos||[], C=R.contratos||[], LA=R.lancamentos||[];
+  const lin=O.map(o=>{ const rs=RD.filter(r=>r.obra_id===o.id).map(r=>r.data).filter(Boolean).sort(); const ult=rs[rs.length-1]; const dias=ult?-dd(ult):null; return {o,n:rs.length,ult,dias}; }).sort((a,b)=>(b.dias==null?1e9:b.dias)-(a.dias==null?1e9:a.dias));
+  const semRdo=lin.filter(x=>/execu|andamento/i.test(x.o.status||'')&&(x.dias==null||x.dias>3)).length;
+  const rdoCard=x=>{ const c=x.dias==null?'#94A3B8':x.dias<=1?'#16A34A':x.dias<=3?'#F59E0B':'#DC2626'; return `<div class="sq-card cz-card" onclick="abrirObraPanel('${enc(x.o.codigo)}')" style="border-top:5px solid ${c}"><div class="sq-top"><span class="tag" style="background:${c}1f;color:${c}">${x.dias==null?'Sem RDO':x.dias===0?'RDO hoje':'último há '+x.dias+' d'}</span><span class="tag">${enc(x.o.status||'')}</span></div><div class="sq-tit">${enc(x.o.codigo||'')}</div><div class="sq-sub">${enc((x.o.nome||x.o.objeto||'').slice(0,80))}</div><div class="sq-foot"><b>${x.n}</b> diários${x.ult?' · último '+fmtD(x.ult):''}</div></div>`; };
+  const res=O.map(o=>{ const ls=LA.filter(l=>l.obra_id===o.id); const ent=ls.filter(l=>l.tipo==='ENTRADA').reduce((a,l)=>a+(+l.valor||0),0), sai=ls.filter(l=>l.tipo==='SAIDA').reduce((a,l)=>a+(+l.valor||0),0); return {o,ent,sai,res:ent-sai,mg:ent?(ent-sai)*100/ent:null,n:ls.length}; }).filter(x=>x.n).sort((a,b)=>b.res-a.res);
+  const resLin=x=>`<div class="cz-linha" onclick="abrirObraPanel('${enc(x.o.codigo)}')"><span><b>${enc(x.o.codigo)}</b> <small>${enc((x.o.nome||'').slice(0,40))}</small></span><span style="color:#16A34A">${mi(x.ent)}</span><span style="color:#DC2626">${mi(x.sai)}</span><span style="color:${x.res>=0?'#16A34A':'#DC2626'};font-weight:800">${mi(x.res)}</span><span style="color:${x.mg==null?'#64748B':x.mg>=0?'#16A34A':'#DC2626'}">${x.mg==null?'—':x.mg.toFixed(1)+'%'}</span></div>`;
+  const gar=C.filter(c=>c.garantia_pct||c.garantia_validade).map(c=>({c,d:c.garantia_validade?dd(c.garantia_validade):null})).sort((a,b)=>(a.d==null?1e9:a.d)-(b.d==null?1e9:b.d));
+  const garLin=x=>{ const c=x.d==null?'#64748B':x.d<0?'#DC2626':x.d<=60?'#F59E0B':'#16A34A'; return `<div class="cz-linha cz-l4" onclick="abrirContrato('${enc(x.c.id)}')"><span><b>${enc(x.c.codigo||x.c.numero||'')}</b> <small>${enc((x.c.titulo||x.c.contraparte||'').slice(0,46))}</small></span><span>${x.c.garantia_pct!=null?x.c.garantia_pct+'%':'—'}${x.c.valor_atual||x.c.valor?' · '+mi((x.c.valor_atual||x.c.valor)*(x.c.garantia_pct||0)/100):''}</span><span>${x.c.garantia_validade?fmtD(x.c.garantia_validade):'sem validade'}</span><span style="color:${c};font-weight:800">${x.d==null?'a confirmar':x.d<0?'vencida':x.d<=60?'vence em '+x.d+' d':'em dia'}</span></div>`; };
+  caixa('cz-obras','contrato-list',`<div class="kpis cz-kpis">${kpi(C.length,'contratos','#2563EB')}${kpi(O.length,'obras dentro dos contratos','#2563EB')}${kpi(RD.length,'diários de obra (RDO)','#0A1428')}${kpi(semRdo,'obras em execução sem RDO há +3 dias',semRdo?'#DC2626':'#16A34A')}</div>`);
+  caixa('cz-obras2','tab-contratos|fim',`<h3 style="margin:22px 0 4px">Diário de obra · RDO por obra</h3><p class="d" style="margin:0 0 10px">Verde até 1 dia sem RDO, âmbar até 3, vermelho acima. Toque para abrir a obra.</p><div class="setor-hub-grid">${lin.map(rdoCard).join('')}</div>
+   <h3 style="margin:22px 0 4px">Resultado por obra · ranking</h3><p class="d" style="margin:0 0 10px">Entradas menos saídas lançadas por obra (${res.length} obras com lançamentos).</p>${res.length?`<div class="cz-tab"><div class="cz-linha cz-cab"><span>Obra</span><span>Entradas</span><span>Saídas</span><span>Resultado</span><span>Margem</span></div>${res.map(resLin).join('')}</div>`:'<div class="cz-vazio">Ainda não há lançamentos ligados às obras.</div>'}
+   <h3 style="margin:22px 0 4px">Garantias contratuais</h3><p class="d" style="margin:0 0 10px">Percentual, valor e validade da garantia de cada contrato.</p>${gar.length?`<div class="cz-tab"><div class="cz-linha cz-l4 cz-cab"><span>Contrato</span><span>Garantia</span><span>Validade</span><span>Situação</span></div>${gar.map(garLin).join('')}</div>`:'<div class="cz-vazio">Nenhum contrato com garantia cadastrada.</div>'}`);
+ }
+ function adm(R){
+  const OB=(R.obrigacoes||[]).filter(o=>!/conclu|pago|baixad/i.test(o.status||''));
+  const g={}; OB.forEach(o=>{ const s=o.setor||'Sem setor'; const x=g[s]=g[s]||{t:0,v:0,s7:0}; x.t++; if(o.vencimento){ const d=dd(o.vencimento); if(d<0)x.v++; else if(d<=7)x.s7++; } });
+  const salas=Object.entries(g).sort((a,b)=>b[1].v-a[1].v||b[1].t-a[1].t);
+  const sala=([s,x])=>`<div class="sq-card cz-card cz-sala" onclick="czFiltrarObr('${enc(s)}')" style="border-top:5px solid ${x.v?'#DC2626':x.s7?'#F59E0B':'#16A34A'}"><div class="sq-tit">${enc(s)}</div><div class="cz-nums"><span><b style="color:${x.v?'#DC2626':'#16A34A'}">${x.v}</b> vencidas</span><span><b style="color:${x.s7?'#F59E0B':'#16A34A'}">${x.s7}</b> em 7 dias</span><span><b>${x.t}</b> abertas</span></div></div>`;
+  const ref=document.querySelector('#tab-administrativo #obr-list')?'obr-list':null;
+  const h=[...document.querySelectorAll('#tab-administrativo h3')].find(e=>/Obrigações e certidões/.test(e.textContent)); if(!h) return; if(!h.id) h.id='cz-h-obr';
+  caixa('cz-salas',h.id,`<h3 style="margin:22px 0 4px">Conformidade e prazos · por setor</h3><p class="d" style="margin:0 0 10px">Pendências abertas de cada sala do escritório. Toque para filtrar a lista de obrigações.</p><div class="setor-hub-grid">${salas.map(sala).join('')}</div>`);
+ }
+ window.czFiltrarObr=function(s){ const h=document.getElementById('cz-h-obr'); if(h) h.scrollIntoView({behavior:'smooth',block:'start'}); setTimeout(()=>{ const bar=[...document.querySelectorAll('#tab-administrativo .pg-bar input')].find(i=>{ const box=i.closest('.pg-bar'); return box&&h&&(h.compareDocumentPosition(box)&Node.DOCUMENT_POSITION_FOLLOWING); }); if(bar){ bar.value=s; bar.dispatchEvent(new Event('input',{bubbles:true})); } },350); };
+ function gestao(R){
+  const LA=R.lancamentos||[], L=R.licitacoes||[], C=R.contratos||[], O=R.obras||[]; const ano=new Date().getFullYear();
+  const meses=Array.from({length:12},(_,i)=>({i,e:0,s:0}));
+  LA.forEach(l=>{ const d=l.pagamento||l.competencia||l.vencimento; if(!d||String(d).slice(0,4)!=String(ano)) return; const m=+String(d).slice(5,7)-1; if(m<0||m>11) return; if(l.tipo==='ENTRADA'&&/RECEB|PAGO/.test(l.status||'')) meses[m].e+=+l.valor||0; if(l.tipo==='SAIDA'&&/PAGO/.test(l.status||'')) meses[m].s+=+l.valor||0; });
+  const fat=meses.reduce((a,m)=>a+m.e,0), gas=meses.reduce((a,m)=>a+m.s,0); const mx=Math.max(1,...meses.map(m=>Math.max(m.e,m.s)));
+  const carteira=C.filter(c=>!/encerr|conclu|cancel/i.test(c.status||'')).reduce((a,c)=>a+(+c.valor_atual||+c.valor||0),0);
+  const arec=LA.filter(l=>l.tipo==='ENTRADA'&&!/RECEB|PAGO/.test(l.status||'')).reduce((a,l)=>a+(+l.valor||0),0);
+  const ven=L.filter(l=>/Vencida/i.test(l.fase||'')).length, per=L.filter(l=>/Perdida/i.test(l.fase||'')).length; const tx=(ven+per)?Math.round(ven*100/(ven+per)):0;
+  const crit=(R.obrigacoes||[]).filter(o=>o.vencimento&&dd(o.vencimento)<0&&!/conclu|pago|baixad/i.test(o.status||'')&&/alta|crít|urg/i.test(o.prioridade||'')).length;
+  const NM=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  const barras=meses.map(m=>`<div class="cz-mes" title="${NM[m.i]}: entradas ${mi(m.e)} · saídas ${mi(m.s)}"><div class="cz-bars"><i style="height:${m.e*100/mx}%;background:#16A34A"></i><i style="height:${m.s*100/mx}%;background:#DC2626"></i></div><small>${NM[m.i]}</small></div>`).join('');
+  caixa('cz-dir','tab-gestao|ini',`<h3 style="margin:0 0 4px">Painel da diretoria</h3><p class="d" style="margin:0 0 10px">Números de ${ano} vindos dos lançamentos, contratos e licitações.</p><div class="kpis cz-kpis">${kpi(mi(fat),'faturamento recebido no ano','#16A34A')}${kpi(mi(gas),'saídas pagas no ano','#DC2626')}${kpi(mi(fat-gas),'resultado do ano',fat-gas>=0?'#16A34A':'#DC2626')}${kpi(mi(carteira),'carteira de contratos ativos','#EA580C')}${kpi(mi(arec),'a receber','#F59E0B')}${kpi(tx+'%','taxa de vitória',tx>=30?'#16A34A':'#DC2626')}${kpi(crit,'pendências críticas vencidas',crit?'#DC2626':'#16A34A')}${kpi(O.length,'obras','#2563EB')}</div><div class="panel cz-graf"><b>Entradas × saídas por mês · ${ano}</b> <small style="color:#16A34A">■ entradas</small> <small style="color:#DC2626">■ saídas</small><div class="cz-meses">${barras}</div></div>`);
+ }
+ window.czCruzar=function(){ try{ const R=(window.D&&D.raw)||null; if(!R||!R.licitacoes) return; comercial(R); obras(R); adm(R); gestao(R); }catch(e){ console.warn('cruzamento',e); } };
+ const fix=()=>{ const g=document.getElementById('tab-gestao'); const el=document.getElementById('cz-dir'); if(g&&el&&g.firstElementChild!==el) g.insertBefore(el,g.firstElementChild); };
+ const tick=()=>{ czCruzar(); fix(); };
+ if(typeof render==='function'){ const _r=render; render=async function(){ const r=await _r.apply(this,arguments); setTimeout(tick,50); return r; }; }
+ document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('.sidebar button[data-tab],[onclick*="irTab"]')) setTimeout(tick,120); },true);
+ let n=0; const iv=setInterval(()=>{ n++; if(window.D&&D.raw&&D.raw.licitacoes){ tick(); clearInterval(iv);} if(n>60) clearInterval(iv); },1000);
 })();
 </script>
 </body>
