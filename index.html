@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261207173026">
+<meta name="c360-build" content="20261207173208">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -4975,7 +4975,7 @@ body.sem-neutra #btn-voltar-empresas{display:none!important}
  }
  window.c360Renovar=renovar;
  renovarSessao=async function(){ return (await renovar())==='ok'; };
- const venceu=(st,txt)=> st===401 || (st>=400 && /jwt|"exp" claim|token (is )?(expired|invalid)|invalid (jwt|token)|PGRST30[0-9]/i.test(txt||''));
+ const venceu=(st,txt)=> st===401 || (st>=400 && /jwt|jws|"exp" claim|token (is )?(expired|invalid)|invalid (jwt|token)|PGRST30[0-9]/i.test(txt||''));
  const comToken=init=>{ const h=new Headers((init&&init.headers)||{}); if(sbToken) h.set('Authorization','Bearer '+sbToken); return {...(init||{}),headers:h}; };
  window.fetch=async function(input,init){
   if(typeof input!=='string'||!input.startsWith(BASE)||input.startsWith(BASE+'/auth/v1/')) return F(input,init);
