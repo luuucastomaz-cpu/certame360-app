@@ -3594,7 +3594,7 @@ document.addEventListener('click',function(e){
   if(/vencid|atras|paralis|suspens|cancel|perdid|inabilit|desclassif|rescis|bloque/.test(s)) return '#DC2626';
   if(/execu|andamento|prepara|sess|recurso|triagem|proposta|lan[cç]ad|a pagar|a receber|confirmar|minuta|iniciar/.test(s)) return '#F59E0B';
   return '#94A3B8'; };
- const ALVOS=[['org-list',12],['acervo-list',12],['par-list',12],['logs-list',15],['jur-list',12],['contrato-list',12,':scope > .card-grid'],['obra-list',12],['lic-list',12],['ind-list',12],['propostas-panel',6,'.cards'],['dash-contratos',5],['dash-prazos',5]];
+ const ALVOS=[['org-list',12],['acervo-list',12],['par-list',12],['logs-list',15],['jur-list',12],['contrato-list',12,':scope > .card-grid'],['obra-list',12],['lic-list',12],['ind-list',12],['propostas-panel',6,'.cards'],['dash-contratos',5],['dash-prazos',5],['consulta-out',12]];
  function caixa(el){ return (el._sel&&el.querySelector(el._sel))||el; }
  function aplicar(el){
   const box=caixa(el); const PG=el._n||12; const st=el._pg||(el._pg={p:0,q:''});
