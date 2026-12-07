@@ -4139,6 +4139,113 @@ document.addEventListener('click',function(e){
  setTimeout(function(){ try{ if(R()&&!document.getElementById('c3-home')) renderHome(); }catch(e){} },1500);
 })();
 </script>
+<script id="fin-planilha">
+/* Financeiro em modo planilha (pedido do Lucas, 07/12): grade com as MESMAS colunas e a MESMA ordem da aba LANCAMENTOS da
+   planilha raiz (Rota_Gestao_Financeira_2026 - ATUAL.xlsx), filtros por setor e período, lançamento direto na grade por setor,
+   e ponte Portal ↔ planilha pelo Nº (id_origem LC-nnnn): "Copiar para a planilha" e "Colar da planilha". */
+(function(){
+ const COLS=['Nº','Competência','Vencimento','Data de pagamento','Tipo','Categoria (plano de contas)','Grupo','Descrição','Fornecedor / beneficiário','Contrato / centro de custo','Valor (R$)','Pago por','Conta bancária','Reembolso PF','Nº NF / documento','Status','Campos faltando','Observação'];
+ const PLANO=[["R.01 Aporte de sócio","RECEITAS (EXCETO MEDIÇÕES)"],["R.02 Outras receitas","RECEITAS (EXCETO MEDIÇÕES)"],["R.03 Reembolsos recebidos","RECEITAS (EXCETO MEDIÇÕES)"],["I.01 Materiais de construção","INSUMOS"],["I.02 Combustível e lubrificantes de obra","INSUMOS"],["I.03 Equipamentos e ferramentas (compra)","INSUMOS"],["I.04 Locação de equipamentos e formas","INSUMOS"],["I.05 Fretes e transporte de materiais","INSUMOS"],["S.01 Empreiteiros e mão de obra terceirizada","SERVIÇOS"],["S.02 Mão de obra própria de obra","SERVIÇOS"],["S.03 Projetos, planilhas e orçamentos técnicos","SERVIÇOS"],["S.04 Topografia, sondagem e ensaios","SERVIÇOS"],["S.05 Placas, impressões e plotagens","SERVIÇOS"],["S.06 Outros serviços de terceiros","SERVIÇOS"],["A.01 Contabilidade","ASSESSORIA"],["A.02 Jurídico: advogados, processos e acordos","ASSESSORIA"],["A.03 Assessoria de licitação","ASSESSORIA"],["A.04 Assessoria de acervo técnico (CAT)","ASSESSORIA"],["A.05 Assessoria administrativa e consultoria","ASSESSORIA"],["T.01 Impostos sobre faturamento (ISS, PIS, COFINS)","TAXAS E TRIBUTOS"],["T.02 IRPJ e CSLL","TAXAS E TRIBUTOS"],["T.03 Encargos sobre folha (INSS, FGTS)","TAXAS E TRIBUTOS"],["T.04 Parcelamentos tributários","TAXAS E TRIBUTOS"],["T.05 Multas e juros","TAXAS E TRIBUTOS"],["T.06 ART, RRT e taxas de CAT","TAXAS E TRIBUTOS"],["T.07 Cartório e autenticações","TAXAS E TRIBUTOS"],["L.01 Alvarás (funcionamento, bombeiros)","LICENÇAS E CERTIDÕES"],["L.02 Certidões (JUCEMA, SEFAZ, prefeitura)","LICENÇAS E CERTIDÕES"],["L.03 Anuidades PJ (CREA, CAU, CFT)","LICENÇAS E CERTIDÕES"],["L.04 Anuidades de profissionais","LICENÇAS E CERTIDÕES"],["L.05 Certificados digitais","LICENÇAS E CERTIDÕES"],["L.06 Seguro-garantia e caução","LICENÇAS E CERTIDÕES"],["L.07 Acesso a plataformas de licitação","LICENÇAS E CERTIDÕES"],["D.01 Salários do escritório","DESPESAS ADMINISTRATIVAS"],["D.02 Estagiários (CIEE)","DESPESAS ADMINISTRATIVAS"],["D.03 Benefícios","DESPESAS ADMINISTRATIVAS"],["D.04 Aluguel de sala","DESPESAS ADMINISTRATIVAS"],["D.05 Energia e água","DESPESAS ADMINISTRATIVAS"],["D.06 Internet e telefone","DESPESAS ADMINISTRATIVAS"],["D.07 Sistemas e software","DESPESAS ADMINISTRATIVAS"],["D.08 Mobiliário e equipamentos de escritório","DESPESAS ADMINISTRATIVAS"],["D.09 Material de escritório","DESPESAS ADMINISTRATIVAS"],["D.10 Viagens: hospedagem","DESPESAS ADMINISTRATIVAS"],["D.11 Viagens: alimentação","DESPESAS ADMINISTRATIVAS"],["D.12 Viagens: transporte e combustível","DESPESAS ADMINISTRATIVAS"],["D.13 Viagens: locação de veículo","DESPESAS ADMINISTRATIVAS"],["F.01 Tarifas bancárias","FINANCEIRO E SÓCIOS"],["F.02 Juros e encargos financeiros","FINANCEIRO E SÓCIOS"],["F.03 Reembolso a sócios","FINANCEIRO E SÓCIOS"],["F.04 Pró-labore e distribuição de lucros","FINANCEIRO E SÓCIOS"],["F.06 Transferência entre contas da Rota","FINANCEIRO E SÓCIOS"]];
+ const SETORES=['Engenharia','Comercial','Financeiro','Administrativo','Jurídico','Gestão'];
+ // setor do lançamento: pela categoria do plano de contas (e LIC = Comercial); a planilha não tem coluna de setor, então nada muda nela
+ function setorDe(cat,centro){ const c=String(cat||''); if(centro==='LIC'||/^A\.03|^L\.07/.test(c)) return 'Comercial'; if(/^A\.02/.test(c)) return 'Jurídico';
+  if(/^[IS]\./.test(c)) return 'Engenharia'; if(/^(T|F|R)\./.test(c)) return 'Financeiro'; if(/^D\.0[123]|^F\.04/.test(c)) return 'Gestão'; if(/^(A|L|D)\./.test(c)) return 'Administrativo'; return centro&&centro!=='ADM'?'Engenharia':'Administrativo'; }
+ const catsDoSetor=s=>PLANO.filter(([c])=>setorDe(c,'')===s||(s==='Comercial'&&/^A\.03|^L\.07/.test(c)));
+ const TAG=/\s*\[(Centro|Pago por|Reembolso PF): ([^\]]*)\]/g;
+ function tags(obs){ const t={}; String(obs||'').replace(TAG,(m,k,v)=>{t[k]=v;return '';}); return t; }
+ const semTags=obs=>String(obs||'').replace(TAG,'').trim();
+ const R=()=>(typeof D!=='undefined'&&D&&D.raw)||null;
+ function obraCod(id){ const o=((R()||{}).obras||[]).find(x=>x.id===id); return o?o.codigo:''; }
+ function linha(l){ const t=tags(l.obs); const centro=l.obra_id?obraCod(l.obra_id):(t['Centro']||''); const n=String(l.id_origem||'').replace(/^LC-0*/,'');
+  const v={n,comp:l.competencia,venc:l.vencimento,pag:l.pagamento,tipo:l.tipo==='SAIDA'?'SAÍDA':(l.tipo||''),cat:l.categoria||'',grupo:l.grupo||'',desc:l.descricao||'',forn:l.fornecedor||'',centro,valor:+l.valor||0,pagopor:t['Pago por']||'',conta:l.conta||'',reemb:t['Reembolso PF']||'',nf:l.nf||'',status:l.status||'',obs:semTags(l.obs)};
+  v.falta=[v.comp,v.venc,v.tipo,v.cat,v.desc,v.forn,v.centro,v.valor,v.status].filter(x=>!x).length+(/PAGO|RECEBIDO/.test(v.status)&&!v.pag?1:0)+(/PAGO|RECEBIDO/.test(v.status)&&!v.conta?1:0);
+  v.setor=setorDe(v.cat,v.centro); v.id=l.id; return v; }
+ const F={setor:'',de:'',ate:'',tipo:'',status:'',centro:'',q:''};
+ const dBR=d=>d?fmtD(d):'';
+ const num=v=>Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+ function filtradas(){ const L=(R()||{}).lancamentos||[]; return L.map(linha).filter(v=>(!F.setor||v.setor===F.setor)&&(!F.tipo||v.tipo===F.tipo)&&(!F.status||v.status===F.status)&&(!F.centro||v.centro===F.centro)
+  &&(!F.de||String(v.comp||'')>=F.de)&&(!F.ate||String(v.comp||'').slice(0,10)<=F.ate+'-31'.slice(F.ate.length>7?3:0))&&(!F.q||JSON.stringify(v).toLowerCase().includes(F.q))).sort((a,b)=>(+b.n||0)-(+a.n||0)); }
+ window.finTabela=function(){ const host=document.getElementById('fin-list'); if(!host||!R()) return; const head=host.previousElementSibling; if(head&&head.classList.contains('tbl-head')) head.style.display='none';
+  let box=document.getElementById('fp-box'); if(!box){ box=document.createElement('div'); box.id='fp-box'; host.parentNode.insertBefore(box,host); }
+  host.style.display='none';
+  const todos=((R()||{}).lancamentos||[]).map(linha); const centros=[...new Set(todos.map(v=>v.centro).filter(Boolean))].sort();
+  const meses=[...new Set(todos.map(v=>String(v.comp||'').slice(0,7)).filter(Boolean))].sort().reverse();
+  const opt=(arr,sel,vazio)=>`<option value="">${vazio}</option>`+arr.map(x=>`<option ${x===sel?'selected':''} value="${esc(x)}">${esc(x)}</option>`).join('');
+  const mesRot=m=>{ const [a,b]=m.split('-'); return b+'/'+a; };
+  box.innerHTML=`<div class="fp-barra">
+   <select id="fp-setor" onchange="finFiltro('setor',this.value)">${opt(SETORES,F.setor,'Todos os setores')}</select>
+   <select id="fp-de" onchange="finFiltro('de',this.value)"><option value="">Competência de…</option>${meses.slice().reverse().map(m=>`<option ${m===F.de?'selected':''} value="${m}">${mesRot(m)}</option>`).join('')}</select>
+   <select id="fp-ate" onchange="finFiltro('ate',this.value)"><option value="">…até</option>${meses.map(m=>`<option ${m===F.ate?'selected':''} value="${m}">${mesRot(m)}</option>`).join('')}</select>
+   <select onchange="finFiltro('tipo',this.value)">${opt(['SAÍDA','ENTRADA'],F.tipo,'Saída e entrada')}</select>
+   <select onchange="finFiltro('status',this.value)">${opt(['A PAGAR','LANCADO','PAGO','RECEBIDO'],F.status,'Todas as situações')}</select>
+   <select onchange="finFiltro('centro',this.value)">${opt(centros,F.centro,'Todos os contratos/centros')}</select>
+   <input class="search" placeholder="Buscar na grade…" value="${esc(F.q)}" oninput="clearTimeout(window._fpq);const v=this.value;window._fpq=setTimeout(()=>finFiltro('q',v.toLowerCase()),250)">
+  </div>
+  <div class="fp-acoes"><button class="btn" onclick="finNovo()">+ Novo lançamento</button><button class="btn btn-soft" onclick="finCopiar()">Copiar para a planilha</button><button class="btn btn-soft" onclick="finColar()">Colar da planilha</button><span class="d" id="fp-info"></span></div>
+  <div id="fp-novo"></div><div id="fp-ponte"></div><div class="fp-grade" id="fp-grade"></div>`;
+  finDesenhar(); };
+ window.finFiltro=function(k,v){ F[k]=v; PAG['fp-grade']=1; finDesenhar(); };
+ window.finDesenhar=function(){ const rows=filtradas(); const tot=rows.reduce((a,v)=>a+(v.tipo==='ENTRADA'?v.valor:-v.valor),0);
+  const info=document.getElementById('fp-info'); if(info) info.innerHTML=`${rows.length} ${rows.length===1?'lançamento':'lançamentos'} · saldo do filtro <b data-din="${tot<0?'neg':'val'}">${tot<0?'-':''}R$ ${num(Math.abs(tot))}</b>`;
+  const g=document.getElementById('fp-grade'); if(!g) return;
+  const tr=v=>`<tr onclick="detalheGen('lancamentos','${esc(v.id)}')" class="${v.falta?'fp-falta':''}"><td>${esc(v.n)}</td><td>${dBR(v.comp)}</td><td>${dBR(v.venc)}</td><td>${dBR(v.pag)}</td><td>${esc(v.tipo)}</td><td title="${esc(v.cat)}">${esc(corta(v.cat,34))}</td><td>${esc(v.grupo)}</td><td title="${esc(v.desc)}">${esc(corta(v.desc,60))}</td><td>${esc(corta(v.forn,34))}</td><td>${v.centro?esc(v.centro):'<i class="fp-sem">sem contrato</i>'}</td><td class="fp-num ${v.tipo==='ENTRADA'?'fp-ent':''}">${num(v.valor)}</td><td>${esc(v.pagopor)}</td><td>${esc(v.conta)}</td><td>${esc(v.reemb)}</td><td>${esc(v.nf)}</td><td><span class="tag ${/PAGO|RECEBIDO/.test(v.status)?'green':'gold'}">${esc(v.status)}</span></td><td class="fp-num">${v.falta||''}</td><td title="${esc(v.obs)}">${esc(corta(v.obs,50))}</td></tr>`;
+  paginar('fp-pag',rows,25,()=>''); const p=PAG['fp-pag']||1, ini=(p-1)*25;
+  (window._pagRender=window._pagRender||{})['fp-pag']=finDesenhar;
+  g.innerHTML=`<div class="fp-rolo"><table class="fp-tab"><thead><tr>${COLS.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.slice(ini,ini+25).map(tr).join('')||`<tr><td colspan="18" class="d">Nenhum lançamento neste filtro.</td></tr>`}</tbody></table></div><div id="fp-pag"></div>`;
+  paginar('fp-pag',rows,25,()=>''); const pg=document.getElementById('fp-pag'); if(pg){ const pager=pg.querySelector('.pager'); pg.innerHTML=''; if(pager) pg.appendChild(pager); }
+  (window._pagRender=window._pagRender||{})['fp-pag']=finDesenhar; };
+ // ---- inserir na grade, por setor ----
+ window.finNovo=function(){ const box=document.getElementById('fp-novo'); if(box.innerHTML){ box.innerHTML=''; return; } const raw=R(); const obras=(raw.obras||[]).map(o=>o.codigo).filter(Boolean).sort();
+  const hoje=new Date().toISOString().slice(0,10);
+  box.innerHTML=`<div class="fp-form"><h4>Novo lançamento · mesmos campos da aba LANCAMENTOS</h4><div class="fp-campos">
+   <label>Setor<select id="fn-setor" onchange="finCats()">${SETORES.map(s=>`<option ${s===(F.setor||'Administrativo')?'selected':''}>${s}</option>`).join('')}</select></label>
+   <label>Competência *<input type="date" id="fn-comp" value="${hoje}"></label><label>Vencimento *<input type="date" id="fn-venc" value="${hoje}"></label><label>Data de pagamento<input type="date" id="fn-pag"></label>
+   <label>Tipo *<select id="fn-tipo"><option>SAÍDA</option><option>ENTRADA</option></select></label>
+   <label class="fp-l2">Categoria (plano de contas) *<select id="fn-cat"></select></label>
+   <label class="fp-l2">Descrição *<input id="fn-desc"></label><label class="fp-l2">Fornecedor / beneficiário *<input id="fn-forn"></label>
+   <label>Contrato / centro de custo *<select id="fn-centro"><option value="">— escolha —</option><optgroup label="Contratos / obras">${obras.map(o=>`<option>${esc(o)}</option>`).join('')}</optgroup><optgroup label="Centros de custo"><option>ADM</option><option>LIC</option></optgroup></select></label>
+   <label>Valor (R$) *<input id="fn-valor" inputmode="decimal" placeholder="0,00"></label>
+   <label>Pago por<select id="fn-pagopor"><option></option><option>CONTA PJ ROTA</option><option>PF - TACIANO</option><option>PF - EDSON</option><option>PF - OUTRO</option><option>CAIXA (DINHEIRO)</option></select></label>
+   <label>Conta bancária<select id="fn-conta"><option></option>${[...new Set(((raw.lancamentos)||[]).map(l=>l.conta).filter(Boolean))].sort().map(c=>`<option>${esc(c)}</option>`).join('')}</select></label>
+   <label>Reembolso PF<select id="fn-reemb"><option></option><option>A REEMBOLSAR</option><option>REEMBOLSADO</option><option>APORTE DO SÓCIO</option></select></label>
+   <label>Nº NF / documento<input id="fn-nf"></label>
+   <label>Status *<select id="fn-status"><option>A PAGAR</option><option>LANCADO</option><option>PAGO</option><option>RECEBIDO</option></select></label>
+   <label class="fp-l2">Observação<input id="fn-obs"></label></div>
+   <p class="d" id="fn-msg">Todo lançamento precisa de contrato ou centro de custo. ADM e LIC não entram no financeiro de nenhum contrato.</p>
+   <div class="fp-acoes"><button class="btn" onclick="finSalvar()">Gravar lançamento</button><button class="btn btn-soft" onclick="finNovo()">Cancelar</button></div></div>`; finCats(); };
+ window.finCats=function(){ const s=document.getElementById('fn-setor').value; const sel=document.getElementById('fn-cat'); sel.innerHTML=catsDoSetor(s).map(([c,g])=>`<option data-g="${esc(g)}">${esc(c)}</option>`).join('')+`<optgroup label="Outros setores">${PLANO.filter(p=>!catsDoSetor(s).includes(p)).map(([c,g])=>`<option data-g="${esc(g)}">${esc(c)}</option>`).join('')}</optgroup>`; };
+ function proxN(){ const L=(R()||{}).lancamentos||[]; return Math.max(0,...L.map(l=>+String(l.id_origem||'').replace(/\D/g,'')||0))+1; }
+ function valorBR(s){ s=String(s||'').trim().replace(/R\$\s*/,''); if(/,\d{1,2}$/.test(s)) s=s.replace(/\./g,'').replace(',','.'); return +s; }
+ function montarObs(obs,centro,pagopor,reemb,temObra){ let o=String(obs||'').trim(); if(!temObra&&centro) o+=` [Centro: ${centro}]`; if(pagopor) o+=` [Pago por: ${pagopor}]`; if(reemb) o+=` [Reembolso PF: ${reemb}]`; return o.trim()||null; }
+ async function gravar(regs){ const L=(R()||{}).lancamentos||[]; const emp=(L[0]&&L[0].empresa_id)||(PERFIL&&PERFIL.empresa_id); if(!emp) return {ok:false,msg:'Empresa não identificada.'};
+  const quem=(PERFIL&&(PERFIL.nome||PERFIL.email))||'Portal'; const d=new Date(); const carimbo=` [Lançado por: ${quem} em ${d.toLocaleDateString('pt-BR')} ${d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}]`; const body=regs.map(x=>({...x,obs:((x.obs||'')+carimbo).trim(),empresa_id:emp})); const {status,data}=await sb('/rest/v1/lancamentos',{method:'POST',headers:{'Prefer':'return=representation'},body:JSON.stringify(body)});
+  if(status>=200&&status<300&&Array.isArray(data)){ data.forEach(r=>{ L.push(r); if(D.lancamentos) D.lancamentos.push({_id:r.id,descricao:r.descricao||'',categoria:r.categoria||'',tipo:r.tipo||'',status:r.status||'',valor:r.valor,vencimento:r.vencimento,competencia:r.competencia}); }); return {ok:true,n:data.length}; }
+  return {ok:false,msg:(typeof sbErro==='function'?sbErro(data,'Falha ao gravar ('+status+')'):'Falha ao gravar ('+status+')')}; }
+ window.finSalvar=async function(){ const g=id=>(document.getElementById(id).value||'').trim(); const msg=document.getElementById('fn-msg');
+  const centro=g('fn-centro'), valor=valorBR(g('fn-valor')); const falta=[['fn-comp','Competência'],['fn-venc','Vencimento'],['fn-desc','Descrição'],['fn-forn','Fornecedor'],['fn-centro','Contrato / centro de custo']].filter(([i])=>!g(i)).map(x=>x[1]);
+  if(!(valor>0)) falta.push('Valor'); if(falta.length){ msg.innerHTML='<b style="color:#DC2626">Falta: '+falta.join(', ')+'.</b>'; return; }
+  const obra=((R()||{}).obras||[]).find(o=>o.codigo===centro); const catSel=document.getElementById('fn-cat'); const grupo=catSel.selectedOptions[0]&&catSel.selectedOptions[0].dataset.g;
+  const n=proxN(); const reg={id_origem:'LC-'+String(n).padStart(4,'0'),competencia:g('fn-comp'),vencimento:g('fn-venc'),pagamento:g('fn-pag')||null,tipo:g('fn-tipo')==='ENTRADA'?'ENTRADA':'SAIDA',categoria:g('fn-cat'),grupo:grupo||null,descricao:g('fn-desc'),fornecedor:g('fn-forn'),obra_id:obra?obra.id:null,valor,conta:g('fn-conta')||null,nf:g('fn-nf')||null,status:g('fn-status'),obs:montarObs(g('fn-obs'),centro,g('fn-pagopor'),g('fn-reemb'),!!obra)};
+  msg.textContent='Gravando…'; const r=await gravar([reg]); if(r.ok){ document.getElementById('fp-novo').innerHTML=''; finDesenhar(); try{ renderFin(); }catch(e){} const i=document.getElementById('fp-info'); if(i) i.insertAdjacentHTML('beforeend',` · <b style="color:#166534">Nº ${n} gravado</b>`); } else msg.innerHTML='<b style="color:#DC2626">'+esc(r.msg)+'</b>'; };
+ // ---- ponte com a planilha ----
+ window.finCopiar=function(){ const rows=filtradas().sort((a,b)=>(+a.n||0)-(+b.n||0)); const br=d=>d?fmtD(d):'';
+  const tsv=rows.map(v=>[v.n,br(v.comp),br(v.venc),br(v.pag),v.tipo,v.cat,v.grupo,v.desc,v.forn,v.centro,num(v.valor),v.pagopor,v.conta,v.reemb,v.nf,v.status,'',v.obs].map(x=>String(x==null?'':x).replace(/[\t\n\r]+/g,' ')).join('\t')).join('\n');
+  const box=document.getElementById('fp-ponte'); box.innerHTML=`<div class="fp-form"><h4>Copiar para a planilha (${rows.length} linhas, colunas A a R da aba LANCAMENTOS)</h4><p class="d">As linhas saem na ordem do Nº e com as 18 colunas da planilha. Cole a partir da coluna A na primeira linha vazia da aba LANCAMENTOS (Colar → só valores). A coluna "Campos faltando" vai vazia para a fórmula da planilha calcular. Use os filtros acima para copiar só um período ou um setor.</p><textarea id="fp-tsv" rows="5" readonly>${esc(tsv)}</textarea><div class="fp-acoes"><button class="btn" onclick="(navigator.clipboard?navigator.clipboard.writeText(document.getElementById('fp-tsv').value).then(()=>{this.textContent='Copiado ✓'}):(document.getElementById('fp-tsv').select(),document.execCommand('copy'),this.textContent='Copiado ✓'))">Copiar</button><button class="btn btn-soft" onclick="document.getElementById('fp-ponte').innerHTML=''">Fechar</button></div></div>`; };
+ window.finColar=function(){ const box=document.getElementById('fp-ponte'); box.innerHTML=`<div class="fp-form"><h4>Colar da planilha</h4><p class="d">Na aba LANCAMENTOS, selecione as linhas (colunas A a R) e copie. Cole aqui: o Portal compara pelo Nº e só grava as linhas que ainda não existem nele.</p><textarea id="fp-cola" rows="5" placeholder="Cole aqui as linhas copiadas do Excel"></textarea><div class="fp-acoes"><button class="btn btn-soft" onclick="finPrevia()">Conferir</button><button class="btn btn-soft" onclick="document.getElementById('fp-ponte').innerHTML=''">Fechar</button></div><div id="fp-previa"></div></div>`; };
+ function dataISO(s){ s=String(s||'').trim(); let m=s.match(/^(\d{2})\/(\d{2})\/(\d{4})/); if(m) return `${m[3]}-${m[2]}-${m[1]}`; m=s.match(/^(\d{4})-(\d{2})-(\d{2})/); return m?m[0]:null; }
+ let PREVIA=[];
+ window.finPrevia=function(){ const txt=document.getElementById('fp-cola').value; const L=(R()||{}).lancamentos||[]; const tem=new Set(L.map(l=>+String(l.id_origem||'').replace(/\D/g,'')));
+  const obras=(R()||{}).obras||[]; const linhas=txt.split(/\r?\n/).map(l=>l.split('\t')).filter(c=>c.length>=11&&/^\d+$/.test(String(c[0]).trim()));
+  const novos=[], erros=[]; linhas.forEach(c=>{ const n=+c[0]; if(tem.has(n)) return; const centro=(c[9]||'').trim(); const obra=obras.find(o=>o.codigo===centro); const valor=valorBR(c[10]);
+   if(!centro){ erros.push('Nº '+n+': sem contrato/centro de custo'); return; } if(!(valor>0)){ erros.push('Nº '+n+': valor inválido'); return; }
+   novos.push({id_origem:'LC-'+String(n).padStart(4,'0'),competencia:dataISO(c[1]),vencimento:dataISO(c[2]),pagamento:dataISO(c[3]),tipo:/ENTRADA/i.test(c[4])?'ENTRADA':'SAIDA',categoria:(c[5]||'').trim()||null,grupo:(c[6]||'').trim()||null,descricao:(c[7]||'').trim(),fornecedor:(c[8]||'').trim()||null,obra_id:obra?obra.id:null,valor,conta:(c[12]||'').trim()||null,nf:(c[14]||'').trim()||null,status:(c[15]||'').trim().toUpperCase()||'LANCADO',obs:montarObs(c[17],centro,(c[11]||'').trim(),(c[13]||'').trim(),!!obra)}); });
+  PREVIA=novos; document.getElementById('fp-previa').innerHTML=`<p><b>${linhas.length}</b> linhas lidas · <b>${novos.length}</b> novas para gravar · ${linhas.length-novos.length-erros.length} já existem no Portal${erros.length?` · <b style="color:#DC2626">${erros.length} recusadas</b><br><small>${erros.slice(0,8).map(esc).join('<br>')}</small>`:''}</p>${novos.length?`<button class="btn" onclick="finImportar()">Gravar ${novos.length} ${novos.length===1?'lançamento':'lançamentos'}</button>`:''}`; };
+ window.finImportar=async function(){ if(!PREVIA.length) return; if(!confirm('Gravar '+PREVIA.length+' lançamentos da planilha no Portal?')) return; const r=await gravar(PREVIA); document.getElementById('fp-previa').innerHTML=r.ok?`<p style="color:#166534"><b>${r.n} lançamentos gravados.</b></p>`:`<p style="color:#DC2626"><b>${esc(r.msg)}</b></p>`; PREVIA=[]; finDesenhar(); };
+ // liga na tela do Financeiro
+ if(typeof renderFin==='function'){ const _rf=renderFin; renderFin=function(){ const r=_rf.apply(this,arguments); try{ finTabela(); }catch(e){ console.warn('finTabela',e); } return r; }; }
+ setTimeout(function(){ try{ if(R()) finTabela(); }catch(e){} },1600);
+})();
+</script>
 <style id="linha-aprovada">
 /* =====================================================================
    LINHA VISUAL APROVADA (Lucas, 07/12) — bloco único consolidado.
@@ -4297,6 +4404,33 @@ footer{color:#94A3B8!important;background:transparent!important}
 .c3-acoes-g button b{font-size:13.5px}
 .c3-acoes-g button:active{background:var(--c360-toque)}
 
+/* Financeiro em modo planilha */
+.fp-barra{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.fp-barra select,.fp-barra input{height:38px;border-radius:10px;border:1px solid var(--c360-hair)!important;background:#FFFFFF!important;color:#0A1428;padding:0 10px;font:inherit;font-size:13px;flex:1 1 150px;min-width:0;margin:0}
+.fp-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+.fp-acoes .btn{height:38px;min-height:0}
+.fp-rolo{overflow:auto;max-height:70vh;border:1px solid var(--c360-hair);border-radius:12px;background:#FFFFFF}
+.fp-tab{display:table!important;border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:12.5px;color:#0A1428;overflow:visible!important;max-width:none!important}
+.fp-tab th{position:sticky;top:0;z-index:2;background:#0A1428;color:#FFFFFF;font-weight:700;text-align:left;padding:8px 10px;white-space:nowrap;border-right:1px solid rgba(255,255,255,.12)}
+.fp-tab td{padding:7px 10px;border-bottom:1px solid #F0EFED;border-right:1px solid #F5F5F4;white-space:nowrap!important;overflow-wrap:normal!important;max-width:360px;overflow:hidden;text-overflow:ellipsis}
+.fp-tab tbody tr{cursor:pointer}
+.fp-tab tbody tr:nth-child(even) td{background:#FAFAF9}
+.fp-tab tbody tr:hover td,.fp-tab tbody tr:active td{background:var(--c360-toque)!important}
+.fp-tab td:first-child,.fp-tab th:first-child{position:sticky;left:0;z-index:1}
+.fp-tab th:first-child{z-index:3}
+.fp-tab td:first-child{background:#FFFFFF;font-weight:700}
+.fp-num{text-align:right;font-variant-numeric:tabular-nums}
+.fp-ent{color:#166534;font-weight:700}
+.fp-sem{color:#B91C1C;font-style:normal;font-weight:700}
+.fp-falta td:nth-child(17){color:#B91C1C;font-weight:800}
+.fp-form{background:#FFFFFF;border:1px solid var(--c360-hair);border-top:3px solid #F59E0B;border-radius:14px;padding:14px;margin:0 0 12px}
+.fp-form h4{margin:0 0 10px;font-size:14px;color:#0A1428}
+.fp-campos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.fp-campos label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#0A1428}
+.fp-campos .fp-l2{grid-column:span 2}
+.fp-campos input,.fp-campos select,.fp-form textarea{height:38px;border:1px solid var(--c360-hair)!important;border-radius:10px;padding:0 10px;font:inherit;font-size:13px;background:#FFFFFF!important;color:#0A1428;margin:0;width:100%}
+.fp-form textarea{height:auto;padding:8px 10px;font-family:ui-monospace,Consolas,monospace;font-size:12px;margin:6px 0 8px}
+#fp-pag .pager{margin-top:8px}
 /* ============================ CELULAR ============================ */
 @media (max-width:900px){
  html,body{width:100%;max-width:100vw;overflow-x:hidden!important}
@@ -4415,6 +4549,10 @@ footer{color:#94A3B8!important;background:transparent!important}
  /* toque: fundo laranja claro, nunca escurecer */
  .row:active,.sq-card:active,.dcard:active,.kpi:active,.ho-pill:active,.notif-item:active,#funil .fase:active{background:var(--c360-toque)!important;filter:none!important}
  [onclick]:active{filter:none!important}
+ .fp-campos{grid-template-columns:1fr 1fr}
+ .fp-campos .fp-l2{grid-column:1/-1}
+ .fp-barra select,.fp-barra input{flex:1 1 45%}
+ .fp-rolo{max-height:62vh}
  /* tela inicial no celular: urgência primeiro, uma coluna */
  .c3-top{flex-wrap:wrap;align-items:center}
  .c3-ola{font-size:22px!important}
