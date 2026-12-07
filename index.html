@@ -4867,6 +4867,101 @@ body.sem-neutra #btn-voltar-empresas{display:none!important}
  window.certResumo=function(){ if(!MOD) { carregar().catch(()=>{}); return 'Certidões em planilha, por grupo'; } const c=contagem(linhas()); return linhas().length+' certidões · '+c.VENCENDO+' vencendo · '+c.VENCIDA+' vencidas · '+c.PENDENTE+' pendentes'; };
 })();
 </script>
+<script id="nf-planilha">
+/* Notas fiscais (NFS-e) em modo planilha (ordem do Lucas, 07/12 16:06): listagem densa das NFs emitidas pela Rota,
+   a partir do mapeamento NF × pasta oficial do servidor (04 - FINANCEIRO\FINANCEIRO 2026\03. NOTAS FISCAIS).
+   Dados: modulos chave=fiscal (linhas com numero/serie/emissao/tomador/contrato/obra/valor/situacao/chave/link/pendencias).
+   Regra da casa: toda NF vinculada a um contrato ou obra; sem vínculo = sinalizada. Linha clicável abre a ficha com o PDF.
+   Aparece no Financeiro (abaixo dos lançamentos) e no módulo "Notas fiscais (NFS-e)". Gravação no Supabase com autor e data. */
+(function(){
+ let MOD=null; const F={q:'',sit:'',con:''};
+ const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const br=d=>{ const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/); return m?m[3]+'/'+m[2]+'/'+m[1]:String(d||''); };
+ const rs=v=>(v==null||v==='')?'':'R$ '+(+v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const quem=()=>(typeof PERFIL!=='undefined'&&PERFIL&&(PERFIL.nome||PERFIL.email))||'Portal';
+ const RAW=()=>(typeof D!=='undefined'&&D&&D.raw)||{};
+ const SER={'SLZ-M':'São Luís (municipal)','SLZ-N':'São Luís (nacional)','IMP':'Imperatriz (nacional)'};
+ async function carregar(force){ if(MOD&&!force) return; const m=await rest('/rest/v1/modulos?select=chave,empresa_id,linhas,autor,atualizado_em&chave=eq.fiscal&limit=1'); MOD=(m&&m[0])||null; }
+ const nfs=()=>((MOD&&MOD.linhas)||[]).map((l,i)=>Object.assign({i},l)).filter(l=>l.numero!=null&&!l.legado);
+ const legado=()=>((MOD&&MOD.linhas)||[]).map((l,i)=>Object.assign({i},l)).filter(l=>l.numero==null||l.legado);
+ function vinc(l){ if(!l.contrato&&!l.obra) return ''; const c=(RAW().contratos||[]).find(x=>x.codigo===l.contrato); const o=(RAW().obras||[]).find(x=>x.codigo===l.obra); return [l.contrato,l.obra].filter(Boolean).join(' · ')+((c||o)?'':''); }
+ function pend(l){ const p=(l.pendencias||[]).slice(); if(!l.contrato&&!l.obra&&!p.some(x=>/sem contrato/i.test(x))) p.unshift('NF sem contrato/obra no Portal'); if(!l.no_servidor) p.unshift('PDF não está na pasta 03. NOTAS FISCAIS do servidor'); if(l.no_pc===false) p.unshift('PDF não está no PC'); return p; }
+ const cls=s=>/cancel/i.test(s)?'ve':/substitu/i.test(s)?'na':'ok';
+ function filtradas(){ const q=F.q.toLowerCase(); return nfs().filter(l=>(!F.sit||(F.sit==='PEND'?pend(l).length:F.sit==='SEMC'?(!l.contrato&&!l.obra):l.situacao===F.sit))&&(!F.con||(l.contrato||l.obra||'—')===F.con)&&(!q||JSON.stringify([l.numero,l.serie_nome,l.tomador,l.tomador_cnpj,l.contrato,l.obra,l.vinculo,l.descricao,l.chave]).toLowerCase().includes(q)))
+  .sort((a,b)=>String(b.emissao).localeCompare(String(a.emissao))||(b.numero-a.numero)); }
+ window.nfFiltro=function(k,v){ F[k]=(k==='sit'&&F.sit===v)?'':v; nfDesenhar(); };
+ window.nfResumo=function(){ const L=nfs(); if(!L.length) return 'Notas fiscais em planilha'; const v=L.filter(l=>!/cancel/i.test(l.situacao)); return L.length+' NFS-e · '+v.length+' válidas · '+L.filter(l=>pend(l).length).length+' com pendência'; };
+ window.nfTabela=async function(alvo){ let host=alvo||null;
+  if(!host){ const bloco=document.getElementById('adm-fin-bloco'); if(!bloco) return; host=document.getElementById('nf-box'); if(!host){ host=document.createElement('div'); host.id='nf-box'; const ref=document.getElementById('fin-panel'); bloco.insertBefore(host,ref||null); } }
+  host.classList.add('nf-box');
+  if(!MOD){ host.innerHTML='<h3 class="ct-h">Notas fiscais (NFS-e)</h3><p class="d">Carregando…</p>'; try{ await carregar(); }catch(e){ host.innerHTML='<h3 class="ct-h">Notas fiscais (NFS-e)</h3><p class="d">Não foi possível carregar.</p>'; return; } }
+  if(!MOD){ host.innerHTML=''; return; }
+  const L=nfs(); const val=L.filter(l=>!/cancel/i.test(l.situacao)); const tot=val.reduce((s,l)=>s+(+l.valor||0),0);
+  const c={Emitida:L.filter(l=>l.situacao==='Emitida').length,Substituta:L.filter(l=>l.situacao==='Substituta').length,Cancelada:L.filter(l=>l.situacao==='Cancelada').length,SEMC:L.filter(l=>!l.contrato&&!l.obra).length,PEND:L.filter(l=>pend(l).length).length};
+  const cons=[...new Set(L.map(l=>l.contrato||l.obra||'—'))].sort();
+  const pil=(k,n,rot,cl)=>`<button class="ct-pil ct-${cl} ${F.sit===k?'on':''}" data-k="${k}" onclick="nfFiltro('sit','${k}')"><b>${n}</b> ${rot}</button>`;
+  const conf=MOD.conferencia||(MOD.linhas||[]).find(x=>x&&x._conferencia);
+  host.innerHTML=`<div class="ct-topo"><h3 class="ct-h">Notas fiscais (NFS-e) — planilha</h3><small class="d">Fonte: pasta oficial 04 - FINANCEIRO\\FINANCEIRO 2026\\03. NOTAS FISCAIS (servidor) · cópia no PC · última gravação: ${E(MOD.autor||'')} ${MOD.atualizado_em?'· '+new Date(MOD.atualizado_em).toLocaleString('pt-BR'):''}</small></div>
+   <div class="nf-kpis"><div><small>NFS-e emitidas 2026</small><b>${L.length}</b></div><div><small>Válidas (sem canceladas)</small><b>${val.length}</b></div><div><small>Faturado bruto (válidas)</small><b>${rs(tot)}</b></div><div><small>Com pendência</small><b class="${c.PEND?'nf-alerta':''}">${c.PEND}</b></div></div>
+   ${L.some(l=>l.conferido_emissor)?'':`<div class="ct-alerta"><b>Conferência com o Emissor Nacional pendente.</b> A lista vem dos PDFs oficiais salvos no servidor; falta abrir o Emissor Nacional (login do Lucas) para confirmar que não há NF fora da pasta e as situações de cancelamento.</div>`}
+   <div class="ct-pils">${pil('Emitida',c.Emitida,'emitidas','ok')}${pil('Substituta',c.Substituta,'substitutas','na')}${pil('Cancelada',c.Cancelada,'canceladas','ve')}${pil('SEMC',c.SEMC,'sem contrato/obra','pe')}${pil('PEND',c.PEND,'com pendência','dv')}</div>
+   <div class="fp-barra"><input placeholder="Buscar nº, tomador, contrato, chave" value="${E(F.q)}" oninput="F_nf(this.value)"><select onchange="nfFiltro('con',this.value)"><option value="">Todos os contratos/obras</option>${cons.map(x=>`<option ${x===F.con?'selected':''}>${E(x)}</option>`).join('')}</select><button class="btn btn-soft" onclick="nfCopiar()">Copiar para a planilha</button></div>
+   <div id="nf-copia"></div><div id="nf-grade"></div>`;
+  nfDesenhar(); };
+ window.F_nf=function(v){ F.q=v; nfDesenhar(); };
+ window.nfDesenhar=function(){ const g=document.getElementById('nf-grade'); if(!g) return; const rows=filtradas();
+  document.querySelectorAll('.nf-box .ct-pil').forEach(b=>b.classList.toggle('on',F.sit===b.dataset.k));
+  const tr=l=>{ const p=pend(l); return `<tr onclick="nfAbrir(${l.i})" class="${p.length?'ct-tem-div':''}"><td><b>${E(l.numero)}</b></td><td>${E(SER[l.serie]||l.serie_nome||'')}</td><td>${br(l.emissao)}</td><td>${E(l.emitente?'Rota':'')}</td><td title="${E(l.tomador)}">${E(l.tomador)}</td><td title="${E(l.vinculo||'')}">${vinc(l)?E(vinc(l)):'<span class="ct-st ct-pe">sem contrato</span>'}</td><td class="nf-num">${rs(l.valor)}</td><td class="nf-num">${rs(l.liquido)}</td><td><span class="ct-st ct-${cls(l.situacao)}">${E(l.situacao)}</span></td><td>${l.link?`<a class="ct-lk" href="${E(l.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Abrir PDF ↗</a>`:'<span class="ct-div">⚠ sem arquivo</span>'}</td><td>${p.length?`<span class="ct-div" title="${E(p.join(' · '))}">⚠ ${E(p[0])}${p.length>1?' (+'+(p.length-1)+')':''}</span>`:'<span class="d">conferida</span>'}</td></tr>`; };
+  const leg=legado();
+  g.innerHTML=`<div class="fp-rolo"><table class="fp-tab ct-tab nf-tab"><thead><tr><th>Nº</th><th>Série</th><th>Emissão</th><th>Emitente</th><th>Destinatário (tomador)</th><th>Contrato / obra</th><th>Valor bruto</th><th>Líquido</th><th>Situação</th><th>NF</th><th>Mapeamento</th></tr></thead><tbody>${rows.map(tr).join('')||'<tr><td colspan="11" class="d">Nenhuma NF neste filtro.</td></tr>'}</tbody></table></div><p class="d" style="margin-top:6px">${rows.length} de ${nfs().length} NFS-e · clique na linha para abrir a ficha da NF.${leg.length?` · <a href="javascript:void 0" onclick="nfLegado()">${leg.length} anotações antigas do módulo (sem nº)</a>`:''}</p>`; };
+ window.nfCopiar=function(){ const b=document.getElementById('nf-copia'); if(b.innerHTML){ b.innerHTML=''; return; } const tsv=filtradas().map(l=>[l.numero,SER[l.serie]||l.serie_nome,br(l.emissao),l.tomador,l.tomador_cnpj,l.contrato,l.obra,String(l.valor||'').replace('.',','),String(l.liquido||'').replace('.',','),l.situacao,l.chave,l.arquivo].map(x=>String(x==null?'':x).replace(/[\t\n\r]+/g,' ')).join('\t')).join('\n');
+  b.innerHTML=`<div class="fp-form"><h4>Copiar para a planilha</h4><p class="d">Nº, série, emissão, tomador, CNPJ, contrato, obra, valor, líquido, situação, chave e arquivo — uma linha por NF.</p><textarea rows="6" style="width:100%" onclick="this.select()">${E(tsv)}</textarea></div>`; };
+ function ov(){ let o=document.getElementById('ct-ov'); if(!o){ o=document.createElement('div'); o.id='ct-ov'; document.body.appendChild(o); } o.onclick=e=>{ if(e.target===o) nfFechar(); }; return o; }
+ window.nfFechar=function(){ const o=document.getElementById('ct-ov'); if(o){ o.classList.remove('on'); o.innerHTML=''; } };
+ window.nfLegado=function(){ const o=ov(); o.innerHTML=`<div class="ct-modal" role="dialog"><button class="ct-x" onclick="nfFechar()" aria-label="Fechar">×</button><div class="ct-mh"><h3>Anotações antigas do módulo Notas fiscais</h3><p class="d">Registros anteriores ao mapeamento de 07/12, sem número estruturado. Mantidos como histórico.</p></div>${legado().map(l=>`<p class="ct-obs"><span class="ct-st ct-${cls(l.status||'')}">${E(l.status||'')}</span> ${E(l.notas||'')}</p>`).join('')}</div>`; o.classList.add('on'); };
+ window.nfAbrir=function(i){ const l=Object.assign({i},MOD.linhas[i]); const p=pend(l); const o=ov();
+  const cs=(RAW().contratos||[]).slice().sort((a,b)=>String(a.codigo).localeCompare(String(b.codigo))); const ob=(RAW().obras||[]).slice().sort((a,b)=>String(a.codigo).localeCompare(String(b.codigo)));
+  const cel=(t,v)=>`<div><small>${t}</small><b>${v||'—'}</b></div>`;
+  o.innerHTML=`<div class="ct-modal" role="dialog"><button class="ct-x" onclick="nfFechar()" aria-label="Fechar">×</button>
+   <div class="ct-mh"><span class="ct-st ct-${cls(l.situacao)}">${E(l.situacao)}</span><h3>NFS-e ${E(l.numero)} · ${E(SER[l.serie]||l.serie_nome||'')}</h3><p class="d">${E(l.tomador)} · ${E(l.tomador_cnpj||'')}</p></div>
+   ${p.length?`<div class="ct-alerta"><b>Pendências do mapeamento</b><ul>${p.map(d=>'<li>'+E(d)+'</li>').join('')}</ul></div>`:''}
+   <div class="ct-grid">${cel('Emissão',br(l.emissao))}${cel('Competência',E(l.competencia))}${cel('Valor bruto',rs(l.valor))}${cel('Valor líquido',rs(l.liquido))}${cel('Emitente',E(l.emitente))}${cel('Contrato / obra',E(vinc(l)))}</div>
+   <p class="ct-obs"><b>Vínculo:</b> ${E(l.vinculo||'—')}<br><b>Serviço:</b> ${E(l.descricao||'—')}</p>
+   ${l.link?`<a class="btn ct-emitir" href="${E(l.link)}" target="_blank" rel="noopener">Abrir a NF (PDF no OneDrive) ↗</a>`:''}
+   <h4>Arquivo</h4><p class="d" style="word-break:break-all">Servidor: ${E(l.arquivo||'—')}${l.no_servidor?' ✓':' ✗'}<br>PC: ${l.no_pc?'cópia presente ✓':'falta cópia no PC ✗'}<br>Chave de acesso: ${E(l.chave||'—')}</p>
+   <h4>Vincular ao contrato / obra</h4><div class="fp-campos ct-form"><label>Contrato<select id="nf-c"><option value="">—</option>${cs.map(c=>`<option value="${E(c.codigo)}" ${c.codigo===l.contrato?'selected':''}>${E(c.codigo+' – '+String(c.titulo||'').slice(0,60))}</option>`).join('')}</select></label><label>Obra / centro<select id="nf-o"><option value="">—</option>${ob.map(c=>`<option value="${E(c.codigo)}" ${c.codigo===l.obra?'selected':''}>${E(c.codigo+' – '+String(c.nome||'').slice(0,50))}</option>`).join('')}</select></label></div>
+   <p class="d" id="nf-msg">${l.atualizado_por?'Última alteração: '+E(l.atualizado_por)+(l.atualizado_em?' em '+new Date(l.atualizado_em).toLocaleString('pt-BR'):''):'Grava nesta NF, com seu nome e a data.'}</p>
+   <div class="fp-acoes"><button class="btn" onclick="nfSalvar(${i})">Gravar vínculo</button><button class="btn btn-soft" onclick="nfFechar()">Fechar</button></div></div>`;
+  o.classList.add('on'); };
+ window.nfSalvar=async function(i){ const msg=document.getElementById('nf-msg'); const c=document.getElementById('nf-c').value, ob=document.getElementById('nf-o').value; msg.textContent='Gravando…';
+  try{ await carregar(true); const l=MOD.linhas[i]; if(!l){ msg.textContent='A NF mudou de posição. Feche e abra de novo.'; return; }
+   const co=(RAW().contratos||[]).find(x=>x.codigo===c), oo=(RAW().obras||[]).find(x=>x.codigo===ob);
+   Object.assign(l,{contrato:c,obra:ob,vinculo:[co&&co.titulo,oo&&oo.nome].filter(Boolean).join(' · ')||l.vinculo,atualizado_por:quem(),atualizado_em:new Date().toISOString()});
+   l.pendencias=(l.pendencias||[]).filter(x=>!/sem contrato/i.test(x)); if(!c&&!ob) l.pendencias.push('NF sem contrato/obra no Portal');
+   const r=await sb('/rest/v1/modulos?chave=eq.fiscal',{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({linhas:MOD.linhas,autor:quem(),atualizado_em:new Date().toISOString()})});
+   if(!(r.status>=200&&r.status<300)){ msg.innerHTML='<b style="color:#B91C1C">Não gravou ('+r.status+').</b>'; return; }
+   MOD.autor=quem(); MOD.atualizado_em=new Date().toISOString(); try{ MODS_CACHE=null; }catch(e){}
+   nfFechar(); document.querySelectorAll('.nf-box').forEach(h=>nfTabela(h.id==='nf-box'?null:h));
+  }catch(e){ msg.innerHTML='<b style="color:#B91C1C">Erro: '+E(e.message||e)+'</b>'; } };
+ // ---------- liga no Financeiro (abaixo dos lançamentos) ----------
+ const ft=window.finTabela; if(typeof ft==='function'&&!ft._nf){ const g=function(){ const r=ft.apply(this,arguments); try{ nfTabela(); }catch(e){ console.warn('nfTabela',e); } return r; }; g._nf=1; window.finTabela=g; }
+ setTimeout(function(){ try{ if(typeof sbToken!=='undefined'&&sbToken) nfTabela(); }catch(e){} },2200);
+ // ---------- liga no módulo "Notas fiscais (NFS-e)" ----------
+ const f=window.renderModuloLista; if(typeof f==='function'&&!f._nf){ const g=function(){ const r=f.apply(this,arguments); const fim=async()=>{ try{ if(typeof MOD_ATUAL!=='undefined'&&MOD_ATUAL&&MOD_ATUAL.nome==='fiscal'){ await carregar(true); const h=document.getElementById('mod-lista'); if(h&&MOD_ATUAL&&MOD_ATUAL.nome==='fiscal'){ h.innerHTML=''; const d=document.createElement('div'); d.className='pl-box'; h.appendChild(d); nfTabela(d); } } }catch(e){ console.warn('nf-mod',e); } }; if(r&&typeof r.then==='function') return r.then(v=>{ fim(); return v; }); fim(); return r; }; g._nf=1; g._bs=f._bs; g._c3pl=f._c3pl; window.renderModuloLista=g; try{ renderModuloLista=g; }catch(e){} }
+})();
+</script>
+<style id="nf-planilha-css">
+#nf-box{background:#FFFFFF;border:1px solid #D6D3D1;border-radius:14px;padding:12px 14px;box-shadow:var(--c360-sombra);color:#0A1428;margin:14px 0}
+.nf-box .ct-h{margin:0 0 2px;color:#0A1428!important;font-size:20px}
+.nf-box .ct-topo{margin-bottom:10px}
+.nf-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 10px}
+.nf-kpis>div{border:1px solid #D6D3D1;border-top:3px solid #F59E0B;border-radius:12px;padding:8px 10px;background:#FFFFFF}
+.nf-kpis small{display:block;color:#57534E;font-size:11.5px}.nf-kpis b{font-size:18px;color:#0A1428}.nf-kpis b.nf-alerta{color:#B45309}
+.nf-tab td.nf-num{text-align:right;white-space:nowrap}
+.nf-tab tbody tr{cursor:pointer}
+.nf-tab tbody tr:hover td{background:#FFF7E6}
+@media(max-width:900px){.nf-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
 <script id="tudo-clicavel">
 /* Regra do Lucas (07/12 11:09): TUDO clicável. Todo número, barra, cartão ou resumo leva aos itens por trás dele.
    - c3Lista(título, itens): janela com a lista; cada item abre o registro.
