@@ -957,6 +957,9 @@ body.setor-aberto #tab-painel{display:none!important}
 #central-topo .ho-pill{padding:7px 12px!important;font-size:11px!important}
 #central-topo{padding:10px 14px!important}
 .sb-content>.panel{width:100%;box-sizing:border-box}#view-modulo{width:100%;box-sizing:border-box}.sb-content{min-width:0}
+
+/* Caixas de marcar: não herdam a largura/altura dos campos de texto (checklist e declarações do certame) */
+input[type=checkbox],input[type=radio]{width:18px!important;height:18px!important;min-width:18px;flex:0 0 18px;padding:0!important;margin:3px 0 0!important;accent-color:#16A34A}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 
@@ -1577,7 +1580,7 @@ async function load(){
    rest('/rest/v1/livro_exito?select=*&limit=200'),
    rest('/rest/v1/funil_licitacoes?select=*'),
    rest('/rest/v1/perfis?select=*&order=created_at.asc&limit=100'),
-   rest('/rest/v1/auditoria?select=*&order=created_at.desc&limit=100'),
+   rest('/rest/v1/auditoria?select=*&order=criado_em.desc&limit=100'),
    rest('/rest/v1/empresas?select=*'),
    rest('/rest/v1/licitacoes_detalhe?select=codigo,dados&limit=1000')]);
   if(lic&&obr&&obs&&lan){
@@ -2744,10 +2747,7 @@ async function faseSet(id,cod,f){ const {status}=await sb('/rest/v1/licitacoes?i
 function diasUteisAntes(d,n){ const x=new Date(d); let c=0; while(c<n){ x.setDate(x.getDate()-1); const ds=x.getDay(); if(ds!==0&&ds!==6) c++; } return x; }
 function certTab(t){ window.CERT_ABA=t; document.querySelectorAll('.cert-aba').forEach(e=>e.classList.add('hidden')); const el=$('cert-aba-'+t); if(el) el.classList.remove('hidden'); document.querySelectorAll('.cert-tab').forEach(b=>b.classList.toggle('gold',b.dataset.t===t)); }
 function gerarPacote(cod){ const r=(D.raw.licitacoes||[]).find(x=>x.codigo===cod); if(!r) return; const props=(D.raw.propostas||[]).filter(p=>p.licitacao_id===r.id); const decl=declGet(cod).filter(d=>d.ok); const chk=chkGet(cod); const hoje=new Date().toLocaleDateString('pt-BR');
- const html='<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Pacote de participação — '+esc(cod)+'</title><style>body{font-family:Arial,sans-serif;margin:40px;color:#111;line-height:1.55}h1{font-size:19px}h2{font-size:15px;margin-top:26px;border-bottom:2px solid #0A1428;padding-bottom:4px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:6px 8px;font-size:13px;text-align:left}.ass{margin-top:60px;text-align:center}
-/* Caixas de marcar: não herdam a largura/altura dos campos de texto (checklist e declarações do certame) */
-input[type=checkbox],input[type=radio]{width:18px!important;height:18px!important;min-width:18px;flex:0 0 18px;padding:0!important;margin:3px 0 0!important;accent-color:#16A34A}
-</style></head><body>'
+ const html='<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Pacote de participação — '+esc(cod)+'</title><style>body{font-family:Arial,sans-serif;margin:40px;color:#111;line-height:1.55}h1{font-size:19px}h2{font-size:15px;margin-top:26px;border-bottom:2px solid #0A1428;padding-bottom:4px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:6px 8px;font-size:13px;text-align:left}.ass{margin-top:60px;text-align:center}</style></head><body>'
  +'<h1>PROPOSTA E DOCUMENTOS DE PARTICIPAÇÃO</h1><p><b>'+esc(r.orgao_nome)+'</b> — '+esc(r.numero)+'<br>'+esc(r.objeto)+'<br>Empresa: '+esc(((typeof EMP_ATUAL!=='undefined'&&EMP_ATUAL)||(window.motorDocs?window.motorDocs.empresaAtual(r):null)||{}).nome||'')+' · Gerado em '+hoje+' pelo Portal Certame360</p>'
  +'<h2>1. Proposta</h2>'+(props.length?'<table><tr><th>Descrição</th><th>Valor</th><th>Desconto</th></tr>'+props.map(p=>'<tr><td>'+esc(p.descricao||'Proposta')+'</td><td>'+fmt(p.valor)+'</td><td>'+(p.desconto_pct!=null?esc(p.desconto_pct)+'%':'—')+'</td></tr>').join('')+'</table>':'<p>Valor estimado: '+fmt(r.valor_estimado)+' · Valor da proposta: '+fmt(r.valor_proposta)+'</p>')
  +'<h2>2. Declarações ('+decl.length+')</h2>'+(decl.map((d,i)=>'<p><b>'+(i+1)+'.</b> '+esc(d.t)+' — A empresa declara, sob as penas da lei, a veracidade do presente item, nos termos da Lei nº 14.133/2021 e do edital.</p>').join('')||'<p>Nenhuma declaração marcada no Montar participação.</p>')
@@ -3246,7 +3246,7 @@ function renderPlataforma(){
  if(PERFIL) ($('topo-papel')||$('top-user')||document.createElement('span')).textContent=PERFIL.acesso_global?'diretoria global':(PERFIL.papel||'usuário');
  renderTabela();
  $('usuarios-list').innerHTML=(R.perfis||[]).map(p=>`<div class="row" style="cursor:pointer" onclick="detalheGen('perfis','${esc(p.id)}')"><div><div class="t">${p.nome||p.email||''}</div><div class="d">${esc(p.email||'')} · ${p.acesso_global?'diretoria global':(p.papel||'')}</div></div><span class="tag ${p.ativo?'green':'red'}">${p.ativo?'ativo':'inativo'}</span></div>`).join('')||'<p class="d">Nenhum usuário ainda. Convide Gabriel, Eula e Jhonatas pelo cadastro do Portal.</p>';
- $('logs-list').innerHTML=(R.auditoria||[]).slice(0,50).map(a=>`<div class="row"><div><div class="t">${a.acao||a.operacao||'Registro'} · ${a.tabela||a.entidade||''}</div><div class="d">${fmtD(a.created_at)} · ${a.autor_email||a.autor||'sistema'}</div></div></div>`).join('')||'<p class="d">Sem registros de auditoria visíveis ainda.</p>';
+ $('logs-list').innerHTML=(R.auditoria||[]).slice(0,50).map(a=>`<div class="row"><div><div class="t">${a.acao||a.operacao||'Registro'} · ${a.tabela||a.entidade||''}</div><div class="d">${fmtD(a.criado_em||a.created_at)} · ${esc(a.usuario_nome||a.autor_email||a.autor||'sistema')}</div></div></div>`).join('')||'<p class="d">Sem registros de auditoria visíveis ainda.</p>';
  const lic=R.licitacoes||[], lan=R.lancamentos||[];
  const venc=(R.obrigacoes||[]).filter(o=>o.vencimento&&new Date(o.vencimento)<new Date()&&!/conclu|pago/i.test(o.status||'')).length;
  $('rel-kpis').innerHTML=`<div class="kpi"><b class="num">${lic.length}</b><span>licitações</span></div><div class="kpi"><b class="num">${(R.obras||[]).length}</b><span>obras</span></div><div class="kpi alert"><b class="num">${venc}</b><span>obrigações vencidas</span></div><div class="kpi"><b class="num">${fmt(lan.filter(l=>/pago/i.test(l.status||'')&&!/entrada/i.test(l.tipo||'')).reduce((s,l)=>s+(+l.valor||0),0))}</b><span>saídas pagas</span></div>`;
