@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261207134021">
+<meta name="c360-build" content="20261207134224">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -4419,7 +4419,7 @@ window.c3Part=async function(){
  const RX_ACERVO=/\b(CAT|CAO|CATs|CAOs)\b|atestado|acervo t[ée]cnico/i;
 
  async function motor(){
-  const D0=DESDE; let n=0; const feito=t=>{ n++; M.feitos.unshift({em:new Date().toISOString(),t}); M.feitos=M.feitos.slice(0,60); };
+  const D0=window.C360R_DESDE||DESDE; let n=0; const feito=t=>{ n++; M.feitos.unshift({em:new Date().toISOString(),t}); M.feitos=M.feitos.slice(0,60); };
   const [L,O,C,P,DOC]=await Promise.all([
    get('/rest/v1/licitacoes?select=id,empresa_id,codigo,fase,historico,triagem,data_sessao,orgao_nome,cidade,uf,objeto,responsavel,created_at,updated_at&or=(updated_at.gte."'+D0+'",created_at.gte."'+D0+'")&limit=300'),
    get('/rest/v1/obrigacoes?select=id,empresa_id,licitacao_id,id_origem,descricao,item,tipo,setor,status,vencimento,recorrencia,responsavel,valor,link,notas,baixa_em,updated_at&or=(id_origem.like.AUTO-*,updated_at.gte."'+D0+'")&limit=1000'),
@@ -4604,8 +4604,9 @@ window.c3Part=async function(){
  const SETOR_ENT={licitacoes:'Comercial',aprovacoes:'Gestão',lancamentos:'Financeiro',contratos:'Engenharia',obras:'Engenharia',rdos:'Engenharia',documentos:'Administrativo',obrigacoes:'Administrativo',modulos:'Módulos',perfis:'Cadastro'};
  async function producao(){ const host=document.getElementById('minha-central'); if(!host||!D||!D.raw) return; let el=document.getElementById('rr-prod'); if(!el){ el=document.createElement('div'); el.id='rr-prod'; el.className='panel'; el.style.margin='18px 0'; host.parentNode.insertBefore(el,host.nextSibling); }
   const perfis=(D.raw.perfis||[]).filter(p=>p.ativo!==false); const desde=new Date(Date.now()-30*864e5).toISOString();
+  const ACESSOS=await acessosHoje();
   const [aud,tar]=await Promise.all([get('/rest/v1/auditoria?select=usuario_id,usuario_nome,entidade,acao,criado_em&criado_em=gte.'+desde+'&usuario_id=not.is.null&order=criado_em.desc&limit=1000'),get('/rest/v1/tarefas_agentes?select=*&order=created_at.desc&limit=300')]);
-  const lin=perfis.map(p=>{ const k=chaveP(p); const a=aud.filter(x=>x.usuario_id===p.id); const ts=tar.filter(t=>String(t.destino||'').toLowerCase()===k||String(t.destino||'').toLowerCase()===String(p.email||'').toLowerCase());
+  const lin=perfis.map(p=>{ const k=chaveP(p); const a=aud.filter(x=>x.usuario_id===p.id&&x.entidade!=='acesso'&&x.entidade!=='perfis'); const ts=tar.filter(t=>String(t.destino||'').toLowerCase()===k||String(t.destino||'').toLowerCase()===String(p.email||'').toLowerCase());
    const set={}; a.forEach(x=>{ const s=SETOR_ENT[x.entidade]||x.entidade; set[s]=(set[s]||0)+1; });
    return {p,k,n:a.length,cri:a.filter(x=>x.acao==='INSERT').length,edi:a.filter(x=>x.acao==='UPDATE').length,set,ult:a[0]&&a[0].criado_em,rec:ts.length,con:ts.filter(t=>/conclu/.test(t.status||'')).length,ven:ts.filter(t=>stTarefa(t)[1]==='v').length}; }).sort((x,y)=>y.n-x.n);
   const opts=perfis.map(p=>`<option value="${E(chaveP(p))}">${E(p.nome||p.email)}${p.papel?' · '+E(p.papel):''}</option>`).join('');
@@ -4613,6 +4614,8 @@ window.c3Part=async function(){
   el.innerHTML=`<h3 style="margin:0 0 2px">Produção da equipe · últimos 30 dias</h3><p class="d" style="margin:0 0 10px">Lido da auditoria do banco (quem gravou o quê) e das tarefas. Atualiza sozinho a cada ação.</p>
    <div style="overflow-x:auto"><table class="rr-tab"><tr><th>Pessoa</th><th>Tarefas recebidas</th><th>Concluídas</th><th>Vencidas</th><th>Criou</th><th>Editou</th><th>Por setor</th><th>Última atividade</th></tr>
    ${lin.map(x=>`<tr><td><b>${E(x.p.nome||x.p.email)}</b><br><small>${E(x.p.papel||'')}</small></td><td>${x.rec}</td><td>${x.con}</td><td>${x.ven?`<span class="rr-st v">${x.ven}</span>`:'0'}</td><td>${x.cri}</td><td>${x.edi}</td><td><small>${Object.entries(x.set).map(([s,v])=>E(s)+' '+v).join(' · ')||'—'}</small></td><td><small>${x.ult?new Date(x.ult).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'sem atividade'}</small></td></tr>`).join('')}</table></div>
+   <h3 style="margin:18px 0 2px">Acessos de hoje e novos cadastros</h3><p class="d" style="margin:0 0 8px">Cada entrada no Portal fica registrada com e-mail, papel e hora (desde 07/12 10:45). Cadastros dos últimos 7 dias aparecem aqui assim que a pessoa cria a conta.</p>
+   ${(()=>{ const h7=Date.now()-7*864e5; const nov=perfis.filter(p=>p.created_at&&new Date(p.created_at).getTime()>=h7); const ac=ACESSOS.slice(0,25); return (nov.length?nov.map(p=>`<div class="rr-lin"><span><b>Novo cadastro: ${E(p.nome||p.email)}</b><br><small>${E(p.email||'')} · ${E(p.papel||'sem papel')}</small></span><small>${new Date(p.created_at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small></div>`).join(''):'')+(ac.length?ac.map(a=>{ const pf=perfis.find(p=>p.id===a.usuario_id)||{}; const d=a.dados||{}; return `<div class="rr-lin"><span><b>${E(d.email||pf.email||a.usuario_nome||'—')}</b><br><small>${E(pf.nome||a.usuario_nome||'')} · ${E(d.papel||pf.papel||'')}${d.tela?' · '+E(d.tela):''}</small></span><small>${new Date(a.criado_em).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</small></div>`; }).join(''):'<p class="d">Nenhum acesso registrado hoje ainda.</p>'); })()}
    <h3 style="margin:18px 0 2px">Delegar tarefa para a equipe</h3><p class="d" style="margin:0 0 8px">A pessoa vê a tarefa no painel dela ao entrar no Portal; o status volta para cá (enviada, recebida, em andamento, concluída, vencida).</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="rr-dest" style="border:1px solid #D6D3D1;border-radius:10px;padding:8px 10px;font:inherit">${opts}</select><input id="rr-txt" placeholder="O que precisa ser feito" style="flex:1;min-width:220px;border:1px solid #D6D3D1;border-radius:10px;padding:8px 10px;font:inherit"><input id="rr-pz" type="date" title="Prazo" style="border:1px solid #D6D3D1;border-radius:10px;padding:8px 10px;font:inherit"><button class="btn" onclick="rrDelegar()">Enviar</button></div><p id="rr-dmsg" class="d"></p>
    ${env.length?`<div style="margin-top:8px">${env.map(t=>{ const s=stTarefa(t); const p=tagPrazo(t); return `<div class="rr-lin"><span><b>${E(String(t.titulo||'').slice(0,90))}</b><br><small>para ${E(t.destino)} · ${new Date(t.created_at).toLocaleDateString('pt-BR')}${p?' · prazo '+fmtD(p):''}${t.retorno?' · '+E(String(t.retorno).replace(/\[Recebida:[^\]]*\]/g,'').trim().slice(-90)):''}</small></span><span class="rr-st ${s[1]}">${s[0]}</span></div>`; }).join('')}</div>`:''}`;
@@ -4632,6 +4635,16 @@ window.c3Part=async function(){
  window.rrStatus=async function(id,st){ const obs=st==='concluida'?(prompt('Quer deixar um retorno para quem pediu? (opcional)')||''):''; const cur=(await get('/rest/v1/tarefas_agentes?select=retorno&id=eq.'+enc(id)+'&limit=1'))[0]||{};
   const ret=((cur.retorno||'')+' ['+(st==='concluida'?'Concluída':'Em andamento')+': '+quem()+' em '+agoraBR()+']'+(obs?' '+obs:'')).trim();
   const r=await sb('/rest/v1/tarefas_agentes?id=eq.'+enc(id),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({status:st,retorno:ret})}); if(!(r.status>=200&&r.status<300)) alert('Não gravou: '+sbErro(r.data,'erro '+r.status)); else minhasTarefas(); };
+ /* REGISTRO DE ACESSO (07/12): cada entrada no Portal grava e-mail, papel e hora na auditoria (1 registro a cada 30 min por pessoa).
+    Se o banco não aceitar a gravação direta na auditoria, toca o próprio perfil: o gatilho do banco audita o UPDATE com autor e hora. */
+ async function registrarAcesso(){ if(typeof sbToken==='undefined'||!sbToken||typeof PERFIL==='undefined'||!PERFIL||!PERFIL.id||M.acessoOk) return; M.acessoOk=true;
+  const lim=new Date(Date.now()-30*6e4).toISOString();
+  const ja=await get('/rest/v1/auditoria?select=id&usuario_id=eq.'+PERFIL.id+'&entidade=in.(acesso,perfis)&criado_em=gte.'+lim+'&limit=1'); if(ja.length) return;
+  const dados={email:PERFIL.email||'',papel:PERFIL.papel||'',nome:PERFIL.nome||'',tela:innerWidth<=900?'celular':'computador',em:new Date().toISOString()};
+  const r=await _sb('/rest/v1/auditoria',{method:'POST',headers:{'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({empresa_id:PERFIL.empresa_id,usuario_id:PERFIL.id,usuario_nome:PERFIL.nome||PERFIL.email,acao:'LOGIN',entidade:'acesso',entidade_id:PERFIL.id,dados})});
+  if(!(r&&r.status>=200&&r.status<300)) await _sb('/rest/v1/perfis?id=eq.'+PERFIL.id,{method:'PATCH',headers:{'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({ativo:PERFIL.ativo!==false})}); }
+ setInterval(registrarAcesso,20000); setTimeout(registrarAcesso,4000);
+ async function acessosHoje(){ const h0=new Date(); h0.setHours(0,0,0,0); const a=await get('/rest/v1/auditoria?select=usuario_id,usuario_nome,acao,entidade,dados,criado_em&entidade=in.(acesso,perfis)&criado_em=gte.'+h0.toISOString()+'&order=criado_em.desc&limit=300'); return a; }
  if(typeof renderMinhaCentral==='function'){ const _rmc=renderMinhaCentral; renderMinhaCentral=function(){ const r=_rmc.apply(this,arguments); try{ producao(); }catch(e){ console.warn('producao',e); } return r; }; }
 })();
 </script>
