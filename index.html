@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261207141127">
+<meta name="c360-build" content="20261207141247">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -4672,7 +4672,7 @@ window.c3Part=async function(){
  const quem=()=>(typeof PERFIL!=='undefined'&&PERFIL&&(PERFIL.nome||PERFIL.email))||'Portal';
  const carimbo=()=>{ const d=new Date(); return quem()+' em '+d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); };
  const RAW=()=>(typeof D!=='undefined'&&D&&D.raw)||{};
- async function carregar(force){ if(MOD&&!force) return; const m=await rest('/rest/v1/modulos?select=id,chave,empresa_id,linhas,autor,atualizado_em&chave=eq.certidoes&limit=1'); MOD=(m&&m[0])||null;
+ async function carregar(force){ if(MOD&&!force) return; const m=await rest('/rest/v1/modulos?select=chave,empresa_id,linhas,autor,atualizado_em&chave=eq.certidoes&limit=1'); MOD=(m&&m[0])||null;
   const o=await rest('/rest/v1/obrigacoes?select=id,empresa_id,id_origem,descricao,vencimento,status,link,notas,recorrencia&id_origem=like.DOC-*'); OBR={}; (o||[]).forEach(x=>OBR[x.id_origem]=x); }
  function avaliar(l){ const ob=l.obr?OBR[l.obr]:null; const div=[]; const datas=[];
   const vp=l.vencimento||''; const vo=ob?(ob.vencimento||''):''; if(vp) datas.push(vp); if(vo) datas.push(vo);
