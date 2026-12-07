@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261207112012">
+<meta name="c360-build" content="20261207112300">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -4307,12 +4307,10 @@ if(typeof window.abrirAdm==='function'){ const _aa=window.abrirAdm; window.abrir
   it.sort((a,b)=>(a.n==null?1e9:a.n)-(b.n==null?1e9:b.n));
   await tela('Jurídico','Prazos jurídicos',`${it.filter(x=>x.n!=null&&x.n<0).length} vencidos · ${it.filter(x=>x.n!=null&&x.n>=0&&x.n<=7).length} nos próximos 7 dias · ${it.length} em aberto. Obrigações do Jurídico e prazos de recurso/impugnação das licitações, na mesma fonte das demais telas.`,
    it.map(x=>`<div class="row" style="cursor:pointer" onclick="${x.on}"><div><div class="t">${E(corta(x.t,90))}</div><div class="d">${E(x.d)}</div></div>${tag(x.n)}</div>`).join('')||'<p class="d">Nenhum prazo jurídico em aberto.</p>'); };
- window.abrirPropostasGestao=async function(){ await tela('Gestão','Propostas','Carregando…',''); let P=(D.raw&&D.raw.propostas)||null;
-  if(!P){ try{ P=await rest('/rest/v1/propostas?select=*&order=created_at.desc&limit=300'); D.raw.propostas=P||[]; }catch(e){ P=[]; } }
-  const L=(D.raw.licitacoes||[]); const lic=id=>L.find(l=>l.id===id)||{}; const c=document.getElementById('setor-corpo'); if(!c) return;
-  const rows=(P||[]).map(p=>{ const l=lic(p.licitacao_id); const val=p.validade||p.validade_ate; const n=val?C360.dias(val):null; return `<div class="row" style="cursor:pointer" onclick="abrirCertame('${E(l.codigo||'')}')"><div><div class="t">${E((l.codigo||'')+' · '+corta(l.orgao_nome||l.objeto||p.titulo||'Proposta',70))}</div><div class="d">${p.valor||p.valor_total?fmt(p.valor||p.valor_total):'valor não informado'}${p.versao?' · v'+E(p.versao):''}${val?' · validade '+fmtD(val):''}</div></div><span class="tag ${tagCls(p.status)}">${E(p.status||'—')}</span></div>`; }).join('');
-  const p=c.querySelector('p.d'); if(p) p.textContent=`${(P||[]).length} propostas registradas no servidor. Toque para abrir a ficha da licitação.`;
-  c.querySelector('.panel').insertAdjacentHTML('beforeend',rows||'<p class="d">Nenhuma proposta registrada ainda.</p>'); };
+ window.abrirPropostasGestao=async function(){ const L=((D.raw&&D.raw.licitacoes)||[]).filter(l=>+l.valor_proposta>0).sort((a,b)=>String(b.data_sessao||'').localeCompare(String(a.data_sessao||'')));
+  const tot=L.reduce((s,l)=>s+(+l.valor_proposta||0),0);
+  await tela('Gestão','Propostas',`${L.length} propostas com valor registrado · ${fmt(tot)} ofertados. Valor proposto × estimado e desconto de cada uma. Toque para abrir a ficha da licitação.`,
+   L.map(l=>{ const est=+l.valor_estimado||0, pr=+l.valor_proposta||0, desc=est?(1-pr/est)*100:null; return `<div class="row" style="cursor:pointer" onclick="abrirCertame('${E(l.codigo||'')}')"><div><div class="t">${E((l.codigo||'')+' · '+corta(l.orgao_nome||l.objeto||'',70))}</div><div class="d">proposta ${fmt(pr)}${est?' · estimado '+fmt(est)+' · desconto '+desc.toFixed(1).replace('.',',')+'%':''}${l.data_sessao?' · sessão '+fmtD(l.data_sessao):''}</div></div><span class="tag ${tagCls(l.fase)}">${E(l.fase||'—')}</span></div>`; }).join('')||'<p class="d">Nenhuma proposta com valor registrado.</p>'); };
 })();
 </script>
 <style id="linha-aprovada">
