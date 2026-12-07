@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261207143102">
+<meta name="c360-build" content="20261207143950">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -4427,7 +4427,7 @@ body.sem-neutra #btn-voltar-empresas{display:none!important}
  async function motor(){
   const D0=window.C360R_DESDE||DESDE; let n=0; const feito=t=>{ n++; M.feitos.unshift({em:new Date().toISOString(),t}); M.feitos=M.feitos.slice(0,60); };
   const [L,O,C,OB,P,DOC]=await Promise.all([
-   get('/rest/v1/licitacoes?select=id,empresa_id,codigo,fase,historico,triagem,data_sessao,orgao_nome,cidade,uf,objeto,responsavel,created_at,updated_at&or=(updated_at.gte."'+D0+'",created_at.gte."'+D0+'")&limit=300'),
+   get('/rest/v1/licitacoes?select=id,empresa_id,codigo,fase,historico,triagem,data_sessao,orgao_nome,cidade,uf,objeto,responsavel,prazo_proximo_passo,created_at,updated_at&or=(updated_at.gte."'+D0+'",created_at.gte."'+D0+'")&limit=300'),
    get('/rest/v1/obrigacoes?select=id,empresa_id,licitacao_id,id_origem,descricao,item,tipo,setor,status,vencimento,recorrencia,responsavel,valor,link,notas,baixa_em,updated_at&or=(id_origem.like.AUTO-*,updated_at.gte."'+D0+'")&limit=1000'),
    get('/rest/v1/contratos?select=id,licitacao_id&limit=500'),
    get('/rest/v1/obras?select=id,licitacao_id&limit=500'),
@@ -4498,7 +4498,7 @@ body.sem-neutra #btn-voltar-empresas{display:none!important}
    if(f==='Em preparação'){ const v=sess?du(sess,-1):du(new Date(),3);
     await garantirObr(K(l,'preparacao'),Object.assign(base(l),{descricao:'Montar proposta e habilitação — '+l.codigo+' '+(l.orgao_nome||'')+(sess?' (sessão '+fmtD(l.data_sessao)+')':''),setor:'Licitações',vencimento:iso(v)}),origem); }
    else if(f!=='Triagem') await baixarObr(K(l,'preparacao'),'licitação passou para '+f);
-   if(f==='Recurso'){ const ult=[...(l.historico||[])].reverse().find(x=>x&&x.em); const v=du(dia(ult&&ult.em)||new Date(),3);
+   if(f==='Recurso'){ const ult=[...(l.historico||[])].reverse().find(x=>x&&x.em); const v=dia(l.prazo_proximo_passo)||du(dia(ult&&ult.em)||new Date(),3);
     await garantirObr(K(l,'recurso'),Object.assign(base(l),{descricao:'Janela de recurso — intenção, razões ou contrarrazões — '+l.codigo,setor:'Licitações',vencimento:iso(v)}),origem); }
    else if(f!=='Sessão'){ await baixarObr(K(l,'recurso'),'licitação passou para '+f); await baixarObr(K(l,'razoes'),'licitação passou para '+f); }
    if(f!=='Sessão'&&f!=='Recurso') await baixarObr(K(l,'habilitacao'),'licitação passou para '+f);
