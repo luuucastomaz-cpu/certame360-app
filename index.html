@@ -1088,6 +1088,11 @@ body{background:linear-gradient(160deg,#E8EEF7 0%,#F4F7FB 45%,#EAF3EC 100%)!impo
 #consolidado .kpi b,#consolidado .num{font-variant-numeric:tabular-nums}
 #consolidado .tag{font-weight:600}
 #consolidado .row:hover{background:rgba(245,158,11,.07)}
+#consolidado #tab-painel .panel{height:auto}
+#consolidado #app header{opacity:1;background:rgba(255,255,255,.96)!important;box-shadow:0 6px 24px rgba(10,20,40,.08)}
+#consolidado #dash-contratos .row>div{min-width:0}
+#consolidado #dash-contratos .t{white-space:normal}
+#consolidado #tab-painel>div{align-items:start}
 </style>
 
 <style id="lic-cards">
@@ -2002,7 +2007,7 @@ function renderDash(){ if(typeof D==='undefined'||!D||!D.raw){ try{ load().then(
  const maxF=Math.max(1,...Object.values(cont));
  const FCOR={'Triagem':'#F59E0B','Em preparação':'#3B82F6','Sessão':'#8B5CF6','Proposta enviada':'#06B6D4','Recurso':'#F97316','Vencida':'#22C55E','Perdida':'#EF4444','Desistência':'#64748B','Não participar':'#94A3B8'};
  $('dash-funil').innerHTML=Object.entries(cont).sort((a,b)=>b[1]-a[1]).map(([f,n])=>barraH(f,n,maxF,FCOR[f]||'#3ECF8E',`filtrarFase('${f}')`)).join('');
- const emDia=obr.filter(o=>!/conclu|pago/i.test(o.status||'')&&o.vencimento&&new Date(o.vencimento)>=hoje).length;
+ const emDia=obr.filter(o=>!/conclu|pago/i.test(o.status||'')&&(!o.vencimento||new Date(o.vencimento)>=hoje)).length;
  const concl=obr.filter(o=>/conclu|pago/i.test(o.status||'')).length;
  $('dash-obrig').innerHTML=donut([{r:'Vencidas',v:venc.length,c:'#F87171'},{r:'Em dia',v:emDia,c:'#16A34A'},{r:'Concluídas',v:concl,c:'#3ECF8E'}]);
  const cats={}; lan.forEach(l=>{const c=l.categoria||'Sem categoria'; cats[c]=(cats[c]||0)+(+l.valor||0);});
@@ -2021,7 +2026,7 @@ function renderDash(){ if(typeof D==='undefined'||!D||!D.raw){ try{ load().then(
  $('dash-setores').innerHTML=setores.map(([t,tab,d])=>`<div class="panel" style="cursor:pointer" onclick="document.querySelector('.sidebar button[data-tab=\'${tab}\']').click()"><b>${t}</b><p class="d" style="margin:6px 0 0">${d}</p></div>`).join('');
  const cons=(R.contratos||[]).slice(0,8);
  $('dash-contratos').innerHTML=cons.map(c=>`<div class="row" style="cursor:pointer" onclick="abrirContrato('${c.id}')"><div><div class="t">${c.numero||c.codigo||''} · ${c.titulo||c.contraparte||''}</div><div class="d">vigência até ${fmtD(c.vigencia_fim)}</div></div><b>${fmt(c.valor_atual||c.valor)}</b></div>`).join('')||'<p class="d">Sem contratos.</p>';
- const prox=obr.filter(o=>!/conclu|pago/i.test(o.status||'')&&o.vencimento).sort((a,b)=>String(a.vencimento).localeCompare(String(b.vencimento))).slice(0,6);
+ const prox=obr.filter(o=>!/conclu|pago/i.test(o.status||'')&&o.vencimento).sort((a,b)=>String(a.vencimento).localeCompare(String(b.vencimento))).slice(0,10);
  document.querySelectorAll('.dc-num').forEach(countUp); $('dash-prazos').innerHTML=prox.map(o=>{const d=Math.ceil((new Date(o.vencimento)-hoje)/86400000);return `<div class="row" style="cursor:pointer" onclick="detalheGen('obrigacoes','${o.id}')"><div><div class="t">${(o.descricao||'').slice(0,80)}</div><div class="d">${fmtD(o.vencimento)}</div></div><span class="tag ${d<0?'red':d<=7?'gold':''}">${d<0?Math.abs(d)+'d vencida':d===0?'hoje':d+'d'}</span><button class="btn" style="background:#16A34A;color:#fff;padding:5px 10px;font-size:12px" onclick="event.stopPropagation();darBaixaObrig('${o.id}')">Dar baixa</button></div>`;}).join('')||'<p class="d">Sem prazos próximos.</p>';
 }
 function renderSetores(){
