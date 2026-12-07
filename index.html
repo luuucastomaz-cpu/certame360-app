@@ -1171,8 +1171,8 @@ body.na-empresa #central-topo{margin-top:9px!important;margin-bottom:9px!importa
 /* Painel: listas de prazos e contratos compactas */
 #dash-contratos .row,#dash-prazos .row{min-height:0!important;padding:10px 12px!important}
 /* Módulos: painel de prazos some quando não há prazo; lista dentro da área ao lado do menu */
-.panel:has(> #mod-prazos:not(:has(.row))){display:none!important}
-#mod-extra-grid:has(.panel:has(> #mod-prazos:not(:has(.row)))){grid-template-columns:1fr!important}
+.prazos-vazio{display:none!important}
+#mod-extra-lista .pg-bar .pg-q{display:none}
 </style>
 </head>
 <body>
@@ -3596,7 +3596,7 @@ document.addEventListener('click',function(e){
  window.corSit=function(s){ s=String(s||'').trim().toLowerCase();
   if(s==='vencida'||/conclu|encerrad|vigente|\bpago|recebid|homolog|ganh|\bativ[oa]/.test(s)) return '#16A34A';
   if(/vencid|atras|paralis|suspens|cancel|perdid|inabilit|desclassif|rescis|bloque/.test(s)) return '#DC2626';
-  if(/execu|andamento|prepara|sess|recurso|triagem|proposta|lan[cç]ad|a pagar|a receber|confirmar|minuta|iniciar/.test(s)) return '#F59E0B';
+  if(/execu|andamento|prepara|sess|recurso|triagem|proposta|lan[cç]ad|a pagar|a receber|confirmar|minuta|iniciar|prospec|pendente de/.test(s)) return '#F59E0B';
   return '#94A3B8'; };
  const ALVOS=[['org-list',12],['acervo-list',12],['par-list',12],['logs-list',15],['jur-list',12],['contrato-list',12,':scope > .card-grid'],['obra-list',12],['lic-list',12],['ind-list',12],['propostas-panel',6,'.cards'],['dash-contratos',5],['dash-prazos',5],['consulta-out',12],['mod-lista',12]];
  function caixa(el){ return (el._sel&&el.querySelector(el._sel))||el; }
@@ -3625,6 +3625,8 @@ document.addEventListener('click',function(e){
  ALVOS.forEach(([id,n,sel])=>{ const el=document.getElementById(id); if(!el) return; el._n=n; el._sel=sel||'';
   new MutationObserver(()=>aplicar(el)).observe(el,{childList:true});
   aplicar(el); });
+ // Módulo sem prazos: o quadro "Prazos próximos" não aparece vazio
+ { const mp=document.getElementById('mod-prazos'); if(mp){ const f=()=>{ const p=mp.closest('.panel'); if(p) p.classList.toggle('prazos-vazio',!mp.querySelector('.row')); }; new MutationObserver(f).observe(mp,{childList:true}); f(); } }
  // Ao escolher uma tela no menu lateral, a tela de setor/módulo fecha (uma tela por vez)
  document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('.sidebar button[data-tab]')){ const v=document.getElementById('view-modulo'); if(v) v.classList.add('hidden'); } },true);
  // Consultas: ao abrir a tela sem resultado, já mostra as obrigações vencidas
