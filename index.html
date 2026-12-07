@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261207125107">
+<meta name="c360-build" content="20261207132951">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -2907,7 +2907,7 @@ async function abrirContrato(id){
 /* ---------- Módulos do Portal Rota ---------- */
 let MODS_CACHE=null, MOD_ATUAL=null;
 /* Organização do Portal Rota: setor e grupo de cada módulo (o banco guarda o setor antigo; aqui vale a lógica do Rota) */
-const MOD_ROTA={clientes:['Comercial','Relacionamento e mercado'],leads:['Comercial','Prospecção e vendas'],posvenda:['Comercial','Contratos e pós-venda'],compras:['Comercial','Contratos e pós-venda'],pecas:['Comercial','Licitações e propostas'],cao:['Comercial','Habilitação e acervo'],acervo:['Comercial','Habilitação e acervo'],
+const MOD_ROTA={participacoes:['Comercial','Licitações e propostas'],clientes:['Comercial','Relacionamento e mercado'],leads:['Comercial','Prospecção e vendas'],posvenda:['Comercial','Contratos e pós-venda'],compras:['Comercial','Contratos e pós-venda'],pecas:['Comercial','Licitações e propostas'],cao:['Comercial','Habilitação e acervo'],acervo:['Comercial','Habilitação e acervo'],
  projetos:['Engenharia','Projetos e orçamentos'],precos:['Engenharia','Projetos e orçamentos'],materiais:['Engenharia','Projetos e orçamentos'],qualidade:['Engenharia','Execução em campo'],subcontratos:['Engenharia','Execução em campo'],estoque:['Engenharia','Execução em campo'],equipamentos:['Engenharia','Equipamentos e frota'],
  documentos_adm:['Administrativo','Administrativo'],oficios:['Administrativo','Administrativo'],publicacoes:['Administrativo','Administrativo'],agenda:['Administrativo','Administrativo'],avisos:['Administrativo','Administrativo'],rotina:['Administrativo','Administrativo'],
  bancos:['Financeiro','Financeiro'],dividas:['Financeiro','Financeiro'],fiscal:['Financeiro','Financeiro'],
@@ -4108,6 +4108,7 @@ document.addEventListener('click',function(e){
    <div class="kpi c3-k" onclick="irTab('comercial')"><b class="num">${semana.length}</b><span>sessões nos próximos 7 dias</span><em class="c3-var">${hojeN} hoje</em></div>
    <div class="kpi c3-k alert" onclick="abrirVencidas()"><b class="num">${venc.length}</b><span>obrigações vencidas</span><em class="c3-var gold">+${em7.length} vencem em 7d</em></div>
    <div class="kpi c3-k" onclick="irTab('contratos')"><b class="num">${obras.length}</b><span>obras</span><em class="c3-var">${execN} em execução</em></div></div>
+  <section class="c3-card c3-part" id="c3-part"><div class="c3-h"><h3>Participações — onde estamos</h3><a onclick="abrirModulo('participacoes')">Ver a fila completa</a></div><p class="d">Carregando…</p></section>
   <div class="c3-grid"><div class="c3-col">
    <section class="c3-hero">${prox?`<small>PRÓXIMA SESSÃO</small><h3 onclick="abrirCertame('${esc(prox.l.codigo||'')}')">${esc(prox.l.codigo||'')} · ${esc(corta(prox.l.orgao_nome||prox.l.objeto||'',60))}</h3>
     <div class="c3-cd" id="c3-cd"></div><p>${(s=>s.charAt(0).toUpperCase()+s.slice(1))(prox.d.toLocaleString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}${prox.l.plataforma?' · '+esc(prox.l.plataforma):''}</p>
@@ -4121,7 +4122,7 @@ document.addEventListener('click',function(e){
     <div class="c3-barras">${[['Concluídas',concl,'#16A34A'],['Em dia',Math.max(0,okN),'#16A34A'],['Vencem em 7 dias',em7.length,'#F59E0B'],['Vencidas',venc.length,'#DC2626']].map(([r,v,c])=>`<div><span>${r}</span><b>${v}</b><i><u style="width:${Math.round(100*v/tot)}%;background:${c}"></u></i></div>`).join('')}</div></div>
     <p class="d">${pct}% das ${obr.length} obrigações sem vencimento estourado.</p></section>
   </div></div>`;
-  c3Dias(); tick(); if(!CD_T) CD_T=setInterval(tick,1000);
+  c3Dias(); tick(); if(!CD_T) CD_T=setInterval(tick,1000); c3Part();
  };
  function tick(){ const e=document.getElementById('c3-cd'); if(!e||!ALVO) return; let s=Math.max(0,Math.floor((ALVO-Date.now())/1000)); const d=Math.floor(s/86400); s%=86400; const h=Math.floor(s/3600); s%=3600; const m=Math.floor(s/60); s%=60;
   e.innerHTML=(d?`<span><b>${d}</b>dia${d===1?'':'s'}</span>`:'')+`<span><b>${String(h).padStart(2,'0')}</b>h</span><span><b>${String(m).padStart(2,'0')}</b>min</span><span><b>${String(s).padStart(2,'0')}</b>s</span>`; }
@@ -4313,6 +4314,22 @@ if(typeof window.abrirAdm==='function'){ const _aa=window.abrirAdm; window.abrir
   await tela('Gestão','Propostas',`${L.length} propostas com valor registrado · ${fmt(tot)} ofertados. Valor proposto × estimado e desconto de cada uma. Toque para abrir a ficha da licitação.`,
    L.map(l=>{ const est=+l.valor_estimado||0, pr=+l.valor_proposta||0, desc=est?(1-pr/est)*100:null; return `<div class="row" style="cursor:pointer" onclick="abrirCertame('${E(l.codigo||'')}')"><div><div class="t">${E((l.codigo||'')+' · '+corta(l.orgao_nome||l.objeto||'',70))}</div><div class="d">proposta ${fmt(pr)}${est?' · estimado '+fmt(est)+' · desconto '+desc.toFixed(1).replace('.',',')+'%':''}${l.data_sessao?' · sessão '+fmtD(l.data_sessao):''}</div></div><span class="tag ${tagCls(l.fase)}">${E(l.fase||'—')}</span></div>`; }).join('')||'<p class="d">Nenhuma proposta com valor registrado.</p>'); };
 })();
+</script>
+<script id="participacoes-card">
+/* Card "Participações — onde estamos" (Início): lê o módulo participacoes (tabela modulos, no servidor).
+   Cada linha: grupo, código, onde estamos, próxima ação, de quem depende, prazo. */
+window.c3Part=async function(){
+ const box=document.getElementById('c3-part'); if(!box) return;
+ let m=null; try{ const r=await rest('/rest/v1/modulos?select=linhas,atualizado_em,autor&chave=eq.participacoes'); m=r&&r[0]; }catch(e){}
+ const L=(m&&m.linhas||[]).slice().sort((a,b)=>(+a.ordem||0)-(+b.ordem||0));
+ if(!L.length){ box.querySelector('p.d').textContent='Sem fila registrada.'; return; }
+ const cor=s=>/disputa|vence hoje|atrasad|conflito/i.test(s||'')?'red':/sess|prazo|decidir|julgamento/i.test(s||'')?'gold':'green';
+ const grupos=[]; L.forEach(x=>{ let g=grupos.find(g=>g.n===x.grupo); if(!g){g={n:x.grupo,l:[]};grupos.push(g);} g.l.push(x); });
+ const lin=x=>{ const c=(x.codigo||'').match(/^L-\d+$/)?x.codigo:''; return `<div class="c3-li c3-pl"${c?` onclick="abrirCertame('${esc(c)}')"`:''}><span class="c3-bar ${cor(x.status)}"></span><div><b>${esc(x.codigo||'')} · ${esc(corta(x.titulo||'',80))}</b><small><u>Onde estamos:</u> ${esc(x.onde_estamos||'—')}</small><small><u>Próxima ação:</u> ${esc(x.proxima_acao||'—')}</small><small><u>Depende de:</u> <b>${esc(x.depende_de||'—')}</b>${x.prazo?' · até '+fmtD(x.prazo):''}</small></div><i class="c3-chip ${cor(x.status)}">${esc(x.status||'')}</i></div>`; };
+ box.innerHTML=`<div class="c3-h"><h3>Participações — onde estamos</h3><a onclick="abrirModulo('participacoes')">Ver a fila completa (${L.length})</a></div>`
+  +grupos.map(g=>`<div class="c3-pg"><h4>${esc(g.n||'')}</h4>${g.l.map(lin).join('')}</div>`).join('')
+  +`<p class="d">Atualizado ${m.atualizado_em?new Date(m.atualizado_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''}${m.autor?' · '+esc(m.autor):''}</p>`;
+};
 </script>
 <style id="linha-aprovada">
 /* =====================================================================
@@ -4539,6 +4556,9 @@ footer{color:#94A3B8!important;background:transparent!important}
 #tab-administrativo[data-modo="obrig"] #adm-resto-bloco>div:not(.tbl-head):not(:empty){background:#FFFFFF!important;border:1px solid #D6D3D1;border-radius:14px;padding:12px 14px;box-shadow:var(--c360-sombra);margin-bottom:12px;color:#0A1428}
 #c360-vencidas{order:-10}
 #c360-vencidas .c360-venc-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+/* Card Participações (Início) */
+.c3-part{margin:0 0 16px!important}.c3-part .c3-pg{margin-top:10px}.c3-part .c3-pg h4{margin:6px 0 4px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#78716C}
+.c3-part .c3-pl small{display:block;line-height:1.35}.c3-part .c3-pl small u{text-decoration:none;color:#78716C}.c3-part .c3-pl>i{margin-left:auto;align-self:flex-start;font-style:normal;white-space:nowrap}
 /* ============================ CELULAR ============================ */
 @media (max-width:900px){
  html,body{width:100%;max-width:100vw;overflow-x:hidden!important}
