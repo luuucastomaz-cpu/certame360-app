@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261207142916">
+<meta name="c360-build" content="20261207143030">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -4892,8 +4892,8 @@ body.sem-neutra #btn-voltar-empresas{display:none!important}
  function montar(elId,o){ const el=document.getElementById(elId); if(!el) return; el.setAttribute('data-c3tab',o.id); el.classList.add('pl-host'); const th=el.previousElementSibling; if(th&&th.classList.contains('tbl-head')) th.style.display='none'; c3Tab(el,o); }
  const abreReg=(t,id)=>`if(!(window.janela&&janela('${t}','${id}'))) detalheGen('${t}','${id}')`;
  // ---- Administrativo ----
- function obrigacoes(){ const R=RAW(); const L=(R.obrigacoes||[]).filter(o=>!(window.C360&&C360.ehLic(o))&&!(window.ehCert&&ehCert(o))).sort((a,b)=>String(a.vencimento||'9').localeCompare(String(b.vencimento||'9')));
-  montar('obr-list',{id:'obr',rows:L,filtros:[2,4,5],cols:[{t:'Obrigação',w:1,v:r=>r.descricao||r.item||''},{t:'Vencimento',v:r=>fD(r.vencimento),h:r=>prazo(r.vencimento)},{t:'Setor',v:r=>window.C360?C360.setorDe(r):(r.setor||'')},{t:'Responsável',v:r=>r.responsavel||''},{t:'Situação',v:r=>(window.C360&&C360.vencida(r))?'Vencida':(r.status||''),h:r=>sit((window.C360&&C360.vencida(r))?'Vencida':(r.status||''))},{t:'Recorrência',v:r=>r.recorrencia||''},{t:'Valor',v:r=>money(r.valor)}],clic:r=>abreReg('obrigacoes',r.id),vazio:'Nenhuma obrigação.'}); }
+ function obrigacoes(){ const R=RAW(); const ab=o=>!window.C360||C360.aberta(o); const L=(R.obrigacoes||[]).filter(o=>!(window.C360&&C360.ehLic(o))&&!(window.ehCert&&ehCert(o))).sort((a,b)=>(ab(b)-ab(a))||String(a.vencimento||'9').localeCompare(String(b.vencimento||'9')));
+  montar('obr-list',{id:'obr',rows:L,filtros:[2,4,5],cols:[{t:'Obrigação',w:1,v:r=>r.descricao||r.item||''},{t:'Vencimento',v:r=>fD(r.vencimento),h:r=>ab(r)?prazo(r.vencimento):fD(r.vencimento)},{t:'Setor',v:r=>window.C360?C360.setorDe(r):(r.setor||'')},{t:'Responsável',v:r=>r.responsavel||''},{t:'Situação',v:r=>(window.C360&&C360.vencida(r))?'Vencida':(r.status||''),h:r=>sit((window.C360&&C360.vencida(r))?'Vencida':(r.status||''))},{t:'Recorrência',v:r=>r.recorrencia||''},{t:'Valor',v:r=>money(r.valor)}],clic:r=>abreReg('obrigacoes',r.id),vazio:'Nenhuma obrigação.'}); }
  function documentos(){ const R=RAW(); const L=(R.documentos||[]).slice().sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
   const cols=[{t:'Documento',w:1,v:r=>r.nome||''},{t:'Categoria',v:r=>r.categoria||''},{t:'Vínculo',v:r=>r.entidade_codigo||r.entidade_tipo||''},{t:'Validade',v:r=>fD(r.validade),h:r=>r.validade?prazo(r.validade):''},{t:'Situação',v:r=>r.status||'',h:r=>sit(r.status)},{t:'Autor',v:r=>r.autor_nome||''},{t:'Enviado em',v:r=>fD(r.created_at)}];
   montar('acervo-list',{id:'acervo',rows:L,filtros:[1,4],cols,clic:r=>abreReg('documentos',r.id),vazio:'Sem documentos no acervo.'});
