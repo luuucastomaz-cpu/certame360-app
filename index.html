@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261207112904">
+<meta name="c360-build" content="20261207113516">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -1574,7 +1574,7 @@ body.ja-aberta #ja-host{pointer-events:auto}body.ja-aberta .ja-fundo{opacity:1}b
 
 <script>
 const $=id=>document.getElementById(id);
-const fmt=v=>v==null?'—':'R$ '+Number(v).toLocaleString('pt-BR',{maximumFractionDigits:0});
+const fmt=v=>v==null?'—':'R$ '+Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); // centavos sempre: o financeiro fecha exato (07/12)
 const fmtD=d=>{if(!d)return '—';const p=String(d).slice(0,10).split('-');return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:d;};
 let D=null;
 const hoje=(()=>{const d=new Date(); d.setHours(12,0,0,0); return d;})(); // data real do dia (antes estava fixa em 06/12)
@@ -2957,7 +2957,8 @@ function finPainel(){
  const grupos={}; sai.filter(l=>l.status==='PAGO').forEach(l=>{const g=l.grupo||'Sem grupo'; grupos[g]=(grupos[g]||0)+(+l.valor||0);});
  const gMax=Math.max(1,...Object.values(grupos));
  const hoje=new Date(); const em30=new Date(hoje.getTime()+30*86400000);
- const pagar=sai.filter(l=>(l.status==='A PAGAR'||l.status==='LANCADO')&&l.vencimento&&new Date(l.vencimento)<=em30).sort((a,b)=>String(a.vencimento).localeCompare(String(b.vencimento))).slice(0,8);
+ const _ab=sai.filter(l=>(l.status==='A PAGAR'||l.status==='LANCADO')&&C360.dias(l.vencimento)!==null); const pagarVenc=_ab.filter(l=>C360.dias(l.vencimento)<0);
+ const pagar=_ab.filter(l=>{const n=C360.dias(l.vencimento); return n>=0&&n<=30;}).sort((a,b)=>String(a.vencimento).localeCompare(String(b.vencimento)));
  const meses={}; L.forEach(l=>{const k=String(l.competencia||l.vencimento||'').slice(0,7); if(!k)return; const m=meses[k]=meses[k]||{e:0,s:0}; if(l.tipo==='ENTRADA'&&l.status==='RECEBIDO')m.e+=+l.valor||0; if(l.tipo==='SAIDA'&&l.status==='PAGO')m.s+=+l.valor||0;});
  const mk=Object.keys(meses).sort().slice(-6); const mMax=Math.max(1,...mk.map(k=>Math.max(meses[k].e,meses[k].s)));
  host.innerHTML=`<div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Financeiro — visão da operação</h3>
@@ -2974,7 +2975,7 @@ function finPainel(){
  ${Object.entries(grupos).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([g,v])=>barraH(g,v,gMax,'#D97706','')).join('')||'<p class="d">Sem saídas pagas.</p>'}</div>
  <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Fluxo dos últimos meses (competência)</h3>
  ${mk.map(k=>`<div style="margin-bottom:8px"><div class="d" style="font-weight:700">${k}</div>${barraH('Entradas',meses[k].e,mMax,'#16A34A','')}${barraH('Saídas',meses[k].s,mMax,'#DC2626','')}</div>`).join('')||'<p class="d">Sem dados de competência.</p>'}</div>
- <div class="panel"><h3 style="margin:0 0 10px">Contas a pagar — próximos 30 dias</h3>
+ <div class="panel"><h3 style="margin:0 0 10px">Contas a pagar — próximos 30 dias (a partir de hoje)</h3>${pagarVenc.length?`<p class="d" style="margin:0 0 8px;cursor:pointer;color:#B91C1C;font-weight:700" onclick="try{finFiltro('status','A PAGAR');document.getElementById('fp-box').scrollIntoView({behavior:'smooth'})}catch(e){}">${pagarVenc.length} ${pagarVenc.length===1?'conta vencida':'contas vencidas'} em aberto · ${fmt(pagarVenc.reduce((a,l)=>a+(+l.valor||0),0))} · ver na tabela</p>`:''}
  ${pagar.map(l=>`<div class="row" style="cursor:pointer" onclick="detalheGen('lancamentos','${esc(l.id||l._id)}')"><div><div class="t">${esc(corta(l.descricao||'',80))}</div><div class="d">${fmtD(l.vencimento)}${l.fornecedor?' · '+esc(l.fornecedor):''}</div></div><b>${fmt(l.valor)}</b></div>`).join('')||'<p class="d">Nada a pagar nos próximos 30 dias.</p>'}</div>`;
 }
 function renderModuloLista(){
