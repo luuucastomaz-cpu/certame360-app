@@ -2962,7 +2962,7 @@ function renderModuloLista(){
  const m=MOD_ATUAL; if(!m) return;
  const q=($('mod-busca').value||'').toLowerCase(); const f=$('mod-filtro').value;
  const rows=m.rows.filter(r=>(!f||r.status===f)&&(!q||JSON.stringify(r).toLowerCase().includes(q)));
- $('mod-lista').innerHTML=rows.slice(0,120).map((r,i)=>`<div class="row" style="cursor:pointer" onclick="detalheMod(${m.rows.indexOf(r)})"><div><div class="t" title="${esc(tituloReg(r,MOD_ATUAL&&MOD_ATUAL.chave))}">${esc(corta(tituloReg(r,MOD_ATUAL&&MOD_ATUAL.chave),90))}</div><div class="d">${subReg(r,tituloReg(r,MOD_ATUAL&&MOD_ATUAL.chave))}</div></div>${r.valor?`<b>${fmt(r.valor)}</b>`:''}${r.status?`<span class="tag">${esc(r.status)}</span>`:''}</div>`).join('')||'<p class="d">Nenhum registro.</p>';
+ $('mod-lista').innerHTML=rows.slice(0,120).map((r,i)=>`<div class="row" style="cursor:pointer" onclick="detalheMod(${m.rows.indexOf(r)})"><div><div class="t" title="${esc(tituloReg(r,MOD_ATUAL&&MOD_ATUAL.nome))}">${esc(corta(tituloReg(r,MOD_ATUAL&&MOD_ATUAL.nome),90))}</div><div class="d">${subReg(r,tituloReg(r,MOD_ATUAL&&MOD_ATUAL.nome))}</div></div>${r.valor?`<b>${fmt(r.valor)}</b>`:''}${r.status?`<span class="tag">${esc(r.status)}</span>`:''}</div>`).join('')||'<p class="d">Nenhum registro.</p>';
 }
 function detalheMod(i){
  const r=MOD_ATUAL.rows[i]; if(!r) return;
