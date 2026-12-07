@@ -1910,7 +1910,7 @@ function acoesRegistro(tabela,r,el){ if(!el) return; let h='';
  el.innerHTML=h; }
 function detalheGen(tabela,id){
  const r=(D.raw&&D.raw[tabela]||[]).find(x=>String(x.id)===String(id)); if(!r) return;
- $('view-empresa').classList.add('hidden'); $('view-certame').classList.remove('hidden'); window.scrollTo(0,0);
+ esconderTelas(); $('view-certame').classList.remove('hidden'); window.scrollTo(0,0);
  $('cert-pills').innerHTML=`<span class="tag gold">${tabela}</span>${r.status?`<span class="tag">${esc(r.status)}</span>`:''}`;
  $('cert-nome').textContent=r.nome||r.titulo||r.descricao||r.numero||'Detalhe';
  $('cert-sub').textContent='';
@@ -2510,14 +2510,20 @@ async function abrirObraPanel(codigo){
  const det=await carregarObrasDet(); const o=det[codigo]||{};
  const raw=(D.raw&&D.raw.obras||[]).find(x=>(x.codigo||'')===codigo)||{};
  OBRA_ATUAL={...o,codigo,_raw:raw}; OBRA_TAB='geral'; OBRA_VISTA=(o.modelo3d&&o.modelo3d.pecas&&o.modelo3d.pecas.length)?'3d':'desenho';
- $('view-empresa').classList.add('hidden'); $('view-obra').classList.remove('hidden'); window.scrollTo(0,0);
+ esconderTelas(); $('view-obra').classList.remove('hidden'); window.scrollTo(0,0);
  const sit=situacaoObra(o);
  $('obra-pills').innerHTML=`<span class="tag gold">${codigo}</span><span class="tag ${esc(sit.c)}">${esc(sit.t)}</span><span class="tag">${esc(o.tipo||'Edificação')}</span>${o.cidade?`<span class="tag">${esc(o.cidade)}</span>`:''}`;
  $('obra-nome').textContent=o.nome||raw.nome||codigo;
  $('obra-sub').textContent=[o.orgao,o.contrato?('Contrato '+o.contrato):'',o.objeto].filter(Boolean).join(' · ');
  renderObraTabs(); renderObraConteudo();
 }
-function voltarObra(){ $('view-obra').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); }
+/* Detalhes (certame, contrato, obra) abrem na área de conteúdo, com o menu lateral fixo; Voltar devolve a tela de origem */
+function esconderTelas(){ const vm=$('view-modulo'); const tab=[...document.querySelectorAll('[id^="tab-"]')].find(t=>!t.classList.contains('hidden')); const modAberto=!!(vm&&!vm.classList.contains('hidden'));
+ if(tab||modAberto){ window._telaAnterior=tab||null; window._modAnterior=modAberto; }
+ document.querySelectorAll('[id^="tab-"]').forEach(t=>t.classList.add('hidden')); if(vm) vm.classList.add('hidden');
+ ['view-certame','view-obra'].forEach(i=>{const e=$(i); if(e) e.classList.add('hidden')}); $('view-empresa').classList.remove('hidden'); }
+function restaurarTela(){ const vm=$('view-modulo'); if(window._modAnterior&&vm) vm.classList.remove('hidden'); else if(window._telaAnterior) window._telaAnterior.classList.remove('hidden'); else { const p=$('tab-painel'); if(p) p.classList.remove('hidden'); } window.scrollTo(0,0); }
+function voltarObra(){ $('view-obra').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); restaurarTela(); }
 const G_TABS=[['geral','Geral'],['geo','Mapa e arquivos'],['painel','Painel'],['financeiro','Financeiro do contrato'],['cronograma','Cronograma'],['avanco','Avanço'],['rdo','RDO'],['fotos','Fotos'],['materiais','Materiais'],['resultado','Resultado'],['abc','Curva ABC'],['conferencia','Conferência BM'],['fichas','Fichas'],['tarefas','Tarefas'],['encerramento','Encerramento']];
 function renderObraTabs(){
  const o=OBRA_ATUAL; const nR=(D.raw&&D.raw.rdos||[]).filter(r=>String(r.obra_id||'')===String(o._raw.id||'')).length;
@@ -2747,7 +2753,7 @@ function obraEncerramento(o){
 }
 
 /* ---------- Painel do certame e do contrato (organização Portal Rota) ---------- */
-function voltarCertame(){ $('view-certame').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); }
+function voltarCertame(){ $('view-certame').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); restaurarTela(); }
 const CHK_MODELO=[["Habilitação jurídica","Contrato social consolidado e documentos dos sócios"],["Fiscal, social e trabalhista","Cartão CNPJ"],["Fiscal, social e trabalhista","CND Federal (Receita/PGFN)"],["Fiscal, social e trabalhista","CRF – FGTS"],["Fiscal, social e trabalhista","CNDT – débitos trabalhistas"],["Fiscal, social e trabalhista","CND Estadual e Municipal"],["Econômico-financeira","Balanço patrimonial e índices (LG, SG, LC)"],["Econômico-financeira","Certidão negativa de falência"],["Técnica","Registro da empresa no CREA/CAU"],["Técnica","CAT e atestados das parcelas de relevância"],["Técnica","Indicação da equipe técnica e vínculo"],["Técnica","Visita técnica ou declaração de conhecimento"],["Proposta","Planilha orçamentária"],["Proposta","Composições de custo unitário"],["Proposta","Detalhamento do BDI e encargos sociais"],["Proposta","Cronograma físico-financeiro"],["Proposta","Declarações exigidas no edital"]];
 const DECL_MODELO=["Declaração de cumprimento dos requisitos de habilitação","Declaração de inexistência de fato impeditivo","Declaração de não emprego de menor (art. 7º, XXXIII, CF)","Declaração de ME/EPP e tratamento favorecido (se aplicável)","Declaração de sustentabilidade ambiental","Declaração de visita técnica / conhecimento do local","Declaração de inexistência de vínculo com agentes públicos do órgão","Declaração de responsabilidade pelas informações e documentos","Declaração de aceitação das condições do edital","Declaração de disponibilidade de equipe técnica e equipamentos","Declaração de garantia da proposta (quando exigida)","Declaração de não utilização de trabalho degradante ou forçado","Declaração de reserva de cargos (PCD e reabilitado)"];
 /* Checklist (17) e declarações (13) do certame: gravados no Supabase (certame_checklist / certame_declaracoes). */
@@ -2794,7 +2800,7 @@ function gerarPacote(cod){ const r=(D.raw.licitacoes||[]).find(x=>x.codigo===cod
  const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'})); const w=window.open(url,'_blank','noopener'); if(!w) alert('Libere a abertura de nova aba para ver o pacote.'); setTimeout(()=>URL.revokeObjectURL(url),120000); }
 function abrirCertame(cod){
  const r=(D.raw&&D.raw.licitacoes||[]).find(x=>(x.codigo||'')===cod); if(!r) return;
- $('view-empresa').classList.add('hidden'); $('view-certame').classList.remove('hidden'); window.scrollTo(0,0);
+ esconderTelas(); $('view-certame').classList.remove('hidden'); window.scrollTo(0,0);
  const X=(window.LICD||{})[cod]||{};
  window.CERT_ATUAL=cod;
  if(CHK_DB[cod]===undefined||DECL_DB[cod]===undefined){ CHK_DB[cod]=CHK_DB[cod]||[]; DECL_DB[cod]=DECL_DB[cod]||[]; const _aba=window.CERT_ABA; certCarregar(cod).then(()=>{ if(window.CERT_ATUAL===cod&&!$('view-certame').classList.contains('hidden')){ const a=window.CERT_ABA||_aba; abrirCertame(cod); if(a) certTab(a); } }).catch(e=>console.error(e)); }
@@ -2878,8 +2884,11 @@ async function abrirContrato(id){
  const con=(D.raw&&D.raw.contratos||[]).find(x=>String(x.id)===String(id)); if(!con) return;
  const det=await carregarObrasDet();
  const num=String(con.numero||'').trim(); const codObra=num?Object.keys(det).find(k=>{const o=det[k];return o.contrato&&String(o.contrato).trim()===num;})||Object.keys(det).find(k=>k===con.codigo):null;
- if(codObra){ abrirObraPanel(codObra); return; }
- $('view-empresa').classList.add('hidden'); $('view-certame').classList.remove('hidden'); window.scrollTo(0,0);
+ // Padrão Rota: o contrato abre com as obras dentro dele (vínculo pelo contrato_id da obra ou pelo número do contrato)
+ const obrasCon=(D.raw&&D.raw.obras||[]).filter(o=>String(o.contrato_id||'')===String(con.id));
+ if(codObra&&!obrasCon.some(o=>o.codigo===codObra)) obrasCon.push(Object.assign({codigo:codObra},det[codObra]||{}));
+ const cardsObra=obrasCon.map(o=>{ const st=o.status||o.situacao||''; const tem=!!det[o.codigo]; return `<div class="sq-card" style="${tem?'cursor:pointer;':''}border-left:5px solid ${window.corSit?corSit(st):'#2563EB'}" ${tem?`onclick="abrirObraPanel('${esc(o.codigo)}')"`:''}><div class="sq-top"><span class="tag gold">${esc(o.codigo||'')}</span>${st?`<span class="tag ${tagCls(st)}">${esc(st)}</span>`:''}</div><div class="sq-tit">${esc(o.nome||o.objeto||o.titulo||'Obra')}</div><div class="sq-sub">${esc([o.cidade,o.uf].filter(Boolean).join('/'))}${o.valor_contratado?' · '+fmt(o.valor_contratado):''}</div><div class="sq-foot">${tem?'Abrir a obra: etapas, medições, RDO e financeiro →':'Obra sem painel detalhado'}</div></div>`; }).join('');
+ esconderTelas(); $('view-certame').classList.remove('hidden'); window.scrollTo(0,0);
  $('cert-pills').innerHTML=`<span class="tag gold">${con.numero||con.codigo||''}</span><span class="tag">${esc(con.status||'')}</span>${con.tipo?`<span class="tag">${esc(con.tipo)}</span>`:''}`;
  $('cert-nome').textContent=con.titulo||con.contraparte||'Contrato';
  $('cert-sub').textContent=[con.contraparte,con.lei].filter(Boolean).join(' · ');
@@ -2888,6 +2897,7 @@ async function abrirContrato(id){
  const lan=(D.raw&&D.raw.lancamentos||[]).filter(l=>{const c=String(l.contrato||'').trim(); return c!==''&&((_num!==''&&c===_num)||(_cod!==''&&c===_cod));});
  $('cert-conteudo').innerHTML=`
  <div class="kpis" style="margin-top:0">${kpiObra('Valor do contrato',fmt(con.valor_atual||con.valor),'')}${kpiObra('Assinatura',fmtD(con.data_assinatura),'')}${kpiObra('Vigência até',fmtD(con.vigencia_fim),'')}${kpiObra('Garantia',con.garantia_pct!=null?con.garantia_pct+'%':'—',con.garantia_validade?('válida até '+fmtD(con.garantia_validade)):'')}</div>
+ <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 4px">Obras deste contrato</h3><p class="d" style="margin:0 0 10px">Toque na obra para abrir o painel completo.</p>${cardsObra?`<div class="card-grid">${cardsObra}</div>`:'<p class="d">Nenhuma obra vinculada a este contrato.</p>'}</div>
  <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Ficha do contrato</h3>${Object.entries(con).filter(([k])=>!['id','empresa_id','id_origem','licitacao_id','orgao_id'].includes(k)).map(([k,v])=>campo(k,v)).join('')}</div>
  <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Financeiro do contrato</h3>${lan.slice(0,20).map(r=>linhaGen('lancamentos',r,r.descricao||'',fmt(r.valor)+' · '+fmtD(r.vencimento),r.status)).join('')||'<p class="d">Sem lançamentos vinculados.</p>'}</div>
  <div class="panel"><h3 style="margin:0 0 10px">Documentos do contrato</h3>${docs.map(d=>linhaGen('documentos',d,d.nome||'',fmtD(d.created_at),d.categoria||'')).join('')||'<p class="d">Sem documentos vinculados.</p>'}</div>`;
@@ -3586,7 +3596,7 @@ document.addEventListener('click',function(e){
   var vm=document.getElementById('view-modulo'); if(!vm) return;
   var sc=document.querySelector('.sb-content');
   if(sc){ document.querySelectorAll('[id^="tab-"]').forEach(function(p){ if(p.parentElement!==sc) sc.appendChild(p); }); }
-  if(sc&&vm.parentElement!==sc) sc.appendChild(vm);
+  if(sc&&vm.parentElement!==sc) sc.appendChild(vm); ['view-certame','view-obra'].forEach(function(i){var x=document.getElementById(i); if(sc&&x&&x.parentElement!==sc) sc.appendChild(x);});
   var mc=document.getElementById('mod-chart');
   if(mc){var grid=mc.parentElement&&mc.parentElement.parentElement; if(grid&&grid.parentElement!==vm){grid.classList.add('mod-extra-off');grid.id='mod-extra-grid';vm.appendChild(grid);}}
   var mb=document.getElementById('mod-busca');
