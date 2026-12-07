@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261207151912">
+<meta name="c360-build" content="20261207152231">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -5228,6 +5228,13 @@ footer{color:#94A3B8!important;background:transparent!important}
 .pl-host .pager,.pl-host+.pager{display:none}
 .pl-tab tbody tr:not([onclick]){cursor:default}
 /* TUDO clicável (regra do Lucas 07/12 11:09): hover com mudança de cor em tudo que clica */
+/* Texto sobre o fundo marinha é sempre claro (regra do Lucas 07/12 12:20); texto escuro só dentro dos cartões brancos */
+.fp-tab th,.pl-tab th,.ct-tab th{color:#FFFFFF!important;background:#0A1428!important}
+#view-modulo #mod-titulo{color:#FFFFFF!important}
+#view-modulo #mod-sub{color:#E7E5E4!important}
+#view-modulo>.btn,#view-modulo>.btn-soft,#setor-corpo>.panel>.btn-soft:first-child{color:#FFFFFF!important;background:transparent!important;border:1px solid rgba(255,255,255,.45)!important}
+#view-modulo>.btn:hover,#view-modulo>.btn-soft:hover,#setor-corpo>.panel>.btn-soft:first-child:hover{background:rgba(245,158,11,.18)!important;border-color:#F59E0B!important}
+.pl-box{background:#FFFFFF;border-radius:12px;padding:8px;color:#0A1428}
 /* Gráficos de barras (barraH): grade rótulo | barra | contagem, cores da casa, linha clicável */
 .bh{display:grid;grid-template-columns:minmax(0,40%) minmax(40px,1fr) auto;align-items:center;gap:12px;padding:7px 10px;margin:0 -10px 2px;border-radius:10px;font-size:13px;color:#0A1428;transition:background-color .15s}
 .bh-r{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
