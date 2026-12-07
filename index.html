@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261207142741">
+<meta name="c360-build" content="20261207142853">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -4911,7 +4911,7 @@ body.sem-neutra #btn-voltar-empresas{display:none!important}
  function logs(){ const R=RAW(); montar('logs-list',{id:'logs',rows:(R.auditoria||[]).slice(0,500),filtros:[1,2],cols:[{t:'Quando',v:r=>{ const d=r.criado_em||r.created_at; return d?new Date(d).toLocaleString('pt-BR'):''; }},{t:'Ação',v:r=>r.acao||r.operacao||'Registro'},{t:'Tabela',v:r=>r.tabela||r.entidade||''},{t:'Usuário',v:r=>r.usuario_nome||r.autor_email||r.autor||'sistema'}],vazio:'Sem registros de auditoria visíveis ainda.'}); }
  // ---- módulos (Ofícios, Avisos, Rotinas, Bancos, Notas fiscais, Peças jurídicas…) ----
  const LONGO=/^(notas|obs|observacao|observações|descricao|descrição|historico|comprovantes|linhas|anexos|doc_id)$/i;
- function modulo(){ const m=window.MOD_ATUAL; if(!m) return; const qb=document.getElementById('mod-busca'), fs=document.getElementById('mod-filtro'); const q=((qb&&qb.value)||'').toLowerCase(), f=(fs&&fs.value)||''; const hj=new Date();
+ function modulo(){ const m=(typeof MOD_ATUAL!=='undefined'&&MOD_ATUAL)||window.MOD_ATUAL; if(!m) return; const qb=document.getElementById('mod-busca'), fs=document.getElementById('mod-filtro'); const q=((qb&&qb.value)||'').toLowerCase(), f=(fs&&fs.value)||''; const hj=new Date();
   const rows=m.rows.filter(r=>(!f||r.status===f||(f==='__venc'&&(r.prazo||r.vencimento||r.validade)&&new Date(r.prazo||r.vencimento||r.validade)<hj&&!/conclu|aprov|entreg|pago/i.test(r.status||'')))&&(!q||JSON.stringify(r).toLowerCase().includes(q)));
   const tit=r=>tituloReg(r,m.nome); const chaves=[]; m.rows.forEach(r=>Object.keys(r||{}).forEach(k=>{ if(!chaves.includes(k)) chaves.push(k); }));
   const titK=['nome','titulo','assunto','numero','descricao','item'];
