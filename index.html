@@ -2314,7 +2314,7 @@ const S3D={zonaSel:null,etapaSel:null};
     if (V3.chao) for (const b of Object.values(V3.chao)) if (b && typeof b === "object") gl.deleteBuffer(b);
     V3.chao = {disco: buf(D), nd: D.length / 6, aneis: buf(A), na: A.length / 3, sombra: buf(S2), ns: S2.length / 6};
     // rótulos
-    V3.rot.replaceChildren(...(spec.rotulos || []).map((r) => { const s = h("span", {}, r.texto || ""); s._p = r.p; return s; }));
+    V3.rot.replaceChildren(...(spec.rotulos || []).map((r) => { const s = document.createElement("span"); s.textContent = r.texto || ""; s._p = r.p; return s; }));
   }
 
   function enquadrar3D() {
