@@ -2037,7 +2037,7 @@ function renderDash(){ if(typeof D==='undefined'||!D||!D.raw){ try{ load().then(
  const em7=obr.filter(o=>o.vencimento&&!/conclu|pago/i.test(o.status||'')&&new Date(o.vencimento)>=hoje&&new Date(o.vencimento)<=new Date(hoje.getTime()+7*864e5)).length;
  const sessSem=lic.filter(l=>l.data_sessao&&new Date(l.data_sessao)>=hoje&&new Date(l.data_sessao)<=new Date(hoje.getTime()+7*864e5)).length;
  const hd=$('ho-data'); if(hd) hd.textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
- const hp=$('ho-pills'); if(hp) hp.innerHTML=`<span class="ho-pill" onclick="irTab('administrativo')"><b style="color:#F87171">${venc.length}</b> obrigações vencidas</span><span class="ho-pill" onclick="irTab('administrativo')"><b style="color:#F5B13D">${em7}</b> vencem em 7 dias</span><span class="ho-pill" onclick="irTab('comercial')"><b>${sessSem}</b> sessões na semana</span><span class="ho-pill" onclick="irTab('contratos')"><b>${obs.length}</b> obras</span>`;
+ const hp=$('ho-pills'); if(hp) hp.innerHTML=`<span class="ho-pill" title="obrigações vencidas" onclick="abrirAdm('obrig')"><b style="color:#F87171">${venc.length}</b> <span class="ho-l">obrigações vencidas</span><span class="ho-c">vencidas</span></span><span class="ho-pill" title="vencem em 7 dias" onclick="abrirAdm('obrig')"><b style="color:#F5B13D">${em7}</b> <span class="ho-l">vencem em 7 dias</span><span class="ho-c">em 7 dias</span></span><span class="ho-pill" title="sessões na semana" onclick="irTab('comercial')"><b>${sessSem}</b> <span class="ho-l">sessões na semana</span><span class="ho-c">sessões</span></span><span class="ho-pill" title="obras" onclick="irTab('contratos')"><b>${obs.length}</b> <span class="ho-l">obras</span><span class="ho-c">obras</span></span>`;
  $('dash-kpis').className='dash-cards';
  $('dash-kpis').innerHTML=`
  <div class="dcard" onclick="irTab('comercial')"><div class="dc-top"><span class="dc-ic" style="background:#F59E0B">${setorIc('Comercial')}</span><span><span class="dc-tit">Licitações</span><br><span class="dc-sub">funil comercial</span></span></div><div class="dc-num">${lic.length}</div><div class="dc-det"><b>${sessao}</b> em sessão agora<br>Toque para abrir o trilho do certame</div><div class="dc-bar"><i style="width:${lic.length?Math.round(sessao/lic.length*100):0}%;background:#F59E0B"></i></div></div>
@@ -4472,8 +4472,10 @@ footer{color:#94A3B8!important;background:transparent!important}
 #rail .rail-acao:first-of-type:hover{background:#FBBF24!important}
 @media(max-width:1100px){#rail .rail-busca>span:last-child{display:none}}
 #central-topo .ho-pills{flex-wrap:nowrap!important;min-width:0}
-#central-topo .ho-pill{white-space:nowrap;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:1366px){#central-topo h2{font-size:16px!important}#central-topo .ho-pill{letter-spacing:.02em!important;padding:6px 10px!important}}
+#central-topo .ho-pill{white-space:nowrap;flex:0 0 auto}
+#central-topo .ho-c{display:none}
+@media(max-width:1440px){#central-topo h2{font-size:16px!important}#central-topo .ho-pill{letter-spacing:.04em!important;padding:6px 10px!important}#central-topo .ho-l{display:none}#central-topo .ho-c{display:inline}}
+@media(max-width:1400px){#rail .rail-busca{flex-basis:100%!important}#rail .rail-acao{flex:1 1 auto}}
 /* Obrigações e certidões: fundo marinha também na área de conteúdo, blocos em cartões brancos */
 #tab-administrativo[data-modo="obrig"]{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
 #tab-administrativo[data-modo="obrig"] #adm-resto-bloco>h3,#tab-administrativo[data-modo="obrig"] #adm-resto-bloco>h2{color:#FFFFFF!important}
