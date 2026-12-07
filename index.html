@@ -1135,6 +1135,42 @@ body{background:linear-gradient(160deg,#E8EEF7 0%,#F4F7FB 45%,#EAF3EC 100%)!impo
 .chip{border:1px solid #E2E8F0;border-radius:999px;padding:4px 10px;font-size:12px;color:#94A3B8}
 .chip.ok{color:#16A34A;border-color:#BBF7D0;background:#F0FDF4}
 </style>
+<style id="rodada-visual">
+/* ===== Rodada visual 07/12/2026 — padrão Portal Rota ===== */
+/* Topo: Central de Operação numa linha só, sem vazar do cabeçalho */
+body.na-empresa #central-topo{margin-top:9px!important;margin-bottom:9px!important;flex-wrap:nowrap!important;align-items:center!important;height:54px!important;max-height:54px!important;padding:6px 14px!important;overflow:hidden!important;align-self:center}
+#central-topo h2{white-space:nowrap!important;flex:none!important;margin:0!important}
+#central-topo .ho-pills{flex-wrap:nowrap!important;min-width:0!important;overflow-x:auto;margin-left:auto!important}
+/* Cartões de lista: altura pelo conteúdo, sem miolo vazio; grade ocupa a largura toda */
+.panel .row,#view-modulo .row{min-height:96px!important}
+.panel:has(> .row),div:has(> .row){grid-template-columns:repeat(auto-fit,minmax(260px,1fr))!important}
+#jur-list,#acervo-list,#par-list{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))!important}
+#org-list{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))!important;gap:12px!important}
+#org-list .sq-card{min-height:120px!important}
+/* Logs: lista compacta (uma linha por registro) */
+#logs-list{display:block!important}
+#logs-list .row{flex-direction:row!important;align-items:center!important;justify-content:space-between!important;min-height:0!important;padding:10px 14px!important;margin:0 0 6px!important}
+#logs-list .row:hover{transform:none!important}
+/* Comercial: o funil antigo repetia o trilho de estações */
+#tab-comercial #funil{display:none!important}
+/* Tabela "Licitação | Status" sobre grade de cartões não tem função */
+.tbl-head:has(+ #org-list),.tbl-head:has(+ #acervo-list),.tbl-head:has(+ #par-list),.tbl-head:has(+ #jur-list),.tbl-head:has(+ .pg-bar){display:none!important}
+/* Relatórios: funil em barras */
+.rel-barras{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));column-gap:28px;padding:6px 2px}
+/* Paginação com filtro das listas longas */
+.pg-oculto.pg-oculto{display:none!important}
+.pg-bar{display:flex;align-items:center;gap:8px;margin:6px 0 12px;flex-wrap:wrap}
+.pg-bar .pg-q{flex:1;min-width:200px;max-width:420px;height:38px}
+.pg-bar .pg-info{font-size:12.5px;color:#475569;margin-left:auto;white-space:nowrap}
+.pg-bar .btn{min-width:38px;height:38px;padding:0 10px}
+.pg-bar .btn[disabled]{opacity:.35;cursor:default}
+/* Semântica de cor nas etiquetas de situação */
+.tag.red{background:#FEE2E2!important;color:#B91C1C!important;border-color:#FCA5A5!important}
+.tag.green{background:#DCFCE7!important;color:#15803D!important;border-color:#86EFAC!important}
+.tag.gold{background:#FEF3C7!important;color:#B45309!important;border-color:#FCD34D!important}
+/* Painel: listas de prazos e contratos compactas */
+#dash-contratos .row,#dash-prazos .row{min-height:0!important;padding:10px 12px!important}
+</style>
 </head>
 <body>
 <div class="marca-agua hidden" id="marca-agua" aria-hidden="true"><img src="icone.png" alt=""><div class="empresa-ma">ROTA<small>ENGENHARIA E AEROPORTOS</small></div></div>
@@ -1347,8 +1383,6 @@ body{background:linear-gradient(160deg,#E8EEF7 0%,#F4F7FB 45%,#EAF3EC 100%)!impo
 <div class="panel" id="painel-exito" style="margin-top:14px;display:none"><h3 style="margin:0 0 10px">Livro de êxito (2,5%)</h3><div id="exito-list"></div></div>
    </div>
    <div class="panel hidden" id="tab-comercial">
-    <h3 style="margin:0 0 4px">Trilho do certame</h3>
-    <p style="color:var(--ink2);font-size:13px;margin:0 0 12px">Funil das licitações por fase. Clique numa fase para filtrar.</p>
     <div id="trilho2"></div><div id="tipologia-cards"></div><div id="funil" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px"></div><div id="fila-envio"></div><div id="propostas-panel"></div>
     <h3 style="margin:0 0 10px">Licitações</h3>
     <div class="filters">
@@ -1882,7 +1916,7 @@ function detalheGen(tabela,id){
 function tagCls(t){ t=String(t||''); if(/conclu|pago|recebido|vigente|aprovad|ativo|em dia/i.test(t)) return 'green'; if(/pendente|vencid|atrasad|perdid|recusad|inativ|encerrad|aberta|urgente|critic/i.test(t)) return 'red'; if(/andamento|minuta|aguard|rascunho|a vencer|em análise|em analise/i.test(t)) return 'gold'; return ''; }
 
 function rdoResumo(r){ let c=r.conteudo; if(typeof c==='string'){ try{ c=JSON.parse(c); }catch(e){ return c.slice(0,160); } } if(!c||typeof c!=='object') return ''; const partes=[]; if(c.clima) partes.push('Clima: '+c.clima); if(c.outros) partes.push(String(c.outros).slice(0,110)); if(Array.isArray(c.efetivo)&&c.efetivo.length) partes.push('Efetivo: '+c.efetivo.map(e=>(e.qtd||'')+' '+(e.funcao||'')).join(', ')); if(c.visitas&&c.visitas!=='Sem registro.') partes.push('Visitas: '+c.visitas); return partes.join(' · '); }
-function linhaGen(tabela,r,titulo,sub,tag){ return `<div class="row" style="cursor:pointer" onclick="detalheGen('${tabela}','${esc(r.id)}')"><div><div class="t">${titulo}</div><div class="d">${sub||''}</div></div>${tag?`<span class="tag ${tagCls(tag)}">${tag}</span>`:''}</div>`; }
+function linhaGen(tabela,r,titulo,sub,tag){ return `<div class="row" style="cursor:pointer" onclick="detalheGen('${tabela}','${esc(r.id)}')"><div><div class="t">${esc(titulo)}</div><div class="d">${sub||''}</div></div>${tag?`<span class="tag ${tagCls(tag)}">${tag}</span>`:''}</div>`; }
 
 /* ---------- Início: gráficos e setores ---------- */
 function barraH(rotulo,valor,max,cor,onclick){
@@ -2034,7 +2068,7 @@ function renderDash(){ if(typeof D==='undefined'||!D||!D.raw){ try{ load().then(
  $('dash-fin').innerHTML=topCats.map(([c,v])=>barraH(c,v,maxC,'#4FA3E0')).join('')||'<p class="d">Sem lançamentos.</p>';
  const sitO={}; obs.forEach(o=>{const s=(o.status||'Sem status'); sitO[s]=(sitO[s]||0)+1;});
  const maxO=Math.max(1,...Object.values(sitO));
- $('dash-obras').innerHTML=Object.entries(sitO).map(([s,n])=>barraH(s,n,maxO,'#B4552F')).join('')||'<p class="d">Sem obras.</p>';
+ $('dash-obras').innerHTML=Object.entries(sitO).map(([s,n])=>barraH(s,n,maxO,(window.corSit?corSit(s):'#B4552F'))).join('')||'<p class="d">Sem obras.</p>';
  const setores=[
   ['Comercial','comercial',lic.length+' licitações · '+sessao+' em sessão · '+(R.indicacoes||[]).length+' indicações'],
   ['Contratos e Obras','contratos',obs.length+' obras · '+(R.contratos||[]).length+' contratos · '+(R.rdos||[]).length+' RDOs'],
@@ -3251,7 +3285,7 @@ function renderPlataforma(){
  const venc=(R.obrigacoes||[]).filter(o=>o.vencimento&&new Date(o.vencimento)<new Date()&&!/conclu|pago/i.test(o.status||'')).length;
  $('rel-kpis').innerHTML=`<div class="kpi"><b class="num">${lic.length}</b><span>licitações</span></div><div class="kpi"><b class="num">${(R.obras||[]).length}</b><span>obras</span></div><div class="kpi alert"><b class="num">${venc}</b><span>obrigações vencidas</span></div><div class="kpi"><b class="num">${fmt(lan.filter(l=>/pago/i.test(l.status||'')&&!/entrada/i.test(l.tipo||'')).reduce((s,l)=>s+(+l.valor||0),0))}</b><span>saídas pagas</span></div>`;
  const cont={}; lic.forEach(l=>cont[l.fase]=(cont[l.fase]||0)+1);
- $('rel-funil').innerHTML=Object.entries(cont).map(([f,n])=>`<div class="row" style="cursor:pointer" onclick="filtrarFase('${f}')"><div><div class="t">${f}</div></div><span class="tag">${n}</span></div>`).join('');
+ {const ent=Object.entries(cont).sort((a,b)=>b[1]-a[1]); const mx=ent.length?ent[0][1]:0; $('rel-funil').innerHTML='<div class="rel-barras">'+ent.map(([f,n])=>barraH(esc(f),n,mx,(window.corSit?corSit(f):''),"filtrarFase('"+esc(f).replace(/&#39;/g,'')+"')")).join('')+'</div>';}
  const cats={}; lan.forEach(l=>{const c=l.categoria||'Sem categoria'; cats[c]=(cats[c]||0)+(+l.valor||0);});
  $('rel-fin').innerHTML=Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([c,v])=>`<div class="row"><div><div class="t">${c}</div></div><b>${fmt(v)}</b></div>`).join('')||'<p class="d">Sem lançamentos.</p>';
  const emp=(R.empresas||[]).find(e=>/rota/i.test(e.nome||e.razao_social||''))||(R.empresas||[])[0];
@@ -3483,7 +3517,7 @@ function voltarEmpresas(){ document.body.classList.remove('setor-aberto'); setTi
 function renderComercialExtra(){
  const L=D.licitacoes||[]; const det=window.LICD||{};
  // Trilho em estações
- const est=[['Todas',L.length,'#F59E0B'],['Triagem',0,'#94A3B8'],['Em preparação',0,'#94A3B8'],['Proposta enviada',0,'#94A3B8'],['Sessão',0,'#94A3B8'],['Recurso',0,'#94A3B8'],['Vencida',0,'#16A34A'],['Perdida',0,'#DC2626'],['Desistência',0,'#94A3B8']];
+ const est=[['Todas',L.length,'#EA580C'],['Triagem',0,'#F59E0B'],['Em preparação',0,'#F59E0B'],['Proposta enviada',0,'#F59E0B'],['Sessão',0,'#F59E0B'],['Recurso',0,'#F59E0B'],['Vencida',0,'#16A34A'],['Perdida',0,'#DC2626'],['Desistência',0,'#94A3B8']];
  L.forEach(l=>{const f=l.fase||''; if(/triagem/i.test(f))est[1][1]++; else if(/prepara/i.test(f))est[2][1]++; else if(/proposta enviada/i.test(f))est[3][1]++; else if(/sess/i.test(f))est[4][1]++; else if(/recurso/i.test(f))est[5][1]++; else if(/vencida|vencid/i.test(f))est[6][1]++; else if(/perdid/i.test(f))est[7][1]++; else if(/desist|não participar|nao participar/i.test(f))est[8][1]++;});
  const tr=document.getElementById('trilho2');
  if(tr) tr.innerHTML='<div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 4px">Trilho do certame</h3><p class="d" style="margin:0 0 12px">Toque numa estação para filtrar.</p><div class="trilho">'+est.map(e=>'<button class="est" onclick="filtrarFase(\''+(e[0]==='Todas'?'':e[0])+'\')"><span class="est-c" style="border-color:'+e[2]+'">'+e[1]+'</span><b>'+e[0]+'</b></button>').join('')+'</div></div>';
@@ -3550,6 +3584,46 @@ document.addEventListener('click',function(e){
    setTimeout(function(){window.scrollTo(0,0);document.querySelectorAll('main,.sb-content,.content').forEach(function(el){el.scrollTop=0});document.documentElement.scrollTop=0;document.body.scrollTop=0;},60);
   }
  });
+})();
+</script>
+<script>
+/* ===== Rodada visual 07/12/2026: cores por situação, listas paginadas com filtro, Consultas nunca vazia ===== */
+(function(){
+ window.corSit=function(s){ s=String(s||'').trim().toLowerCase();
+  if(s==='vencida'||/conclu|encerrad|vigente|\bpago|recebid|homolog|ganh|\bativ[oa]/.test(s)) return '#16A34A';
+  if(/vencid|atras|paralis|suspens|cancel|perdid|inabilit|desclassif|rescis|bloque/.test(s)) return '#DC2626';
+  if(/execu|andamento|prepara|sess|recurso|triagem|proposta|lan[cç]ad|a pagar|a receber|confirmar|minuta|iniciar/.test(s)) return '#F59E0B';
+  return '#94A3B8'; };
+ const ALVOS=[['org-list',12],['acervo-list',12],['par-list',12],['logs-list',15],['jur-list',12],['contrato-list',12,':scope > .card-grid'],['obra-list',12],['lic-list',12],['ind-list',12],['propostas-panel',6,'.cards'],['dash-contratos',5],['dash-prazos',5]];
+ function caixa(el){ return (el._sel&&el.querySelector(el._sel))||el; }
+ function aplicar(el){
+  const box=caixa(el); const PG=el._n||12; const st=el._pg||(el._pg={p:0,q:''});
+  let bar=box.previousElementSibling; if(!(bar&&bar.classList.contains('pg-bar'))) bar=null;
+  const all=[...box.children];
+  if(all.length<=PG&&!st.q){ all.forEach(x=>x.classList.remove('pg-oculto')); if(bar) bar.style.display='none'; return; }
+  if(!bar){
+   bar=document.createElement('div'); bar.className='pg-bar';
+   bar.innerHTML='<input class="search pg-q" placeholder="Filtrar esta lista…"><span class="pg-info"></span><button class="btn btn-soft pg-ant" type="button" title="Anterior">‹</button><button class="btn btn-soft pg-prox" type="button" title="Próxima">›</button>';
+   box.parentNode.insertBefore(bar,box);
+   const q=bar.querySelector('.pg-q'); q.value=st.q;
+   q.addEventListener('input',()=>{ st.q=q.value.trim().toLowerCase(); st.p=0; aplicar(el); });
+   bar.querySelector('.pg-ant').onclick=()=>{ st.p=Math.max(0,st.p-1); aplicar(el); };
+   bar.querySelector('.pg-prox').onclick=()=>{ st.p++; aplicar(el); };
+  }
+  bar.style.display='';
+  const vis=all.filter(x=>!st.q||x.textContent.toLowerCase().includes(st.q));
+  const np=Math.max(1,Math.ceil(vis.length/PG)); if(st.p>=np) st.p=np-1;
+  const ini=st.p*PG; const mostrar=new Set(vis.slice(ini,ini+PG));
+  all.forEach(x=>x.classList.toggle('pg-oculto',!mostrar.has(x)));
+  bar.querySelector('.pg-info').textContent=vis.length?((ini+1)+'–'+Math.min(ini+PG,vis.length)+' de '+vis.length):'nenhum resultado';
+  bar.querySelector('.pg-ant').disabled=st.p<=0; bar.querySelector('.pg-prox').disabled=st.p>=np-1;
+ }
+ ALVOS.forEach(([id,n,sel])=>{ const el=document.getElementById(id); if(!el) return; el._n=n; el._sel=sel||'';
+  new MutationObserver(()=>aplicar(el)).observe(el,{childList:true});
+  aplicar(el); });
+ // Consultas: ao abrir a tela sem resultado, já mostra as obrigações vencidas
+ document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.sidebar button[data-tab="consultas"]'); if(!b) return;
+  setTimeout(()=>{ const o=document.getElementById('consulta-out'); if(o&&!o.textContent.trim()&&typeof consulta==='function'&&D&&!D._vazio) consulta('vencidas'); },60); });
 })();
 </script>
 </body>
