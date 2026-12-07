@@ -1177,6 +1177,9 @@ body.na-empresa #central-topo{margin-top:9px!important;margin-bottom:9px!importa
 /* Módulos: painel de prazos some quando não há prazo; lista dentro da área ao lado do menu */
 .prazos-vazio{display:none!important}
 #mod-extra-lista .pg-bar .pg-q{display:none}
+/* Nomes longos (arquivos, órgãos) quebram dentro do cartão, nunca vazam */
+.row>div,.sq-card>*{min-width:0}
+.row .t,.row .d,.sq-tit,.sq-sub,.lc-obj,.lc-meta{overflow-wrap:anywhere}
 /* Tela de acesso: cartão claro e legível (PC e celular); sem barra inferior antes do login */
 #login .card{background:rgba(255,255,255,.95)!important;border:1px solid #E2E8F0!important;color:#0A1428!important;box-shadow:0 24px 60px rgba(0,0,0,.35)!important}
 #login h1{color:#0A1428!important}
