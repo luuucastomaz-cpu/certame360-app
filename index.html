@@ -2710,14 +2710,40 @@ function obraEncerramento(o){
 function voltarCertame(){ $('view-certame').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); }
 const CHK_MODELO=[["Habilitação jurídica","Contrato social consolidado e documentos dos sócios"],["Fiscal, social e trabalhista","Cartão CNPJ"],["Fiscal, social e trabalhista","CND Federal (Receita/PGFN)"],["Fiscal, social e trabalhista","CRF – FGTS"],["Fiscal, social e trabalhista","CNDT – débitos trabalhistas"],["Fiscal, social e trabalhista","CND Estadual e Municipal"],["Econômico-financeira","Balanço patrimonial e índices (LG, SG, LC)"],["Econômico-financeira","Certidão negativa de falência"],["Técnica","Registro da empresa no CREA/CAU"],["Técnica","CAT e atestados das parcelas de relevância"],["Técnica","Indicação da equipe técnica e vínculo"],["Técnica","Visita técnica ou declaração de conhecimento"],["Proposta","Planilha orçamentária"],["Proposta","Composições de custo unitário"],["Proposta","Detalhamento do BDI e encargos sociais"],["Proposta","Cronograma físico-financeiro"],["Proposta","Declarações exigidas no edital"]];
 const DECL_MODELO=["Declaração de cumprimento dos requisitos de habilitação","Declaração de inexistência de fato impeditivo","Declaração de não emprego de menor (art. 7º, XXXIII, CF)","Declaração de ME/EPP e tratamento favorecido (se aplicável)","Declaração de sustentabilidade ambiental","Declaração de visita técnica / conhecimento do local","Declaração de inexistência de vínculo com agentes públicos do órgão","Declaração de responsabilidade pelas informações e documentos","Declaração de aceitação das condições do edital","Declaração de disponibilidade de equipe técnica e equipamentos","Declaração de garantia da proposta (quando exigida)","Declaração de não utilização de trabalho degradante ou forçado","Declaração de reserva de cargos (PCD e reabilitado)"];
-function chkGet(cod){ try{ const v=JSON.parse(localStorage.getItem('c360chk_'+cod)||'null'); if(Array.isArray(v)) return v; }catch(e){} return CHK_MODELO.map(x=>({grupo:x[0],item:x[1],ok:false})); }
-function chkSet(cod,arr){ localStorage.setItem('c360chk_'+cod,JSON.stringify(arr)); }
-function chkToggle(cod,i){ const a=chkGet(cod); a[i].ok=!a[i].ok; chkSet(cod,a); abrirCertame(cod); certTab('resumo'); }
-function declGet(cod){ try{ const v=JSON.parse(localStorage.getItem('c360decl_'+cod)||'null'); if(Array.isArray(v)) return v; }catch(e){} return DECL_MODELO.map(t=>({t,ok:false})); }
-function declToggle(cod,i){ const a=declGet(cod); a[i].ok=!a[i].ok; localStorage.setItem('c360decl_'+cod,JSON.stringify(a)); abrirCertame(cod); certTab('montar'); }
+/* Checklist (17) e declarações (13) do certame: gravados no Supabase (certame_checklist / certame_declaracoes). */
+const CHK_DB={}, DECL_DB={};
+function licPorCod(cod){ return ((D&&D.raw&&D.raw.licitacoes)||[]).find(x=>(x.codigo||'')===cod)||null; }
+function autorAtual(){ return (PERFIL&&(PERFIL.nome||PERFIL.email))||(sessao&&(sessao.nome||sessao.email))||'Portal'; }
+function empresaDaLic(r){ return (r&&r.empresa_id)||(typeof EMP_ATUAL!=='undefined'&&EMP_ATUAL&&EMP_ATUAL.id)||(PERFIL&&PERFIL.empresa_id)||null; }
+function chkMarcado(st){ return /^(ok|conclu|feito|entregue|sim|true|atendido)/i.test(String(st||'')); }
+async function certCarregar(cod){
+ const r=licPorCod(cod); if(!r||!r.id||!sbToken){ CHK_DB[cod]=CHK_DB[cod]||[]; DECL_DB[cod]=DECL_DB[cod]||[]; return; }
+ const [c,d]=await Promise.all([rest('/rest/v1/certame_checklist?select=*&licitacao_id=eq.'+r.id+'&limit=200'), rest('/rest/v1/certame_declaracoes?select=*&licitacao_id=eq.'+r.id+'&limit=200')]);
+ CHK_DB[cod]=c||[]; DECL_DB[cod]=d||[];
+ await certMigrarLocal(cod,r);
+}
+// Aposenta o localStorage antigo: leva para o banco o que estava marcado neste aparelho e apaga as chaves locais.
+async function certMigrarLocal(cod,r){
+ let lc=null, ld=null; try{ lc=JSON.parse(localStorage.getItem('c360chk_'+cod)||'null'); ld=JSON.parse(localStorage.getItem('c360decl_'+cod)||'null'); }catch(e){}
+ let falhou=false;
+ if(Array.isArray(lc)) for(const x of lc){ if(!x||!x.ok) continue; if((CHK_DB[cod]||[]).some(y=>y.item===x.item)) continue; const res=await certGravar('certame_checklist',null,{empresa_id:empresaDaLic(r),licitacao_id:r.id,grupo:x.grupo,item:x.item,status:'ok'}); if(res) CHK_DB[cod].push(res); else falhou=true; }
+ if(Array.isArray(ld)) for(const x of ld){ if(!x||!x.ok) continue; if((DECL_DB[cod]||[]).some(y=>y.declaracao===x.t)) continue; const res=await certGravar('certame_declaracoes',null,{empresa_id:empresaDaLic(r),licitacao_id:r.id,declaracao:x.t,marcada:true}); if(res) DECL_DB[cod].push(res); else falhou=true; }
+ if(!falhou){ try{ localStorage.removeItem('c360chk_'+cod); localStorage.removeItem('c360decl_'+cod); }catch(e){} }
+}
+async function certGravar(tabela,id,campos){
+ const corpo={...campos,autor:autorAtual(),atualizado_em:new Date().toISOString()};
+ const res=id? await sb('/rest/v1/'+tabela+'?id=eq.'+id,{method:'PATCH',headers:{'Prefer':'return=representation'},body:JSON.stringify(corpo)})
+             : await sb('/rest/v1/'+tabela,{method:'POST',headers:{'Prefer':'return=representation'},body:JSON.stringify(corpo)});
+ if(res.status>=200&&res.status<300){ return Array.isArray(res.data)?res.data[0]:res.data; }
+ console.error('Falha ao gravar em '+tabela, res.status, res.data); window._certErro=sbErro(res.data,'erro '+res.status); return null;
+}
+function chkGet(cod){ const rows=CHK_DB[cod]||[]; return CHK_MODELO.map(x=>{ const row=rows.find(y=>y.item===x[1]); return {grupo:x[0],item:x[1],ok:!!row&&chkMarcado(row.status),_id:row?row.id:null}; }); }
+function declGet(cod){ const rows=DECL_DB[cod]||[]; return DECL_MODELO.map(t=>{ const row=rows.find(y=>y.declaracao===t); return {t,ok:!!row&&!!row.marcada,_id:row?row.id:null}; }); }
+async function chkToggle(cod,i){ const r=licPorCod(cod); if(!r) return; const x=chkGet(cod)[i]; const res=await certGravar('certame_checklist',x._id,x._id?{status:x.ok?'pendente':'ok'}:{empresa_id:empresaDaLic(r),licitacao_id:r.id,grupo:x.grupo,item:x.item,status:'ok'}); if(!res){ alert('Não foi possível salvar o item no banco: '+(window._certErro||'')); return; } await certCarregar(cod); abrirCertame(cod); certTab('resumo'); }
+async function declToggle(cod,i){ const r=licPorCod(cod); if(!r) return; const x=declGet(cod)[i]; const res=await certGravar('certame_declaracoes',x._id,x._id?{marcada:!x.ok}:{empresa_id:empresaDaLic(r),licitacao_id:r.id,declaracao:x.t,marcada:true}); if(!res){ alert('Não foi possível salvar a declaração no banco: '+(window._certErro||'')); return; } await certCarregar(cod); abrirCertame(cod); certTab('montar'); }
 async function faseSet(id,cod,f){ const {status}=await sb('/rest/v1/licitacoes?id=eq.'+id,{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({fase:f})}); if(status>=200&&status<300){ const r=(D.raw.licitacoes||[]).find(x=>x.id===id); if(r) r.fase=f; abrirCertame(cod); certTab('resumo'); } else alert('Não foi possível mudar a fase agora.'); }
 function diasUteisAntes(d,n){ const x=new Date(d); let c=0; while(c<n){ x.setDate(x.getDate()-1); const ds=x.getDay(); if(ds!==0&&ds!==6) c++; } return x; }
-function certTab(t){ document.querySelectorAll('.cert-aba').forEach(e=>e.classList.add('hidden')); const el=$('cert-aba-'+t); if(el) el.classList.remove('hidden'); document.querySelectorAll('.cert-tab').forEach(b=>b.classList.toggle('gold',b.dataset.t===t)); }
+function certTab(t){ window.CERT_ABA=t; document.querySelectorAll('.cert-aba').forEach(e=>e.classList.add('hidden')); const el=$('cert-aba-'+t); if(el) el.classList.remove('hidden'); document.querySelectorAll('.cert-tab').forEach(b=>b.classList.toggle('gold',b.dataset.t===t)); }
 function gerarPacote(cod){ const r=(D.raw.licitacoes||[]).find(x=>x.codigo===cod); if(!r) return; const props=(D.raw.propostas||[]).filter(p=>p.licitacao_id===r.id); const decl=declGet(cod).filter(d=>d.ok); const chk=chkGet(cod); const w=window.open('','_blank'); const hoje=new Date().toLocaleDateString('pt-BR');
  w.document.write('<html><head><title>Pacote de participação — '+cod+'</title><style>body{font-family:Arial,sans-serif;margin:40px;color:#111;line-height:1.55}h1{font-size:19px}h2{font-size:15px;margin-top:26px;border-bottom:2px solid #0A1428;padding-bottom:4px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:6px 8px;font-size:13px;text-align:left}.ass{margin-top:60px;text-align:center}</style></head><body>'
  +'<h1>PROPOSTA E DOCUMENTOS DE PARTICIPAÇÃO</h1><p><b>'+(r.orgao_nome||'')+'</b> — '+(r.numero||'')+'<br>'+(r.objeto||'')+'<br>Empresa: '+(EMP_ATUAL?EMP_ATUAL.nome:'')+' · Gerado em '+hoje+' pelo Portal Certame360</p>'
@@ -2729,6 +2755,8 @@ function abrirCertame(cod){
  const r=(D.raw&&D.raw.licitacoes||[]).find(x=>(x.codigo||'')===cod); if(!r) return;
  $('view-empresa').classList.add('hidden'); $('view-certame').classList.remove('hidden'); window.scrollTo(0,0);
  const X=(window.LICD||{})[cod]||{};
+ window.CERT_ATUAL=cod;
+ if(CHK_DB[cod]===undefined||DECL_DB[cod]===undefined){ CHK_DB[cod]=CHK_DB[cod]||[]; DECL_DB[cod]=DECL_DB[cod]||[]; const _aba=window.CERT_ABA; certCarregar(cod).then(()=>{ if(window.CERT_ATUAL===cod&&!$('view-certame').classList.contains('hidden')){ const a=window.CERT_ABA||_aba; abrirCertame(cod); if(a) certTab(a); } }).catch(e=>console.error(e)); }
  const hoje0=new Date(); hoje0.setHours(0,0,0,0);
  const _so=r.data_sessao?new Date(r.data_sessao):null; const ds=_so?Math.round((new Date(_so.getFullYear(),_so.getMonth(),_so.getDate())-hoje0)/86400000):null;
  const pillSessao=ds===0?'<span class="tag red">Sessão hoje</span>':ds===1?'<span class="tag red">Sessão amanhã</span>':'';
