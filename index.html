@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261207143950">
+<meta name="c360-build" content="20261207151912">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -1929,8 +1929,9 @@ function linhaGen(tabela,r,titulo,sub,tag){ return `<div class="row" style="curs
 
 /* ---------- Início: gráficos e setores ---------- */
 function barraH(rotulo,valor,max,cor,onclick){
- const p=max?Math.max(2,valor/max*100):0;
- return `<div class="${onclick?'c3-bar':''}" style="margin-bottom:9px;${onclick?'cursor:pointer':''}" ${onclick?`onclick="${onclick}" role="button" tabindex="0" title="Ver os ${valor} itens"`:''}><div style="display:flex;justify-content:space-between;gap:10px;font-size:12.5px;margin-bottom:4px"><span style="min-width:0;flex:1">${rotulo}</span><b style="flex:none">${typeof valor==='number'&&valor>999?fmt(valor):valor}</b></div><div class="barra"><i style="width:${p}%;${cor?'background:'+cor:''}"></i></div></div>`;
+ /* linha de gráfico de barras: rótulo à esquerda, barra proporcional no meio, contagem à direita (nunca sobrepostos) */
+ const p=max?Math.max(2,valor/max*100):0; const n=typeof valor==='number'&&valor>999?fmt(valor):valor; const tit=String(rotulo).replace(/<[^>]*>/g,'');
+ return `<div class="bh${onclick?' bh-clic':''}" ${onclick?`onclick="${onclick}" role="button" tabindex="0" title="${tit}: ver os ${valor} itens"`:`title="${tit}"`}><span class="bh-r">${rotulo}</span><span class="bh-t"><i style="width:${p}%;${cor?'background:'+cor:''}"></i></span><b class="bh-n">${n}</b></div>`;
 }
 function donut(partes){
  const tot=partes.reduce((s,p)=>s+p.v,0)||1; let a=-90; const R=54,C=2*Math.PI*R;
@@ -3795,10 +3796,14 @@ document.addEventListener('click',function(e){
 /* ===== Rodada visual 07/12/2026: cores por situação, listas paginadas com filtro, Consultas nunca vazia ===== */
 (function(){
  window.corSit=function(s){ s=String(s||'').trim().toLowerCase();
+  if(/n[aã]o foi|recusad|negad|indefer|devolvid|vencid[ao]\b(?!.*renov)/.test(s)&&s!=='vencida') return '#DC2626';
+  if(/emitid|respondid|assinad|entregu|aprovad|protocolad[oa]?$|deferid|quitad/.test(s)) return '#16A34A';
+  if(/aguard|enviad|rascunh|registrad|em an[aá]lise|confirmar|minuta|pendente/.test(s)) return '#F59E0B';
+  if(/substitu|arquivad|sem situa/.test(s)) return '#78716C';
   if(s==='vencida'||/conclu|encerrad|vigente|\bpago|recebid|homolog|ganh|\bativ[oa]/.test(s)) return '#16A34A';
   if(/vencid|atras|paralis|suspens|cancel|perdid|inabilit|desclassif|rescis|bloque/.test(s)) return '#DC2626';
   if(/execu|andamento|prepara|sess|recurso|triagem|proposta|lan[cç]ad|a pagar|a receber|confirmar|minuta|iniciar|prospec|pendente de/.test(s)) return '#F59E0B';
-  return '#94A3B8'; };
+  return '#78716C'; };
  const ALVOS=[['org-list',12],['acervo-list',12],['par-list',12],['logs-list',15],['jur-list',12],['contrato-list',12,':scope > .card-grid'],['obra-list',12],['lic-list',12],['ind-list',12],['propostas-panel',6,'.cards'],['dash-contratos',5],['dash-prazos',5],['consulta-out',12],['mod-lista',12]];
  function caixa(el){ return (el._sel&&el.querySelector(el._sel))||el; }
  function aplicar(el){
@@ -4806,7 +4811,7 @@ body.sem-neutra #btn-voltar-empresas{display:none!important}
  window.modSit=function(i){ const sel=document.getElementById('mod-filtro'); if(!sel) return; const s=i===''?'':(i==='__venc'?'__venc':(window._modSits||[])[i]);
   if(s==='__venc'&&![...sel.options].some(o=>o.value==='__venc')) sel.insertAdjacentHTML('beforeend','<option value="__venc">Com prazo vencido</option>');
   sel.value=s||''; renderModuloLista();
-  document.querySelectorAll('#mod-chart .c3-bar').forEach((b,k)=>b.classList.toggle('on',k===i));
+  document.querySelectorAll('#mod-chart .bh').forEach((b,k)=>b.classList.toggle('on',k===i));
   const lista=document.getElementById('mod-lista'); if(!lista) return; let chip=document.getElementById('mod-chip');
   if(!chip){ chip=document.createElement('div'); chip.id='mod-chip'; lista.parentNode.insertBefore(chip,lista); }
   const n=lista.querySelector('.pl-tab')?lista.querySelectorAll('.pl-tab tbody tr[onclick]').length:lista.children.length; chip.innerHTML=s?`<span>Mostrando <b>${n}</b> ${n===1?'item':'itens'} em <b>${E(s==='__venc'?'com prazo vencido':s)}</b></span><button class="btn btn-soft" onclick="modSit('')">Ver todos</button>`:'';
@@ -5223,10 +5228,17 @@ footer{color:#94A3B8!important;background:transparent!important}
 .pl-host .pager,.pl-host+.pager{display:none}
 .pl-tab tbody tr:not([onclick]){cursor:default}
 /* TUDO clicável (regra do Lucas 07/12 11:09): hover com mudança de cor em tudo que clica */
-.c3-bar{border-radius:8px;padding:4px 6px;margin-left:-6px;margin-right:-6px;transition:background-color .15s}
-.c3-bar:hover,.c3-bar:focus-visible{background:#FFF4DD;outline:none}
-.c3-bar:hover>div:first-child span,.c3-bar.on>div:first-child span{color:#B45309;text-decoration:underline}
-.c3-bar.on{background:#FEF3C7;box-shadow:inset 3px 0 0 #F59E0B}
+/* Gráficos de barras (barraH): grade rótulo | barra | contagem, cores da casa, linha clicável */
+.bh{display:grid;grid-template-columns:minmax(0,40%) minmax(40px,1fr) auto;align-items:center;gap:12px;padding:7px 10px;margin:0 -10px 2px;border-radius:10px;font-size:13px;color:#0A1428;transition:background-color .15s}
+.bh-r{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bh-t{display:block;height:10px;border-radius:99px;background:#F0EFED;overflow:hidden}
+.bh-t>i{display:block;height:100%;border-radius:99px;background:#94A3B8;transition:width .6s ease}
+.bh-n{font-weight:800;font-variant-numeric:tabular-nums;text-align:right;min-width:2ch;white-space:nowrap}
+.bh-clic{cursor:pointer}
+.bh-clic:hover,.bh-clic:focus-visible{background:#FFF4DD;outline:none}
+.bh-clic:hover .bh-r,.bh.on .bh-r{color:#B45309;text-decoration:underline}
+.bh.on{background:#FEF3C7;box-shadow:inset 3px 0 0 #F59E0B}
+@media (max-width:900px){.bh{grid-template-columns:minmax(0,46%) minmax(30px,1fr) auto;gap:8px;font-size:12.5px;padding:8px}}
 .c3-clicavel,.kpi[onclick],.tipo-card[onclick],.card[onclick],.row[onclick],.fila-row[onclick]{cursor:pointer}
 @media (hover:hover){
  .kpi[onclick]:hover,.tipo-card[onclick]:hover,.card[onclick]:hover,.c3-card[onclick]:hover,.sq-card:hover,.dcard:hover{background-color:#FFF7E6!important;border-color:#F59E0B!important}
