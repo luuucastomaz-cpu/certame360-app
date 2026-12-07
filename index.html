@@ -2676,12 +2676,31 @@ function obraEncerramento(o){
 
 /* ---------- Painel do certame e do contrato (organização Portal Rota) ---------- */
 function voltarCertame(){ $('view-certame').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); }
+const CHK_MODELO=[["Habilitação jurídica","Contrato social consolidado e documentos dos sócios"],["Fiscal, social e trabalhista","Cartão CNPJ"],["Fiscal, social e trabalhista","CND Federal (Receita/PGFN)"],["Fiscal, social e trabalhista","CRF – FGTS"],["Fiscal, social e trabalhista","CNDT – débitos trabalhistas"],["Fiscal, social e trabalhista","CND Estadual e Municipal"],["Econômico-financeira","Balanço patrimonial e índices (LG, SG, LC)"],["Econômico-financeira","Certidão negativa de falência"],["Técnica","Registro da empresa no CREA/CAU"],["Técnica","CAT e atestados das parcelas de relevância"],["Técnica","Indicação da equipe técnica e vínculo"],["Técnica","Visita técnica ou declaração de conhecimento"],["Proposta","Planilha orçamentária"],["Proposta","Composições de custo unitário"],["Proposta","Detalhamento do BDI e encargos sociais"],["Proposta","Cronograma físico-financeiro"],["Proposta","Declarações exigidas no edital"]];
+const DECL_MODELO=["Declaração de cumprimento dos requisitos de habilitação","Declaração de inexistência de fato impeditivo","Declaração de não emprego de menor (art. 7º, XXXIII, CF)","Declaração de ME/EPP e tratamento favorecido (se aplicável)","Declaração de sustentabilidade ambiental","Declaração de visita técnica / conhecimento do local","Declaração de inexistência de vínculo com agentes públicos do órgão","Declaração de responsabilidade pelas informações e documentos","Declaração de aceitação das condições do edital","Declaração de disponibilidade de equipe técnica e equipamentos","Declaração de garantia da proposta (quando exigida)","Declaração de não utilização de trabalho degradante ou forçado","Declaração de reserva de cargos (PCD e reabilitado)"];
+function chkGet(cod){ try{ const v=JSON.parse(localStorage.getItem('c360chk_'+cod)||'null'); if(Array.isArray(v)) return v; }catch(e){} return CHK_MODELO.map(x=>({grupo:x[0],item:x[1],ok:false})); }
+function chkSet(cod,arr){ localStorage.setItem('c360chk_'+cod,JSON.stringify(arr)); }
+function chkToggle(cod,i){ const a=chkGet(cod); a[i].ok=!a[i].ok; chkSet(cod,a); abrirCertame(cod); certTab('resumo'); }
+function declGet(cod){ try{ const v=JSON.parse(localStorage.getItem('c360decl_'+cod)||'null'); if(Array.isArray(v)) return v; }catch(e){} return DECL_MODELO.map(t=>({t,ok:false})); }
+function declToggle(cod,i){ const a=declGet(cod); a[i].ok=!a[i].ok; localStorage.setItem('c360decl_'+cod,JSON.stringify(a)); abrirCertame(cod); certTab('montar'); }
+async function faseSet(id,cod,f){ const {status}=await sb('/rest/v1/licitacoes?id=eq.'+id,{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({fase:f})}); if(status>=200&&status<300){ const r=(D.raw.licitacoes||[]).find(x=>x.id===id); if(r) r.fase=f; abrirCertame(cod); certTab('resumo'); } else alert('Não foi possível mudar a fase agora.'); }
+function diasUteisAntes(d,n){ const x=new Date(d); let c=0; while(c<n){ x.setDate(x.getDate()-1); const ds=x.getDay(); if(ds!==0&&ds!==6) c++; } return x; }
+function certTab(t){ document.querySelectorAll('.cert-aba').forEach(e=>e.classList.add('hidden')); const el=$('cert-aba-'+t); if(el) el.classList.remove('hidden'); document.querySelectorAll('.cert-tab').forEach(b=>b.classList.toggle('gold',b.dataset.t===t)); }
+function gerarPacote(cod){ const r=(D.raw.licitacoes||[]).find(x=>x.codigo===cod); if(!r) return; const props=(D.raw.propostas||[]).filter(p=>p.licitacao_id===r.id); const decl=declGet(cod).filter(d=>d.ok); const chk=chkGet(cod); const w=window.open('','_blank'); const hoje=new Date().toLocaleDateString('pt-BR');
+ w.document.write('<html><head><title>Pacote de participação — '+cod+'</title><style>body{font-family:Arial,sans-serif;margin:40px;color:#111;line-height:1.55}h1{font-size:19px}h2{font-size:15px;margin-top:26px;border-bottom:2px solid #0A1428;padding-bottom:4px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:6px 8px;font-size:13px;text-align:left}.ass{margin-top:60px;text-align:center}</style></head><body>'
+ +'<h1>PROPOSTA E DOCUMENTOS DE PARTICIPAÇÃO</h1><p><b>'+(r.orgao_nome||'')+'</b> — '+(r.numero||'')+'<br>'+(r.objeto||'')+'<br>Empresa: '+(EMP_ATUAL?EMP_ATUAL.nome:'')+' · Gerado em '+hoje+' pelo Portal Certame360</p>'
+ +'<h2>1. Proposta</h2>'+(props.length?'<table><tr><th>Descrição</th><th>Valor</th><th>Desconto</th></tr>'+props.map(p=>'<tr><td>'+(p.descricao||'Proposta')+'</td><td>'+fmt(p.valor)+'</td><td>'+(p.desconto_pct!=null?p.desconto_pct+'%':'—')+'</td></tr>').join('')+'</table>':'<p>Valor estimado: '+fmt(r.valor_estimado)+' · Valor da proposta: '+fmt(r.valor_proposta)+'</p>')
+ +'<h2>2. Declarações ('+decl.length+')</h2>'+(decl.map((d,i)=>'<p><b>'+(i+1)+'.</b> '+d.t+' — A empresa declara, sob as penas da lei, a veracidade do presente item, nos termos da Lei nº 14.133/2021 e do edital.</p>').join('')||'<p>Nenhuma declaração marcada no Montar participação.</p>')
+ +'<h2>3. Checklist de habilitação ('+chk.filter(c=>c.ok).length+' de '+chk.length+')</h2><table>'+chk.map(c=>'<tr><td>'+(c.ok?'☑':'☐')+'</td><td>'+c.grupo+'</td><td>'+c.item+'</td></tr>').join('')+'</table>'
+ +'<div class="ass">_________________________________________<br>Assinatura do representante legal</div></body></html>'); w.document.close(); }
 function abrirCertame(cod){
  const r=(D.raw&&D.raw.licitacoes||[]).find(x=>(x.codigo||'')===cod); if(!r) return;
  $('view-empresa').classList.add('hidden'); $('view-certame').classList.remove('hidden'); window.scrollTo(0,0);
- const fases=['Triagem','Em preparação','Sessão','Proposta enviada','Recurso','Vencida'];
- const atual=fases.findIndex(f=>f===r.fase);
- $('cert-pills').innerHTML=`<span class="tag gold">${r.codigo||''}</span><span class="tag">${r.fase||''}</span>${r.plataforma?`<span class="tag">${r.plataforma}</span>`:''}${r.modalidade?`<span class="tag">${r.modalidade}</span>`:''}`;
+ const X=(window.LICD||{})[cod]||{};
+ const hoje0=new Date(); hoje0.setHours(0,0,0,0);
+ const ds=r.data_sessao?Math.ceil((new Date(r.data_sessao)-hoje0)/86400000):null;
+ const pillSessao=ds===0?'<span class="tag red">Sessão hoje</span>':ds===1?'<span class="tag red">Sessão amanhã</span>':'';
+ $('cert-pills').innerHTML=`<span class="tag gold">${r.codigo||''}</span><span class="tag">${r.fase||''}</span>${pillSessao}${r.plataforma?`<span class="tag">${r.plataforma}</span>`:''}${r.modalidade?`<span class="tag">${r.modalidade}</span>`:''}`;
  $('cert-nome').textContent=(r.orgao_nome||'')+' — '+(r.numero||'');
  $('cert-sub').textContent=r.objeto||'';
  const docs=(D.raw&&D.raw.documentos||[]).filter(d=>d.entidade_codigo===cod);
@@ -2690,29 +2709,69 @@ function abrirCertame(cod){
  const falta=['Edital','Termo de referência','Planilha'].filter(t=>!presentes.includes(t));
  const obrs=(D.raw&&D.raw.obrigacoes||[]).filter(o=>o.licitacao_id===r.id||(o.descricao||'').includes(cod));
  const aprs=(D.raw&&D.raw.aprovacoes||[]).filter(a=>a.entidade_codigo===cod||a.entidade_id===r.id);
+ const chk=chkGet(cod); const okN=chk.filter(c=>c.ok).length; const pct=chk.length?Math.round(okN*100/chk.length):0;
+ const circ=2*Math.PI*26; const arco=circ*pct/100;
+ const imp=r.data_sessao?diasUteisAntes(new Date(r.data_sessao),3):null;
+ const FASES8=['Triagem','Em preparação','Proposta enviada','Sessão','Recurso','Vencida','Perdida','Desistência'];
+ const grupos={}; chk.forEach((c,i)=>{ (grupos[c.grupo]=grupos[c.grupo]||[]).push({c,i}); });
+ const tri=X.triagem||{}; const riscos=X.riscos||[]; const planN=X.planilha_itens||0;
+ const props=(D.raw&&D.raw.propostas||[]).filter(p=>p.licitacao_id===r.id);
+ const decl=declGet(cod);
+ const SET7=['Licitações','Contratos','Obras','Certidões','Financeiro','RH','Jurídico'];
+ const docsEmp=(D.raw&&D.raw.documentos||[]).filter(d=>!d.entidade_codigo||d.entidade_codigo===cod);
+ const pastaHtml=SET7.map(st=>{ const dsx=docsEmp.filter(d=>((d.categoria||'')+' '+(d.nome||'')).toLowerCase().includes(st.slice(0,5).toLowerCase())||(st==='Licitações'&&d.entidade_codigo===cod)); return `<div class="panel" style="margin-bottom:10px"><h3 style="margin:0 0 8px">${st}</h3>${dsx.slice(0,8).map(d=>linhaGen('documentos',d,d.nome||'',fmtD(d.created_at),d.categoria||'')).join('')||'<p class="d">Sem documentos neste setor.</p>'}</div>`; }).join('');
  $('cert-conteudo').innerHTML=`
- <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Trilho do certame</h3>
-  <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${fases.map((f,i)=>`<span class="tag ${i<=atual?'gold':''}" style="${i===atual?'outline:2px solid #3ECF8E':''}">${f}</span>`).join(' → ')}</div>
-  <div class="kpis" style="margin-bottom:0">
-   ${kpiObra('Sessão',fmtD(r.data_sessao),r.plataforma||'')}
-   ${kpiObra('Valor estimado',fmt(r.valor_estimado),'')}
-   ${kpiObra('Valor da proposta',fmt(r.valor_proposta),'')}
-   ${kpiObra('Próximo passo',r.proximo_passo||'—',r.prazo_proximo_passo?('prazo '+fmtD(r.prazo_proximo_passo)):'')}
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+  ${[['resumo','Resumo e checklist'],['triagem','Triagem e acervo'],['riscos','Riscos e planilha'],['anexos','Edital e anexos ('+docs.length+')'],['pasta','Pasta da empresa'],['montar','Montar participação'],['andamento','Participação e andamento']].map(t=>`<button class="btn btn-soft cert-tab" data-t="${t[0]}" onclick="certTab('${t[0]}')">${t[1]}</button>`).join('')}
+  ${(r.portal_link||X.portal_link)?`<a class="btn" style="background:#2563EB;color:#fff" href="${r.portal_link||X.portal_link}" target="_blank" rel="noopener">Portal do pregão ↗</a>`:''}
+  ${(r.pncp_link||X.pncp_link)?`<a class="btn btn-soft" href="${r.pncp_link||X.pncp_link}" target="_blank" rel="noopener">Edital no PNCP ↗</a>`:`<a class="btn btn-soft" href="https://pncp.gov.br/app/editais?q=${encodeURIComponent((r.numero||'')+' '+(r.orgao_nome||''))}" target="_blank" rel="noopener">Buscar no PNCP ↗</a>`}
+ </div>
+ <div class="cert-aba" id="cert-aba-resumo">
+  <div class="panel" style="margin-bottom:14px"><div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center">
+   <div style="position:relative;width:76px;height:76px;flex:none"><svg width="76" height="76"><circle cx="38" cy="38" r="26" stroke="#E2E8F0" stroke-width="7" fill="none"/><circle cx="38" cy="38" r="26" stroke="#16A34A" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="${arco} ${circ}" transform="rotate(-90 38 38)"/><text x="38" y="36" text-anchor="middle" font-size="17" font-weight="800" fill="#0F172A">${ds==null?'?':ds<0?'0':ds}</text><text x="38" y="52" text-anchor="middle" font-size="8.5" fill="#64748B">${ds==null?'a definir':ds<0?'sessão realizada':'dia(s) p/ sessão'}</text></svg></div>
+   <div style="flex:1;min-width:220px">
+    <div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0"><span class="d">Sessão</span><b>${fmtD(r.data_sessao)}${r.plataforma?' · '+r.plataforma:''}</b></div>
+    <div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0"><span class="d">Impugnação até</span><b>${imp?fmtD(imp.toISOString()):'—'}</b></div>
+    <div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0"><span class="d">Documentação</span><b style="color:${pct===100?'#16A34A':'#EA580C'}">${pct}% · ${okN} de ${chk.length}</b></div>
+    <div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0"><span class="d">Valor estimado</span><b>${fmt(r.valor_estimado)}</b></div>
+    <div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0"><span class="d">Valor da proposta</span><b>${fmt(r.valor_proposta)}</b></div>
+   </div></div>
+   <div style="margin-top:12px"><div class="d" style="margin-bottom:6px">FASE (clique para mudar — grava na hora)</div><div style="display:flex;gap:6px;flex-wrap:wrap">${FASES8.map(f=>`<button class="btn ${f===r.fase?'':'btn-soft'}" style="padding:5px 11px;font-size:12px;${f===r.fase?'background:#D97706;color:#fff':''}" onclick="faseSet('${r.id}','${cod}','${f}')">${f}</button>`).join('')}</div></div>
+   ${r.proximo_passo?`<div style="margin-top:12px;background:rgba(217,119,6,.12);border:1px solid rgba(217,119,6,.35);border-radius:10px;padding:10px 12px"><span class="d">Próximo passo</span><br><b>${r.proximo_passo}</b>${r.prazo_proximo_passo?`<br><span style="color:#DC2626;font-size:12.5px">Prazo ${fmtD(r.prazo_proximo_passo)}</span>`:''}</div>`:''}
   </div>
+  <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Checklist de habilitação e proposta</h3>
+   ${Object.entries(grupos).map(([g,arr])=>`<div style="margin-bottom:10px"><div class="d" style="font-weight:700;margin-bottom:4px">${g}</div>${arr.map(({c,i})=>`<label style="display:flex;gap:8px;align-items:flex-start;padding:4px 0;cursor:pointer"><input type="checkbox" ${c.ok?'checked':''} onchange="chkToggle('${cod}',${i})" style="margin-top:3px"><span style="${c.ok?'color:#16A34A':''}">${c.item}</span></label>`).join('')}</div>`).join('')}
+  </div>
+  <div class="panel"><h3 style="margin:0 0 10px">Ficha do certame</h3>${Object.entries(r).filter(([k])=>!['id','empresa_id','id_origem','orgao_id'].includes(k)).map(([k,v])=>campo(k,v)).join('')}</div>
  </div>
- <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Ficha do certame</h3>
-  ${Object.entries(r).filter(([k])=>!['id','empresa_id','id_origem','orgao_id'].includes(k)).map(([k,v])=>campo(k,v)).join('')}
-  ${(()=>{const x=(window.LICD||{})[cod]||{};const pl=r.portal_link||x.portal_link||'';const pn=r.pncp_link||x.pncp_link||'';return (pl?`<a class="btn btn-soft" style="margin-top:12px" href="${pl}" target="_blank" rel="noopener">Abrir no portal da licitação ↗</a>`:'')+(pn?` <a class="btn btn-soft" style="margin-top:12px" href="${pn}" target="_blank" rel="noopener">Ver no PNCP ↗</a>`:` <a class="btn btn-soft" style="margin-top:12px" href="https://pncp.gov.br/app/editais?q=${encodeURIComponent((r.numero||'')+' '+(r.orgao_nome||''))}" target="_blank" rel="noopener">Buscar no PNCP ↗</a>`);})()}
+ <div class="cert-aba hidden" id="cert-aba-triagem"><div class="panel">
+   ${tri.recomendacao?`<p style="margin:0 0 8px"><b>Recomendação:</b> ${tri.recomendacao}</p>`:''}
+   ${tri.assertividade_pct!=null?`<p style="margin:0 0 8px"><b>Assertividade contra o acervo:</b> ${tri.assertividade_pct}%</p>`:''}
+   ${(tri.pontos_atencao||[]).map(p=>`<div class="row"><div><div class="t">${p}</div></div></div>`).join('')}
+   ${(tri.condicoes||[]).map(p=>`<div class="row"><div><div class="t">${p}</div></div></div>`).join('')}
+   ${!tri.recomendacao&&!(tri.pontos_atencao||[]).length?'<p class="d">Triagem em análise pela equipe — recomendação, assertividade contra o acervo (CATs/CAOs) e condições aparecem aqui.</p>':''}
+ </div></div>
+ <div class="cert-aba hidden" id="cert-aba-riscos"><div class="panel">
+   ${planN?`<p style="margin:0 0 8px"><b>Planilha do edital:</b> ${planN} itens de referência.</p>`:''}
+   ${riscos.map(p=>`<div class="row"><div><div class="t">${typeof p==='string'?p:(p.ponto||p.descricao||'')}</div>${typeof p==='object'&&p.fundamento?`<div class="d">${p.fundamento}</div>`:''}</div></div>`).join('')||'<p class="d">Pontos de inabilitação e desclassificação do edital aparecem aqui após a análise.</p>'}
+ </div></div>
+ <div class="cert-aba hidden" id="cert-aba-anexos"><div class="panel"><h3 style="margin:0 0 4px">Edital, projetos e anexos</h3><p class="d" style="margin:0 0 12px">${docs.length} documento(s)${falta.length?' · ainda falta: '+falta.join(', ').toLowerCase():''}</p>
+   ${docs.map(d=>linhaGen('documentos',d,d.nome||'',fmtD(d.created_at),d.categoria||'')).join('')||'<p class="d">Envie o edital, o termo de referência, os projetos e as planilhas.</p>'}</div></div>
+ <div class="cert-aba hidden" id="cert-aba-pasta">${pastaHtml}</div>
+ <div class="cert-aba hidden" id="cert-aba-montar">
+  <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Proposta</h3>
+   ${props.map(p=>{const ex=p.desconto_pct!=null?(100-p.desconto_pct):null;return `<div class="row"><div><div class="t">${p.descricao||'Proposta'}</div><div class="d">${fmt(p.valor)}${p.desconto_pct!=null?' · desconto '+p.desconto_pct+'%':''}</div></div>${ex!=null?`<span class="tag ${ex<75?'red':'ok'}">${ex<75?'risco de inexequível':ex<85?'atenção (85%)':'dentro do piso'}</span>`:''}</div>`;}).join('')||`<p class="d">Valor estimado ${fmt(r.valor_estimado)} · proposta ${fmt(r.valor_proposta)}. As propostas cadastradas aparecem aqui com o selo de exequibilidade.</p>`}
+  </div>
+  <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Declarações do edital (${decl.filter(d=>d.ok).length} de ${decl.length} marcadas)</h3>
+   ${decl.map((d,i)=>`<label style="display:flex;gap:8px;align-items:flex-start;padding:4px 0;cursor:pointer"><input type="checkbox" ${d.ok?'checked':''} onchange="declToggle('${cod}',${i})" style="margin-top:3px"><span>${d.t}</span></label>`).join('')}
+  </div>
+  <div class="panel"><h3 style="margin:0 0 10px">Gerar pacote de participação</h3><p class="d" style="margin:0 0 10px">Monta o documento com a proposta, as declarações marcadas e o checklist — pronto para imprimir/salvar em PDF e assinar.</p><button class="btn" style="background:#16A34A;color:#fff" onclick="gerarPacote('${cod}')">Gerar pacote de participação</button></div>
  </div>
- <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 4px">Edital, projetos e anexos</h3><p class="d" style="margin:0 0 12px">${docs.length} documento(s)${falta.length?' · ainda falta: '+falta.join(', ').toLowerCase():''}</p>
-  ${docs.map(d=>linhaGen('documentos',d,d.nome||'',fmtD(d.created_at),d.categoria||'')).join('')||'<p class="d">Envie o edital, o termo de referência, os projetos e as planilhas.</p>'}
- </div>
- <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Prazos e obrigações do certame</h3>
-  ${obrs.map(x=>linhaGen('obrigacoes',x,(x.descricao||'').slice(0,110),'Vencimento: '+fmtD(x.vencimento),x.status)).join('')||'<p class="d">Nenhuma obrigação vinculada.</p>'}
- </div>
- <div class="panel"><h3 style="margin:0 0 10px">Aprovações</h3>
-  ${aprs.map(a=>linhaGen('aprovacoes',a,(a.tipo||'Aprovação')+' · '+(a.descricao||''),fmtD(a.created_at),a.status)).join('')||'<p class="d">Proposta, preço mínimo, recurso e assinatura aparecem aqui quando solicitados.</p>'}
+ <div class="cert-aba hidden" id="cert-aba-andamento">
+  <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Prazos e obrigações do certame</h3>${obrs.map(x=>linhaGen('obrigacoes',x,(x.descricao||'').slice(0,110),'Vencimento: '+fmtD(x.vencimento),x.status)).join('')||'<p class="d">Nenhuma obrigação vinculada.</p>'}</div>
+  <div class="panel"><h3 style="margin:0 0 10px">Aprovações</h3>${aprs.map(a=>linhaGen('aprovacoes',a,(a.tipo||'Aprovação')+' · '+(a.descricao||''),fmtD(a.created_at),a.status)).join('')||'<p class="d">Proposta, preço mínimo, recurso e assinatura aparecem aqui quando solicitados.</p>'}</div>
  </div>`;
+ certTab('resumo');
 }
 async function abrirContrato(id){
  const con=(D.raw&&D.raw.contratos||[]).find(x=>String(x.id)===String(id)); if(!con) return;
