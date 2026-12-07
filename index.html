@@ -3728,6 +3728,7 @@ document.addEventListener('click',function(e){
 .cz-linha small{color:#64748B}
 .cz-cab{background:#F1F5F9;font-weight:800;color:#33475F;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;cursor:default;border-top:0}
 .cz-cab:hover{background:#F1F5F9}
+.cz-sala.cz-sel{outline:2px solid #F59E0B;outline-offset:2px}
 .cz-nums{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#33475F}.cz-nums b{font-size:20px;margin-right:3px}
 .cz-graf{margin-top:4px}
 .cz-meses{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;height:150px;margin-top:12px;align-items:end}
@@ -3776,12 +3777,12 @@ document.addEventListener('click',function(e){
   const OB=(R.obrigacoes||[]).filter(o=>!/conclu|pago|baixad/i.test(o.status||''));
   const g={}; OB.forEach(o=>{ const s=o.setor||'Sem setor'; const x=g[s]=g[s]||{t:0,v:0,s7:0}; x.t++; if(o.vencimento){ const d=dd(o.vencimento); if(d<0)x.v++; else if(d<=7)x.s7++; } });
   const salas=Object.entries(g).sort((a,b)=>b[1].v-a[1].v||b[1].t-a[1].t);
-  const sala=([s,x])=>`<div class="sq-card cz-card cz-sala" onclick="czFiltrarObr('${enc(s)}')" style="border-top:5px solid ${x.v?'#DC2626':x.s7?'#F59E0B':'#16A34A'}"><div class="sq-tit">${enc(s)}</div><div class="cz-nums"><span><b style="color:${x.v?'#DC2626':'#16A34A'}">${x.v}</b> vencidas</span><span><b style="color:${x.s7?'#F59E0B':'#16A34A'}">${x.s7}</b> em 7 dias</span><span><b>${x.t}</b> abertas</span></div></div>`;
+  const sala=([s,x])=>`<div class="sq-card cz-card cz-sala" data-s="${enc(s)}" onclick="czFiltrarObr(this.dataset.s)" style="border-top:5px solid ${x.v?'#DC2626':x.s7?'#F59E0B':'#16A34A'}"><div class="sq-tit">${enc(s)}</div><div class="cz-nums"><span><b style="color:${x.v?'#DC2626':'#16A34A'}">${x.v}</b> vencidas</span><span><b style="color:${x.s7?'#F59E0B':'#16A34A'}">${x.s7}</b> em 7 dias</span><span><b>${x.t}</b> abertas</span></div></div>`;
   const ref=document.querySelector('#tab-administrativo #obr-list')?'obr-list':null;
   const h=[...document.querySelectorAll('#tab-administrativo h3')].find(e=>/Obrigações e certidões/.test(e.textContent)); if(!h) return; if(!h.id) h.id='cz-h-obr';
-  caixa('cz-salas',h.id,`<h3 style="margin:22px 0 4px">Conformidade e prazos · por setor</h3><p class="d" style="margin:0 0 10px">Pendências abertas de cada sala do escritório. Toque para filtrar a lista de obrigações.</p><div class="setor-hub-grid">${salas.map(sala).join('')}</div>`);
+  caixa('cz-salas',h.id,`<h3 style="margin:22px 0 4px">Conformidade e prazos · por setor</h3><p class="d" style="margin:0 0 10px">Pendências abertas de cada sala do escritório. Toque num setor para ver as pendências dele.</p><div class="setor-hub-grid">${salas.map(sala).join('')}</div>`);
  }
- window.czFiltrarObr=function(s){ const h=document.getElementById('cz-h-obr'); if(h) h.scrollIntoView({behavior:'smooth',block:'start'}); setTimeout(()=>{ const bar=[...document.querySelectorAll('#tab-administrativo .pg-bar input')].find(i=>{ const box=i.closest('.pg-bar'); return box&&h&&(h.compareDocumentPosition(box)&Node.DOCUMENT_POSITION_FOLLOWING); }); if(bar){ bar.value=s; bar.dispatchEvent(new Event('input',{bubbles:true})); } },350); };
+ window.czFiltrarObr=function(s){ const R=(typeof D!=='undefined'&&D&&D.raw)||{}; const ls=(R.obrigacoes||[]).filter(o=>(o.setor||'Sem setor')===s&&!/conclu|pago|baixad/i.test(o.status||'')).sort((a,b)=>String(a.vencimento||'9').localeCompare(String(b.vencimento||'9'))); let el=document.getElementById('cz-salas-det'); const box=document.getElementById('cz-salas'); if(!box) return; if(!el){ el=document.createElement('div'); el.id='cz-salas-det'; box.appendChild(el); } document.querySelectorAll('.cz-sala').forEach(c=>c.classList.toggle('cz-sel',c.dataset.s===s)); el.innerHTML=`<div class="cz-tab" style="margin-top:12px"><div class="cz-linha cz-l4 cz-cab"><span>${enc(s)} · ${ls.length} abertas</span><span>Responsável</span><span>Vencimento</span><span>Situação</span></div>${ls.map(o=>{ const d=o.vencimento?dd(o.vencimento):null; const c=d==null?'#64748B':d<0?'#DC2626':d<=7?'#F59E0B':'#16A34A'; return `<div class="cz-linha cz-l4" style="cursor:default"><span>${enc(o.descricao||o.item||'')}</span><span>${enc(o.responsavel||'—')}</span><span>${o.vencimento?fmtD(o.vencimento):'sem data'}</span><span style="color:${c};font-weight:800">${d==null?'a definir':d<0?'vencida há '+(-d)+' d':d===0?'vence hoje':'em '+d+' d'}</span></div>`; }).join('')}</div>`; el.scrollIntoView({behavior:'smooth',block:'nearest'}); };
  function gestao(R){
   const LA=R.lancamentos||[], L=R.licitacoes||[], C=R.contratos||[], O=R.obras||[]; const ano=new Date().getFullYear();
   const meses=Array.from({length:12},(_,i)=>({i,e:0,s:0}));
