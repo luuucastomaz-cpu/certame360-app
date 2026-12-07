@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261207133101">
+<meta name="c360-build" content="20261207134021">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -2895,12 +2895,16 @@ async function abrirContrato(id){
  $('cert-sub').textContent=[con.contraparte,con.lei].filter(Boolean).join(' · ');
  const docs=(D.raw&&D.raw.documentos||[]).filter(d=>d.entidade_codigo===con.codigo||d.entidade_id===con.id);
  const _num=String(con.numero||'').trim(), _cod=String(con.codigo||'').trim();
- const lan=(D.raw&&D.raw.lancamentos||[]).filter(l=>{const c=String(l.contrato||'').trim(); return c!==''&&((_num!==''&&c===_num)||(_cod!==''&&c===_cod));});
+ // Retroalimentação (07/12): o lançamento entra no contrato pelo contrato_id, pela obra do contrato ou pelo número (antes só pelo campo "contrato", que não existe no banco)
+ const _obrIds=new Set(obrasCon.map(o=>o.id).filter(Boolean));
+ const lan=(D.raw&&D.raw.lancamentos||[]).filter(l=>{ if(l.contrato_id&&String(l.contrato_id)===String(con.id)) return true; if(l.obra_id&&_obrIds.has(l.obra_id)) return true; const c=String(l.contrato||'').trim(); return c!==''&&((_num!==''&&c===_num)||(_cod!==''&&c===_cod));});
+ const _soma=a=>a.reduce((s,l)=>s+(+l.valor||0),0); const _ent=lan.filter(l=>l.tipo==='ENTRADA'), _sai=lan.filter(l=>l.tipo==='SAIDA');
+ const _rec=_soma(_ent.filter(l=>/RECEB|PAGO/.test(l.status||''))), _pag=_soma(_sai.filter(l=>/PAGO/.test(l.status||''))), _arec=_soma(_ent.filter(l=>!/RECEB|PAGO/.test(l.status||''))), _apag=_soma(_sai.filter(l=>!/PAGO/.test(l.status||'')));
  $('cert-conteudo').innerHTML=`
  <div class="kpis" style="margin-top:0">${kpiObra('Valor do contrato',fmt(con.valor_atual||con.valor),'')}${kpiObra('Assinatura',fmtD(con.data_assinatura),'')}${kpiObra('Vigência até',fmtD(con.vigencia_fim),'')}${kpiObra('Garantia',con.garantia_pct!=null?con.garantia_pct+'%':'—',con.garantia_validade?('válida até '+fmtD(con.garantia_validade)):'')}</div>
  <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 4px">Obras deste contrato</h3><p class="d" style="margin:0 0 10px">Toque na obra para abrir o painel completo.</p>${cardsObra?`<div class="card-grid">${cardsObra}</div>`:'<p class="d">Nenhuma obra vinculada a este contrato.</p>'}</div>
  <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Ficha do contrato</h3>${Object.entries(con).filter(([k])=>!['id','empresa_id','id_origem','licitacao_id','orgao_id'].includes(k)).map(([k,v])=>campo(k,v)).join('')}</div>
- <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Financeiro do contrato</h3>${lan.slice(0,20).map(r=>linhaGen('lancamentos',r,r.descricao||'',fmt(r.valor)+' · '+fmtD(r.vencimento),r.status)).join('')||'<p class="d">Sem lançamentos vinculados.</p>'}</div>
+ <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 4px">Financeiro do contrato</h3><p class="d" style="margin:0 0 10px">${lan.length} lançamento(s) ligados · recebido ${fmt(_rec)} · pago ${fmt(_pag)} · resultado realizado <b style="color:${_rec-_pag>=0?'#166534':'#B91C1C'}">${fmt(_rec-_pag)}</b> · a receber ${fmt(_arec)} · a pagar ${fmt(_apag)}. Atualiza sozinho a cada lançamento.</p>${lan.slice(0,20).map(r=>linhaGen('lancamentos',r,r.descricao||'',fmt(r.valor)+' · '+fmtD(r.vencimento),r.status)).join('')||'<p class="d">Sem lançamentos vinculados.</p>'}</div>
  <div class="panel"><h3 style="margin:0 0 10px">Documentos do contrato</h3>${docs.map(d=>linhaGen('documentos',d,d.nome||'',fmtD(d.created_at),d.categoria||'')).join('')||'<p class="d">Sem documentos vinculados.</p>'}</div>`;
 }
 
@@ -4331,6 +4335,307 @@ window.c3Part=async function(){
   +`<p class="d">Atualizado ${m.atualizado_em?new Date(m.atualizado_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''}${m.autor?' · '+esc(m.autor):''}</p>`;
 };
 </script>
+<style id="retro-css">
+/* Retroalimentação (07/12): blocos novos seguem a linha aprovada — cartão branco, texto marinha, laranja só em ação. */
+#rr-res .rr-bts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#rr-res .rr-bts button{padding:6px 11px;font-size:12px;height:auto}
+#rr-res .rr-form{margin-top:12px;display:grid;gap:8px;max-width:560px}
+#rr-res .rr-form label{font-size:12px;color:#475569;font-weight:700}
+#rr-res .rr-form input,#rr-res .rr-form textarea{border:1px solid #D6D3D1;border-radius:10px;padding:8px 10px;font:inherit;font-size:13.5px;color:#0A1428;background:#fff}
+.rr-ok{color:#166534;font-weight:700;font-size:13px}.rr-err{color:#B91C1C;font-weight:700;font-size:13px}
+.rr-lin{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #E7E5E4;font-size:13px;color:#0A1428}
+.rr-lin:last-child{border-bottom:0}.rr-lin small{color:#64748B}
+.rr-tab{width:100%;border-collapse:collapse;font-size:13px;color:#0A1428}
+.rr-tab th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#64748B;text-align:left;padding:6px 8px;border-bottom:2px solid #E7E5E4}
+.rr-tab td{padding:7px 8px;border-bottom:1px solid #E7E5E4;vertical-align:top}
+.rr-st{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:800}
+.rr-st.v{background:#FEE2E2;color:#B91C1C}.rr-st.a{background:#FEF3C7;color:#92400E}.rr-st.c{background:#DCFCE7;color:#166534}.rr-st.n{background:#F1F5F9;color:#334155}
+#rr-minhas .rr-bt2{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+#rr-minhas .rr-bt2 button{padding:5px 10px;font-size:12px;height:auto}
+</style>
+<script id="retroalimentacao">
+/* =====================================================================
+   RETROALIMENTAÇÃO (ordem do Lucas, 07/12): o que entra num ponto atualiza o resto sozinho.
+   - Toda gravação feita pelo Portal (qualquer tela) dispara o motor e repinta os painéis.
+   - A cada 45 s o Portal confere se algo mudou no banco (Muse, agentes, outra pessoa) e roda o motor.
+   - Regras idempotentes: cada obrigação gerada leva id_origem "AUTO-…" e nunca nasce duas vezes.
+   - Só age sobre registros alterados depois de DESDE (não reprocessa o passado).
+   - Tudo grava no Supabase; o gatilho do banco registra autor e data na auditoria. Nada em localStorage.
+   Contrato para agentes (Muse/Claude): para o motor reconhecer um resultado, o item do historico leva
+   {em, por, acao, fonte, marco, resultado?, prazo?, posicao?}. marco ∈ sessao_encerrada | convocada_habilitacao |
+   convocada_assinatura | homologada | homologada_outra | suspensa. resultado (de sessao_encerrada) ∈ arrematou |
+   classificada | perdeu | desclassificada | fracassada. prazo = "AAAA-MM-DD" ou "AAAA-MM-DDTHH:MM".
+   ===================================================================== */
+(function(){
+ const DESDE=window.C360R_DESDE||'2026-12-07T13:39:00Z';
+ const RESERVA_COD=233; // L-191..233 foram propostos na auditoria de pastas: códigos novos começam depois
+ const FASES=['Triagem','Em preparação','Sessão','Proposta enviada','Recurso','Vencida','Perdida','Desistência','Não participar'];
+ const FIM=/^(Perdida|Desistência|Não participar)$/;
+ const E=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const enc=encodeURIComponent;
+ const quem=()=>(typeof PERFIL!=='undefined'&&PERFIL&&(PERFIL.nome||PERFIL.email))||(typeof sessao!=='undefined'&&sessao&&(sessao.nome||sessao.email))||'Portal';
+ const agoraBR=()=>new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+ const iso=d=>{ const x=new Date(d); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); };
+ const dia=v=>(window.C360&&C360.dia(v))||(v?new Date(v):null);
+ function du(base,n){ const x=new Date(base); x.setHours(12,0,0,0); let c=0; const s=n<0?-1:1; while(c<Math.abs(n)){ x.setDate(x.getDate()+s); const w=x.getDay(); if(w!==0&&w!==6) c++; } return x; }
+ const hm=v=>{ const m=String(v||'').match(/T(\d{2}):(\d{2})/); return m?(' até '+m[1]+'h'+(m[2]!=='00'?m[2]:'')):''; };
+ const aberta=o=>window.C360?C360.aberta(o):!/conclu|pago|baixad/i.test((o&&o.status)||'');
+ const M={sujo:new Set(),t:null,rodando:false,ult:{},log:[],feitos:[],ultimaRodada:null,simular:window.C360R_SIMULAR!==undefined?!!window.C360R_SIMULAR:true,sim:[]}; // ENSAIO (07/12): o motor só registra em C360R.sim o que faria; vira gravação real quando simular=false
+ window.C360R=M;
+
+ /* ---------- (a) gancho: toda gravação do Portal acorda o motor ---------- */
+ const _sb=sb;
+ sb=async function(path,opts){ const r=await _sb(path,opts); try{ const met=String((opts&&opts.method)||'GET').toUpperCase(); if(met!=='GET'&&r&&r.status>=200&&r.status<300){ const t=(String(path).match(/^\/rest\/v1\/([a-z_]+)/)||[])[1]; if(t){ if(t==='modulos'){ try{ MODS_CACHE=null; }catch(e){} } M.sujo.add(t); agendar(900); } } }catch(e){} return r; };
+ function agendar(ms){ clearTimeout(M.t); M.t=setTimeout(ciclo,ms); }
+ async function get(p){ const r=await _sb(p); return (r&&r.status>=200&&r.status<300&&Array.isArray(r.data))?r.data:[]; }
+ async function w(path,method,body,prefer){ if(M.simular){ M.sim.push(method+' '+path.split('?')[0]+' '+JSON.stringify(body).slice(0,180)); return {status:201,data:[Object.assign({id:'sim-'+M.sim.length},body)]}; } const r=await _sb(path,{method,headers:{'Content-Type':'application/json','Prefer':prefer||'return=minimal'},body:JSON.stringify(body)}); if(!(r&&r.status>=200&&r.status<300)){ const msg=path.split('?')[0]+' '+(r&&r.status)+' '+JSON.stringify(r&&r.data).slice(0,200); console.warn('retroalimentação:',msg); M.log.push({em:new Date().toISOString(),erro:msg}); return null; } return r; }
+
+ async function ciclo(){ if(M.rodando){ agendar(1500); return; } if(typeof sbToken==='undefined'||!sbToken) return; M.rodando=true; let n=0;
+  try{ n=await motor(); }catch(e){ console.warn('retroalimentação',e); M.log.push({em:new Date().toISOString(),erro:String(e)}); } finally{ M.rodando=false; M.ultimaRodada=new Date().toISOString(); }
+  M.sujo.clear(); await repintar(); }
+
+ /* ---------- repinta o que está na tela, sem atrapalhar quem está digitando ---------- */
+ async function repintar(){
+  const ae=document.activeElement; const digitando=ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)&&!/^(lic-q|pncp-q)$/.test(ae.id||'');
+  const ocupado=document.body.classList.contains('ja-aberta')||document.querySelector('#fp-novo .fp-form,#c3-acoes,#rr-form-aberto')||digitando;
+  if(ocupado){ clearTimeout(M.tr); M.tr=setTimeout(repintar,4000); return; }
+  const _y=window.scrollY, _sc=document.querySelector('.sb-content'), _scy=_sc?_sc.scrollTop:0;
+  try{ D=null; await render(); }catch(e){ console.warn('repintar',e); }
+  try{ const vc=document.getElementById('view-certame'); if(vc&&!vc.classList.contains('hidden')&&window._vistaCert){ const [k,v]=window._vistaCert.split('|'); const aba=window.CERT_ABA; if(k==='lic'){ abrirCertame(v); if(aba) certTab(aba); } else if(k==='con'){ await abrirContrato(v); } } }catch(e){ console.warn('repintar certame',e); }
+  try{ window.scrollTo(0,_y); if(_sc) _sc.scrollTop=_scy; }catch(e){}
+ }
+
+ /* ---------- (b) espia o banco a cada 45 s: mudanças de agentes e de outras pessoas ---------- */
+ const SENT=['licitacoes','obrigacoes','lancamentos','aprovacoes','documentos','contratos','tarefas_agentes'];
+ async function espiar(){ if(document.hidden||typeof sbToken==='undefined'||!sbToken||M.rodando) return; let mud=false;
+  for(const t of SENT){ const r=await get('/rest/v1/'+t+'?select=updated_at&order=updated_at.desc.nullslast&limit=1'); const v=r[0]&&r[0].updated_at||''; if(M.ult[t]!==undefined&&M.ult[t]!==v) mud=true; M.ult[t]=v; }
+  if(mud) agendar(200); }
+ setInterval(espiar,45000); setTimeout(espiar,6000); setTimeout(()=>agendar(0),9000);
+ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) espiar(); });
+
+ /* ---------- regras ---------- */
+ const PER=s=>{ s=String(s||'').toLowerCase(); let m; if(/mensal/.test(s)) return {m:1}; if(/trimes/.test(s)) return {m:3}; if(/semes/.test(s)) return {m:6}; if(/anual/.test(s)) return {m:12}; if((m=s.match(/(\d+)\s*dias/))) return {d:+m[1]}; return null; };
+ const somaPer=(v,p)=>{ const d=dia(v); if(!d) return null; const x=new Date(d); if(p.m){ const dd=x.getDate(); x.setDate(1); x.setMonth(x.getMonth()+p.m); x.setDate(Math.min(dd,new Date(x.getFullYear(),x.getMonth()+1,0).getDate())); } else x.setDate(x.getDate()+p.d); return x; };
+ const RX_ACERVO=/\b(CAT|CAO|CATs|CAOs)\b|atestado|acervo t[ée]cnico/i;
+
+ async function motor(){
+  const D0=DESDE; let n=0; const feito=t=>{ n++; M.feitos.unshift({em:new Date().toISOString(),t}); M.feitos=M.feitos.slice(0,60); };
+  const [L,O,C,P,DOC]=await Promise.all([
+   get('/rest/v1/licitacoes?select=id,empresa_id,codigo,fase,historico,triagem,data_sessao,orgao_nome,cidade,uf,objeto,responsavel,created_at,updated_at&or=(updated_at.gte."'+D0+'",created_at.gte."'+D0+'")&limit=300'),
+   get('/rest/v1/obrigacoes?select=id,empresa_id,licitacao_id,id_origem,descricao,item,tipo,setor,status,vencimento,recorrencia,responsavel,valor,link,notas,baixa_em,updated_at&or=(id_origem.like.AUTO-*,updated_at.gte."'+D0+'")&limit=1000'),
+   get('/rest/v1/contratos?select=id,licitacao_id&limit=500'),
+   get('/rest/v1/aprovacoes?select=*&or=(created_at.gte."'+D0+'",updated_at.gte."'+D0+'")&limit=300'),
+   get('/rest/v1/documentos?select=id,empresa_id,nome,categoria,validade,status,documento_pai_id,entidade_codigo,notas,created_at&limit=1000')]);
+  const porOrig={}; O.forEach(o=>{ if(o.id_origem) porOrig[o.id_origem]=o; });
+
+  async function garantirObr(chave,campos,origem){ if(porOrig[chave]) return porOrig[chave];
+   const ja=await get('/rest/v1/obrigacoes?select=id,status,vencimento,notas&id_origem=eq.'+enc(chave)+'&limit=1'); if(ja.length){ porOrig[chave]=ja[0]; return ja[0]; }
+   const body=Object.assign({id_origem:chave,tipo:'tarefa',status:'Pendente'},campos); body.notas='[Gerado automaticamente pelo Portal em '+agoraBR()+' · '+origem+' · sessão de '+quem()+']';
+   Object.keys(body).forEach(k=>{ if(body[k]===undefined) delete body[k]; });
+   const r=await w('/rest/v1/obrigacoes','POST',body,'return=representation'); if(!r) return null; const row=Array.isArray(r.data)?r.data[0]:r.data; porOrig[chave]=row||body; feito('Obrigação criada: '+body.descricao); return porOrig[chave]; }
+  async function baixarObr(chave,motivo){ const o=porOrig[chave]; if(!o||!o.id||!aberta(o)) return; const notas=((o.notas||'')+' [Baixa automática em '+agoraBR()+': '+motivo+']').trim();
+   const r=await w('/rest/v1/obrigacoes?id=eq.'+o.id,'PATCH',{status:'Concluído',baixa_em:iso(new Date()),notas}); if(r){ o.status='Concluído'; o.notas=notas; feito('Obrigação baixada ('+motivo+'): '+(o.descricao||chave)); } }
+  async function garantirAprov(l,tipo,desc){ const ja=await get('/rest/v1/aprovacoes?select=id&entidade_codigo=eq.'+enc(l.codigo)+'&tipo=eq.'+enc(tipo)+'&limit=1'); if(ja.length) return;
+   const r=await w('/rest/v1/aprovacoes','POST',{empresa_id:l.empresa_id,tipo,descricao:desc,entidade_tipo:'licitacao',entidade_id:l.id,entidade_codigo:l.codigo,solicitado_por:'Portal (automático)',status:'pendente'}); if(r) feito('Decisão do Lucas criada: '+tipo+' · '+l.codigo); }
+  async function patchLic(l,campos,acao,marcar){ const fr=await get('/rest/v1/licitacoes?select=historico&id=eq.'+l.id+'&limit=1'); const h=Array.isArray(fr[0]&&fr[0].historico)?fr[0].historico.slice():[];
+   if(marcar){ const i=h.findIndex(x=>x&&x.em===marcar.em&&x.marco===marcar.marco&&!x.aplicado_em); if(i>=0) h[i]=Object.assign({},h[i],{aplicado_em:new Date().toISOString()}); }
+   if(acao) h.push({em:new Date().toISOString(),por:'Portal (automático) · sessão de '+quem(),acao,fonte:'Retroalimentação do Portal'});
+   const body=Object.assign({},campos,{historico:h}); if(body.fase&&!FASES.includes(body.fase)) delete body.fase;
+   const r=await w('/rest/v1/licitacoes?id=eq.'+l.id,'PATCH',body); if(r){ Object.assign(l,body); if(acao) feito(l.codigo+': '+acao); } return r; }
+  const base=l=>({empresa_id:l.empresa_id,licitacao_id:l.id,responsavel:l.responsavel||undefined});
+  const K=(l,s)=>'AUTO-'+l.codigo+'-'+s;
+
+  async function pacoteContrato(l,prazoAss,origem){
+   const ass=prazoAss?dia(prazoAss):du(new Date(),5);
+   await garantirObr(K(l,'assinatura'),Object.assign(base(l),{descricao:'Assinar o contrato/ata — '+l.codigo+' '+(l.orgao_nome||'')+(prazoAss?hm(prazoAss):''),setor:'Contratos e Obras',vencimento:iso(ass)}),origem);
+   await garantirObr(K(l,'garantia'),Object.assign(base(l),{descricao:'Providenciar a garantia contratual (se o edital exigir) — '+l.codigo,setor:'Financeiro',vencimento:iso(du(new Date(),10))}),origem);
+   await garantirObr(K(l,'contrato'),Object.assign(base(l),{descricao:'Cadastrar o contrato no Portal (número, vigência, valor, garantia) — '+l.codigo,setor:'Contratos e Obras',vencimento:iso(du(new Date(),3))}),origem);
+   await garantirObr(K(l,'obra'),Object.assign(base(l),{descricao:'Abrir a obra e o centro de custo; ART e ordem de serviço — '+l.codigo,setor:'Contratos e Obras',vencimento:iso(du(new Date(),10))}),origem);
+   await garantirAprov(l,'Assinatura do contrato','Assinar o contrato de '+l.codigo+' · '+(l.orgao_nome||'')+(prazoAss?' · prazo '+fmtD(prazoAss):''));
+  }
+
+  /* CICLO 1 — resultado/marco gravado no histórico → fase, prazos e decisões */
+  for(const l of L){ if(!l.codigo) continue; const h=Array.isArray(l.historico)?l.historico:[];
+   for(const e of h.filter(x=>x&&x.marco&&!x.aplicado_em)){
+    const base0=dia(e.em)||new Date(); const pz=e.prazo||null; const origem='marco "'+e.marco+(e.resultado?' · '+e.resultado:'')+'" de '+(e.por||'?');
+    let fase=null, passo=null, prazoPasso=null;
+    if(e.marco==='sessao_encerrada'){
+     const r=e.resultado||''; const janela=pz?dia(pz):du(base0,3);
+     if(r==='arrematou'){ fase='Recurso'; passo='Arrematou'+(e.posicao?' ('+e.posicao+'º)':' em 1º')+' — acompanhar habilitação, intenções de recurso e preparar contrarrazões'; prazoPasso=iso(janela);
+      await garantirObr(K(l,'recurso'),Object.assign(base(l),{descricao:'Janela de recurso aberta — acompanhar intenções e preparar contrarrazões — '+l.codigo+hm(pz),setor:'Jurídico e Regularidade',vencimento:iso(janela)}),origem); }
+     else if(r==='classificada'){ fase='Sessão'; passo='Classificada em '+(e.posicao||'?')+'º lugar — aguardar julgamento/convocação'; }
+     else if(r==='perdeu'||r==='desclassificada'){ fase='Recurso'; passo=(r==='perdeu'?'Perdemos a disputa':'Rota desclassificada/inabilitada')+' — decidir se recorre'; prazoPasso=iso(janela);
+      await garantirObr(K(l,'recurso'),Object.assign(base(l),{descricao:'Janela de recurso — decidir e registrar a intenção/razões — '+l.codigo+hm(pz),setor:'Jurídico e Regularidade',vencimento:iso(janela)}),origem);
+      await garantirAprov(l,'Recurso','Recorrer em '+l.codigo+' ('+(l.orgao_nome||'')+')? '+(r==='perdeu'?'Perdemos a disputa':'Fomos desclassificados/inabilitados')+'. Janela até '+fmtD(iso(janela))+'.'); }
+     else if(r==='fracassada'){ fase='Perdida'; passo='Licitação fracassada/deserta'; }
+    } else if(e.marco==='convocada_habilitacao'){ const pzd=pz?dia(pz):du(base0,1); if(['Triagem','Em preparação','Proposta enviada'].includes(l.fase)) fase='Sessão'; passo='Convocada — enviar habilitação e proposta readequada'; prazoPasso=iso(pzd);
+      await garantirObr(K(l,'habilitacao'),Object.assign(base(l),{descricao:'Enviar habilitação e proposta readequada — '+l.codigo+hm(pz),setor:'Licitações',vencimento:iso(pzd)}),origem);
+    } else if(e.marco==='convocada_assinatura'||e.marco==='homologada'){ fase='Vencida'; passo=e.marco==='homologada'?'Homologada para a Rota — contrato e obra':'Convocada para assinar'; await pacoteContrato(l,e.marco==='convocada_assinatura'?pz:null,origem);
+    } else if(e.marco==='homologada_outra'){ fase='Perdida'; passo='Homologada para outra empresa';
+    } else if(e.marco==='suspensa'){ passo='SUSPENSA'+(e.acao?' — '+String(e.acao).slice(0,120):''); }
+    const campos={}; if(fase&&fase!==l.fase) campos.fase=fase; if(passo) campos.proximo_passo=passo; if(prazoPasso) campos.prazo_proximo_passo=prazoPasso;
+    await patchLic(l,campos,'Marco aplicado: '+e.marco+(e.resultado?' · '+e.resultado:'')+(campos.fase?' → fase '+campos.fase:''),e);
+   }
+  }
+
+  /* CICLO 2 — a fase atual pede a próxima obrigação (e fecha as que ficaram para trás) */
+  for(const l of L){ if(!l.codigo) continue; const f=l.fase||''; const sess=dia(l.data_sessao); const origem='fase "'+f+'"';
+   const triOk=l.triagem&&typeof l.triagem==='object'&&Object.keys(l.triagem).length>0;
+   if(f==='Triagem'){
+    if(!triOk){ let v=du(dia(l.created_at)||new Date(),2); if(sess){ const lim=du(sess,-5); if(lim<v) v=lim; }
+     await garantirObr(K(l,'triagem'),Object.assign(base(l),{descricao:'Fazer a triagem — '+l.codigo+' '+(l.orgao_nome||'')+' (edital, aderência ao acervo, riscos, recomendação)',setor:'Licitações',vencimento:iso(v)}),origem); }
+    else { await baixarObr(K(l,'triagem'),'triagem registrada');
+     const rec=(l.triagem.recomendacao||l.triagem.parecer||'').toString().slice(0,140);
+     await garantirAprov(l,'Participação','Participar de '+l.codigo+' · '+(l.orgao_nome||'')+(sess?' · sessão '+fmtD(l.data_sessao):'')+(rec?' · Triagem: '+rec:'')); }
+   } else await baixarObr(K(l,'triagem'),'licitação passou para '+(f||'outra fase'));
+   if(f==='Em preparação'){ const v=sess?du(sess,-1):du(new Date(),3);
+    await garantirObr(K(l,'preparacao'),Object.assign(base(l),{descricao:'Montar proposta e habilitação — '+l.codigo+' '+(l.orgao_nome||'')+(sess?' (sessão '+fmtD(l.data_sessao)+')':''),setor:'Licitações',vencimento:iso(v)}),origem); }
+   else if(f!=='Triagem') await baixarObr(K(l,'preparacao'),'licitação passou para '+f);
+   if(f==='Recurso'){ const ult=[...(l.historico||[])].reverse().find(x=>x&&x.em); const v=du(dia(ult&&ult.em)||new Date(),3);
+    await garantirObr(K(l,'recurso'),Object.assign(base(l),{descricao:'Janela de recurso — intenção, razões ou contrarrazões — '+l.codigo,setor:'Jurídico e Regularidade',vencimento:iso(v)}),origem); }
+   else if(f!=='Sessão'){ await baixarObr(K(l,'recurso'),'licitação passou para '+f); await baixarObr(K(l,'razoes'),'licitação passou para '+f); }
+   if(f!=='Sessão'&&f!=='Recurso') await baixarObr(K(l,'habilitacao'),'licitação passou para '+f);
+   if(f==='Vencida'&&!C.some(c=>c.licitacao_id===l.id)) await pacoteContrato(l,null,origem);
+   if(FIM.test(f)) for(const k of Object.keys(porOrig).filter(k=>k.startsWith('AUTO-'+l.codigo+'-'))) await baixarObr(k,'licitação encerrada: '+f);
+  }
+
+  /* CICLO 6 (volta) — decisão do Lucas tomada → a licitação anda sozinha */
+  for(const a of P){ if(/pendente/i.test(a.status||'')||a.decidido_em) continue;
+   const ok=/aprov/i.test(a.status||''); const marca=await w('/rest/v1/aprovacoes?id=eq.'+a.id,'PATCH',{decidido_em:new Date().toISOString()}); if(!marca) continue;
+   let l=L.find(x=>x.id===a.entidade_id||x.codigo===a.entidade_codigo); if(!l&&(a.entidade_id||a.entidade_codigo)){ const q=a.entidade_id?'id=eq.'+a.entidade_id:'codigo=eq.'+enc(a.entidade_codigo); l=(await get('/rest/v1/licitacoes?select=id,empresa_id,codigo,fase,historico,responsavel,orgao_nome&'+q+'&limit=1'))[0]; }
+   if(!l) continue; const origem='decisão do Lucas ('+a.tipo+': '+a.status+')';
+   if(a.tipo==='Participação'){ if(l.fase==='Triagem') await patchLic(l,{fase:ok?'Em preparação':'Não participar'},'Decisão do Lucas: '+(ok?'participar':'não participar')); }
+   else if(a.tipo==='Recurso'){ if(ok){ const j=porOrig[K(l,'recurso')]; await garantirObr(K(l,'razoes'),Object.assign(base(l),{descricao:'Redigir e protocolar as razões de recurso — '+l.codigo,setor:'Jurídico e Regularidade',vencimento:(j&&j.vencimento)||iso(du(new Date(),3))}),origem); await patchLic(l,{},'Decisão do Lucas: recorrer'); }
+    else { if(l.fase==='Recurso') await patchLic(l,{fase:'Perdida'},'Decisão do Lucas: não recorrer'); } }
+   else if(a.tipo==='Assinatura do contrato'){ await patchLic(l,{},'Decisão do Lucas sobre a assinatura: '+a.status); }
+  }
+
+  /* CICLO 4 — certidões/documentos: renovou, nasce a próxima; vence em 30 dias, vira tarefa; substituído, arquiva o antigo */
+  for(const o of O){ if(aberta(o)||!o.updated_at||o.updated_at<D0) continue; if(/^AUTO-(?!REC-)/.test(o.id_origem||'')) continue;
+   const p=PER(o.recorrencia); const doc=/documento/i.test(o.tipo||''); if(!p&&!doc) continue;
+   const nova=p&&o.vencimento?somaPer(o.vencimento,p):null; if(p&&!nova&&!doc) continue;
+   await garantirObr('AUTO-REC-'+o.id,{empresa_id:o.empresa_id,licitacao_id:o.licitacao_id||undefined,descricao:o.descricao,item:o.item||undefined,tipo:o.tipo,setor:o.setor,recorrencia:o.recorrencia,responsavel:o.responsavel||undefined,valor:o.valor!=null?o.valor:undefined,link:o.link||undefined,vencimento:nova?iso(nova):null},'próxima ocorrência de '+(o.id_origem||'obrigação')+' baixada'+(nova?'':' — informe a validade da nova certidão'));
+  }
+  for(const d of DOC){
+   if(d.validade&&/vigente/i.test(d.status||'vigente')){ const nd=window.C360?C360.dias(d.validade):null; if(nd!==null&&nd<=30) await garantirObr('AUTO-DOC-'+d.id,{empresa_id:d.empresa_id,descricao:'Renovar documento: '+d.nome+(d.entidade_codigo?' ('+d.entidade_codigo+')':''),tipo:'documento',setor:'Jurídico e Regularidade',vencimento:String(d.validade).slice(0,10)},'validade do documento'); }
+   if(d.documento_pai_id){ const pai=DOC.find(x=>x.id===d.documento_pai_id); if(pai&&/vigente/i.test(pai.status||'')){ const r=await w('/rest/v1/documentos?id=eq.'+pai.id,'PATCH',{status:'arquivado',notas:((pai.notas||'')+' [Substituído por "'+d.nome+'" em '+agoraBR()+']').trim()}); if(r){ pai.status='arquivado'; feito('Documento substituído e arquivado: '+pai.nome); } } await baixarObr('AUTO-DOC-'+d.documento_pai_id,'substituído por '+d.nome); }
+  }
+  const novosAcervo=DOC.filter(d=>d.created_at>=D0&&RX_ACERVO.test((d.categoria||'')+' '+(d.nome||'')));
+  if(novosAcervo.length){ const m=(await get('/rest/v1/modulos?select=linhas&chave=eq.cao&limit=1'))[0]; if(m){ const linhas=Array.isArray(m.linhas)?m.linhas.slice():[]; let add=0;
+   novosAcervo.forEach(d=>{ if(!linhas.some(x=>x&&x.doc_id===d.id)){ linhas.push({titulo:d.nome,nome:d.nome,status:'Novo — conferir',obra:d.entidade_codigo||'',notas:'Entrou pelo Portal em '+agoraBR()+' (documento "'+d.nome+'", categoria '+(d.categoria||'—')+'). Conferir atividades e quantitativos.',doc_id:d.id}); add++; } });
+   if(add){ const r=await w('/rest/v1/modulos?chave=eq.cao','PATCH',{linhas,autor:quem()+' (automático)',atualizado_em:new Date().toISOString()}); if(r){ try{ MODS_CACHE=null; }catch(e){} feito(add+' atestado(s) novo(s) entrou(aram) no acervo CAT/CAO'); } } } }
+
+  /* CICLO 3 — licitação nova (Portal, PNCP, Leitor, agente) → pasta no padrão para o agente criar */
+  for(const l of L.filter(x=>x.created_at>=D0&&x.codigo)){ const tit='Criar pasta padrão '+l.codigo;
+   const ja=await get('/rest/v1/tarefas_agentes?select=id&titulo=eq.'+enc(tit)+'&limit=1'); if(ja.length) continue;
+   const sess=dia(l.data_sessao); const dm=sess?String(sess.getDate()).padStart(2,'0')+'-'+String(sess.getMonth()+1).padStart(2,'0'):'sem data';
+   const nome=l.codigo+' - '+(l.cidade||l.orgao_nome||'Órgão')+(l.uf?'-'+l.uf:'')+' '+String(l.objeto||'').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().slice(0,60)+' - '+dm;
+   const mes=sess?sess.toLocaleDateString('pt-BR',{month:'long'}):'(mês da sessão)';
+   const desc='Licitação '+l.codigo+' entrou no Portal em '+agoraBR()+'. Criar a pasta no padrão:\n'+nome+'\n1) PC: ROTA\\01 LICITAÇÕES\\'+mes+'\\ (subpasta do status)\n2) Servidor: 20 - LICITAÇÕES\\02 - EM VIGOR 2026\\01 - EM DISPUTA\\<mês>\n3) Baixar os anexos do PNCP com ROTA\\_CONTROLE\\scripts\\pncp_pasta.py e salvar o manifesto.\nRegistrar os dois caminhos no manifesto e devolver aqui.';
+   const r=await w('/rest/v1/tarefas_agentes','POST',{empresa_id:l.empresa_id,titulo:tit,descricao:desc,destino:'claude',prioridade:'normal',status:'pendente',autor:'Portal (automático)'}); if(r) feito('Pasta padrão pedida ao agente: '+l.codigo);
+  }
+  return n;
+ }
+
+ /* ---------- CICLO 3 — "Captar para triagem" no PNCP cria a licitação no Portal na hora ---------- */
+ async function proximoCodigo(){ const rows=await get('/rest/v1/licitacoes?select=codigo&codigo=like.L-*&limit=3000'); let mx=RESERVA_COD; rows.forEach(r=>{ const m=String(r.codigo||'').match(/^L-(\d+)/); if(m) mx=Math.max(mx,+m[1]); }); return 'L-'+String(mx+1).padStart(3,'0'); }
+ window.pncpTriagem=async function(i){ const it=(window._pncp||[])[i]; if(!it) return; if(!PERFIL||!PERFIL.empresa_id){ alert('Seu perfil ainda não está ativo no Portal.'); return; }
+  const pncpId=it.numero_controle_pncp||it.id||it.item_url||''; const chave='PNCP:'+pncpId;
+  const ja=await get('/rest/v1/licitacoes?select=codigo&id_origem=eq.'+enc(chave)+'&limit=1'); if(ja.length){ alert('Esta licitação já está no Portal como '+ja[0].codigo+'.'); abrirCertame(ja[0].codigo); return; }
+  const cod=await proximoCodigo(); const link=it.item_url?('https://pncp.gov.br/app/editais'+String(it.item_url).replace(/^\/compras/,'')):null;
+  const body={empresa_id:PERFIL.empresa_id,codigo:cod,numero:(it.modalidade_nome?it.modalidade_nome+' ':'')+(it.numero_sequencial_compra_ata||it.numero||'')+(it.ano?'/'+it.ano:''),orgao_nome:it.orgao_nome||null,objeto:it.description||it.title||null,modalidade:it.modalidade_nome||null,fase:'Triagem',data_sessao:it.data_fim_vigencia||it.data_encerramento_proposta||it.data_abertura_proposta||null,valor_estimado:it.valor_global||it.valor_total_estimado||null,uf:it.uf||null,cidade:it.municipio_nome||null,origem:'PNCP (captado no Portal por '+quem()+')',id_origem:chave,portal_link:link,
+   historico:[{em:new Date().toISOString(),por:quem(),acao:'Captada do PNCP pelo Portal — triagem, pasta e decisão nascem sozinhas',fonte:'PNCP'}]};
+  const r=await sb('/rest/v1/licitacoes',{method:'POST',headers:{'Prefer':'return=representation'},body:JSON.stringify(body)});
+  if(!(r.status>=200&&r.status<300)){ alert('Não foi possível registrar: '+sbErro(r.data,'erro '+r.status)); return; }
+  alert(cod+' criada em Triagem. A tarefa de triagem e o pedido de pasta aparecem em instantes.'); agendar(300);
+ };
+
+ /* ---------- CICLO 1 (tela) — registrar resultado/marco na ficha do certame ---------- */
+ const MARCOS=[['arrematou','Arrematamos (1º)','sessao_encerrada','arrematou','Prazo da janela de recurso (opcional)'],['classificada','Ficamos em Nº lugar','sessao_encerrada','classificada',''],['perdeu','Perdemos','sessao_encerrada','perdeu','Prazo da janela de recurso (opcional)'],['desclassificada','Desclassificada / inabilitada','sessao_encerrada','desclassificada','Prazo da janela de recurso (opcional)'],['fracassada','Fracassada / deserta','sessao_encerrada','fracassada',''],['suspensa','Suspensa','suspensa','',''],['conv_hab','Convocada p/ habilitação','convocada_habilitacao','','Prazo para enviar'],['homologada','Homologada para a Rota','homologada','',''],['conv_ass','Convocada p/ assinar','convocada_assinatura','','Prazo para assinar'],['homol_outra','Homologada p/ outra','homologada_outra','','']];
+ function painelResultado(cod){ const box=document.getElementById('cert-aba-resumo'); if(!box) return; let el=document.getElementById('rr-res'); if(el) el.remove(); el=document.createElement('div'); el.id='rr-res'; el.className='panel'; el.style.marginBottom='14px';
+  el.innerHTML=`<h3 style="margin:0 0 2px">Registrar resultado ou marco</h3><p class="d" style="margin:0">Grava no histórico e o Portal atualiza sozinho a fase, os prazos, as tarefas e as Decisões do Lucas.</p><div class="rr-bts">${MARCOS.map(m=>`<button class="btn btn-soft" onclick="rrForm('${E(cod)}','${m[0]}')">${m[1]}</button>`).join('')}</div><div id="rr-form"></div>`;
+  box.insertBefore(el,box.firstChild); }
+ window.rrForm=function(cod,k){ const m=MARCOS.find(x=>x[0]===k); const f=document.getElementById('rr-form'); if(!m||!f) return;
+  f.innerHTML=`<div class="rr-form" id="rr-form-aberto"><b>${E(m[1])} — ${E(cod)}</b>${k==='classificada'?'<label>Posição<input id="rr-pos" type="number" min="2" value="2"></label>':''}${m[4]?`<label>${E(m[4])}<input id="rr-prazo" type="datetime-local"></label>`:''}<label>Observação (o que aconteceu, quem, valor)<textarea id="rr-obs" rows="3"></textarea></label><label>Fonte<input id="rr-fonte" value="Sala/portal · ${E(quem())}"></label><div style="display:flex;gap:8px"><button class="btn" onclick="rrSalvar('${E(cod)}','${k}')">Gravar</button><button class="btn btn-soft" onclick="document.getElementById('rr-form').innerHTML=''">Cancelar</button></div><p id="rr-msg"></p></div>`; };
+ window.rrSalvar=async function(cod,k){ const m=MARCOS.find(x=>x[0]===k); const msg=document.getElementById('rr-msg'); const lic=((D&&D.raw&&D.raw.licitacoes)||[]).find(x=>x.codigo===cod); if(!m||!lic) return;
+  const obs=(document.getElementById('rr-obs')||{}).value||''; const pz=(document.getElementById('rr-prazo')||{}).value||''; const pos=(document.getElementById('rr-pos')||{}).value||'';
+  const fr=await get('/rest/v1/licitacoes?select=historico&id=eq.'+lic.id+'&limit=1'); const h=Array.isArray(fr[0]&&fr[0].historico)?fr[0].historico.slice():[];
+  const e={em:new Date().toISOString(),por:quem(),acao:m[1]+(pos?' ('+pos+'º)':'')+(obs?': '+obs:''),fonte:(document.getElementById('rr-fonte')||{}).value||'Portal',marco:m[2]}; if(m[3]) e.resultado=m[3]; if(pz) e.prazo=pz; if(pos) e.posicao=+pos;
+  h.push(e); const r=await sb('/rest/v1/licitacoes?id=eq.'+lic.id,{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({historico:h})});
+  if(r.status>=200&&r.status<300){ const f=document.getElementById('rr-form'); if(f) f.innerHTML='<p class="rr-ok">Gravado. O Portal está atualizando fase, prazos e decisões…</p>'; agendar(200); }
+  else if(msg){ msg.className='rr-err'; msg.textContent='Não gravou: '+sbErro(r.data,'erro '+r.status); } };
+
+ /* ---------- CICLO 4 (tela) — aderência ao acervo calculada na hora na triagem ---------- */
+ const STOP=new Set('para com sem pela pelo das dos nas nos uma umas uns que como entre sobre contratacao contratação empresa especializada servicos serviços execucao execução obra obras municipio município municipal prefeitura estado conforme objeto lote item itens anexo edital incluindo inclusive fornecimento material materiais mao obra demais outros outras'.split(' '));
+ const toks=s=>[...new Set(String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z0-9]+/).filter(w=>w.length>=5&&!STOP.has(w)))];
+ async function painelAcervo(cod){ const box=document.querySelector('#cert-aba-triagem .panel'); const lic=((D&&D.raw&&D.raw.licitacoes)||[]).find(x=>x.codigo===cod); if(!box||!lic) return;
+  let el=document.getElementById('rr-acervo'); if(!el){ el=document.createElement('div'); el.id='rr-acervo'; el.style.marginTop='14px'; box.appendChild(el); } el.innerHTML='<p class="d">Cruzando o objeto com o acervo CAT/CAO atual…</p>';
+  try{ const mods=await carregarMods(); const rows=[].concat(((mods.cao||{}).rows||[]).map(r=>({r,f:'CAO/CAT'})),((mods.acervo||{}).rows||[]).map(r=>({r,f:'Acervo'}))); const tk=toks(lic.objeto);
+   const res=rows.map(x=>{ const t=toks([x.r.titulo,x.r.nome,x.r.obra,x.r.tipo,String(x.r.notas||'').slice(0,400)].join(' ')); const hit=tk.filter(w=>t.includes(w)); return {x,hit}; }).filter(y=>y.hit.length>=2).sort((a,b)=>b.hit.length-a.hit.length);
+   el.innerHTML=`<h4 style="margin:0 0 4px">Aderência ao acervo (calculada agora, com o acervo de hoje)</h4><p class="d" style="margin:0 0 8px">${res.length} de ${rows.length} registros do acervo citam serviços deste objeto${tk.length?' ('+E(tk.slice(0,8).join(', '))+')':''}. Quando entra um atestado novo, este quadro muda sozinho.</p>${res.slice(0,6).map(y=>`<div class="rr-lin"><span><b>${E(String(y.x.r.titulo||y.x.r.nome||y.x.r.obra||'Registro').slice(0,90))}</b><br><small>${E(y.x.f)}${y.x.r.status?' · '+E(y.x.r.status):''}</small></span><small>${E(y.hit.slice(0,4).join(', '))}</small></div>`).join('')||'<p class="d">Nenhum atestado do acervo cita esses serviços. Atenção à qualificação técnica.</p>'}`;
+  }catch(e){ el.innerHTML='<p class="d">Acervo indisponível agora.</p>'; } }
+
+ const _ac=abrirCertame; abrirCertame=function(cod){ const r=_ac.apply(this,arguments); try{ window._vistaCert='lic|'+cod; painelResultado(cod); painelAcervo(cod); }catch(e){ console.warn('retro certame',e); } return r; };
+ const _acon=abrirContrato; abrirContrato=async function(id){ window._vistaCert='con|'+id; return _acon.apply(this,arguments); };
+
+ /* ---------- CICLO 6 — abertura do dia: o que mudou nas últimas 24 h ---------- */
+ const NOME_ENT={licitacoes:'licitações',obrigacoes:'obrigações',lancamentos:'lançamentos',documentos:'documentos',modulos:'módulos',obras:'obras',contratos:'contratos',aprovacoes:'decisões',rdos:'RDOs',perfis:'perfis'};
+ function blocoDia(){ const home=document.getElementById('c3-home'); const raw=D&&D.raw; if(!home||!raw) return;
+  const h24=Date.now()-864e5; const aud=(raw.auditoria||[]).filter(a=>a.criado_em&&new Date(a.criado_em).getTime()>=h24);
+  const cont={}; aud.forEach(a=>{ const k=(NOME_ENT[a.entidade]||a.entidade); cont[k]=(cont[k]||0)+1; });
+  const autos=(raw.obrigacoes||[]).filter(o=>/^AUTO-/.test(o.id_origem||'')&&o.created_at&&new Date(o.created_at).getTime()>=h24);
+  const fases=(raw.licitacoes||[]).filter(l=>l.updated_at&&new Date(l.updated_at).getTime()>=h24).sort((a,b)=>String(b.updated_at).localeCompare(String(a.updated_at)));
+  const pend=(raw.aprovacoes||[]).filter(a=>/pendente/i.test(a.status||''));
+  let el=document.getElementById('rr-dia'); if(!el){ el=document.createElement('section'); el.id='rr-dia'; el.className='c3-card'; }
+  const dec=[...home.querySelectorAll('section.c3-card')].find(s=>/Decisões do Lucas/.test(s.textContent)); if(dec&&el.parentNode!==dec.parentNode) dec.parentNode.insertBefore(el,dec.nextSibling); else if(!dec&&!el.parentNode) home.appendChild(el);
+  el.innerHTML=`<div class="c3-h"><h3>Mudou nas últimas 24 h</h3><span class="c3-chip ${autos.length?'gold':'green'}">${autos.length} gerada${autos.length===1?'':'s'} sozinha${autos.length===1?'':'s'}</span></div>
+   <p class="d" style="margin:0 0 8px">${Object.entries(cont).sort((a,b)=>b[1]-a[1]).map(([k,v])=>v+' '+k).join(' · ')||'Nenhuma gravação nas últimas 24 h.'}${pend.length?' · '+pend.length+' decisão(ões) esperando o Lucas':''}</p>
+   ${fases.slice(0,5).map(l=>`<div class="c3-li" onclick="abrirCertame('${E(l.codigo||'')}')"><span class="c3-bar gold"></span><div><b>${E((l.codigo||'')+' · '+String(l.orgao_nome||'').slice(0,40))}</b><small>${E(l.fase||'')}${l.proximo_passo?' · '+E(String(l.proximo_passo).slice(0,70)):''}</small></div></div>`).join('')}
+   ${autos.slice(0,5).map(o=>`<div class="c3-li" onclick="detalheGen('obrigacoes','${E(o.id)}')"><span class="c3-bar green"></span><div><b>${E(String(o.descricao||'').slice(0,80))}</b><small>gerada pelo Portal · vence ${fmtD(o.vencimento)}</small></div></div>`).join('')}`;
+ }
+ if(typeof window.renderHome==='function'){ const _rh=window.renderHome; window.renderHome=function(){ const r=_rh.apply(this,arguments); try{ blocoDia(); minhasTarefas(); }catch(e){ console.warn('rr-dia',e); } return r; }; }
+
+ /* ---------- PRODUÇÃO DA EQUIPE e CANAL DE TAREFAS (só no Portal; decisão do Lucas 07/12) ---------- */
+ const tagPrazo=t=>{ const m=String(t&&t.descricao||'').match(/\[Prazo: (\d{4}-\d{2}-\d{2})\]/); return m?m[1]:null; };
+ const recebida=t=>/\[Recebida:/.test(String(t&&t.retorno||''));
+ const stTarefa=t=>{ const s=String(t.status||''); if(/conclu/.test(s)) return ['Concluída','c']; const p=tagPrazo(t); if(p&&window.C360&&C360.dias(p)<0) return ['Vencida','v']; if(/andamento/.test(s)) return ['Em andamento','a']; if(recebida(t)) return ['Recebida','a']; return ['Enviada','n']; };
+ const chaveP=p=>String((p.nome||p.email||'').split(/[\s.@]/)[0]||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const meu=t=>{ if(typeof PERFIL==='undefined'||!PERFIL) return false; const d=String(t.destino||'').toLowerCase(); return d&&(d===chaveP(PERFIL)||d===String(PERFIL.email||'').toLowerCase()||d===String(PERFIL.id||'')); };
+ const SETOR_ENT={licitacoes:'Comercial',aprovacoes:'Gestão',lancamentos:'Financeiro',contratos:'Engenharia',obras:'Engenharia',rdos:'Engenharia',documentos:'Administrativo',obrigacoes:'Administrativo',modulos:'Módulos',perfis:'Cadastro'};
+ async function producao(){ const host=document.getElementById('minha-central'); if(!host||!D||!D.raw) return; let el=document.getElementById('rr-prod'); if(!el){ el=document.createElement('div'); el.id='rr-prod'; el.className='panel'; el.style.margin='18px 0'; host.parentNode.insertBefore(el,host.nextSibling); }
+  const perfis=(D.raw.perfis||[]).filter(p=>p.ativo!==false); const desde=new Date(Date.now()-30*864e5).toISOString();
+  const [aud,tar]=await Promise.all([get('/rest/v1/auditoria?select=usuario_id,usuario_nome,entidade,acao,criado_em&criado_em=gte.'+desde+'&usuario_id=not.is.null&order=criado_em.desc&limit=1000'),get('/rest/v1/tarefas_agentes?select=*&order=created_at.desc&limit=300')]);
+  const lin=perfis.map(p=>{ const k=chaveP(p); const a=aud.filter(x=>x.usuario_id===p.id); const ts=tar.filter(t=>String(t.destino||'').toLowerCase()===k||String(t.destino||'').toLowerCase()===String(p.email||'').toLowerCase());
+   const set={}; a.forEach(x=>{ const s=SETOR_ENT[x.entidade]||x.entidade; set[s]=(set[s]||0)+1; });
+   return {p,k,n:a.length,cri:a.filter(x=>x.acao==='INSERT').length,edi:a.filter(x=>x.acao==='UPDATE').length,set,ult:a[0]&&a[0].criado_em,rec:ts.length,con:ts.filter(t=>/conclu/.test(t.status||'')).length,ven:ts.filter(t=>stTarefa(t)[1]==='v').length}; }).sort((x,y)=>y.n-x.n);
+  const opts=perfis.map(p=>`<option value="${E(chaveP(p))}">${E(p.nome||p.email)}${p.papel?' · '+E(p.papel):''}</option>`).join('');
+  const env=tar.filter(t=>perfis.some(p=>String(t.destino||'').toLowerCase()===chaveP(p))).slice(0,15);
+  el.innerHTML=`<h3 style="margin:0 0 2px">Produção da equipe · últimos 30 dias</h3><p class="d" style="margin:0 0 10px">Lido da auditoria do banco (quem gravou o quê) e das tarefas. Atualiza sozinho a cada ação.</p>
+   <div style="overflow-x:auto"><table class="rr-tab"><tr><th>Pessoa</th><th>Tarefas recebidas</th><th>Concluídas</th><th>Vencidas</th><th>Criou</th><th>Editou</th><th>Por setor</th><th>Última atividade</th></tr>
+   ${lin.map(x=>`<tr><td><b>${E(x.p.nome||x.p.email)}</b><br><small>${E(x.p.papel||'')}</small></td><td>${x.rec}</td><td>${x.con}</td><td>${x.ven?`<span class="rr-st v">${x.ven}</span>`:'0'}</td><td>${x.cri}</td><td>${x.edi}</td><td><small>${Object.entries(x.set).map(([s,v])=>E(s)+' '+v).join(' · ')||'—'}</small></td><td><small>${x.ult?new Date(x.ult).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'sem atividade'}</small></td></tr>`).join('')}</table></div>
+   <h3 style="margin:18px 0 2px">Delegar tarefa para a equipe</h3><p class="d" style="margin:0 0 8px">A pessoa vê a tarefa no painel dela ao entrar no Portal; o status volta para cá (enviada, recebida, em andamento, concluída, vencida).</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="rr-dest" style="border:1px solid #D6D3D1;border-radius:10px;padding:8px 10px;font:inherit">${opts}</select><input id="rr-txt" placeholder="O que precisa ser feito" style="flex:1;min-width:220px;border:1px solid #D6D3D1;border-radius:10px;padding:8px 10px;font:inherit"><input id="rr-pz" type="date" title="Prazo" style="border:1px solid #D6D3D1;border-radius:10px;padding:8px 10px;font:inherit"><button class="btn" onclick="rrDelegar()">Enviar</button></div><p id="rr-dmsg" class="d"></p>
+   ${env.length?`<div style="margin-top:8px">${env.map(t=>{ const s=stTarefa(t); const p=tagPrazo(t); return `<div class="rr-lin"><span><b>${E(String(t.titulo||'').slice(0,90))}</b><br><small>para ${E(t.destino)} · ${new Date(t.created_at).toLocaleDateString('pt-BR')}${p?' · prazo '+fmtD(p):''}${t.retorno?' · '+E(String(t.retorno).replace(/\[Recebida:[^\]]*\]/g,'').trim().slice(-90)):''}</small></span><span class="rr-st ${s[1]}">${s[0]}</span></div>`; }).join('')}</div>`:''}`;
+ }
+ window.rrDelegar=async function(){ const dest=(document.getElementById('rr-dest')||{}).value; const txt=((document.getElementById('rr-txt')||{}).value||'').trim(); const pz=(document.getElementById('rr-pz')||{}).value; const msg=document.getElementById('rr-dmsg'); if(!dest||!txt){ if(msg) msg.textContent='Escolha a pessoa e escreva a tarefa.'; return; }
+  const emp=(PERFIL&&PERFIL.empresa_id)||'572a46b2-ba42-480d-9e01-980ef671fb49';
+  const r=await sb('/rest/v1/tarefas_agentes',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify({empresa_id:emp,titulo:txt.slice(0,120),descricao:txt+(pz?' [Prazo: '+pz+']':''),destino:dest,prioridade:'normal',status:'pendente',autor:quem()})});
+  if(r.status>=200&&r.status<300){ document.getElementById('rr-txt').value=''; if(msg) msg.textContent='Tarefa enviada para '+dest+'.'; producao(); } else if(msg) msg.textContent='Não enviou: '+sbErro(r.data,'erro '+r.status); };
+ /* painel da pessoa: tarefas que chegaram para ela, com confirmação de recebimento e status */
+ async function minhasTarefas(){ const home=document.getElementById('c3-home'); if(!home||typeof PERFIL==='undefined'||!PERFIL) return; const k=chaveP(PERFIL); if(!k) return;
+  const ts=(await get('/rest/v1/tarefas_agentes?select=*&destino=in.('+enc('"'+k+'"')+','+enc('"'+String(PERFIL.email||'x').toLowerCase()+'"')+')&order=created_at.desc&limit=50')).filter(t=>!/conclu/.test(t.status||''));
+  for(const t of ts.filter(t=>!recebida(t))){ const ret=((t.retorno||'')+' [Recebida: '+(PERFIL.nome||PERFIL.email)+' em '+agoraBR()+']').trim(); const r=await w('/rest/v1/tarefas_agentes?id=eq.'+t.id,'PATCH',{retorno:ret}); if(r) t.retorno=ret; }
+  let el=document.getElementById('rr-minhas'); if(!ts.length){ if(el) el.remove(); return; }
+  if(!el){ el=document.createElement('section'); el.id='rr-minhas'; el.className='c3-card'; const top=home.querySelector('.c3-top'); if(top) top.parentNode.insertBefore(el,top.nextSibling); else home.insertBefore(el,home.firstChild); }
+  el.innerHTML=`<div class="c3-h"><h3>Tarefas para você</h3><span class="c3-chip red">${ts.length}</span></div>${ts.map(t=>{ const s=stTarefa(t); const p=tagPrazo(t); return `<div class="rr-lin"><span><b>${E(String(t.descricao||t.titulo).replace(/\s*\[Prazo: [^\]]*\]/,'').slice(0,160))}</b><br><small>de ${E(t.autor||'—')} · ${new Date(t.created_at).toLocaleDateString('pt-BR')}${p?' · prazo '+fmtD(p):''}</small><div class="rr-bt2"><button class="btn btn-soft" onclick="rrStatus('${E(t.id)}','em_andamento')">Estou fazendo</button><button class="btn" onclick="rrStatus('${E(t.id)}','concluida')">Concluí</button></div></span><span class="rr-st ${s[1]}">${s[0]}</span></div>`; }).join('')}`;
+ }
+ window.rrStatus=async function(id,st){ const obs=st==='concluida'?(prompt('Quer deixar um retorno para quem pediu? (opcional)')||''):''; const cur=(await get('/rest/v1/tarefas_agentes?select=retorno&id=eq.'+enc(id)+'&limit=1'))[0]||{};
+  const ret=((cur.retorno||'')+' ['+(st==='concluida'?'Concluída':'Em andamento')+': '+quem()+' em '+agoraBR()+']'+(obs?' '+obs:'')).trim();
+  const r=await sb('/rest/v1/tarefas_agentes?id=eq.'+enc(id),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({status:st,retorno:ret})}); if(!(r.status>=200&&r.status<300)) alert('Não gravou: '+sbErro(r.data,'erro '+r.status)); else minhasTarefas(); };
+ if(typeof renderMinhaCentral==='function'){ const _rmc=renderMinhaCentral; renderMinhaCentral=function(){ const r=_rmc.apply(this,arguments); try{ producao(); }catch(e){ console.warn('producao',e); } return r; }; }
+})();
+</script>
+
 <style id="linha-aprovada">
 /* =====================================================================
    LINHA VISUAL APROVADA (Lucas, 07/12) — bloco único consolidado.
