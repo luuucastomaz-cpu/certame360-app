@@ -3048,7 +3048,7 @@ function abrirCertame(cod){
   <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Declarações do edital (${decl.filter(d=>d.ok).length} de ${decl.length} marcadas)</h3>
    ${decl.map((d,i)=>`<label style="display:flex;gap:8px;align-items:flex-start;padding:4px 0;cursor:pointer"><input type="checkbox" ${d.ok?'checked':''} onchange="declToggle('${cod}',${i})" style="margin-top:3px"><span>${esc(d.t)}</span></label>`).join('')}
   </div>
-  <div class="panel"><h3 style="margin:0 0 10px">Gerar pacote de participação</h3><p class="d" style="margin:0 0 10px">Monta o documento com a proposta, as declarações marcadas e o checklist — pronto para imprimir/salvar em PDF e assinar.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" style="background:#16A34A;color:#fff" onclick="gerarPacote('${cod}')">Gerar pacote de participação</button><button class="btn" style="background:#1D4ED8;color:#fff" data-cod="${esc(cod)}" onclick="motorDocsGerar(this.dataset.cod)" title="Baixa um .docx editável com a proposta de preços e uma página por declaração marcada">Word: proposta e declarações</button></div></div>
+  <div class="panel"><h3 style="margin:0 0 10px">Gerar pacote de participação</h3><p class="d" style="margin:0 0 10px">Gera o PDF final (proposta, uma página por declaração marcada e o checklist), pronto para assinar e subir no Portal. Documento para o Portal sai sempre em PDF.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" style="background:#16A34A;color:#fff" onclick="gerarPacote('${cod}')">Gerar pacote de participação</button><button class="btn" style="background:#1D4ED8;color:#fff" data-cod="${esc(cod)}" onclick="motorDocsGerar(this.dataset.cod)" title="Baixa o PDF final com a proposta de preços e uma página por declaração marcada">PDF: proposta e declarações</button></div></div>
  </div>
  <div class="cert-aba hidden" id="cert-aba-andamento">
   <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Prazos e obrigações do certame</h3>${obrs.map(x=>linhaGen('obrigacoes',x,(x.descricao||'').slice(0,110),'Vencimento: '+fmtD(x.vencimento),x.status)).join('')||'<p class="d">Nenhuma obrigação vinculada.</p>'}</div>
@@ -3716,6 +3716,136 @@ function voltarEmpresas(){ document.body.classList.remove('setor-aberto'); setTi
  }
  const api={nfmt,extenso,extensoInt,dataExtenso,xesc,crc32,zipar,empresaCtx,empresaAtual,qualifTxt,declFormal,declGenerica,ctx,blocos,docx,gerar,LACUNA};
  if(typeof window!=='undefined'){ window.motorDocs=api; window.motorDocsGerar=gerar; }
+})();
+</script>
+<script id="motor-pdf">
+/* ============================================================
+   MOTOR DE DOCUMENTOS — SAÍDA EM PDF (regra do Lucas, 07/12/2026)
+   Documento gerado para subir no Portal sai em PDF final, não em Word.
+   Gera o PDF no navegador, sem dependências: Helvetica (WinAnsi),
+   texto justificado, tabelas com borda. Usa as mesmas páginas (blocos)
+   do motor de documentos.
+   ============================================================ */
+(function(){
+ 'use strict';
+ const M=window.motorDocs; if(!M) return;
+ const WH=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,761,556,278,222,556,333,1000,556,556,333,1000,667,333,1000,278,611,278,278,222,222,333,333,350,556,1000,333,1000,500,333,944,278,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500], WB=[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,761,556,278,278,556,500,1000,556,556,333,1000,667,333,1000,278,611,278,278,278,278,500,500,350,556,1000,333,1000,556,333,944,278,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556];
+ const CP={'€':128,'‚':130,'ƒ':131,'„':132,'…':133,'†':134,'‡':135,'ˆ':136,'‰':137,'Š':138,'‹':139,'Œ':140,'Ž':142,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151,'˜':152,'™':153,'š':154,'›':155,'œ':156,'ž':158,'Ÿ':159,'☑':'[X]','☐':'[ ]','✓':'v','→':'->','−':'-','≥':'>=','≤':'<='};
+ function enc(s){ const o=[]; for(const ch of String(s==null?'':s)){ const c=ch.codePointAt(0);
+   if(c===9){o.push(32);continue;} if(c>=32&&c<127||c>=160&&c<=255){o.push(c);continue;}
+   const m=CP[ch]; if(typeof m==='number') o.push(m); else if(typeof m==='string') for(const x of m) o.push(x.charCodeAt(0)); else if(c>255) o.push(63); }
+  return o; }
+ const larg=(cs,b,sz)=>cs.reduce((s,c)=>s+((b?WB:WH)[c-32]||556),0)*sz/1000;
+ const str=(cs)=>'('+cs.map(c=>c===40?'\\(':c===41?'\\)':c===92?'\\\\':String.fromCharCode(c)).join('')+')';
+ const n2=(v)=>(Math.round(v*100)/100).toString();
+ // quebra em linhas que cabem em w
+ function linhas(txt,b,sz,w){
+  const out=[]; for(const par of String(txt==null?'':txt).split('\n')){
+   const pal=par.split(/ +/).filter(x=>x!==''); let cur=[];
+   const cabe=(arr)=>larg(enc(arr.join(' ')),b,sz)<=w;
+   for(const p of pal){
+    if(cur.length&&!cabe([...cur,p])){ out.push(cur.join(' ')); cur=[]; }
+    if(!cur.length&&!cabe([p])){ let pedaco=''; for(const ch of p){ if(larg(enc(pedaco+ch),b,sz)>w&&pedaco){ out.push(pedaco); pedaco=''; } pedaco+=ch; } cur=[pedaco]; continue; }
+    cur.push(p);
+   }
+   out.push(cur.join(' '));
+  }
+  return out;
+ }
+ function pdf(pags,titulo){
+  const PW=595.28, PH=841.89, ML=65, MR=65, MT=85, MB=75, LW=PW-ML-MR;
+  const paginas=[]; let ops=null, y=0;
+  const nova=()=>{ ops=[]; paginas.push(ops); y=PH-MT; };
+  const cabe=(h)=>{ if(y-h<MB) nova(); };
+  const texto=(cs,x,yy,b,sz,tw)=>{ ops.push('BT /'+(b?'F2':'F1')+' '+n2(sz)+' Tf '+(tw?n2(tw)+' Tw ':'0 Tw ')+n2(x)+' '+n2(yy)+' Td '+str(cs)+' Tj ET'); };
+  for(const pg of pags){
+   nova();
+   for(const x of pg){
+    if(x.tab){
+     const T=x.tab, ws=T.w.map(v=>v/20), sz=9, ld=sz*1.3, tot=ws.reduce((a,b)=>a+b,0), esc=tot>LW?LW/tot:1;
+     const wsc=ws.map(v=>v*esc);
+     T.rows.forEach((r,i)=>{
+      const neg=(j)=>(T.head&&i===0)||(!T.head&&j===0)||(i===T.rows.length-1&&/VALOR GLOBAL/.test(r.join('')));
+      const ls=r.map((c,j)=>linhas(String(c==null?'':c),neg(j),sz,wsc[j]-8));
+      const h=Math.max(...ls.map(l=>l.length))*ld+6;
+      cabe(h);
+      let xx=ML;
+      r.forEach((c,j)=>{
+       if((T.head&&i===0)||(!T.head&&j===0)) ops.push('0.906 0.925 0.953 rg '+n2(xx)+' '+n2(y-h)+' '+n2(wsc[j])+' '+n2(h)+' re f 0 g');
+       ops.push('0.5 G 0.5 w '+n2(xx)+' '+n2(y-h)+' '+n2(wsc[j])+' '+n2(h)+' re S');
+       const dir=/^[\d.,\s_-]+$/.test(String(c))&&/\d/.test(String(c))&&j>0;
+       ls[j].forEach((l,k)=>{ const cs=enc(l); const lx=dir?xx+wsc[j]-4-larg(cs,neg(j),sz):xx+4; texto(cs,lx,y-3-sz-k*ld+1.5,neg(j),sz); });
+       xx+=wsc[j];
+      });
+      y-=h;
+     });
+     y-=4+(x.sp||0)*8;
+     continue;
+    }
+    const sz=(x.sz||21)/2, ld=sz*1.32, b=!!x.b;
+    const ls=linhas(x.t,b,sz,LW);
+    const prox=pg[pg.indexOf(x)+1];
+    if(b&&prox&&prox.tab) cabe(ld*ls.length+70); // título não fica sozinho no pé da página
+    ls.forEach((l,k)=>{
+     cabe(ld);
+     const cs=enc(l), w=larg(cs,b,sz); let lx=ML, tw=0;
+     if(x.al==='c') lx=ML+(LW-w)/2; else if(x.al==='r') lx=ML+LW-w;
+     else if(x.j&&k<ls.length-1){ const esp=cs.filter(c=>c===32).length; if(esp) tw=(LW-w)/esp; }
+     texto(cs,lx,y-sz,b,sz,tw); y-=ld;
+    });
+    y-=4+(x.sp||0)*8;
+   }
+  }
+  // rodapé: página n de N
+  paginas.forEach((o,i)=>{ const cs=enc('Página '+(i+1)+' de '+paginas.length); o.push('BT /F1 8 Tf 0.45 g '+n2(PW-MR-larg(cs,false,8))+' 40 Td '+str(cs)+' Tj ET 0 g'); });
+  // montagem do arquivo
+  const objs=[]; const add=(s)=>{ objs.push(s); return objs.length; };
+  const cat=add(''), pai=add(''), f1=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'), f2=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  const kids=[];
+  for(const o of paginas){ const s=o.join('\n'); const c=add('<< /Length '+s.length+' >>\nstream\n'+s+'\nendstream'); kids.push(add('<< /Type /Page /Parent '+pai+' 0 R /MediaBox [0 0 '+PW+' '+PH+'] /Resources << /Font << /F1 '+f1+' 0 R /F2 '+f2+' 0 R >> >> /Contents '+c+' 0 R >>')); }
+  objs[cat-1]='<< /Type /Catalog /Pages '+pai+' 0 R >>';
+  objs[pai-1]='<< /Type /Pages /Kids ['+kids.map(k=>k+' 0 R').join(' ')+'] /Count '+kids.length+' >>';
+  const info=add('<< /Title '+str(enc(String(titulo||'Documento').replace(/[—–]/g,'-')))+' /Producer (Portal Certame360) /Creator (Portal Certame360) >>');
+  let bin='%PDF-1.4\n%\xE2\xE3\xCF\xD3\n'; const off=[];
+  objs.forEach((s,i)=>{ off.push(bin.length); bin+=(i+1)+' 0 obj\n'+s+'\nendobj\n'; });
+  const xr=bin.length;
+  bin+='xref\n0 '+(objs.length+1)+'\n0000000000 65535 f \n'+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('');
+  bin+='trailer\n<< /Size '+(objs.length+1)+' /Root '+cat+' 0 R /Info '+info+' 0 R >>\nstartxref\n'+xr+'\n%%EOF';
+  const u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i)&255;
+  return new Blob([u],{type:'application/pdf'});
+ }
+ function baixar(blob,nome){
+  const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=nome; a.rel='noopener'; a.style.display='none';
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); },4000);
+ }
+ const nomeArq=(s)=>String(s||'certame').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w.-]+/g,'-').replace(/^-+|-+$/g,'')||'certame';
+ function dados(cod){
+  const r=((typeof D!=='undefined'&&D&&D.raw&&D.raw.licitacoes)||[]).find(x=>(x.codigo||'')===cod); if(!r) return null;
+  const props=((D.raw&&D.raw.propostas)||[]).filter(p=>p.licitacao_id===r.id);
+  const decls=(typeof declGet==='function'?declGet(cod):[]).filter(d=>d.ok);
+  return {r,X:M.ctx(r,M.empresaAtual(r),props,decls)};
+ }
+ // Proposta e declarações em PDF (substitui o Word)
+ function gerarPdf(cod){
+  try{ const d=dados(cod); if(!d){ alert('Certame não encontrado.'); return; }
+   baixar(pdf(M.blocos(d.X),'Proposta e declarações — '+(d.r.numero||cod)),'Proposta-e-declaracoes-'+nomeArq(cod||d.r.numero)+'.pdf');
+  }catch(e){ console.error(e); alert('Não foi possível gerar o PDF agora.'); }
+ }
+ // Pacote de participação em PDF: proposta + declarações + checklist de habilitação
+ function gerarPacotePdf(cod){
+  try{ const d=dados(cod); if(!d){ alert('Certame não encontrado.'); return; }
+   const pags=M.blocos(d.X);
+   const chk=(typeof chkGet==='function'?chkGet(cod):[])||[];
+   const lic=d.r;
+   pags.push([{t:String(lic.orgao_nome||M.LACUNA).toUpperCase(),b:true},d.X.cert?{t:d.X.cert}:null,{t:'CHECKLIST DE HABILITAÇÃO ('+chk.filter(c=>c.ok).length+' de '+chk.length+' itens atendidos)',b:true,al:'c',sp:1},
+    chk.length?{tab:{w:[1300,2600,5100],head:true,rows:[['Situação','Grupo','Item'],...chk.map(c=>[c.ok?'Atendido':(c.status==='parcial'?'Parcial':'Pendente'),c.grupo||'',c.item||''])]},sp:1}:{t:'Nenhum item de checklist cadastrado para este certame.'},
+    {t:'Gerado em '+new Date().toLocaleDateString('pt-BR')+' pelo Portal Certame360.',sz:17}].filter(Boolean));
+   baixar(pdf(pags,'Pacote de participação — '+(lic.numero||cod)),'Pacote-de-participacao-'+nomeArq(cod||lic.numero)+'.pdf');
+  }catch(e){ console.error(e); alert('Não foi possível gerar o PDF do pacote agora.'); }
+ }
+ Object.assign(M,{pdf,gerarPdf,gerarPacotePdf,FORMATO_PORTAL:'pdf'});
+ window.motorDocsGerar=gerarPdf;
+ window.gerarPacote=gerarPacotePdf;
 })();
 </script>
 <script>
