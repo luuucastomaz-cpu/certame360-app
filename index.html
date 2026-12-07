@@ -1985,8 +1985,8 @@ function renderDash(){ if(typeof D==='undefined'||!D||!D.raw){ try{ load().then(
  const hoje=new Date(); hoje.setHours(0,0,0,0);
  const venc=obr.filter(o=>o.vencimento&&new Date(o.vencimento)<hoje&&!/conclu|pago/i.test(o.status||''));
  const sessao=lic.filter(l=>/sess/i.test(l.fase||'')).length;
- const aPagar=lan.filter(l=>/pagar/i.test(l.status||'')&&!/entrada/i.test(l.tipo||'')).reduce((s,l)=>s+(+l.valor||0),0);
- const aReceber=lan.filter(l=>/receber/i.test(l.status||'')).reduce((s,l)=>s+(+l.valor||0),0);
+ const aPagar=lan.filter(l=>/sa/i.test(l.tipo||'')&&/pagar|lan/i.test(l.status||'')).reduce((s,l)=>s+(+l.valor||0),0);
+ const aReceber=lan.filter(l=>/entrada/i.test(l.tipo||'')&&!/recebido/i.test(l.status||'')).reduce((s,l)=>s+(+l.valor||0),0);
  const totObr=obr.length||1, pctV=Math.round(venc.length/totObr*100);
  const em7=obr.filter(o=>o.vencimento&&!/conclu|pago/i.test(o.status||'')&&new Date(o.vencimento)>=hoje&&new Date(o.vencimento)<=new Date(hoje.getTime()+7*864e5)).length;
  const sessSem=lic.filter(l=>l.data_sessao&&new Date(l.data_sessao)>=hoje&&new Date(l.data_sessao)<=new Date(hoje.getTime()+7*864e5)).length;
