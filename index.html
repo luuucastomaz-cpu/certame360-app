@@ -1319,7 +1319,7 @@ body{background:linear-gradient(160deg,#E8EEF7 0%,#F4F7FB 45%,#EAF3EC 100%)!impo
    <div class="panel hidden" id="tab-comercial">
     <h3 style="margin:0 0 4px">Trilho do certame</h3>
     <p style="color:var(--ink2);font-size:13px;margin:0 0 12px">Funil das licitações por fase. Clique numa fase para filtrar.</p>
-    <div id="trilho2"></div><div id="tipologia-cards"></div><div id="funil" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px"></div><div id="fila-envio"></div>
+    <div id="trilho2"></div><div id="tipologia-cards"></div><div id="funil" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px"></div><div id="fila-envio"></div><div id="propostas-panel"></div>
     <h3 style="margin:0 0 10px">Licitações</h3>
     <div class="filters">
      <input class="search" id="lic-q" placeholder="Buscar por órgão, objeto ou número…">
@@ -3159,6 +3159,13 @@ function renderComercialExtra(){
  // Fila de envio 30 dias
  const hoje=new Date(); hoje.setHours(0,0,0,0);
  const fila=L.map(l=>({l,x:det[l.id]||{}})).filter(o=>{const ds=o.x.data_sessao||o.l.data_sessao; if(!ds)return false; const d=new Date(ds); return d>=hoje&&d<=(new Date(hoje.getTime()+30*86400000))}).sort((a,b)=>new Date(a.x.data_sessao||a.l.data_sessao)-new Date(b.x.data_sessao||b.l.data_sessao));
+ // Propostas (tela propria do Comercial)
+ const pp=document.getElementById('propostas-panel');
+ if(pp){ const R=(D.raw&&D.raw.licitacoes)||[]; const props=R.filter(r=>(+r.valor_proposta||0)>0);
+  const tot=props.reduce((a,r)=>a+(+r.valor_proposta||0),0);
+  const inex=props.filter(r=>(+r.valor_estimado||0)>0&&(+r.valor_proposta)/(+r.valor_estimado)<0.75);
+  pp.innerHTML='<div class="panel" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><div><h3 style="margin:0">Propostas</h3><p class="d" style="margin:2px 0 0">'+props.length+' proposta(s) · '+fmt(tot)+' em propostas'+(inex.length?' · <b style="color:#DC2626">'+inex.length+' abaixo de 75% do estimado (risco de inexequível)</b>':'')+'</p></div></div>'
+  +'<div class="cards" style="margin-top:10px">'+props.slice().sort((a,b)=>(+b.valor_proposta||0)-(+a.valor_proposta||0)).slice(0,12).map(r=>{const est=+r.valor_estimado||0, pr=+r.valor_proposta||0; const desc=est?Math.round((1-pr/est)*1000)/10:null; const risco=desc!=null&&desc>25; return '<div class="card" style="cursor:pointer" onclick="abrirCertame(\''+(r.codigo||'')+'\')"><div class="t">'+(r.codigo||'')+' · '+esc((r.orgao_nome||'').slice(0,44))+'</div><div class="d">'+esc(r.fase||'')+' · proposta <b style="color:#EA580C">'+fmt(pr)+'</b>'+(desc!=null?' · desconto '+desc+'%':'')+'</div>'+(risco?'<span class="tag red">risco de inexequível</span>':'<span class="tag green">dentro do piso</span>')+'</div>'}).join('')+'</div></div>'; }
  const fe=document.getElementById('fila-envio');
  if(fe) fe.innerHTML='<div class="panel" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><div><h3 style="margin:0">Fila de envio · próximos 30 dias</h3><p class="d" style="margin:2px 0 0">'+fila.length+' licitação(ões) com sessão no período — do edital lido ao portal</p></div><div class="d">🟢 pronto · 🟡 falta conferir · ⚪ pendente</div></div>'
   +(fila.length?fila.slice(0,8).map(o=>{const d=new Date(o.x.data_sessao||o.l.data_sessao);const dd=Math.ceil((d-hoje)/86400000);const ch=o.x.chips||{};const chip=(ok,t)=>'<span class="chip '+(ok?'ok':'')+'">'+(ok?'●':'○')+' '+t+'</span>';return '<div class="fila-row"><div class="fila-data"><b>'+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'</b><span>'+(dd===0?'hoje':dd===1?'amanhã':'em '+dd+' d')+'</span></div><div style="flex:1;min-width:0"><b>'+esc(o.l.orgao||'')+'</b><div class="d">'+o.l.id+' · '+esc(o.l.numero||'')+'</div></div><div class="fila-chips">'+chip(ch.edital,'Edital lido')+chip(ch.riscos,'Riscos')+chip(ch.planilha,'Planilha')+chip(ch.proposta,'Proposta')+chip(ch.portal,'Portal')+'</div><button class="btn btn-soft" onclick="abrirCertame(\''+o.l.id+'\')">Abrir</button>'+(o.x.portal_link?'<a class="btn btn-soft" href="'+o.x.portal_link+'" target="_blank" rel="noopener">Portal ↗</a>':'')+'</div>'}).join(''):'<p class="d">Nenhuma sessão nos próximos 30 dias.</p>')+'</div>';
