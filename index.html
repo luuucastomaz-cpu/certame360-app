@@ -1196,6 +1196,8 @@ body.na-empresa #central-topo{margin-top:9px!important;margin-bottom:9px!importa
  #btn-voltar-empresas{font-size:0!important;display:inline-flex!important;align-items:center;justify-content:center}
  #btn-voltar-empresas::before{content:"←";font-size:18px;line-height:1}
  #view-modulo,#view-certame,#view-obra{padding:0!important}
+ /* uma rolagem só (a da página), sem caixa rolando dentro de caixa */
+ body #view-empresa .layout,body #view-empresa .sb-content{height:auto!important;max-height:none!important;min-height:0!important;overflow-y:visible!important}
  .cert-tab,#view-obra .tabs button,#view-obra .gtabs button{height:34px!important;padding:0 12px!important;font-size:12.5px!important;flex:0 0 auto!important}
  /* gaveta de setores clara e legível */
  .sidebar.aberta{background:#F8FAFC!important;border-right:1px solid #E2E8F0!important;box-shadow:12px 0 40px rgba(10,20,40,.28)!important}
