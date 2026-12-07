@@ -4043,21 +4043,23 @@ document.addEventListener('click',function(e){
 <style id="linha-aprovada">
 /* =====================================================================
    LINHA VISUAL APROVADA (Lucas, 07/12) — bloco único consolidado.
-   Canvas branco, painéis stone com hairline, texto marinha #0A1428.
+   Canvas stone, cartões brancos com borda definida e sombra leve, texto marinha #0A1428 (contraste forte).
    Ação única: laranja #F59E0B com texto marinha; secundário em contorno marinha.
    Status: vermelho vencido/pendente, âmbar andamento, verde concluído/vigente.
    Todo o layout do celular (até 900px) vive aqui; não há outras regras de celular.
    ===================================================================== */
-:root{--c360-navy:#0A1428;--c360-lar:#F59E0B;--c360-stone:#F6F6F4;--c360-hair:#E7E5E4;--c360-ink2:#57534E;--c360-toque:rgba(245,158,11,.16)}
-body{background:#FFFFFF!important;color:#0A1428}
+:root{--c360-navy:#0A1428;--c360-lar:#F59E0B;--c360-stone:#F5F5F4;--c360-hair:#D6D3D1;--c360-card:#FFFFFF;--c360-sombra:0 1px 2px rgba(10,20,40,.06),0 4px 14px rgba(10,20,40,.07);--c360-ink2:#57534E;--c360-toque:rgba(245,158,11,.16)}
+body,body.na-empresa,#view-empresa,.sb-content{background:var(--c360-stone)!important;color:#0A1428}
 
-/* painéis stone com hairline, sem azul e sem sombra pesada */
-.panel,.card,.mod-card,.hub-card,.dash-card,.sq-card,.dcard,.lic-card2,.tipo-card,.tipo-resumo,.obra-card,.mc-card,.fila-data,.est-c,.side-card,.modal-card,.emp{background:var(--c360-stone)!important;border:1px solid var(--c360-hair)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:#0A1428}
+/* cartões brancos, borda definida e sombra leve sobre o canvas stone */
+.panel,.card,.mod-card,.hub-card,.dash-card,.sq-card,.dcard,.lic-card2,.tipo-card,.tipo-resumo,.obra-card,.mc-card,.fila-data,.est-c,.side-card,.modal-card,.emp{background:var(--c360-card)!important;border:1px solid var(--c360-hair)!important;box-shadow:var(--c360-sombra)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:#0A1428}
 .row{background:transparent!important;border-color:var(--c360-hair)!important;box-shadow:none!important}
-.panel h3,.panel h2,.sq-tit,.sq-title,.dc-tit,.t{color:#0A1428!important}
+.panel h3,.panel h2,.sq-tit,.sq-title,.dc-tit,.t,.kpi span{color:#0A1428!important}
+.d,.sq-sub,.ho-data{color:#44403C}
+.panel .panel,.panel .sq-card,.panel .dcard,.panel .kpi{box-shadow:0 1px 2px rgba(10,20,40,.05)!important}
 
 /* indicadores: branco, faixa laranja no topo, número grande laranja */
-.kpi,.cz-kpi{background:#FFFFFF!important;border:1px solid var(--c360-hair)!important;border-top:3px solid var(--c360-lar)!important;box-shadow:none!important;backdrop-filter:none!important}
+.kpi,.cz-kpi{background:#FFFFFF!important;border:1px solid var(--c360-hair)!important;border-top:3px solid var(--c360-lar)!important;box-shadow:var(--c360-sombra)!important;backdrop-filter:none!important}
 .kpi b,.num{color:var(--c360-lar)!important}
 .kpi.ok b,.num.ok{color:#16A34A!important}
 .kpi.alert b,.num.alert{color:#DC2626!important}
@@ -4068,7 +4070,7 @@ body{background:#FFFFFF!important;color:#0A1428}
 .btn:active,.btn-soft:active{background:var(--c360-toque)!important}
 
 /* trilho do certame: cartão branco com faixa na cor da situação */
-#funil .fase{background:#FFFFFF!important;color:#0A1428!important;border:1px solid var(--c360-hair)!important;border-top:4px solid var(--st,#F59E0B)!important;border-radius:14px;padding:12px 14px 10px;min-width:120px;text-align:left;box-shadow:none!important;backdrop-filter:none!important;cursor:pointer;font:inherit;position:relative}
+#funil .fase{background:#FFFFFF!important;color:#0A1428!important;border:1px solid var(--c360-hair)!important;border-top:4px solid var(--st,#F59E0B)!important;border-radius:14px;padding:12px 14px 10px;min-width:120px;text-align:left;box-shadow:var(--c360-sombra)!important;backdrop-filter:none!important;cursor:pointer;font:inherit;position:relative}
 #funil .fase b{color:var(--st,#F59E0B)!important;font-size:26px;line-height:1.05;display:block}
 #funil .fase span{color:#0A1428;font-size:12.5px;font-weight:700;display:block}
 
@@ -4176,13 +4178,13 @@ body{background:#FFFFFF!important;color:#0A1428}
  #view-empresas aside nav .gmenu{width:auto;flex:1 1 46%}
 
  /* GAVETA DE SETORES: altura toda, rola por dentro, sem véu escuro */
- .sidebar,#view-empresa .sidebar{position:fixed!important;top:0!important;left:0!important;bottom:0!important;height:100dvh!important;width:min(300px,84vw)!important;max-width:84vw!important;display:flex!important;flex-direction:column!important;gap:6px!important;padding:calc(14px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom))!important;margin:0!important;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#FFFFFF!important;border-right:1px solid var(--c360-hair)!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;transform:translateX(-105%)!important;transition:transform .22s ease,visibility .22s;visibility:hidden;z-index:2000!important}
+ .sidebar,#view-empresa .sidebar{position:fixed!important;top:0!important;left:0!important;bottom:0!important;height:100dvh!important;width:min(300px,84vw)!important;max-width:84vw!important;display:flex!important;flex-direction:column!important;gap:6px!important;padding:calc(14px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom))!important;margin:0!important;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--c360-stone)!important;border-right:1px solid var(--c360-hair)!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;transform:translateX(-105%)!important;transition:transform .22s ease,visibility .22s;visibility:hidden;z-index:2000!important}
  .sidebar.aberta,#view-empresa .sidebar.aberta{transform:none!important;visibility:visible;box-shadow:10px 0 28px rgba(10,20,40,.12)!important}
  .sidebar .sb-brand{display:flex!important;align-items:center;gap:8px;padding:4px 6px 10px!important;margin:0 0 4px!important;border-bottom:1px solid var(--c360-hair);color:#0A1428!important;font-weight:800;font-size:15px}
  .sidebar .sb-brand img{width:26px;height:26px}
  #sb-modulos{display:contents!important}
  .sidebar button{display:none!important}
- .sidebar button[data-tab="painel"],.sidebar .sb-sec{display:flex!important;align-items:center!important;gap:12px!important;width:100%!important;min-height:52px!important;flex:none!important;padding:10px 12px!important;margin:0!important;border-radius:12px!important;background:var(--c360-stone)!important;border:1px solid var(--c360-hair)!important;box-shadow:none!important;backdrop-filter:none!important;color:#0A1428!important;font-size:15px!important;font-weight:700!important;letter-spacing:0!important;text-transform:none!important;text-align:left!important;cursor:pointer;-webkit-tap-highlight-color:transparent}
+ .sidebar button[data-tab="painel"],.sidebar .sb-sec{display:flex!important;align-items:center!important;gap:12px!important;width:100%!important;min-height:52px!important;flex:none!important;padding:10px 12px!important;margin:0!important;border-radius:12px!important;background:#FFFFFF!important;border:1px solid var(--c360-hair)!important;box-shadow:0 1px 2px rgba(10,20,40,.06)!important;backdrop-filter:none!important;color:#0A1428!important;font-size:15px!important;font-weight:700!important;letter-spacing:0!important;text-transform:none!important;text-align:left!important;cursor:pointer;-webkit-tap-highlight-color:transparent}
  .sidebar .sb-sec::after{content:"›";margin-left:auto;font-size:20px;color:#A8A29E}
  .sidebar button[data-tab="painel"].on{border-color:#0A1428!important}
  .sidebar button[data-tab="painel"]:active,.sidebar .sb-sec:active{background:var(--c360-toque)!important}
