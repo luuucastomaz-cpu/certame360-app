@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261207152231">
+<meta name="c360-build" content="20261207173026">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -1950,7 +1950,7 @@ async function enviarTarefa(){
   const txt=$('tarefa-txt').value.trim(); if(!txt){alert('Escreva a tarefa.');return}
   const dest=$('tarefa-dest').value, prio='normal';
   const r=await sb('/rest/v1/tarefas_agentes',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify({empresa_id:'572a46b2-ba42-480d-9e01-980ef671fb49',titulo:txt.slice(0,120),descricao:txt,destino:dest,prioridade:prio,status:'pendente',autor:'Lucas'})});
-  if(r.status<200||r.status>=300){alert('Não consegui registrar: '+sbErro(r.data,'erro '+r.status));return}
+  if(r.status<200||r.status>=300){alert('A tarefa não foi registrada: '+sbErro(r.data,'erro '+r.status)+' O texto continua no campo.');return}
   $('tarefa-txt').value=''; carregarTarefas();
 }
 async function carregarTarefas(){
@@ -4308,7 +4308,7 @@ if(typeof window.abrirAdm==='function'){ const _aa=window.abrirAdm; window.abrir
    compara o carimbo desta versão com o publicado e, se mudou, recarrega sozinho quando não há formulário aberto. */
 (function(){ const atual=(document.querySelector('meta[name="c360-build"]')||{}).content; if(!atual) return;
  async function checar(){ try{ const t=await fetch('/?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()); const m=t.match(/name="c360-build" content="(\d+)"/); if(m&&m[1]!==atual){
-   const ocupado=document.querySelector('#fp-novo .fp-form,#ja-corpo input:focus,textarea:focus,input:focus'); if(ocupado) return; location.reload(); } }catch(e){} }
+   const ocupado=document.querySelector('#fp-novo .fp-form,#ja-corpo input:focus,textarea:focus,input:focus'); if(ocupado) return; if(window.c360Ocupado&&window.c360Ocupado()) return; location.reload(); } }catch(e){} }
  setInterval(checar,180000); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checar(); }); setTimeout(checar,8000);
 })();
 </script>
@@ -4945,6 +4945,111 @@ body.sem-neutra #btn-voltar-empresas{display:none!important}
  setTimeout(()=>{ try{ if(RAW().obrigacoes){ obrigacoes(); documentos(); solicitacoes(); aprovacoes(); contratos(); logs(); obras(); licitacoes(); } }catch(e){} },2500);
 })();
 </script>
+<script id="sessao-viva">
+/* 07/12 14:27 (Lucas, "JWT expired" ao registrar): a sessão do Supabase dura 1 h e não era renovada durante o uso.
+   Aqui: (1) toda chamada ao Supabase renova o token antes de vencer e, se a resposta vier "sessão vencida", renova e repete 1 vez;
+   (2) se a sessão morreu de verdade, abre o login numa janela por cima da tela (sem recarregar): o formulário fica intacto e a
+   gravação pendente continua sozinha depois de entrar; (3) erro técnico (JWT, PGRST, constraint…) nunca chega cru ao usuário.
+   Nada de dado de negócio vai para o navegador: só o refresh_token da sessão, que já ficava em c360-sessao. */
+(function(){
+ const F=window.fetch.bind(window), BASE=SUPABASE_URL;
+ let renovando=null, relogin=null;
+ const expDe=t=>{ try{ return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).exp*1000; }catch(e){ return 0; } };
+ function guardarSessao(){ try{ const s=JSON.parse(localStorage.getItem('c360-sessao')||'null')||(typeof sessao!=='undefined'&&sessao?{...sessao}:null); if(s){ s.refresh_token=sbRefresh; localStorage.setItem('c360-sessao',JSON.stringify(s)); } }catch(e){} }
+ // renova uma vez só, mesmo com várias chamadas ao mesmo tempo; usa o refresh mais novo (outra aba pode ter girado o token)
+ async function renovar(){
+  if(renovando) return renovando;
+  renovando=(async()=>{
+   const cands=[]; try{ const s=JSON.parse(localStorage.getItem('c360-sessao')||'null'); if(s&&s.refresh_token) cands.push(s.refresh_token); }catch(e){}
+   if(sbRefresh&&!cands.includes(sbRefresh)) cands.push(sbRefresh);
+   let rede=false;
+   for(const rt of cands){
+    try{ const r=await F(BASE+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:rt})});
+     const d=await r.json().catch(()=>({}));
+     if(r.ok&&d.access_token){ sbToken=d.access_token; sbRefresh=d.refresh_token||rt; guardarSessao(); return 'ok'; }
+    }catch(e){ rede=true; }
+   }
+   return rede?'rede':'morta';
+  })();
+  try{ return await renovando; } finally{ renovando=null; }
+ }
+ window.c360Renovar=renovar;
+ renovarSessao=async function(){ return (await renovar())==='ok'; };
+ const venceu=(st,txt)=> st===401 || (st>=400 && /jwt|"exp" claim|token (is )?(expired|invalid)|invalid (jwt|token)|PGRST30[0-9]/i.test(txt||''));
+ const comToken=init=>{ const h=new Headers((init&&init.headers)||{}); if(sbToken) h.set('Authorization','Bearer '+sbToken); return {...(init||{}),headers:h}; };
+ window.fetch=async function(input,init){
+  if(typeof input!=='string'||!input.startsWith(BASE)||input.startsWith(BASE+'/auth/v1/')) return F(input,init);
+  if(!new Headers((init&&init.headers)||{}).has('Authorization')&&!sbToken) return F(input,init);
+  if(sbToken&&expDe(sbToken)-Date.now()<120000) await renovar();
+  let r=await F(input,comToken(init));
+  if(r.status>=400&&r.status<500){
+   const txt=await r.clone().text().catch(()=> '');
+   if(venceu(r.status,txt)){
+    let st=await renovar();
+    if(st==='morta'){ if(!(await pedirLogin())) return r; st='ok'; }
+    if(st==='ok') r=await F(input,comToken(init));
+   }
+  }
+  return r;
+ };
+ // renova sozinho a cada minuto e ao voltar para a aba (celular suspende timers)
+ const manter=()=>{ if(sbToken&&expDe(sbToken)-Date.now()<300000) renovar(); };
+ setInterval(manter,60000); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) manter(); }); window.addEventListener('focus',manter);
+
+ // ---------- login por cima da tela, sem recarregar ----------
+ function pedirLogin(){
+  if(relogin) return relogin;
+  relogin=new Promise(res=>{
+   let ov=document.getElementById('sv-ov');
+   if(!ov){ ov=document.createElement('div'); ov.id='sv-ov'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true');
+    ov.innerHTML=`<form class="sv-box" id="sv-form" autocomplete="on"><h3>Sua sessão venceu</h3><p>Entre de novo que seus dados estão guardados: o que você preencheu continua na tela e a gravação segue sozinha depois de entrar.</p>
+     <label>E-mail<input id="sv-email" type="email" autocomplete="username" required></label>
+     <label>Senha<input id="sv-senha" type="password" autocomplete="current-password" required></label>
+     <div id="sv-msg" class="sv-msg"></div>
+     <div class="sv-acoes"><button type="button" class="sv-sec" id="sv-cancel">Agora não</button><button type="submit" class="sv-pri" id="sv-ok">Entrar e continuar</button></div></form>`;
+    document.body.appendChild(ov); }
+   const em=document.getElementById('sv-email'), se=document.getElementById('sv-senha'), msg=document.getElementById('sv-msg'), ok=document.getElementById('sv-ok');
+   em.value=(typeof sessao!=='undefined'&&sessao&&sessao.email)||em.value||''; se.value=''; msg.textContent=''; ov.classList.add('on');
+   setTimeout(()=>{ (em.value?se:em).focus(); },50);
+   const fim=v=>{ ov.classList.remove('on'); relogin=null; res(v); };
+   document.getElementById('sv-cancel').onclick=()=>{ fim(false); };
+   document.getElementById('sv-form').onsubmit=async e=>{ e.preventDefault(); ok.disabled=true; ok.textContent='Entrando…'; msg.textContent='';
+    try{ const r=await entrar(em.value.trim().toLowerCase(), se.value);
+     if(r.ok){ if(typeof sessao!=='undefined'&&sessao&&sessao.email!==r.sessao.email){ sessao=r.sessao; try{ document.getElementById('topo-nome').textContent=(r.sessao.nome?r.sessao.nome+' · ':'')+r.sessao.email; }catch(e){} } guardarSessao(); se.value=''; fim(true); }
+     else msg.textContent='E-mail ou senha não conferem. Tente de novo.';
+    }catch(err){ msg.textContent='Sem conexão agora. Confira a internet e tente de novo.'; }
+    ok.disabled=false; ok.textContent='Entrar e continuar'; };
+  });
+  return relogin;
+ }
+ window.c360PedirLogin=pedirLogin;
+
+ // ---------- nunca mostrar erro técnico cru ----------
+ function amigavel(t){ const s=String(t==null?'':t);
+  if(/jwt|"exp" claim|token (is )?(expired|invalid)|invalid (jwt|token)|refresh.?token|not authenticated|PGRST30[0-9]/i.test(s)) return 'Sua sessão venceu. Entre de novo e repita; o que você preencheu continua na tela.';
+  if(/row-level security|permission denied|42501|not allowed|unauthorized/i.test(s)) return 'Seu usuário não tem permissão para gravar isto. Avise o Lucas.';
+  if(/violates check constraint|23514|invalid input value for enum|22P02|invalid input syntax/i.test(s)) return 'Um dos campos tem um valor que o sistema não aceita. Confira as opções e tente de novo.';
+  if(/duplicate key|23505|already exists/i.test(s)) return 'Já existe um registro igual. Confira antes de gravar de novo.';
+  if(/not-null|null value in column|23502/i.test(s)) return 'Falta preencher um campo obrigatório.';
+  if(/foreign key|23503/i.test(s)) return 'Este registro está ligado a outro que não existe mais. Avise o Lucas.';
+  if(/failed to fetch|networkerror|network request|load failed/i.test(s)) return 'Sem conexão agora. Confira a internet e tente de novo.';
+  if(/PGRST|column .* does not exist|schema cache|relation .* does not exist|syntax error|42[0-9A-Z]{3}/i.test(s)) return 'O sistema recusou a gravação por um erro interno (nada foi gravado). Avise o Lucas.';
+  const m=s.match(/^erro (\d{3})$/i); if(m) return +m[1]>=500?'O servidor não respondeu agora. Tente de novo em instantes.':'Não consegui gravar agora (código '+m[1]+'). Tente de novo.';
+  return s; }
+ window.c360Amigavel=amigavel;
+ const sbErro0=sbErro; sbErro=function(data,fallback){ return amigavel(sbErro0(data,fallback)); };
+ const al=window.alert.bind(window); window.alert=function(t){ const s=String(t==null?'':t); const tec=/jwt|"exp" claim|PGRST|violates|duplicate key|row-level|permission denied|null value in column|syntax error|failed to fetch/i;
+  if(!tec.test(s)) return al(s); const i=s.indexOf(': '); return al(i>0&&i<60? s.slice(0,i)+': '+amigavel(s.slice(i+2)) : amigavel(s)); };
+
+ // ---------- não recarregar a tela (aviso de versão nova) com formulário preenchido ou login aberto ----------
+ window.c360Ocupado=function(){
+  if(document.querySelector('#sv-ov.on')) return true;
+  return [...document.querySelectorAll('textarea,input:not([type=hidden]):not([type=search]):not([type=checkbox]):not([type=radio]):not([type=file])')].some(el=>{
+   if(!el.offsetParent||el.closest('#login,.pl-filtros,.pl-barra,[data-filtro]')||/busca|filtro|search/i.test(el.id+' '+el.className+' '+(el.placeholder||''))) return false;
+   return el.value!==el.defaultValue; }) || [...document.querySelectorAll('input[type=file]')].some(el=>el.offsetParent&&el.files&&el.files.length);
+ };
+})();
+</script>
 <style id="linha-aprovada">
 /* =====================================================================
    LINHA VISUAL APROVADA (Lucas, 07/12) — bloco único consolidado.
@@ -5269,6 +5374,21 @@ footer{color:#94A3B8!important;background:transparent!important}
 .c3l-it small{display:block;color:#57534E;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:520px}
 .c3l-v{font-weight:800;white-space:nowrap}
 @media (max-width:900px){.c3l-modal{padding:14px}.c3l-it small{max-width:240px}}
+
+/* sessão vencida: login por cima da tela (sessao-viva) */
+#sv-ov{position:fixed;inset:0;z-index:100000;background:rgba(10,20,40,.72);display:none;align-items:center;justify-content:center;padding:16px}
+#sv-ov.on{display:flex}
+#sv-ov .sv-box{background:#fff;border:1px solid #D6D3D1;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.35);padding:22px;width:100%;max-width:400px;color:#0A1428}
+#sv-ov h3{margin:0 0 6px;font-size:19px;color:#0A1428}
+#sv-ov p{margin:0 0 14px;font-size:13.5px;line-height:1.45;color:#44403C}
+#sv-ov label{display:block;font-size:12.5px;font-weight:700;margin-bottom:10px;color:#0A1428}
+#sv-ov input{display:block;width:100%;box-sizing:border-box;margin-top:4px;height:42px;border:1px solid #D6D3D1;border-radius:10px;padding:0 12px;font:inherit;font-size:15px;color:#0A1428;background:#fff}
+#sv-ov .sv-msg{min-height:18px;font-size:12.5px;color:#B91C1C;margin-bottom:6px}
+#sv-ov .sv-acoes{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+#sv-ov button{height:42px;border-radius:10px;padding:0 16px;font:inherit;font-weight:800;cursor:pointer}
+#sv-ov .sv-pri{background:#F59E0B;color:#0A1428;border:0}
+#sv-ov .sv-sec{background:#fff;color:#0A1428;border:1.5px solid #0A1428}
+#sv-ov button:hover{filter:brightness(.95)}
 /* ============================ CELULAR ============================ */
 @media (max-width:900px){
  html,body{width:100%;max-width:100vw;overflow-x:hidden!important}
