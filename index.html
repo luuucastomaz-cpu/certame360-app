@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261207142413">
+<meta name="c360-build" content="20261207142538">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -2923,7 +2923,7 @@ const MOD_ROTA={participacoes:['Comercial','Licitações e propostas'],clientes:
  processos:['Jurídico','Jurídico'],jur_contratos:['Jurídico','Jurídico'],modelos_jur:['Jurídico','Jurídico'],trabalhista:['Jurídico','Jurídico'],
  rh:['Gestão','Pessoas e segurança do trabalho'],sst:['Gestão','Pessoas e segurança do trabalho'],trabalho:['Gestão','Pessoas e segurança do trabalho']};
 const SETORES_ROTA=['Comercial','Engenharia','Financeiro','Administrativo','Jurídico','Gestão'];
-async function carregarMods(){ if(MODS_CACHE) return MODS_CACHE; if(!sbToken) return {}; const rows=await rest('/rest/v1/modulos?select=chave,setor,titulo,campos,linhas&order=chave.asc&limit=200'); if(!rows) return {}; MODS_CACHE={}; rows.forEach(x=>{ if(x&&x.chave){ const mr=MOD_ROTA[x.chave]; MODS_CACHE[x.chave]={setor:(mr?mr[0]:'Administrativo'),grupo:(mr?mr[1]:'Outros'),setor_banco:x.setor||'',titulo:x.titulo||x.chave,campos:x.campos||[],rows:x.linhas||[]}; } }); return MODS_CACHE; }
+async function carregarMods(){ if(MODS_CACHE) return MODS_CACHE; if(!sbToken) return {}; const rows=await rest('/rest/v1/modulos?select=chave,setor,titulo,campos,linhas&order=chave.asc&limit=200'); if(!rows) return {}; MODS_CACHE={}; rows.forEach(x=>{ if(x&&x.chave==='certidoes') return; /* certidões têm tela própria (abrirCertidoes) */ if(x&&x.chave){ const mr=MOD_ROTA[x.chave]; MODS_CACHE[x.chave]={setor:(mr?mr[0]:'Administrativo'),grupo:(mr?mr[1]:'Outros'),setor_banco:x.setor||'',titulo:x.titulo||x.chave,campos:x.campos||[],rows:x.linhas||[]}; } }); return MODS_CACHE; }
 function esconderCabModulo(){ ['mod-titulo','mod-sub','mod-kpis'].forEach(function(id){var e=document.getElementById(id); if(e) e.style.display='none'}); }
 function voltarModulo(){ const _seq=window._modSeq=(window._modSeq||0)+1; const _esc=()=>{ if(window._modSeq===_seq) esconderCabModulo(); }; esconderCabModulo(); setTimeout(_esc,400); setTimeout(_esc,1200); $('view-modulo').classList.add('hidden'); $('view-empresa').classList.remove('hidden'); var _set=(window.MOD_ATUAL&&MOD_ATUAL.setor)||window.SETOR_ATUAL; if(_set){ abrirSetor(_set); } else { const tp=$('tab-painel'); if(tp) tp.classList.remove('hidden') }; }
 async function abrirModulo(nome){
