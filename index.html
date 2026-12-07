@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261207140512">
+<meta name="c360-build" content="20261207141127">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -4655,6 +4655,108 @@ window.c3Part=async function(){
 })();
 </script>
 
+<script id="certidoes-planilha">
+/* Certidões em modo planilha (ordem do Lucas, 07/12): tabela única conciliando a aba CERTIDOES da planilha Rota Gestão
+   (gravada em modulos chave=certidoes, sem login/senha) com as obrigações DOC-xx do Portal. Divergência aparece sinalizada.
+   Situação pela data MAIS CURTA entre as fontes: verde atualizada (>15 dias), âmbar vencendo (0–15), vermelho vencida/pendente.
+   Clique na linha: ver arquivo, subir o novo, atualizar número/emissão/validade → grava na obrigação (alertas), no acervo
+   (documentos, categoria Certidão) e na linha da planilha do Portal, com autor e data. */
+(function(){
+ const LIM=15;
+ const MUSE={'002.34':['2026-12-09','CGU vence 09/12'],'002.8':['2026-12-17','CND estadual MA (DOC-07) vence 17/12'],'002.3':['2027-02-22','CND federal até 22/02/2027'],'002.7':['2026-12-21','CRF FGTS até 21/12/2026'],'002.35':['2027-02-03','falência até 03/02/2027']};
+ let MOD=null, OBR={}, F={q:'',sit:'',grupo:''};
+ const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const br=d=>{ const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/); return m?m[3]+'/'+m[2]+'/'+m[1]:''; };
+ const iso=d=>{ const m=String(d||'').match(/(\d{2})\/(\d{2})\/(\d{4})/); return m?m[3]+'-'+m[2]+'-'+m[1]:null; };
+ const dias=d=>{ if(!d) return null; const x=new Date(String(d).slice(0,10)+'T00:00:00'); const h=new Date(); h.setHours(0,0,0,0); return Math.round((x-h)/864e5); };
+ const quem=()=>(typeof PERFIL!=='undefined'&&PERFIL&&(PERFIL.nome||PERFIL.email))||'Portal';
+ const carimbo=()=>{ const d=new Date(); return quem()+' em '+d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); };
+ const RAW=()=>(typeof D!=='undefined'&&D&&D.raw)||{};
+ async function carregar(force){ if(MOD&&!force) return; const m=await rest('/rest/v1/modulos?select=id,chave,empresa_id,linhas,autor,atualizado_em&chave=eq.certidoes&limit=1'); MOD=(m&&m[0])||null;
+  const o=await rest('/rest/v1/obrigacoes?select=id,empresa_id,id_origem,descricao,vencimento,status,link,notas,recorrencia&id_origem=like.DOC-*'); OBR={}; (o||[]).forEach(x=>OBR[x.id_origem]=x); }
+ function avaliar(l){ const ob=l.obr?OBR[l.obr]:null; const div=[]; const datas=[];
+  const vp=l.vencimento||''; const vo=ob?(ob.vencimento||''):''; if(vp) datas.push(vp); if(vo) datas.push(vo);
+  if(l.fonte==='planilha'&&ob&&String(vp)!==String(vo)) div.push('Vencimento diferente: planilha '+(br(vp)||'sem data')+' × Portal '+(br(vo)||'sem data'));
+  if(l.fonte==='planilha'&&l.obr&&!ob) div.push('Obrigação '+l.obr+' não encontrada no Portal');
+  if(l.fonte==='portal') div.push('Só no Portal: não há linha na planilha Rota Gestão');
+  if(l.fonte==='pendente') div.push('Falta na planilha e no Portal');
+  const mo=String(l.obs||'').match(/v[aá]lid[ao]s?\s+(?:por \d+ dias \()?até\s+(\d{2}\/\d{2}\/\d{4})/i); const vobs=mo?iso(mo[1]):null;
+  if(vobs&&vp&&vobs!==vp&&!l.atualizado_em){ div.push('A observação da planilha diz válida até '+mo[1]+' (coluna: '+br(vp)+')'); datas.push(vobs); }
+  const mu=MUSE[l.n]; if(mu&&!l.atualizado_em){ const ef=[vp,vo].filter(Boolean).sort()[0]; if(ef!==mu[0]){ div.push('Estado informado pela Muse (07/12): '+mu[1]+' — fontes dizem '+br(ef)); datas.push(mu[0]); } }
+  const sp=String(l.sit_planilha||'').toUpperCase(); let venc=datas.filter(Boolean).sort()[0]||'';
+  let sit, cls, n=dias(venc);
+  if(/N[ÃA]O SE APLICA/.test(sp)){ sit='NÃO SE APLICA'; cls='na'; }
+  else if(!venc&&/SEM VENCIMENTO/.test(sp)){ sit='SEM VENCIMENTO'; cls='na'; }
+  else if(!venc||/A CONFIRMAR|SEM VISTO/.test(sp)&&!l.atualizado_em){ sit='PENDENTE'; cls='pe'; if(/A CONFIRMAR|SEM VISTO/.test(sp)) div.push('Planilha marca '+sp); }
+  else if(n<0){ sit='VENCIDA'; cls='ve'; }
+  else if(n<=LIM){ sit='VENCENDO'; cls='vn'; }
+  else { sit='ATUALIZADA'; cls='ok'; }
+  return {ob,div,venc,n,sit,cls}; }
+ function linhas(){ return ((MOD&&MOD.linhas)||[]).map((l,i)=>Object.assign({i},l,{av:avaliar(l)})); }
+ function filtradas(){ const q=F.q.toLowerCase(); return linhas().filter(l=>(!F.sit||l.av.sit===F.sit||(F.sit==='DIV'&&l.av.div.length))&&(!F.grupo||l.grupo===F.grupo)&&(!q||JSON.stringify([l.n,l.certidao,l.orgao,l.numero,l.obs]).toLowerCase().includes(q))); }
+ window.certFiltro=function(k,v){ F[k]=(F[k]===v&&k==='sit')?'':v; certDesenhar(); };
+ function contagem(L){ const c={ATUALIZADA:0,VENCENDO:0,VENCIDA:0,PENDENTE:0,'NÃO SE APLICA':0,'SEM VENCIMENTO':0,DIV:0}; L.forEach(l=>{ c[l.av.sit]++; if(l.av.div.length) c.DIV++; }); return c; }
+ window.certContagem=()=>contagem(linhas());
+ window.certTabela=async function(){ const bloco=document.getElementById('adm-resto-bloco'); if(!bloco) return; let box=document.getElementById('cert-box');
+  if(!box){ box=document.createElement('div'); box.id='cert-box'; bloco.insertBefore(box,bloco.firstChild); }
+  if(!MOD){ box.innerHTML='<h3 class="ct-h">Certidões</h3><p class="d">Carregando…</p>'; try{ await carregar(); }catch(e){ box.innerHTML='<h3 class="ct-h">Certidões</h3><p class="d">Não foi possível carregar.</p>'; return; } }
+  if(!MOD){ box.innerHTML=''; return; }
+  const L=linhas(), c=contagem(L), grupos=[...new Set(L.map(l=>l.grupo).filter(Boolean))];
+  const pil=(k,rot,cl)=>`<button class="ct-pil ct-${cl} ${F.sit===k?'on':''}" onclick="certFiltro('sit','${k}')"><b>${c[k]}</b> ${rot}</button>`;
+  box.innerHTML=`<div class="ct-topo"><h3 class="ct-h">Certidões — planilha</h3><small class="d">Fonte: aba CERTIDOES da planilha Rota Gestão conciliada com o Portal · última gravação: ${E(MOD.autor||'')} ${MOD.atualizado_em?'· '+new Date(MOD.atualizado_em).toLocaleString('pt-BR'):''}</small></div>
+   <div class="ct-pils">${pil('ATUALIZADA','atualizadas','ok')}${pil('VENCENDO','vencendo (até '+LIM+' dias)','vn')}${pil('VENCIDA','vencidas','ve')}${pil('PENDENTE','pendentes','pe')}${pil('DIV','com divergência','dv')}${pil('NÃO SE APLICA','não se aplica','na')}</div>
+   <div class="fp-barra"><input id="ct-q" placeholder="Buscar certidão, órgão ou número" value="${E(F.q)}" oninput="F_ct(this.value)"><select onchange="certFiltro('grupo',this.value)"><option value="">Todos os grupos</option>${grupos.map(g=>`<option ${g===F.grupo?'selected':''}>${E(g)}</option>`).join('')}</select><button class="btn btn-soft" onclick="certCopiar()">Copiar para a planilha</button></div>
+   <div id="ct-copia"></div><div id="ct-grade"></div>`;
+  certDesenhar(); };
+ window.F_ct=function(v){ F.q=v; certDesenhar(); };
+ window.certDesenhar=function(){ const g=document.getElementById('ct-grade'); if(!g) return; const rows=filtradas();
+  document.querySelectorAll('#cert-box .ct-pil').forEach(b=>{ const k=(b.getAttribute('onclick')||'').match(/'sit','([^']+)'/); b.classList.toggle('on',!!k&&F.sit===k[1]); });
+  const tr=l=>{ const a=l.av; const lk=l.link||(a.ob&&a.ob.link)||''; return `<tr onclick="certAbrir(${l.i})" class="${a.div.length?'ct-tem-div':''}"><td>${E(l.n||l.obr||'—')}</td><td title="${E(l.certidao)}">${E(l.certidao)}</td><td>${E(l.orgao)}</td><td>${E(l.numero)}</td><td>${br(l.emissao)}</td><td>${br(a.venc)}${a.n!==null&&a.venc?` <small>(${a.n<0?Math.abs(a.n)+'d atrás':a.n+'d'})</small>`:''}</td><td><span class="ct-st ct-${a.cls}">${a.sit}</span></td><td>${lk?`<a class="ct-lk" href="${E(lk)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Emitir / atualizar ↗</a>`:'<span class="d">sem link</span>'}</td><td>${a.div.length?`<span class="ct-div" title="${E(a.div.join(' · '))}">⚠ ${E(a.div[0])}${a.div.length>1?' (+'+(a.div.length-1)+')':''}</span>`:'<span class="d">conferida</span>'}</td></tr>`; };
+  g.innerHTML=`<div class="fp-rolo"><table class="fp-tab ct-tab"><thead><tr><th>Nº</th><th>Certidão</th><th>Órgão emissor</th><th>Número</th><th>Emissão</th><th>Vencimento</th><th>Situação</th><th>Link de acesso</th><th>Conciliação</th></tr></thead><tbody>${rows.map(tr).join('')||'<tr><td colspan="9" class="d">Nenhuma certidão neste filtro.</td></tr>'}</tbody></table></div><p class="d" style="margin-top:6px">${rows.length} de ${linhas().length} linhas · clique na linha para ver, subir o arquivo novo e atualizar a validade.</p>`; };
+ window.certCopiar=function(){ const b=document.getElementById('ct-copia'); if(b.innerHTML){ b.innerHTML=''; return; } const tsv=filtradas().map(l=>[l.n,l.certidao,l.orgao,l.numero,br(l.emissao),br(l.av.venc),l.av.sit,l.link].map(x=>String(x||'').replace(/[\t\n\r]+/g,' ')).join('\t')).join('\n');
+  b.innerHTML=`<div class="fp-form"><h4>Copiar para a planilha</h4><p class="d">Nº, certidão, órgão, número, emissão, vencimento, situação e link, uma linha por certidão. O Portal não altera a planilha: cole você nas colunas correspondentes.</p><textarea rows="6" style="width:100%" onclick="this.select()">${E(tsv)}</textarea></div>`; };
+ window.certAbrir=async function(i){ const l=Object.assign({i},MOD.linhas[i]); const a=avaliar(l); const lk=l.link||(a.ob&&a.ob.link)||'';
+  let arqs=[]; try{ arqs=await rest('/rest/v1/documentos?select=id,nome,storage_path,validade,autor_nome,created_at&entidade_codigo=eq.'+encodeURIComponent('certidao:'+(l.n||l.obr||('linha'+i)))+'&order=created_at.desc&limit=10')||[]; }catch(e){}
+  let ov=document.getElementById('ct-ov'); if(!ov){ ov=document.createElement('div'); ov.id='ct-ov'; document.body.appendChild(ov); }
+  ov.innerHTML=`<div class="ct-modal" role="dialog"><button class="ct-x" onclick="certFechar()" aria-label="Fechar">×</button>
+   <div class="ct-mh"><span class="ct-st ct-${a.cls}">${a.sit}</span><h3>${E(l.certidao)}</h3><p class="d">${E(l.n?'Item '+l.n+' · ':'')}${E(l.orgao||'')}${l.obr?' · obrigação '+E(l.obr):''} · ${E(l.grupo||'')}</p></div>
+   ${a.div.length?`<div class="ct-alerta"><b>Divergências</b><ul>${a.div.map(d=>'<li>'+E(d)+'</li>').join('')}</ul><small>Na dúvida vale a data mais curta (${br(a.venc)||'sem data'}).</small></div>`:''}
+   <div class="ct-grid"><div><small>Número</small><b>${E(l.numero)||'—'}</b></div><div><small>Emissão</small><b>${br(l.emissao)||'—'}</b></div><div><small>Vencimento (planilha)</small><b>${br(l.vencimento)||'—'}</b></div><div><small>Vencimento (Portal)</small><b>${a.ob?br(a.ob.vencimento)||'—':'sem obrigação'}</b></div></div>
+   ${l.obs?`<p class="ct-obs">${E(l.obs)}</p>`:''}
+   ${lk?`<a class="btn ct-emitir" href="${E(lk)}" target="_blank" rel="noopener">Emitir / atualizar no site oficial ↗</a>`:''}
+   <h4>Arquivos</h4><div>${arqs.length?arqs.map(d=>`<div class="ja-arq"><span>📄 ${E(d.nome)}<small>${E(d.autor_nome||'')} · ${d.created_at?new Date(d.created_at).toLocaleDateString('pt-BR'):''}${d.validade?' · válida até '+br(d.validade):''}</small></span><button class="ja-bt ja-mini" data-p="${E(d.storage_path||'')}" data-l="" onclick="jaAbrirArq(this)">Ver</button></div>`).join(''):'<p class="d">Nenhum arquivo desta certidão no Portal ainda.'+(l.n?' O PDF atual está na pasta da planilha (item '+E(l.n)+').':'')+'</p>'}</div>
+   <h4>Atualizar certidão</h4><div class="fp-campos ct-form"><label>Novo número<input id="ct-num" value="${E(l.numero)}"></label><label>Emissão<input type="date" id="ct-em" value="${E((l.emissao||'').slice(0,10))}"></label><label>Válida até *<input type="date" id="ct-ve" value=""></label><label class="fp-l2">Arquivo da certidão (PDF)<input type="file" id="ct-arq" accept="application/pdf,image/*"></label></div>
+   <p class="d" id="ct-msg">Grava na obrigação ${E(l.obr||'(cria uma nova)')} (alertas), no acervo e nesta linha, com seu nome e a data.</p>
+   <div class="fp-acoes"><button class="btn" onclick="certSalvar(${i})">Gravar atualização</button><button class="btn btn-soft" onclick="certFechar()">Fechar</button></div></div>`;
+  ov.classList.add('on'); ov.onclick=e=>{ if(e.target===ov) certFechar(); }; };
+ window.certFechar=function(){ const ov=document.getElementById('ct-ov'); if(ov){ ov.classList.remove('on'); ov.innerHTML=''; } };
+ window.certSalvar=async function(i){ const msg=document.getElementById('ct-msg'); const g=id=>(document.getElementById(id).value||'').trim(); const ve=g('ct-ve'), em=g('ct-em')||null, num=g('ct-num'); const f=document.getElementById('ct-arq').files[0];
+  if(!ve){ msg.innerHTML='<b style="color:#B91C1C">Informe a nova validade (Válida até).</b>'; return; }
+  msg.textContent='Gravando…'; const l=MOD.linhas[i]; const emp=MOD.empresa_id; const chave='certidao:'+(l.n||l.obr||('linha'+i)); const ct=carimbo(); let path=null, docId=null;
+  try{
+   if(f){ path=emp+'/certidoes/'+(l.n||l.obr||('linha'+i)).replace(/[^\w.\-]/g,'_')+'/'+Date.now()+'-'+f.name.replace(/[^\w.\-]/g,'_');
+    const up=await fetch(SUPABASE_URL+'/storage/v1/object/documentos/'+path,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+sbToken,'x-upsert':'true','Content-Type':f.type||'application/octet-stream'},body:f});
+    if(!up.ok){ msg.innerHTML='<b style="color:#B91C1C">Falhou o envio do arquivo ('+up.status+'). Nada foi gravado.</b>'; return; }
+    const ant=await rest('/rest/v1/documentos?select=id&entidade_codigo=eq.'+encodeURIComponent(chave)+'&order=created_at.desc&limit=1');
+    const ins=await sb('/rest/v1/documentos',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({empresa_id:emp,entidade_tipo:'empresa',entidade_codigo:chave,nome:l.certidao.slice(0,120)+(num?' nº '+num:''),categoria:'Certidão',storage_path:path,versao:1,validade:ve,status:l.obr?'controlada pela obrigação '+l.obr:'vigente',documento_pai_id:(ant&&ant[0]&&ant[0].id)||null,autor_nome:quem(),notas:'Certidão atualizada pelo Portal · '+ct})});
+    if(!(ins.status>=200&&ins.status<300)){ msg.innerHTML='<b style="color:#B91C1C">Arquivo enviado, mas o acervo não gravou ('+ins.status+').</b>'; return; }
+    docId=ins.data&&ins.data[0]&&ins.data[0].id; if(ins.data&&ins.data[0]&&RAW().documentos) RAW().documentos.unshift(ins.data[0]); }
+   let ob=l.obr?OBR[l.obr]:null; const nota='['+ct+'] Certidão atualizada: '+(num?'nº '+num+', ':'')+(em?'emitida em '+br(em)+', ':'')+'válida até '+br(ve)+(f?', arquivo '+f.name:'');
+   if(ob){ const r=await sb('/rest/v1/obrigacoes?id=eq.'+ob.id,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({vencimento:ve,status:'Em dia',link:ob.link||l.link||null,notas:((ob.notas||'')+'\n'+nota).trim()})});
+    if(!(r.status>=200&&r.status<300)){ msg.innerHTML='<b style="color:#B91C1C">Não gravou na obrigação ('+r.status+').</b>'; return; } const nv=r.data&&r.data[0]; if(nv){ OBR[l.obr]=nv; const ro=(RAW().obrigacoes||[]).find(x=>x.id===nv.id); if(ro) Object.assign(ro,nv); } }
+   else { const r=await sb('/rest/v1/obrigacoes',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({empresa_id:emp,id_origem:'CERT-'+(l.n||('L'+i)),descricao:'Renovar '+l.certidao.slice(0,150),tipo:'documento',setor:'Administrativo',vencimento:ve,status:'Em dia',link:l.link||null,notas:nota})});
+    if(r.status>=200&&r.status<300&&r.data&&r.data[0]){ ob=r.data[0]; l.obr=ob.id_origem; OBR[ob.id_origem]=ob; if(RAW().obrigacoes) RAW().obrigacoes.push(ob); } }
+   Object.assign(l,{numero:num,emissao:em||l.emissao,vencimento:ve,sit_planilha:'ATUALIZADA NO PORTAL',atualizado_em:new Date().toISOString(),atualizado_por:quem(),arquivo:path||l.arquivo||'',doc_id:docId||l.doc_id||''});
+   const rm=await sb('/rest/v1/modulos?chave=eq.certidoes',{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({linhas:MOD.linhas,autor:quem(),atualizado_em:new Date().toISOString()})});
+   if(!(rm.status>=200&&rm.status<300)){ msg.innerHTML='<b style="color:#B91C1C">Obrigação gravada, mas a linha da planilha não ('+rm.status+').</b>'; return; }
+   MOD.autor=quem(); MOD.atualizado_em=new Date().toISOString();
+   try{ if(typeof renderDash==='function') renderDash(); }catch(e){} try{ if(typeof renderHome==='function') renderHome(); }catch(e){}
+   certFechar(); certTabela();
+  }catch(e){ msg.innerHTML='<b style="color:#B91C1C">Erro: '+E(e.message||e)+'</b>'; } };
+ window.abrirCertidoes=function(){ if(typeof abrirAdm==='function') abrirAdm('obrig'); setTimeout(()=>{ certTabela(); const b=document.getElementById('cert-box'); if(b) b.scrollIntoView({block:'start'}); },300); };
+ if(typeof window.abrirAdm==='function'){ const _a=window.abrirAdm; window.abrirAdm=function(m){ const r=_a.apply(this,arguments); if(m==='obrig') setTimeout(()=>{ try{ certTabela(); }catch(e){} },250); return r; }; }
+})();
+</script>
 <style id="linha-aprovada">
 /* =====================================================================
    LINHA VISUAL APROVADA (Lucas, 07/12) — bloco único consolidado.
@@ -4883,6 +4985,41 @@ footer{color:#94A3B8!important;background:transparent!important}
 /* Card Participações (Início) */
 .c3-part{margin:0 0 16px!important}.c3-part .c3-pg{margin-top:10px}.c3-part .c3-pg h4{margin:6px 0 4px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#78716C}
 .c3-part .c3-pl small{display:block;line-height:1.35}.c3-part .c3-pl small u{text-decoration:none;color:#78716C}.c3-part .c3-pl small strong{display:inline;color:#0A1428}.c3-part .c3-pl>i{margin-left:auto;align-self:flex-start;font-style:normal;white-space:nowrap}
+/* Certidões em modo planilha */
+#cert-box{order:0!important}
+#tab-administrativo:not([data-modo="obrig"]) #cert-box{display:none}
+#cert-box .ct-h{margin:0 0 2px;color:#0A1428!important;font-size:20px}
+#cert-box .ct-topo{margin-bottom:10px}
+.ct-pils{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.ct-pil{border:1px solid #D6D3D1;background:#FFFFFF;color:#0A1428;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;transition:background .15s,border-color .15s}
+.ct-pil b{font-size:15px;margin-right:2px}
+.ct-pil:hover,.ct-pil.on{border-color:#0A1428;background:#F5F5F4}
+.ct-pil.on{box-shadow:inset 0 0 0 1px #0A1428}
+.ct-pil.ct-ok b{color:#166534}.ct-pil.ct-vn b{color:#B45309}.ct-pil.ct-ve b,.ct-pil.ct-pe b{color:#B91C1C}.ct-pil.ct-dv b{color:#92400E}.ct-pil.ct-na b{color:#78716C}
+.ct-st{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:800;letter-spacing:.02em;white-space:nowrap}
+.ct-st.ct-ok{background:#DCFCE7;color:#166534}.ct-st.ct-vn{background:#FEF3C7;color:#92400E}.ct-st.ct-ve{background:#FEE2E2;color:#991B1B}.ct-st.ct-pe{background:#FEE2E2;color:#991B1B;border:1px dashed #DC2626}.ct-st.ct-na{background:#F5F5F4;color:#57534E}
+.ct-tab td:nth-child(2){max-width:420px}
+.ct-tab .ct-div{color:#92400E;font-weight:700}
+.ct-tab tr.ct-tem-div td:first-child{box-shadow:inset 3px 0 0 #F59E0B}
+.ct-lk{color:#0A1428;font-weight:700;text-decoration:underline}
+.ct-lk:hover{color:#B45309}
+#ct-ov{position:fixed;inset:0;background:rgba(10,20,40,.55);z-index:9000;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px}
+#ct-ov.on{display:flex}
+.ct-modal{position:relative;background:#FFFFFF;color:#0A1428;border-radius:16px;max-width:720px;width:100%;padding:18px 18px 16px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.ct-modal h3{margin:6px 0 2px;font-size:18px;color:#0A1428}
+.ct-modal h4{margin:16px 0 6px;color:#0A1428}
+.ct-x{position:absolute;top:8px;right:10px;border:0;background:transparent;font-size:26px;line-height:1;cursor:pointer;color:#0A1428}
+.ct-x:hover{color:#B45309}
+.ct-alerta{background:#FFFBEB;border:1px solid #F59E0B;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:13px}
+.ct-alerta ul{margin:4px 0 4px 18px;padding:0}
+.ct-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.ct-grid div{border:1px solid #D6D3D1;border-radius:10px;padding:8px}
+.ct-grid small{display:block;color:#57534E;font-size:11px}
+.ct-obs{font-size:13px;color:#44403C;background:#FAFAF9;border-radius:10px;padding:8px 10px}
+.ct-emitir{display:inline-block;margin-top:4px;background:#F59E0B!important;color:#0A1428!important;font-weight:800}
+.ct-emitir:hover{background:#D97706!important}
+.ct-form input{width:100%}
+@media (max-width:900px){.ct-grid{grid-template-columns:1fr 1fr}.ct-modal{padding:14px}.ct-pil{font-size:12px;padding:5px 10px}}
 /* ============================ CELULAR ============================ */
 @media (max-width:900px){
  html,body{width:100%;max-width:100vw;overflow-x:hidden!important}
