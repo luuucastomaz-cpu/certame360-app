@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261207141939">
+<meta name="c360-build" content="20261207142153">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -4717,9 +4717,16 @@ body.sem-neutra #btn-voltar-empresas{display:none!important}
  window.F_ct=function(v){ F.q=v; certDesenhar(); };
  window.certDesenhar=function(){ const g=document.getElementById('ct-grade'); if(!g) return; const rows=filtradas();
   document.querySelectorAll('#cert-box .ct-pil').forEach(b=>{ const k=(b.getAttribute('onclick')||'').match(/'sit','([^']+)'/); b.classList.toggle('on',!!k&&F.sit===k[1]); });
-  const tr=l=>{ const a=l.av; const lk=l.link||(a.ob&&a.ob.link)||''; return `<tr onclick="certAbrir(${l.i})" class="${a.div.length?'ct-tem-div':''}"><td>${E(l.n||l.obr||'—')}</td><td title="${E(l.certidao)}">${E(l.certidao)}</td><td>${E(l.orgao)}</td><td>${E(l.numero)}</td><td>${br(l.emissao)}</td><td>${br(a.venc)}${a.n!==null&&a.venc?` <small>(${a.n<0?Math.abs(a.n)+'d atrás':a.n+'d'})</small>`:''}</td><td><span class="ct-st ct-${a.cls}">${a.sit}</span></td><td>${lk?`<a class="ct-lk" href="${E(lk)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Emitir / atualizar ↗</a>`:'<span class="d">sem link</span>'}</td><td>${a.div.length?`<span class="ct-div" title="${E(a.div.join(' · '))}">⚠ ${E(a.div[0])}${a.div.length>1?' (+'+(a.div.length-1)+')':''}</span>`:'<span class="d">conferida</span>'}</td></tr>`; };
-  g.innerHTML=`<div class="fp-rolo"><table class="fp-tab ct-tab"><thead><tr><th>Nº</th><th>Certidão</th><th>Órgão emissor</th><th>Número</th><th>Emissão</th><th>Vencimento</th><th>Situação</th><th>Link de acesso</th><th>Conciliação</th></tr></thead><tbody>${rows.map(tr).join('')||'<tr><td colspan="9" class="d">Nenhuma certidão neste filtro.</td></tr>'}</tbody></table></div><p class="d" style="margin-top:6px">${rows.length} de ${linhas().length} linhas · clique na linha para ver, subir o arquivo novo e atualizar a validade.</p>`; };
- window.certCopiar=function(){ const b=document.getElementById('ct-copia'); if(b.innerHTML){ b.innerHTML=''; return; } const tsv=filtradas().map(l=>[l.n,l.certidao,l.orgao,l.numero,br(l.emissao),br(l.av.venc),l.av.sit,l.link].map(x=>String(x||'').replace(/[\t\n\r]+/g,' ')).join('\t')).join('\n');
+  const tr=l=>{ const a=l.av; const lk=l.link||(a.ob&&a.ob.link)||''; return `<tr onclick="certAbrir(${l.i})" class="${a.div.length?'ct-tem-div':''}"><td>${E(l.n||'—')}</td><td>${E(l.obr||'—')}</td><td title="${E(l.certidao)}">${E(l.certidao)}</td><td>${E(l.orgao)}</td><td>${E(l.numero)}</td><td>${br(l.emissao)}</td><td>${br(a.venc)}${a.n!==null&&a.venc?` <small>(${a.n<0?Math.abs(a.n)+'d atrás':a.n+'d'})</small>`:''}</td><td><span class="ct-st ct-${a.cls}">${a.sit}</span></td><td>${lk?`<a class="ct-lk" href="${E(lk)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Emitir / atualizar ↗</a>`:'<span class="d">sem link</span>'}</td><td>${a.div.length?`<span class="ct-div" title="${E(a.div.join(' · '))}">⚠ ${E(a.div[0])}${a.div.length>1?' (+'+(a.div.length-1)+')':''}</span>`:'<span class="d">conferida</span>'}</td></tr>`; };
+  const chave=n=>String(n||'zzz').split('.').map(x=>/^\d+$/.test(x)?x.padStart(4,'0'):x).join('.');
+  const grupos=[]; rows.forEach(l=>{ const k=l.grupo||'Sem grupo'; let G=grupos.find(x=>x.k===k); if(!G){ G={k,ls:[]}; grupos.push(G); } G.ls.push(l); });
+  grupos.sort((x,y)=>x.k.localeCompare(y.k,'pt-BR',{numeric:true})); grupos.forEach(G=>G.ls.sort((x,y)=>chave(x.n).localeCompare(chave(y.n))||String(x.obr).localeCompare(String(y.obr),'pt-BR',{numeric:true})));
+  const res=ls=>{ const c=contagem(ls); return [['ok',c.ATUALIZADA,'atualizada'+(c.ATUALIZADA===1?'':'s')],['vn',c.VENCENDO,'vencendo'],['ve',c.VENCIDA,'vencida'+(c.VENCIDA===1?'':'s')],['pe',c.PENDENTE,'pendente'+(c.PENDENTE===1?'':'s')],['na',c['NÃO SE APLICA']+c['SEM VENCIMENTO'],'sem prazo / não se aplica'],['dv',c.DIV,'com divergência']].filter(x=>x[1]).map(x=>`<span class="ct-st ct-${x[0]==='dv'?'vn':x[0]}">${x[1]} ${x[2]}</span>`).join(' '); };
+  window._ctGr=grupos.map(G=>G.k); const FECH=window._ctFech=window._ctFech||{};
+  const corpo=grupos.map((G,gi)=>`<tr class="ct-grp ${FECH[G.k]?'fech':''}" onclick="certGrupo(${gi})" title="Mostrar ou recolher as certidões deste grupo"><td colspan="10"><span class="ct-seta">${FECH[G.k]?'▸':'▾'}</span> <b>${E(G.k)}</b> <small>· ${G.ls.length} ${G.ls.length===1?'certidão':'certidões'}</small> <span class="ct-gres">${res(G.ls)}</span></td></tr>`+(FECH[G.k]?'':G.ls.map(tr).join(''))).join('');
+  g.innerHTML=`<div class="fp-rolo"><table class="fp-tab ct-tab"><thead><tr><th>Nº</th><th>DOC</th><th>Certidão</th><th>Órgão emissor</th><th>Número</th><th>Emissão</th><th>Vencimento</th><th>Situação</th><th>Link de acesso</th><th>Conciliação</th></tr></thead><tbody>${corpo||'<tr><td colspan="10" class="d">Nenhuma certidão neste filtro.</td></tr>'}</tbody></table></div><p class="d" style="margin-top:6px">${rows.length} de ${linhas().length} linhas · clique na linha para ver, subir o arquivo novo e atualizar a validade.</p>`; };
+ window.certGrupo=function(i){ const k=(window._ctGr||[])[i]; if(!k) return; const F2=window._ctFech=window._ctFech||{}; F2[k]=!F2[k]; certDesenhar(); };
+ window.certCopiar=function(){ const b=document.getElementById('ct-copia'); if(b.innerHTML){ b.innerHTML=''; return; } const tsv=filtradas().map(l=>[l.grupo,l.n,l.obr,l.certidao,l.orgao,l.numero,br(l.emissao),br(l.av.venc),l.av.sit,l.link].map(x=>String(x||'').replace(/[\t\n\r]+/g,' ')).join('\t')).join('\n');
   b.innerHTML=`<div class="fp-form"><h4>Copiar para a planilha</h4><p class="d">Nº, certidão, órgão, número, emissão, vencimento, situação e link, uma linha por certidão. O Portal não altera a planilha: cole você nas colunas correspondentes.</p><textarea rows="6" style="width:100%" onclick="this.select()">${E(tsv)}</textarea></div>`; };
  window.certAbrir=async function(i){ const l=Object.assign({i},MOD.linhas[i]); const a=avaliar(l); const lk=l.link||(a.ob&&a.ob.link)||'';
   let arqs=[]; try{ arqs=await rest('/rest/v1/documentos?select=id,nome,storage_path,validade,autor_nome,created_at&entidade_codigo=eq.'+encodeURIComponent('certidao:'+(l.n||l.obr||('linha'+i)))+'&order=created_at.desc&limit=10')||[]; }catch(e){}
@@ -4841,8 +4848,13 @@ body.sem-neutra #btn-voltar-empresas{display:none!important}
   document.querySelectorAll('.kpi:not([onclick]),.tipo-card:not([onclick])').forEach(k=>{ if(k.closest('[onclick],#ct-ov,#c3l-ov')) return; if(k.closest('#view-obra,#obra-panel,.obra-det')) return; k.setAttribute('onclick','c3Ver(this)'); k.classList.add('c3-clicavel'); k.setAttribute('role','button'); k.tabIndex=0; });
   document.querySelectorAll('#tab-painel .cards > .card:not([onclick])').forEach(c=>{ c.setAttribute('onclick',"window.open('"+OD+"','_blank','noopener')"); c.classList.add('c3-clicavel'); c.title='Abrir a pasta no OneDrive'; });
   document.querySelectorAll('#c3-part .c3-chip:not([onclick])').forEach(c=>{ const t=c.innerText.trim(); c.setAttribute('onclick',"event.stopPropagation();c3PartSit('"+q(t)+"')"); c.classList.add('c3-clicavel'); });
+  document.querySelectorAll('#fila-envio .fila-row:not([onclick])').forEach(r=>{ const bt=r.querySelector('[onclick]'); if(bt){ r.setAttribute('onclick',bt.getAttribute('onclick')); r.classList.add('c3-clicavel'); } });
+  document.querySelectorAll('#c3-home section.c3-card:not([onclick])').forEach(c=>{ if(!/Decisões do Lucas/.test(c.textContent)||c.querySelector('[onclick],button')) return; c.setAttribute('onclick','c3Decisoes()'); c.classList.add('c3-clicavel'); });
+  document.querySelectorAll('#rr-dia .c3-chip:not([onclick])').forEach(c=>{ c.setAttribute('onclick','c3Geradas()'); c.classList.add('c3-clicavel'); });
   document.querySelectorAll('#c3-part:not([onclick])').forEach(c=>{ c.setAttribute('onclick',"abrirModulo('participacoes')"); c.classList.add('c3-clicavel'); });
  }catch(e){ console.warn('tudo-clicavel',e); } }
+ window.c3Decisoes=function(){ const A=(RAW().aprovacoes||[]).slice().sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||''))); c3Lista('Decisões do Lucas',A.map(a=>({t:(a.tipo||'Decisão')+' · '+(a.entidade_codigo||''),d:(a.descricao||a.titulo||'')+(a.created_at?' · '+fD(a.created_at):''),tag:a.status||'',go:()=>{ if(a.entidade_codigo) abrirCertame(a.entidade_codigo); }})),A.filter(a=>/pendente/i.test(a.status||'')).length+' pendentes · '+A.length+' no histórico · toque para abrir o certame'); };
+ window.c3Geradas=async function(){ const d0=new Date(Date.now()-864e5).toISOString(); let T=[]; try{ T=await rest('/rest/v1/tarefas_agentes?select=id,titulo,status,autor,created_at&created_at=gte.'+encodeURIComponent(d0)+'&order=created_at.desc&limit=100')||[]; }catch(e){} T=T.filter(t=>/autom/i.test(t.autor||'')); c3Lista('Geradas sozinhas nas últimas 24 h',T.map(t=>({t:t.titulo||'Tarefa',d:(t.autor||'')+' · '+fD(t.created_at),tag:t.status||'',go:()=>{ if(typeof detalheGen==='function') detalheGen('tarefas_agentes',t.id); }}))); };
  window.c3PartSit=function(st){ const b=[...document.querySelectorAll('[onclick]')].find(e=>e.getAttribute('onclick')==="abrirModulo('participacoes')"&&e.tagName==='BUTTON'); if(b) b.click(); else abrirModulo('participacoes'); setTimeout(()=>{ const i=(window._modSits||[]).findIndex(s=>String(s).toLowerCase()===String(st).toLowerCase()); if(i>=0) modSit(i); },900); };
  // teclado: Enter/Espaço em qualquer role=button
  document.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.getAttribute&&e.target.getAttribute('role')==='button'&&e.target.hasAttribute('onclick')){ e.preventDefault(); e.target.click(); } });
@@ -5113,6 +5125,11 @@ footer{color:#94A3B8!important;background:transparent!important}
 .ct-emitir:hover{background:#D97706!important}
 .ct-form input{width:100%}
 @media (max-width:900px){.ct-grid{grid-template-columns:1fr 1fr}.ct-modal{padding:14px}.ct-pil{font-size:12px;padding:5px 10px}}
+.ct-tab tr.ct-grp td{background:#0A1428!important;color:#FFFFFF;position:static;white-space:normal!important;max-width:none;cursor:pointer;padding:9px 10px;font-size:13px}
+.ct-tab tr.ct-grp td small{color:#E7E5E4}
+.ct-tab tr.ct-grp:hover td{background:#1E2A44!important}
+.ct-tab tr.ct-grp .ct-seta{color:#F59E0B;font-weight:800}
+.ct-gres{display:inline-flex;flex-wrap:wrap;gap:4px;margin-left:8px;vertical-align:middle}
 /* TUDO clicável (regra do Lucas 07/12 11:09): hover com mudança de cor em tudo que clica */
 .c3-bar{border-radius:8px;padding:4px 6px;margin-left:-6px;margin-right:-6px;transition:background-color .15s}
 .c3-bar:hover,.c3-bar:focus-visible{background:#FFF4DD;outline:none}
