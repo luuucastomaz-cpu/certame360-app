@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261207175941">
+<meta name="c360-build" content="20261207181703">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -5779,6 +5779,13 @@ body.ed-aberta #ed-host{pointer-events:auto}body.ed-aberta .ed-fundo{opacity:1}b
 .sm-enviar:hover{background:var(--c360-lar2)!important;color:#fff!important}
 .sm-enviar:disabled{opacity:.6;cursor:wait}
 .sm-nota{margin:8px 0 0;font-size:11px;color:#78716C}
+.sm-outro{align-self:flex-start;background:#EEF1F6;color:#0A1428;border:1px solid #CBD2DE;border-radius:14px 14px 14px 4px}
+.sm-quem2{font-size:11px;font-weight:800;color:#334155;margin-bottom:2px}
+.sm-rm{align-self:stretch;display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:-2px 0 4px}
+.sm-rm-btn{height:28px;padding:0 10px;border-radius:9px;border:1px solid #0A1428;background:#fff;color:#0A1428;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.sm-rm-btn:hover{background:var(--c360-lar)!important;border-color:var(--c360-lar)!important}
+.sm-rm-form{display:flex;gap:6px;width:100%;align-items:flex-end}.sm-rm-form textarea{flex:1;min-height:40px;border:1px solid #D6D3D1;border-radius:10px;padding:7px 9px;font:inherit;font-size:13px}
+.sm-rm-form .sm-enviar{height:40px;font-size:12.5px}
 body.sm-aberto{overflow:hidden}
 @media (max-width:900px){
  #app header .topo-dir .sm-btn{padding:0 9px!important;gap:4px}
@@ -6023,27 +6030,37 @@ body.sm-aberto{overflow:hidden}
   return {cab,txt,setor:m('Setor'),urg:m('Urgência'),empresa:m('Empresa'),para:(cab.match(/Para: ([0-9a-f-]{36})/)||[])[1]||'',de:(cab.match(/perfil ([0-9a-f-]{36})/)||[])[1]||''}; }
  function respostas(r){ const s=r.retorno||''; const out=[]; const re=/\[Muse(?: · ([^\]]*))?\]\s*([\s\S]*?)(?=\n?\[(?:Muse|Lida)[ :·\]]|$)/g; let m; while((m=re.exec(s))){ if(m[2].trim()) out.push({quando:m[1]||'',txt:m[2].trim(),pos:m.index}); } return out; }
  function naoLida(r){ const s=r.retorno||''; const lida=s.lastIndexOf('[Lida'); if(canalDe(r)==='muse') return lida<0; const mu=s.lastIndexOf('[Muse'); return mu>=0&&mu>lida; }
+ const pendente=r=>!/conclu/.test(r.status||'')&&!respostas(r).length;
  const meu=r=>{ const p=pf(); if(!p) return false; const x=partes(r); return x.de===p.id||x.para===p.id; };
  async function empNome(id){ if(!id) return ''; if(EMP[id]) return EMP[id]; try{ const r=await sb('/rest/v1/empresas?select=nome&id=eq.'+encodeURIComponent(id)+'&limit=1'); EMP[id]=(r.data&&r.data[0]&&r.data[0].nome)||''; }catch(e){ EMP[id]=''; } return EMP[id]; }
  async function auditar(acao,id,dados){ const p=pf(); if(!p) return; try{ const r=await sb('/rest/v1/auditoria',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify({entidade:'suporte_muse',entidade_id:id,acao,dados,empresa_id:p.empresa_id,usuario_id:p.id,usuario_nome:p.nome||p.email})}); if(!(r.status>=200&&r.status<300)) console.warn('suporte-muse: auditoria recusada',r.status,r.data); }catch(e){ console.warn('suporte-muse: auditoria',e); } }
  async function carregar(){ const p=pf(); if(!p||ocupado) return; ocupado=true;
   try{ const q='/rest/v1/tarefas_agentes?select=id,empresa_id,titulo,descricao,prioridade,status,retorno,autor,created_at,updated_at&destino=eq.muse&titulo=like.'+encodeURIComponent('[SUPORTE-*')+'&order=created_at.asc&limit=1000';
    const r=await sb(q); if(r.status>=200&&r.status<300&&Array.isArray(r.data)){ ROWS=r.data; ULT=Date.now(); } else console.warn('suporte-muse: leitura',r.status,r.data);
-  }catch(e){ console.warn('suporte-muse',e); } ocupado=false; contar(); if(ABERTO) desenhar(); }
+  }catch(e){ console.warn('suporte-muse',e); } ocupado=false; contar(); if(ABERTO&&!document.querySelector('#sm-veu .sm-rm-form:not([style*="none"]) textarea')) desenhar(); }
  // conversa do usuário: suas mensagens (direto ou fila, conforme o perfil) + mensagens iniciadas pela Muse para ele
- function minhaConversa(){ const c=ehDireto()?'direto':'fila'; return ROWS.filter(r=>meu(r)&&(canalDe(r)===c||canalDe(r)==='muse')); }
+ // Lucas e Gabriel: canal direto COMPARTILHADO (mensagens dos dois + da Muse), pois a Muse atende pela sessão deles (correção 07/12 15:16).
+ function minhaConversa(){ if(ehDireto()) return ROWS.filter(r=>canalDe(r)==='direto'||canalDe(r)==='muse'); return ROWS.filter(r=>meu(r)&&(canalDe(r)==='fila'||canalDe(r)==='muse')); }
+ // não lida para quem olha: resposta/mensagem da Muse para mim ainda não aberta, ou mensagem direta do outro diretor aguardando a Muse
+ const alerta=r=>(meu(r)&&naoLida(r))||(ehDireto()&&canalDe(r)==='direto'&&!meu(r)&&pendente(r));
  function filaToda(){ return ROWS.filter(r=>canalDe(r)==='fila'); }
- const pendente=r=>!/conclu/.test(r.status||'')&&!respostas(r).length;
  function contar(){ const b=document.getElementById('sm-btn'); if(!b) return;
-  const nd=minhaConversa().filter(naoLida).length; const nf=ehDireto()?filaToda().filter(pendente).length:0;
+  const nd=minhaConversa().filter(alerta).length; const nf=ehDireto()?filaToda().filter(pendente).length:0;
   const bd=b.querySelector('.sm-bd'), bf=b.querySelector('.sm-bf');
   bd.textContent=nd; bd.style.display=nd?'':'none'; bf.textContent=nf; bf.style.display=nf?'':'none';
-  b.title=ehDireto()?('Suporte Muse — '+nd+' não lida(s) na conversa direta · '+nf+' pendente(s) na fila da equipe'):('Suporte Muse — '+nd+' resposta(s) não lida(s)');
+  b.title=ehDireto()?('Suporte Muse — '+nd+' na conversa direta (não lidas ou aguardando a Muse) · '+nf+' pendente(s) na fila da equipe'):('Suporte Muse — '+nd+' resposta(s) não lida(s)');
   const td=document.getElementById('sm-n-d'), tf=document.getElementById('sm-n-f'); if(td){ td.textContent=nd||''; td.style.display=nd?'':'none'; } if(tf){ tf.textContent=nf||''; tf.style.display=nf?'':'none'; } }
- async function marcarLidas(){ const p=pf(); if(!p) return; const al=minhaConversa().filter(naoLida); for(const r of al){ const ret=((r.retorno||'')+'\n[Lida: '+(p.nome||p.email)+' · '+agora()+']').trim();
+ async function marcarLidas(){ const p=pf(); if(!p) return; const al=minhaConversa().filter(r=>meu(r)&&naoLida(r)); for(const r of al){ const ret=((r.retorno||'')+'\n[Lida: '+(p.nome||p.email)+' · '+agora()+']').trim();
    const x=await sb('/rest/v1/tarefas_agentes?id=eq.'+encodeURIComponent(r.id),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({retorno:ret})}); if(x.status>=200&&x.status<300){ r.retorno=ret; auditar('LIDA',r.id,{canal:canalDe(r)}); } } contar(); }
  function bolhaUsuario(r){ const x=partes(r); const st=respostas(r).length||/conclu/.test(r.status||'')?'respondida':/andamento/.test(r.status||'')?'lida pela Muse':'enviada';
-  return `<div class="sm-msg sm-eu"><div class="sm-txt">${h(x.txt)}</div><div class="sm-meta">${h(fdt(r.created_at))}${x.urg&&x.urg!=='normal'?' · <b class="sm-urg">'+h(x.urg)+'</b>':''}${x.setor?' · '+h(x.setor):''} · ${st}</div></div>`; }
+  const eu=meu(r); return `<div class="sm-msg ${eu?'sm-eu':'sm-outro'}">${eu?'':`<div class="sm-quem2">${h(r.autor||'')}</div>`}<div class="sm-txt">${h(x.txt)}</div><div class="sm-meta">${h(fdt(r.created_at))}${x.urg&&x.urg!=='normal'?' · <b class="sm-urg">'+h(x.urg)+'</b>':''}${x.setor?' · '+h(x.setor):''} · ${st}</div></div>`+btnMuse(r); }
+ // Responder como Muse (só nas sessões de Lucas/Gabriel, onde a Muse trabalha): grava no retorno, não cria mensagem nova
+ function btnMuse(r){ if(!ehDireto()||!pendente(r)) return ''; return `<div class="sm-rm" data-id="${h(r.id)}"><button class="sm-rm-btn" onclick="museResp('${h(r.id)}')">Responder como Muse</button><div class="sm-rm-form" style="display:none"><textarea rows="2" placeholder="Resposta da Muse…"></textarea><button class="sm-enviar" onclick="museResp('${h(r.id)}',1)">Gravar resposta</button></div></div>`; }
+ window.museResp=async function(id,gravar){ const box=document.querySelector('.sm-rm[data-id="'+id+'"]'); if(!box) return; const f=box.querySelector('.sm-rm-form'); if(!gravar){ f.style.display=f.style.display==='none'?'':'none'; if(f.style.display==='') f.querySelector('textarea').focus(); return; }
+  const t=f.querySelector('textarea').value.trim(); if(!t) return; const cur=(await sb('/rest/v1/tarefas_agentes?select=retorno&id=eq.'+encodeURIComponent(id)+'&limit=1')).data; const ret=(((cur&&cur[0]&&cur[0].retorno)||'')+'\n[Muse · '+agora()+'] '+t).trim();
+  const x=await sb('/rest/v1/tarefas_agentes?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({retorno:ret,status:'concluida'})});
+  if(!(x.status>=200&&x.status<300)){ alert('Não gravou a resposta: '+(typeof sbErro==='function'?sbErro(x.data,'erro '+x.status):x.status)); return; }
+  const r=ROWS.find(z=>z.id===id); if(r){ r.retorno=ret; r.status='concluida'; } auditar('RESPOSTA_MUSE',id,{}); desenhar(); };
  function bolhaMuse(txt,quando){ return `<div class="sm-msg sm-muse"><div class="sm-quem">Muse</div><div class="sm-txt">${h(txt)}</div>${quando?`<div class="sm-meta">${h(quando)}</div>`:''}</div>`; }
  function htmlConversa(){ const L=minhaConversa(); if(!L.length) return `<div class="sm-vazio">${ehDireto()?'Canal direto com a Muse. Escreva abaixo: a mensagem fica gravada no Portal e a Muse responde aqui.':'Sua mensagem entra na fila de atendimento da Muse, por ordem de chegada. A resposta aparece aqui.'}</div>`;
   const fila=filaToda().filter(pendente);
@@ -6053,7 +6070,7 @@ body.sm-aberto{overflow:hidden}
  function htmlFila(){ const F=filaToda(); if(!F.length) return '<div class="sm-vazio">Nenhuma mensagem da equipe na fila.</div>';
   const pend=F.filter(pendente), resp=F.filter(r=>!pendente(r)).reverse();
   const item=(r,i)=>{ const x=partes(r); const rs=respostas(r); const urg=/urgente/i.test(x.urg);
-   return `<div class="sm-fi ${pendente(r)?'sm-pend':''} ${urg?'sm-fi-urg':''}"><div class="sm-fi-top">${i!=null?`<span class="sm-ord">${i+1}º</span>`:''}<b>${h(r.autor||'')}</b><span>${h(x.empresa||'')}</span>${x.setor?`<span>${h(x.setor)}</span>`:''}<span class="${urg?'sm-urg':''}">${h(x.urg||'normal')}</span><span class="sm-dt">${h(fdt(r.created_at))}</span></div><div class="sm-txt">${h(x.txt)}</div>${rs.map(a=>`<div class="sm-fi-resp"><b>Muse${a.quando?' · '+h(a.quando):''}:</b> ${h(a.txt)}</div>`).join('')}</div>`; };
+   return `<div class="sm-fi ${pendente(r)?'sm-pend':''} ${urg?'sm-fi-urg':''}"><div class="sm-fi-top">${i!=null?`<span class="sm-ord">${i+1}º</span>`:''}<b>${h(r.autor||'')}</b><span>${h(x.empresa||'')}</span>${x.setor?`<span>${h(x.setor)}</span>`:''}<span class="${urg?'sm-urg':''}">${h(x.urg||'normal')}</span><span class="sm-dt">${h(fdt(r.created_at))}</span></div><div class="sm-txt">${h(x.txt)}</div>${rs.map(a=>`<div class="sm-fi-resp"><b>Muse${a.quando?' · '+h(a.quando):''}:</b> ${h(a.txt)}</div>`).join('')}${btnMuse(r)}</div>`; };
   return `<div class="sm-sec">Pendentes (${pend.length}) — ordem de chegada</div>${pend.map((r,i)=>item(r,i)).join('')||'<div class="sm-vazio">Nada pendente.</div>'}${resp.length?`<div class="sm-sec">Respondidas (${resp.length})</div>`+resp.slice(0,40).map(r=>item(r,null)).join(''):''}`; }
  function desenhar(){ const v=document.getElementById('sm-veu'); if(!v) return; const dir=ehDireto(); if(!dir) ABA='direto';
   const corpo=v.querySelector('.sm-corpo'); const manterFim=corpo&&(corpo.scrollHeight-corpo.scrollTop-corpo.clientHeight<40);
@@ -6063,7 +6080,7 @@ body.sm-aberto{overflow:hidden}
   v.querySelector('.sm-campos').style.display=dir?'none':'';
   v.querySelector('.sm-envio').style.display=ABA==='fila'?'none':'';
   corpo.innerHTML=ABA==='fila'?htmlFila():htmlConversa();
-  if(ABA!=='fila'&&(manterFim||!corpo.dataset.vis)){ corpo.scrollTop=corpo.scrollHeight; corpo.dataset.vis=1; }
+  if(ABA!=='fila'&&!corpo.querySelector('.sm-rm-form:not([style*="none"])')&&(manterFim||!corpo.dataset.vis)){ corpo.scrollTop=corpo.scrollHeight; corpo.dataset.vis=1; }
   contar(); }
  function montarPainel(){ if(document.getElementById('sm-veu')) return; const v=document.createElement('div'); v.id='sm-veu'; v.className='sm-veu';
   v.innerHTML=`<aside class="sm-painel" role="dialog" aria-label="Suporte Muse"><div class="sm-cab"><div><p class="sm-eyebrow">Suporte Muse</p><h3>Falar com a Muse</h3><p class="sm-sub"></p></div><button class="sm-fechar" onclick="fecharMuse()" title="Fechar">✕</button></div>
