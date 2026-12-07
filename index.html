@@ -1177,6 +1177,16 @@ body.na-empresa #central-topo{margin-top:9px!important;margin-bottom:9px!importa
 /* Módulos: painel de prazos some quando não há prazo; lista dentro da área ao lado do menu */
 .prazos-vazio{display:none!important}
 #mod-extra-lista .pg-bar .pg-q{display:none}
+/* Tela de acesso: cartão claro e legível (PC e celular); sem barra inferior antes do login */
+#login .card{background:rgba(255,255,255,.95)!important;border:1px solid #E2E8F0!important;color:#0A1428!important;box-shadow:0 24px 60px rgba(0,0,0,.35)!important}
+#login h1{color:#0A1428!important}
+#login .sub,#login label,#login .note,#login p{color:#334155!important}
+#login .eyebrow{color:#C2410C!important}
+#login input{background:#FFFFFF!important;color:#0A1428!important;border:1px solid #CBD5E1!important}
+#login input::placeholder{color:#94A3B8!important}
+#login .btn.full{background:#EA580C!important;color:#FFFFFF!important;border:0!important}
+#login .link-btn,#login a{color:#C2410C!important;font-weight:700;text-decoration:underline}
+body:has(#login:not([style*="none"])) #appbar,body:has(#login:not([style*="none"])) #sb-overlay{display:none!important}
 /* ===== Celular (até 900px): coluna única, largura total, topo compacto, setores em gaveta, sem rolagem lateral ===== */
 @media (max-width:900px){
  html,body{overflow-x:hidden!important;max-width:100vw}
