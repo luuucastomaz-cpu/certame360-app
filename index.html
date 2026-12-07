@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261207173208">
+<meta name="c360-build" content="20261207173235">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -5581,6 +5581,61 @@ body.ed-aberta #ed-host{pointer-events:auto}body.ed-aberta .ed-fundo{opacity:1}b
 .ed-st{padding:2px 8px;border-radius:999px;font-weight:800;font-size:11px}.ed-st.ok{background:#DCFCE7;color:#166534}.ed-st.and{background:#FEF3C7;color:#92400E}.ed-st.teste{background:#E7E5E4;color:#44403C}
 .ed-vazio{color:#78716C;font-size:13px}
 @media (max-width:900px){.ed-painel{top:0;left:0;transform:none!important;width:100%;max-height:100%;height:100%;border-radius:0;padding:16px}.ed-grade{grid-template-columns:1fr}.ed-destino dl,.ed-recibo dl{grid-template-columns:1fr}.ed-destino dt,.ed-recibo dt{margin-top:6px}.ed-linha{flex-direction:column}.ed-linha-d{align-items:flex-start}}
+/* Suporte Muse (07/12): botão fixo na barra superior + painel de conversa (direto × fila) */
+#app header .topo-dir .sm-btn{width:auto!important;padding:0 12px!important;gap:7px;font:inherit;font-size:13px;font-weight:800;background:var(--c360-lar)!important;color:#0A1428!important;border:1px solid var(--c360-lar)!important;white-space:nowrap}
+#app header .topo-dir .sm-btn:hover{background:var(--c360-lar2)!important;border-color:var(--c360-lar2)!important;color:#fff!important}
+.sm-btn .sm-b{position:static;min-width:18px;height:18px;border-radius:99px;font-size:10.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;color:#fff;box-shadow:0 0 0 2px #fff}
+.sm-btn .sm-bd{background:#DC2626}.sm-btn .sm-bf{background:#0A1428}
+.sm-veu{position:fixed;inset:0;background:rgba(10,20,40,.55);z-index:3000;display:none;justify-content:flex-end}
+.sm-veu.on{display:flex}
+.sm-painel{width:min(460px,100vw);height:100%;background:#fff!important;color:#0A1428;display:flex;flex-direction:column;box-shadow:-10px 0 40px rgba(10,20,40,.35);border-left:1px solid #D6D3D1}
+.sm-cab{display:flex;justify-content:space-between;align-items:flex-start;padding:18px 18px 10px;border-bottom:1px solid #E7E5E4;border-top:4px solid var(--c360-lar)}
+.sm-cab h3{margin:2px 0 2px;font-size:19px;color:#0A1428}.sm-eyebrow{margin:0;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#B45309}.sm-sub{margin:0;font-size:12px;color:#57534E}
+.sm-fechar{width:34px;height:34px;border-radius:10px;border:1px solid #0A1428;background:#fff;color:#0A1428;cursor:pointer;font-size:15px}
+.sm-fechar:hover{background:var(--c360-lar)!important;border-color:var(--c360-lar)!important}
+.sm-abas{display:flex;gap:6px;padding:10px 18px 0}
+.sm-aba{flex:1;height:36px;border-radius:10px 10px 0 0;border:1px solid #D6D3D1;border-bottom:0;background:#F5F5F4;color:#0A1428;font:inherit;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.sm-aba.ativa{background:#0A1428!important;color:#fff!important;border-color:#0A1428}
+.sm-aba:not(.ativa):hover{background:rgba(245,158,11,.22)!important}
+.sm-n{min-width:18px;height:18px;border-radius:99px;font-size:10.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;color:#fff}
+.sm-n-d{background:#DC2626}.sm-n-f{background:var(--c360-lar);color:#0A1428}
+.sm-corpo{flex:1;overflow:auto;padding:14px 18px;background:#FAFAF9;display:flex;flex-direction:column;gap:8px;border-top:1px solid #D6D3D1}
+.sm-vazio{font-size:13px;color:#57534E;background:#fff;border:1px dashed #D6D3D1;border-radius:12px;padding:14px}
+.sm-msg{max-width:86%;border-radius:14px;padding:9px 12px;font-size:13.5px;line-height:1.4}
+.sm-msg .sm-txt{white-space:pre-wrap;word-break:break-word}
+.sm-eu{align-self:flex-end;background:#0A1428;color:#fff;border-radius:14px 14px 4px 14px}
+.sm-muse{align-self:flex-start;background:#fff;color:#0A1428;border:1px solid #D6D3D1;border-left:3px solid var(--c360-lar);border-radius:14px 14px 14px 4px}
+.sm-quem{font-size:11px;font-weight:800;color:#B45309;margin-bottom:2px}
+.sm-meta{font-size:11px;opacity:.75;margin-top:4px}
+.sm-urg{color:#DC2626;font-weight:800;text-transform:uppercase}.sm-eu .sm-urg{color:#FCA5A5}
+.sm-pos{align-self:flex-end;font-size:11px;color:#B45309;font-weight:700;margin-top:-4px}
+.sm-sec{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#57534E;margin:6px 0 0}
+.sm-fi{background:#fff;border:1px solid #D6D3D1;border-radius:12px;padding:10px 12px;font-size:13px}
+.sm-fi.sm-pend{border-left:4px solid var(--c360-lar);background:#FFFBEB}
+.sm-fi.sm-fi-urg{border-left-color:#DC2626}
+.sm-fi-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11.5px;color:#57534E;margin-bottom:4px}
+.sm-fi-top b{color:#0A1428;font-size:12.5px}.sm-fi-top span{background:#F5F5F4;border-radius:99px;padding:1px 8px}.sm-fi-top .sm-dt{margin-left:auto;background:none}
+.sm-ord{background:#0A1428!important;color:#fff;font-weight:800}
+.sm-fi .sm-txt{white-space:pre-wrap;word-break:break-word}
+.sm-fi-resp{margin-top:6px;padding:6px 8px;border-left:3px solid var(--c360-lar);background:#FAFAF9;font-size:12.5px}
+.sm-envio{padding:10px 18px 14px;border-top:1px solid #E7E5E4;background:#fff}
+.sm-campos{display:flex;gap:8px;margin-bottom:8px}
+.sm-campos select{flex:1;height:34px;border:1px solid #D6D3D1;border-radius:10px;padding:0 8px;font:inherit;font-size:13px;color:#0A1428;background:#fff;cursor:pointer}
+.sm-campos select:hover{border-color:var(--c360-lar)}
+.sm-linha{display:flex;gap:8px;align-items:flex-end}
+.sm-linha textarea{flex:1;resize:vertical;min-height:44px;max-height:180px;border:1px solid #D6D3D1;border-radius:12px;padding:9px 11px;font:inherit;font-size:13.5px;color:#0A1428}
+.sm-linha textarea:focus{outline:2px solid rgba(245,158,11,.45);border-color:var(--c360-lar)}
+.sm-enviar{height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--c360-lar)!important;color:#0A1428!important;font:inherit;font-weight:800;cursor:pointer}
+.sm-enviar:hover{background:var(--c360-lar2)!important;color:#fff!important}
+.sm-enviar:disabled{opacity:.6;cursor:wait}
+.sm-nota{margin:8px 0 0;font-size:11px;color:#78716C}
+body.sm-aberto{overflow:hidden}
+@media (max-width:900px){
+ #app header .topo-dir .sm-btn{padding:0 9px!important;gap:4px}
+ #app header .topo-dir .sm-btn .sm-rot{font-size:0}#app header .topo-dir .sm-btn .sm-rot::after{content:"Muse";font-size:12px}
+ .sm-veu{z-index:3000}.sm-painel{width:100vw;height:100%;padding-bottom:env(safe-area-inset-bottom)}
+ .sm-msg{max-width:92%}
+}
 </style>
 
 <script id="enviar-documento">
@@ -5790,6 +5845,112 @@ body.ed-aberta #ed-host{pointer-events:auto}body.ed-aberta .ed-fundo{opacity:1}b
  function ligar(){ document.querySelectorAll('button').forEach(b=>{ const oc=b.getAttribute('onclick')||''; if(/irTab\('gestao'\)|appIr\('gestao'\)/.test(oc)&&/Enviar documento/.test(b.textContent)){ b.setAttribute('onclick',(/c3Acoes\(\)/.test(oc)?'c3Acoes();':'')+'abrirEnvioDoc()'); } }); }
  let agl=0; ligar(); new MutationObserver(()=>{ if(agl) return; agl=setTimeout(()=>{ agl=0; ligar(); },250); }).observe(document.body,{childList:true,subtree:true});
  window.C360E={tipos:T,conferir:()=>S&&conferir(),estado:()=>S};
+})();
+</script>
+<script id="suporte-muse">
+/* ---------- Suporte Muse (ordem do Lucas 07/12 14:27 + complemento 14:28) ----------
+   Botão fixo na barra superior (todas as telas, PC e celular) + painel de conversa.
+   Canal DIRETO = só Lucas e Gabriel (ids de perfil abaixo). Demais usuários = FILA de atendimento
+   (ordem de chegada, com autor, empresa, setor e urgência), sem acesso ao canal direto.
+   PROVISÓRIO até o administrador rodar o SQL da tabela suporte_muse: grava em tarefas_agentes com
+   destino 'muse' e título começando por [SUPORTE-DIRETO] / [SUPORTE-FILA] / [SUPORTE-MUSE] (mensagem iniciada pela Muse).
+   descricao = linha de cabeçalho (De/Para, perfil, empresa, setor, urgência, canal) + "\n---\n" + texto.
+   Resposta da Muse: acrescenta no retorno "[Muse · dd/mm hh:mm] texto" e status 'concluida'.
+   Lida pelo usuário: o Portal acrescenta "[Lida: nome · dd/mm hh:mm]" no retorno. Nada em localStorage. */
+(function(){
+ const DIRETO=['47a6ec16-0515-476e-b679-6ea0ab2741d6','a60f2925-dcde-42f4-b4d2-198d3d768511']; // Lucas, Gabriel
+ const TD='[SUPORTE-DIRETO]', TF='[SUPORTE-FILA]', TM='[SUPORTE-MUSE]';
+ const SETORES=['Comercial','Engenharia','Financeiro','Administrativo','Jurídico','Gestão','Portal / sistema'];
+ let ROWS=[], ABA='direto', ABERTO=false, EMP={}, ULT=0, ocupado=false;
+ const pf=()=> (typeof PERFIL!=='undefined'&&PERFIL)?PERFIL:null;
+ const ehDireto=()=>{ const p=pf(); return !!(p&&DIRETO.includes(p.id)); };
+ const h=s=>(typeof esc==='function'?esc(s):String(s==null?'':s));
+ const agora=()=>{ const d=new Date(); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); };
+ const fdt=iso=>{ try{ const d=new Date(iso); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } };
+ const canalDe=r=>{ const t=r.titulo||''; return t.startsWith(TD)?'direto':t.startsWith(TF)?'fila':t.startsWith(TM)?'muse':''; };
+ function partes(r){ const d=r.descricao||''; const i=d.indexOf('\n---\n'); const cab=i>=0?d.slice(0,i):''; const txt=i>=0?d.slice(i+5):d;
+  const m=k=>{ const x=cab.match(new RegExp(k+': ([^·\\n]+)')); return x?x[1].trim():''; };
+  return {cab,txt,setor:m('Setor'),urg:m('Urgência'),empresa:m('Empresa'),para:(cab.match(/Para: ([0-9a-f-]{36})/)||[])[1]||'',de:(cab.match(/perfil ([0-9a-f-]{36})/)||[])[1]||''}; }
+ function respostas(r){ const s=r.retorno||''; const out=[]; const re=/\[Muse(?: · ([^\]]*))?\]\s*([\s\S]*?)(?=\n?\[(?:Muse|Lida)[ :·\]]|$)/g; let m; while((m=re.exec(s))){ if(m[2].trim()) out.push({quando:m[1]||'',txt:m[2].trim(),pos:m.index}); } return out; }
+ function naoLida(r){ const s=r.retorno||''; const lida=s.lastIndexOf('[Lida'); if(canalDe(r)==='muse') return lida<0; const mu=s.lastIndexOf('[Muse'); return mu>=0&&mu>lida; }
+ const meu=r=>{ const p=pf(); if(!p) return false; const x=partes(r); return x.de===p.id||x.para===p.id; };
+ async function empNome(id){ if(!id) return ''; if(EMP[id]) return EMP[id]; try{ const r=await sb('/rest/v1/empresas?select=nome&id=eq.'+encodeURIComponent(id)+'&limit=1'); EMP[id]=(r.data&&r.data[0]&&r.data[0].nome)||''; }catch(e){ EMP[id]=''; } return EMP[id]; }
+ async function auditar(acao,id,dados){ const p=pf(); if(!p) return; try{ const r=await sb('/rest/v1/auditoria',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify({entidade:'suporte_muse',entidade_id:id,acao,dados,empresa_id:p.empresa_id,usuario_id:p.id,usuario_nome:p.nome||p.email})}); if(!(r.status>=200&&r.status<300)) console.warn('suporte-muse: auditoria recusada',r.status,r.data); }catch(e){ console.warn('suporte-muse: auditoria',e); } }
+ async function carregar(){ const p=pf(); if(!p||ocupado) return; ocupado=true;
+  try{ const q='/rest/v1/tarefas_agentes?select=id,empresa_id,titulo,descricao,prioridade,status,retorno,autor,created_at,updated_at&destino=eq.muse&titulo=like.'+encodeURIComponent('[SUPORTE-*')+'&order=created_at.asc&limit=1000';
+   const r=await sb(q); if(r.status>=200&&r.status<300&&Array.isArray(r.data)){ ROWS=r.data; ULT=Date.now(); } else console.warn('suporte-muse: leitura',r.status,r.data);
+  }catch(e){ console.warn('suporte-muse',e); } ocupado=false; contar(); if(ABERTO) desenhar(); }
+ // conversa do usuário: suas mensagens (direto ou fila, conforme o perfil) + mensagens iniciadas pela Muse para ele
+ function minhaConversa(){ const c=ehDireto()?'direto':'fila'; return ROWS.filter(r=>meu(r)&&(canalDe(r)===c||canalDe(r)==='muse')); }
+ function filaToda(){ return ROWS.filter(r=>canalDe(r)==='fila'); }
+ const pendente=r=>!/conclu/.test(r.status||'')&&!respostas(r).length;
+ function contar(){ const b=document.getElementById('sm-btn'); if(!b) return;
+  const nd=minhaConversa().filter(naoLida).length; const nf=ehDireto()?filaToda().filter(pendente).length:0;
+  const bd=b.querySelector('.sm-bd'), bf=b.querySelector('.sm-bf');
+  bd.textContent=nd; bd.style.display=nd?'':'none'; bf.textContent=nf; bf.style.display=nf?'':'none';
+  b.title=ehDireto()?('Suporte Muse — '+nd+' não lida(s) na conversa direta · '+nf+' pendente(s) na fila da equipe'):('Suporte Muse — '+nd+' resposta(s) não lida(s)');
+  const td=document.getElementById('sm-n-d'), tf=document.getElementById('sm-n-f'); if(td){ td.textContent=nd||''; td.style.display=nd?'':'none'; } if(tf){ tf.textContent=nf||''; tf.style.display=nf?'':'none'; } }
+ async function marcarLidas(){ const p=pf(); if(!p) return; const al=minhaConversa().filter(naoLida); for(const r of al){ const ret=((r.retorno||'')+'\n[Lida: '+(p.nome||p.email)+' · '+agora()+']').trim();
+   const x=await sb('/rest/v1/tarefas_agentes?id=eq.'+encodeURIComponent(r.id),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({retorno:ret})}); if(x.status>=200&&x.status<300){ r.retorno=ret; auditar('LIDA',r.id,{canal:canalDe(r)}); } } contar(); }
+ function bolhaUsuario(r){ const x=partes(r); const st=respostas(r).length||/conclu/.test(r.status||'')?'respondida':/andamento/.test(r.status||'')?'lida pela Muse':'enviada';
+  return `<div class="sm-msg sm-eu"><div class="sm-txt">${h(x.txt)}</div><div class="sm-meta">${h(fdt(r.created_at))}${x.urg&&x.urg!=='normal'?' · <b class="sm-urg">'+h(x.urg)+'</b>':''}${x.setor?' · '+h(x.setor):''} · ${st}</div></div>`; }
+ function bolhaMuse(txt,quando){ return `<div class="sm-msg sm-muse"><div class="sm-quem">Muse</div><div class="sm-txt">${h(txt)}</div>${quando?`<div class="sm-meta">${h(quando)}</div>`:''}</div>`; }
+ function htmlConversa(){ const L=minhaConversa(); if(!L.length) return `<div class="sm-vazio">${ehDireto()?'Canal direto com a Muse. Escreva abaixo: a mensagem fica gravada no Portal e a Muse responde aqui.':'Sua mensagem entra na fila de atendimento da Muse, por ordem de chegada. A resposta aparece aqui.'}</div>`;
+  const fila=filaToda().filter(pendente);
+  return L.map(r=>{ if(canalDe(r)==='muse') return bolhaMuse(partes(r).txt,fdt(r.created_at));
+   let s=bolhaUsuario(r); if(!ehDireto()&&pendente(r)){ const pos=fila.findIndex(f=>f.id===r.id); if(pos>=0) s+=`<div class="sm-pos">Posição na fila: ${pos+1}º</div>`; }
+   return s+respostas(r).map(a=>bolhaMuse(a.txt,a.quando)).join(''); }).join(''); }
+ function htmlFila(){ const F=filaToda(); if(!F.length) return '<div class="sm-vazio">Nenhuma mensagem da equipe na fila.</div>';
+  const pend=F.filter(pendente), resp=F.filter(r=>!pendente(r)).reverse();
+  const item=(r,i)=>{ const x=partes(r); const rs=respostas(r); const urg=/urgente/i.test(x.urg);
+   return `<div class="sm-fi ${pendente(r)?'sm-pend':''} ${urg?'sm-fi-urg':''}"><div class="sm-fi-top">${i!=null?`<span class="sm-ord">${i+1}º</span>`:''}<b>${h(r.autor||'')}</b><span>${h(x.empresa||'')}</span>${x.setor?`<span>${h(x.setor)}</span>`:''}<span class="${urg?'sm-urg':''}">${h(x.urg||'normal')}</span><span class="sm-dt">${h(fdt(r.created_at))}</span></div><div class="sm-txt">${h(x.txt)}</div>${rs.map(a=>`<div class="sm-fi-resp"><b>Muse${a.quando?' · '+h(a.quando):''}:</b> ${h(a.txt)}</div>`).join('')}</div>`; };
+  return `<div class="sm-sec">Pendentes (${pend.length}) — ordem de chegada</div>${pend.map((r,i)=>item(r,i)).join('')||'<div class="sm-vazio">Nada pendente.</div>'}${resp.length?`<div class="sm-sec">Respondidas (${resp.length})</div>`+resp.slice(0,40).map(r=>item(r,null)).join(''):''}`; }
+ function desenhar(){ const v=document.getElementById('sm-veu'); if(!v) return; const dir=ehDireto(); if(!dir) ABA='direto';
+  const corpo=v.querySelector('.sm-corpo'); const manterFim=corpo&&(corpo.scrollHeight-corpo.scrollTop-corpo.clientHeight<40);
+  v.querySelector('.sm-abas').style.display=dir?'':'none';
+  v.querySelectorAll('.sm-aba').forEach(b=>b.classList.toggle('ativa',b.dataset.a===ABA));
+  v.querySelector('.sm-sub').textContent=dir?'Canal direto (Lucas e Gabriel) · fila da equipe separada':'Fila de atendimento da equipe · ordem de chegada';
+  v.querySelector('.sm-campos').style.display=dir?'none':'';
+  v.querySelector('.sm-envio').style.display=ABA==='fila'?'none':'';
+  corpo.innerHTML=ABA==='fila'?htmlFila():htmlConversa();
+  if(ABA!=='fila'&&(manterFim||!corpo.dataset.vis)){ corpo.scrollTop=corpo.scrollHeight; corpo.dataset.vis=1; }
+  contar(); }
+ function montarPainel(){ if(document.getElementById('sm-veu')) return; const v=document.createElement('div'); v.id='sm-veu'; v.className='sm-veu';
+  v.innerHTML=`<aside class="sm-painel" role="dialog" aria-label="Suporte Muse"><div class="sm-cab"><div><p class="sm-eyebrow">Suporte Muse</p><h3>Falar com a Muse</h3><p class="sm-sub"></p></div><button class="sm-fechar" onclick="fecharMuse()" title="Fechar">✕</button></div>
+   <div class="sm-abas"><button class="sm-aba" data-a="direto" onclick="museAba('direto')">Conversa direta <span class="sm-n sm-n-d" id="sm-n-d"></span></button><button class="sm-aba" data-a="fila" onclick="museAba('fila')">Fila da equipe <span class="sm-n sm-n-f" id="sm-n-f"></span></button></div>
+   <div class="sm-corpo"></div>
+   <div class="sm-envio"><div class="sm-campos"><select id="sm-setor" title="Setor">${SETORES.map(s=>`<option>${s}</option>`).join('')}</select><select id="sm-urg" title="Urgência"><option value="normal">Urgência: normal</option><option value="urgente">Urgência: URGENTE</option></select></div>
+    <div class="sm-linha"><textarea id="sm-txt" rows="2" placeholder="Escreva sua mensagem para a Muse…" onkeydown="if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();enviarMuse();}"></textarea><button class="sm-enviar" id="sm-enviar" onclick="enviarMuse()">Enviar</button></div>
+    <p class="sm-nota">Canal interno do Portal: nada é enviado para fora. A Muse lê nas varreduras e responde aqui; o que for urgente ela sobe ao Lucas.</p></div></aside>`;
+  v.addEventListener('click',e=>{ if(e.target===v) fecharMuse(); }); document.body.appendChild(v);
+  const p=pf(); const s=document.getElementById('sm-setor'); if(p&&p.setor){ const o=[...s.options].find(o=>o.text.toLowerCase()===String(p.setor).toLowerCase()); if(o) s.value=o.text; } }
+ window.abrirMuse=function(aba){ if(!pf()) return; montarPainel(); ABERTO=true; if(aba&&ehDireto()) ABA=aba; const v=document.getElementById('sm-veu'); v.classList.add('on'); document.body.classList.add('sm-aberto'); desenhar(); carregar().then(()=>{ if(ABA!=='fila') marcarLidas(); }); setTimeout(()=>{ const t=document.getElementById('sm-txt'); if(t&&window.innerWidth>900) t.focus(); },120); };
+ window.fecharMuse=function(){ ABERTO=false; const v=document.getElementById('sm-veu'); if(v) v.classList.remove('on'); document.body.classList.remove('sm-aberto'); };
+ window.museAba=function(a){ ABA=a; desenhar(); if(a==='direto') marcarLidas(); };
+ window.enviarMuse=async function(){ const p=pf(); if(!p) return; const ta=document.getElementById('sm-txt'); const txt=(ta.value||'').trim(); if(!txt){ ta.focus(); return; }
+  const btn=document.getElementById('sm-enviar'); btn.disabled=true; btn.textContent='Enviando…';
+  const dir=ehDireto(); const canal=dir?'direto':'fila'; const setor=dir?'Diretoria':document.getElementById('sm-setor').value; const urg=dir?'normal':document.getElementById('sm-urg').value;
+  const emp=await empNome(p.empresa_id); const nome=p.nome||p.email;
+  const cab='De: '+nome+' (perfil '+p.id+') · Empresa: '+(emp||p.empresa_id)+' · Setor: '+setor+' · Urgência: '+urg+' · Canal: '+canal+' · Enviada: '+agora();
+  const corpo={empresa_id:p.empresa_id,titulo:((dir?TD:TF)+(urg==='urgente'?' URGENTE':'')+' '+nome+': '+txt.replace(/\s+/g,' ')).slice(0,160),descricao:cab+'\n---\n'+txt,destino:'muse',prioridade:urg==='urgente'?'alta':'normal',status:'pendente',autor:nome};
+  let r=await sb('/rest/v1/tarefas_agentes',{method:'POST',headers:{'Prefer':'return=representation'},body:JSON.stringify(corpo)});
+  if(!(r.status>=200&&r.status<300)&&corpo.prioridade!=='normal'){ corpo.prioridade='normal'; r=await sb('/rest/v1/tarefas_agentes',{method:'POST',headers:{'Prefer':'return=representation'},body:JSON.stringify(corpo)}); }
+  btn.disabled=false; btn.textContent='Enviar';
+  if(!(r.status>=200&&r.status<300)){ alert('Não gravou a mensagem: '+(typeof sbErro==='function'?sbErro(r.data,'erro '+r.status):r.status)); return; }
+  const novo=Array.isArray(r.data)?r.data[0]:r.data; if(novo&&novo.id){ ROWS.push(novo); auditar('INSERT',novo.id,{canal,setor,urgencia:urg}); }
+  ta.value=''; const c=document.querySelector('#sm-veu .sm-corpo'); if(c) c.dataset.vis=''; desenhar(); };
+ // botão fixo na barra superior (todas as telas), ao lado das notificações
+ function montarBotao(){ const dir=document.querySelector('#app header .topo-dir'); if(!dir||document.getElementById('sm-btn')) return;
+  const b=document.createElement('button'); b.id='sm-btn'; b.className='topo-acao sm-btn'; b.type='button'; b.setAttribute('onclick','abrirMuse()');
+  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg><span class="sm-rot">Suporte Muse</span><span class="sm-b sm-bd" style="display:none"></span><span class="sm-b sm-bf" style="display:none"></span>';
+  dir.insertBefore(b,dir.firstChild); contar(); }
+ // também no menu de ações rápidas do celular
+ if(typeof window.c3Acoes==='function'){ const _a=window.c3Acoes; window.c3Acoes=function(){ const r=_a.apply(this,arguments); const g=document.querySelector('#c3-acoes .c3-acoes-g'); if(g&&!g.querySelector('.sm-acao')){ const x=document.createElement('button'); x.className='c3-larga sm-acao'; x.setAttribute('onclick','c3Acoes();abrirMuse()'); x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><b>Suporte Muse</b>'; g.insertBefore(x,g.firstChild); } return r; }; }
+ function ligarRail(){ const r=document.getElementById('rail'); if(!r) return; const u=r.querySelector('.rail-util'); if(!u||u.querySelector('.sm-rail')) return; const x=document.createElement('button'); x.className='rail-acao sm-rail'; x.setAttribute('onclick','abrirMuse()'); x.textContent='Suporte Muse'; const sup=[...u.querySelectorAll('.rail-acao')].find(b=>/abrirSuporte/.test(b.getAttribute('onclick')||'')); if(sup) sup.after(x); else u.appendChild(x); }
+ function tique(){ montarBotao(); ligarRail(); if(pf()&&Date.now()-ULT>30000) carregar(); }
+ tique(); setInterval(tique,5000); document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&ABERTO) fecharMuse(); });
+ document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&pf()) carregar(); });
+ window.C360M={carregar,rows:()=>ROWS,ehDireto,partes,respostas,naoLida};
 })();
 </script>
 </body>
