@@ -1324,6 +1324,36 @@ body.ja-aberta #ja-host{pointer-events:auto}body.ja-aberta .ja-fundo{opacity:1}b
 .ja-msg{margin-top:12px;font-size:13px;font-weight:700}.ja-msg.ok{color:#16A34A}.ja-msg.erro{color:#DC2626}
 @media(max-width:900px){.ja-painel{width:100%;border-left:0;padding:16px 16px calc(80px + env(safe-area-inset-bottom))}.ja-fatos{grid-template-columns:repeat(2,1fr)}}
 </style>
+<style id="referencias-design">
+/* Referências 2026 (Linear/Vercel, Stripe/Mercury, Supabase, bento) adaptadas ao claro/vidro Certame360 */
+/* Linear/Vercel — chrome quieto: borda de 1px, sombra mínima; o dado brilha, cor só para estado */
+#view-empresa .panel,.kpi,.sq-card,.dcard,.mc-card,.cz-tab,.card{border:1px solid #E6EBF2!important;box-shadow:0 1px 2px rgba(10,20,40,.04)!important}
+@media (hover:hover){.sq-card:hover,.dcard:hover,.mc-card:hover,.obra-card:hover,.lic-card2:hover,.tipo-card:hover,.kpi[onclick]:hover,.kpi.cz-kpi:hover{box-shadow:0 0 0 1px rgba(245,158,11,.55),0 6px 16px rgba(10,20,40,.07)!important;transform:translateY(-1px)}}
+.kpi::after{display:none}
+/* Stripe/Mercury — um número grande por cartão, rótulo discreto; sem ícone colorido diferente em cada cartão */
+.kpi{padding:16px 18px!important}
+.kpi .num,.cz-kpi .num{display:block;font-size:28px!important;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.kpi span{display:block;margin-top:6px;font-size:11.5px!important;text-transform:uppercase;letter-spacing:.06em;color:#64748B!important;font-weight:700}
+.dc-ic{background:#F1F5F9!important;color:#0A1428!important;border:1px solid #E6EBF2}
+.dc-ic .setor-ic{background:transparent!important;color:#0A1428!important}
+.dc-num{font-size:30px!important;letter-spacing:-.02em}
+/* grades como interface principal, bem espaçadas */
+.row,.fila-row,.doc-row,.law-row{padding-top:12px!important;padding-bottom:12px!important;border-bottom:1px solid #EEF2F7}
+.tbl-head{text-transform:uppercase;letter-spacing:.06em;font-size:11px!important;font-weight:800;color:#64748B!important;border-bottom:1px solid #E6EBF2}
+/* Supabase — um modelo de página: cabeçalho igual em todas as telas */
+#view-empresa .tabview>h3:first-child,#view-empresa [id^="tab-"]>h3:first-child,#setor-corpo .panel>h3:first-child,#cz-dir>h3:first-child{font-size:22px!important;margin:0 0 4px!important;letter-spacing:-.015em}
+#view-empresa [id^="tab-"]>h3:not(:first-child){font-size:16px!important;margin-top:28px!important;padding-top:20px;border-top:1px solid #EEF2F7}
+#view-empresa [id^="tab-"]>p:first-of-type{color:#64748B;font-size:13px}
+/* Bento — cartões de tamanhos variados que se encaixam sem buraco */
+.cz-kpis{display:grid!important;grid-template-columns:repeat(6,1fr)!important;grid-auto-flow:dense}
+.cz-kpis>.kpi{grid-column:span 2}
+.cz-kpis>.kpi:nth-child(-n+2){grid-column:span 3}
+.cz-kpis:has(>.kpi:nth-child(4):last-child)>.kpi{grid-column:span 3}
+.cz-kpis>.kpi:nth-child(-n+2) .num{font-size:34px!important}
+@media(max-width:900px){.cz-kpis{grid-template-columns:repeat(2,1fr)!important}.cz-kpis>.kpi,.cz-kpis>.kpi:nth-child(-n+2),.cz-kpis:has(>.kpi:nth-child(4):last-child)>.kpi{grid-column:span 1}.cz-kpis>.kpi:nth-child(1){grid-column:span 2}.cz-kpis:has(>.kpi:nth-child(4):last-child)>.kpi:nth-child(1){grid-column:span 1}.kpi .num,.cz-kpi .num{font-size:22px!important}.cz-kpis>.kpi:nth-child(-n+2) .num{font-size:24px!important}}
+/* transições 150–200 ms em tudo que é clicável */
+.sq-card,.dcard,.mc-card,.kpi,.row,.btn,button,.est,.ho-pill,.cz-linha,.sb-sec,.ja-bt{transition-duration:.17s!important}
+</style>
 </head>
 <body>
 <div class="marca-agua hidden" id="marca-agua" aria-hidden="true"><img src="icone.png" alt=""><div class="empresa-ma">ROTA<small>ENGENHARIA E AEROPORTOS</small></div></div>
