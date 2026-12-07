@@ -4161,9 +4161,13 @@ document.addEventListener('click',function(e){
   v.falta=[v.comp,v.venc,v.tipo,v.cat,v.desc,v.forn,v.centro,v.valor,v.status].filter(x=>!x).length+(/PAGO|RECEBIDO/.test(v.status)&&!v.pag?1:0)+(/PAGO|RECEBIDO/.test(v.status)&&!v.conta?1:0);
   v.setor=setorDe(v.cat,v.centro); v.id=l.id; return v; }
  const F={setor:'',de:'',ate:'',tipo:'',status:'',centro:'',q:''};
+ let ABA=''; // '' = Geral · '__sem' = sem contrato (a tratar) · código = aba do contrato/centro
+ function listaCentros(){ const raw=R()||{}; const ob=(raw.obras||[]).map(o=>o.codigo).filter(Boolean); const doDado=((raw.lancamentos)||[]).map(linha).map(v=>v.centro).filter(Boolean);
+  return [...new Set(['ADM','LIC',...ob,...doDado])].sort((a,b)=>(a==='ADM'?-2:a==='LIC'?-1:0)-(b==='ADM'?-2:b==='LIC'?-1:0)||a.localeCompare(b)); }
+ window.finAba=function(c){ ABA=c; F.centro=''; PAG['fp-pag']=1; const n=document.getElementById('fp-novo'); if(n) n.innerHTML=''; finTabela(); };
  const dBR=d=>d?fmtD(d):'';
  const num=v=>Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
- function filtradas(){ const L=(R()||{}).lancamentos||[]; return L.map(linha).filter(v=>(!F.setor||v.setor===F.setor)&&(!F.tipo||v.tipo===F.tipo)&&(!F.status||v.status===F.status)&&(!F.centro||v.centro===F.centro)
+ function filtradas(){ const L=(R()||{}).lancamentos||[]; return L.map(linha).filter(v=>(!F.setor||v.setor===F.setor)&&(!F.tipo||v.tipo===F.tipo)&&(!F.status||v.status===F.status)&&(!F.centro||v.centro===F.centro)&&(ABA===''||(ABA==='__sem'?!v.centro:v.centro===ABA))
   &&(!F.de||String(v.comp||'')>=F.de)&&(!F.ate||String(v.comp||'').slice(0,10)<=F.ate+'-31'.slice(F.ate.length>7?3:0))&&(!F.q||JSON.stringify(v).toLowerCase().includes(F.q))).sort((a,b)=>(+b.n||0)-(+a.n||0)); }
  window.finTabela=function(){ const host=document.getElementById('fin-list'); if(!host||!R()) return; const head=host.previousElementSibling; if(head&&head.classList.contains('tbl-head')) head.style.display='none';
   let box=document.getElementById('fp-box'); if(!box){ box=document.createElement('div'); box.id='fp-box'; host.parentNode.insertBefore(box,host); }
@@ -4172,16 +4176,25 @@ document.addEventListener('click',function(e){
   const meses=[...new Set(todos.map(v=>String(v.comp||'').slice(0,7)).filter(Boolean))].sort().reverse();
   const opt=(arr,sel,vazio)=>`<option value="">${vazio}</option>`+arr.map(x=>`<option ${x===sel?'selected':''} value="${esc(x)}">${esc(x)}</option>`).join('');
   const mesRot=m=>{ const [a,b]=m.split('-'); return b+'/'+a; };
-  box.innerHTML=`<div class="fp-barra">
+  const semN=todos.filter(v=>!v.centro).length; const abas=listaCentros(); const obraDe=c=>((R()||{}).obras||[]).find(o=>o.codigo===c);
+  const abaBtn=(c,rot,extra)=>`<button class="fp-aba ${ABA===c?'on':''} ${extra||''}" onclick="finAba('${esc(c)}')">${rot}</button>`;
+  let topo=''; if(ABA&&ABA!=='__sem'){ const ls=todos.filter(v=>v.centro===ABA); const ent=ls.filter(v=>v.tipo==='ENTRADA'), sai=ls.filter(v=>v.tipo!=='ENTRADA'); const soma=a=>a.reduce((s,v)=>s+v.valor,0);
+   const realiz=a=>a.filter(v=>/PAGO|RECEBIDO/.test(v.status)); const E=soma(ent), S=soma(sai), res=E-S, saldo=soma(realiz(ent))-soma(realiz(sai)), aberto=soma(sai.filter(v=>!/PAGO/.test(v.status)));
+   const m=(v,cls)=>`<b data-din="${v<0?'neg':'val'}" class="${cls||''}">${v<0?'-':''}R$ ${num(Math.abs(v))}</b>`; const o=obraDe(ABA);
+   topo=`<div class="fp-contrato"><div class="fp-ct-tit"><span class="fp-ct-cod">${esc(ABA)}</span><span>${esc(o?(o.nome||o.descricao||'Contrato / obra'):(ABA==='ADM'?'Administração (centro de custo)':ABA==='LIC'?'Licitações (centro de custo)':'Centro de custo'))}</span></div>
+    <div class="fp-ct-kpis"><div><small>Entradas</small>${m(E)}</div><div><small>Saídas</small>${m(-S)}</div><div><small>Resultado</small>${m(res)}</div><div><small>Saldo realizado (pago/recebido)</small>${m(saldo)}</div><div><small>Saídas em aberto</small>${m(-aberto)}</div></div>
+    <p class="d">Esta aba mostra só os lançamentos vinculados a ${esc(ABA)}. Ao lançar daqui, o centro já vem travado em ${esc(ABA)}.</p></div>`; }
+  if(ABA==='__sem') topo=`<div class="fp-contrato fp-ct-sem"><b>${semN} lançamentos sem contrato ou centro de custo.</b><p class="d">Eles não entram no financeiro de nenhum contrato. A Muse e o Claude tratam esta fila: abra a linha e use Editar para vincular.</p></div>`;
+  box.innerHTML=`<div class="fp-abas">${abaBtn('','Geral')}${semN?abaBtn('__sem','Sem contrato · '+semN,'fp-aba-sem'):''}${abas.map(c=>abaBtn(c,esc(c))).join('')}</div>${topo}<div class="fp-barra">
    <select id="fp-setor" onchange="finFiltro('setor',this.value)">${opt(SETORES,F.setor,'Todos os setores')}</select>
    <select id="fp-de" onchange="finFiltro('de',this.value)"><option value="">Competência de…</option>${meses.slice().reverse().map(m=>`<option ${m===F.de?'selected':''} value="${m}">${mesRot(m)}</option>`).join('')}</select>
    <select id="fp-ate" onchange="finFiltro('ate',this.value)"><option value="">…até</option>${meses.map(m=>`<option ${m===F.ate?'selected':''} value="${m}">${mesRot(m)}</option>`).join('')}</select>
    <select onchange="finFiltro('tipo',this.value)">${opt(['SAÍDA','ENTRADA'],F.tipo,'Saída e entrada')}</select>
    <select onchange="finFiltro('status',this.value)">${opt(['A PAGAR','LANCADO','PAGO','RECEBIDO'],F.status,'Todas as situações')}</select>
-   <select onchange="finFiltro('centro',this.value)">${opt(centros,F.centro,'Todos os contratos/centros')}</select>
+   ${ABA?'':`<select onchange="finFiltro('centro',this.value)">${opt(centros,F.centro,'Todos os contratos/centros')}</select>`}
    <input class="search" placeholder="Buscar na grade…" value="${esc(F.q)}" oninput="clearTimeout(window._fpq);const v=this.value;window._fpq=setTimeout(()=>finFiltro('q',v.toLowerCase()),250)">
   </div>
-  <div class="fp-acoes"><button class="btn" onclick="finNovo()">+ Novo lançamento</button><button class="btn btn-soft" onclick="finCopiar()">Copiar para a planilha</button><button class="btn btn-soft" onclick="finColar()">Colar da planilha</button><span class="d" id="fp-info"></span></div>
+  <div class="fp-acoes"><button class="btn" onclick="finNovo()">${ABA&&ABA!=='__sem'?'+ Lançar em '+esc(ABA):'+ Novo lançamento'}</button><button class="btn btn-soft" onclick="finCopiar()">Copiar para a planilha</button><button class="btn btn-soft" onclick="finColar()">Colar da planilha</button><span class="d" id="fp-info"></span></div>
   <div id="fp-novo"></div><div id="fp-ponte"></div><div class="fp-grade" id="fp-grade"></div>`;
   finDesenhar(); };
  window.finFiltro=function(k,v){ F[k]=v; PAG['fp-grade']=1; finDesenhar(); };
@@ -4196,14 +4209,14 @@ document.addEventListener('click',function(e){
   (window._pagRender=window._pagRender||{})['fp-pag']=finDesenhar; };
  // ---- inserir na grade, por setor ----
  window.finNovo=function(){ const box=document.getElementById('fp-novo'); if(box.innerHTML){ box.innerHTML=''; return; } const raw=R(); const obras=(raw.obras||[]).map(o=>o.codigo).filter(Boolean).sort();
-  const hoje=new Date().toISOString().slice(0,10);
-  box.innerHTML=`<div class="fp-form"><h4>Novo lançamento · mesmos campos da aba LANCAMENTOS</h4><div class="fp-campos">
+  const hoje=new Date().toISOString().slice(0,10); const trava=ABA&&ABA!=='__sem';
+  box.innerHTML=`<div class="fp-form"><h4>${trava?'Novo lançamento em '+esc(ABA):'Novo lançamento · mesmos campos da aba LANCAMENTOS'}</h4><div class="fp-campos">
    <label>Setor<select id="fn-setor" onchange="finCats()">${SETORES.map(s=>`<option ${s===(F.setor||'Administrativo')?'selected':''}>${s}</option>`).join('')}</select></label>
    <label>Competência *<input type="date" id="fn-comp" value="${hoje}"></label><label>Vencimento *<input type="date" id="fn-venc" value="${hoje}"></label><label>Data de pagamento<input type="date" id="fn-pag"></label>
    <label>Tipo *<select id="fn-tipo"><option>SAÍDA</option><option>ENTRADA</option></select></label>
    <label class="fp-l2">Categoria (plano de contas) *<select id="fn-cat"></select></label>
    <label class="fp-l2">Descrição *<input id="fn-desc"></label><label class="fp-l2">Fornecedor / beneficiário *<input id="fn-forn"></label>
-   <label>Contrato / centro de custo *<select id="fn-centro"><option value="">— escolha —</option><optgroup label="Contratos / obras">${obras.map(o=>`<option>${esc(o)}</option>`).join('')}</optgroup><optgroup label="Centros de custo"><option>ADM</option><option>LIC</option></optgroup></select></label>
+   ${trava?`<label>Contrato / centro de custo *<select id="fn-centro" disabled class="fp-trava"><option selected>${esc(ABA)}</option></select><small>Travado nesta aba</small></label>`:`<label>Contrato / centro de custo *<select id="fn-centro"><option value="">— escolha da lista —</option><optgroup label="Contratos / obras">${obras.map(o=>`<option>${esc(o)}</option>`).join('')}</optgroup><optgroup label="Centros de custo">${listaCentros().filter(c=>!obras.includes(c)).map(c=>`<option>${esc(c)}</option>`).join('')}</optgroup></select></label>`}
    <label>Valor (R$) *<input id="fn-valor" inputmode="decimal" placeholder="0,00"></label>
    <label>Pago por<select id="fn-pagopor"><option></option><option>CONTA PJ ROTA</option><option>PF - TACIANO</option><option>PF - EDSON</option><option>PF - OUTRO</option><option>CAIXA (DINHEIRO)</option></select></label>
    <label>Conta bancária<select id="fn-conta"><option></option>${[...new Set(((raw.lancamentos)||[]).map(l=>l.conta).filter(Boolean))].sort().map(c=>`<option>${esc(c)}</option>`).join('')}</select></label>
@@ -4211,7 +4224,7 @@ document.addEventListener('click',function(e){
    <label>Nº NF / documento<input id="fn-nf"></label>
    <label>Status *<select id="fn-status"><option>A PAGAR</option><option>LANCADO</option><option>PAGO</option><option>RECEBIDO</option></select></label>
    <label class="fp-l2">Observação<input id="fn-obs"></label></div>
-   <p class="d" id="fn-msg">Todo lançamento precisa de contrato ou centro de custo. ADM e LIC não entram no financeiro de nenhum contrato.</p>
+   <p class="d" id="fn-msg">${trava?'Este lançamento vai para '+esc(ABA)+' e só aparece no financeiro deste contrato/centro.':'Escolha o contrato ou centro de custo na lista. ADM e LIC não entram no financeiro de nenhum contrato.'}</p>
    <div class="fp-acoes"><button class="btn" onclick="finSalvar()">Gravar lançamento</button><button class="btn btn-soft" onclick="finNovo()">Cancelar</button></div></div>`; finCats(); };
  window.finCats=function(){ const s=document.getElementById('fn-setor').value; const sel=document.getElementById('fn-cat'); sel.innerHTML=catsDoSetor(s).map(([c,g])=>`<option data-g="${esc(g)}">${esc(c)}</option>`).join('')+`<optgroup label="Outros setores">${PLANO.filter(p=>!catsDoSetor(s).includes(p)).map(([c,g])=>`<option data-g="${esc(g)}">${esc(c)}</option>`).join('')}</optgroup>`; };
  function proxN(){ const L=(R()||{}).lancamentos||[]; return Math.max(0,...L.map(l=>+String(l.id_origem||'').replace(/\D/g,'')||0))+1; }
@@ -4222,11 +4235,11 @@ document.addEventListener('click',function(e){
   if(status>=200&&status<300&&Array.isArray(data)){ data.forEach(r=>{ L.push(r); if(D.lancamentos) D.lancamentos.push({_id:r.id,descricao:r.descricao||'',categoria:r.categoria||'',tipo:r.tipo||'',status:r.status||'',valor:r.valor,vencimento:r.vencimento,competencia:r.competencia}); }); return {ok:true,n:data.length}; }
   return {ok:false,msg:(typeof sbErro==='function'?sbErro(data,'Falha ao gravar ('+status+')'):'Falha ao gravar ('+status+')')}; }
  window.finSalvar=async function(){ const g=id=>(document.getElementById(id).value||'').trim(); const msg=document.getElementById('fn-msg');
-  const centro=g('fn-centro'), valor=valorBR(g('fn-valor')); const falta=[['fn-comp','Competência'],['fn-venc','Vencimento'],['fn-desc','Descrição'],['fn-forn','Fornecedor'],['fn-centro','Contrato / centro de custo']].filter(([i])=>!g(i)).map(x=>x[1]);
+  const centro=(ABA&&ABA!=='__sem')?ABA:g('fn-centro'), valor=valorBR(g('fn-valor')); const falta=[['fn-comp','Competência'],['fn-venc','Vencimento'],['fn-desc','Descrição'],['fn-forn','Fornecedor'],['fn-centro','Contrato / centro de custo']].filter(([i])=>!g(i)).map(x=>x[1]);
   if(!(valor>0)) falta.push('Valor'); if(falta.length){ msg.innerHTML='<b style="color:#DC2626">Falta: '+falta.join(', ')+'.</b>'; return; }
   const obra=((R()||{}).obras||[]).find(o=>o.codigo===centro); const catSel=document.getElementById('fn-cat'); const grupo=catSel.selectedOptions[0]&&catSel.selectedOptions[0].dataset.g;
   const n=proxN(); const reg={id_origem:'LC-'+String(n).padStart(4,'0'),competencia:g('fn-comp'),vencimento:g('fn-venc'),pagamento:g('fn-pag')||null,tipo:g('fn-tipo')==='ENTRADA'?'ENTRADA':'SAIDA',categoria:g('fn-cat'),grupo:grupo||null,descricao:g('fn-desc'),fornecedor:g('fn-forn'),obra_id:obra?obra.id:null,valor,conta:g('fn-conta')||null,nf:g('fn-nf')||null,status:g('fn-status'),obs:montarObs(g('fn-obs'),centro,g('fn-pagopor'),g('fn-reemb'),!!obra)};
-  msg.textContent='Gravando…'; const r=await gravar([reg]); if(r.ok){ document.getElementById('fp-novo').innerHTML=''; finDesenhar(); try{ renderFin(); }catch(e){} const i=document.getElementById('fp-info'); if(i) i.insertAdjacentHTML('beforeend',` · <b style="color:#166534">Nº ${n} gravado</b>`); } else msg.innerHTML='<b style="color:#DC2626">'+esc(r.msg)+'</b>'; };
+  msg.textContent='Gravando…'; const r=await gravar([reg]); if(r.ok){ document.getElementById('fp-novo').innerHTML=''; finTabela(); try{ renderFin(); }catch(e){} const i=document.getElementById('fp-info'); if(i) i.insertAdjacentHTML('beforeend',` · <b style="color:#166534">Nº ${n} gravado</b>`); } else msg.innerHTML='<b style="color:#DC2626">'+esc(r.msg)+'</b>'; };
  // ---- ponte com a planilha ----
  window.finCopiar=function(){ const rows=filtradas().sort((a,b)=>(+a.n||0)-(+b.n||0)); const br=d=>d?fmtD(d):'';
   const tsv=rows.map(v=>[v.n,br(v.comp),br(v.venc),br(v.pag),v.tipo,v.cat,v.grupo,v.desc,v.forn,v.centro,num(v.valor),v.pagopor,v.conta,v.reemb,v.nf,v.status,'',v.obs].map(x=>String(x==null?'':x).replace(/[\t\n\r]+/g,' ')).join('\t')).join('\n');
@@ -4431,6 +4444,21 @@ footer{color:#94A3B8!important;background:transparent!important}
 .fp-campos input,.fp-campos select,.fp-form textarea{height:38px;border:1px solid var(--c360-hair)!important;border-radius:10px;padding:0 10px;font:inherit;font-size:13px;background:#FFFFFF!important;color:#0A1428;margin:0;width:100%}
 .fp-form textarea{height:auto;padding:8px 10px;font-family:ui-monospace,Consolas,monospace;font-size:12px;margin:6px 0 8px}
 #fp-pag .pager{margin-top:8px}
+.fp-abas{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.fp-aba{height:34px;padding:0 12px;border-radius:999px;border:1px solid #D6D3D1;background:#FFFFFF;color:#0A1428;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.fp-aba.on{background:#F59E0B;border-color:#F59E0B;color:#0A1428}
+.fp-aba-sem{color:#B91C1C;border-color:#FCA5A5}
+.fp-aba-sem.on{background:#B91C1C;border-color:#B91C1C;color:#FFFFFF}
+.fp-contrato{background:#FFFFFF;border:1px solid var(--c360-hair);border-top:3px solid #F59E0B;border-radius:14px;padding:12px 14px;margin:0 0 10px;color:#0A1428}
+.fp-ct-sem{border-top-color:#B91C1C}
+.fp-ct-tit{display:flex;align-items:center;gap:10px;font-weight:700;margin-bottom:8px}
+.fp-ct-cod{background:#0A1428;color:#FFFFFF;border-radius:8px;padding:3px 8px;font-size:12px}
+.fp-ct-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.fp-ct-kpis div{display:flex;flex-direction:column;gap:2px;border:1px solid #F0EFED;border-radius:10px;padding:8px 10px}
+.fp-ct-kpis small{font-size:11px;color:#57534E;font-weight:700}
+.fp-ct-kpis b{font-size:16px}
+.fp-contrato p{margin:8px 0 0}
+.fp-trava{background:#F5F5F4!important;font-weight:700}
 /* ============================ CELULAR ============================ */
 @media (max-width:900px){
  html,body{width:100%;max-width:100vw;overflow-x:hidden!important}
@@ -4553,6 +4581,8 @@ footer{color:#94A3B8!important;background:transparent!important}
  .fp-campos .fp-l2{grid-column:1/-1}
  .fp-barra select,.fp-barra input{flex:1 1 45%}
  .fp-rolo{max-height:62vh}
+ .fp-abas{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+ .fp-ct-kpis{grid-template-columns:1fr 1fr}
  /* tela inicial no celular: urgência primeiro, uma coluna */
  .c3-top{flex-wrap:wrap;align-items:center}
  .c3-ola{font-size:22px!important}
