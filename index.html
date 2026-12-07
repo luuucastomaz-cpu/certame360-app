@@ -4200,6 +4200,12 @@ footer{color:#94A3B8!important;background:transparent!important}
 /* Administrativo em duas telas: Obrigações (obrig) e Financeiro (fin) */
 #tab-administrativo[data-modo="obrig"] #adm-fin-bloco,#tab-administrativo[data-modo="fin"] #adm-resto-bloco{display:none!important}
 #tab-administrativo[data-modo="obrig"] #adm-obrigacoes{margin-top:0!important;font-size:20px!important}
+#tab-administrativo[data-modo="obrig"] #adm-resto-bloco{display:flex;flex-direction:column}
+#tab-administrativo[data-modo="obrig"] #adm-resto-bloco>*{order:5}
+#tab-administrativo[data-modo="obrig"] #adm-obrigacoes{order:1}
+#tab-administrativo[data-modo="obrig"] #adm-obrigacoes+.tbl-head{order:2}
+#tab-administrativo[data-modo="obrig"] #obr-list{order:3}
+#tab-administrativo[data-modo="obrig"] #cz-salas{order:4}
 /* Suporte sai do botão flutuante (cobria o conteúdo): fica na barra de ações (PC) e nas ações rápidas (celular) */
 #btn-suporte,.suporte-fab{display:none!important}
 .c3-acoes-g .c3-larga{grid-column:1/-1;flex-direction:row!important;align-items:center!important}
