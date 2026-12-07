@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261207134827">
+<meta name="c360-build" content="20261207135051">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -1486,7 +1486,7 @@ body.ja-aberta #ja-host{pointer-events:auto}body.ja-aberta .ja-fundo{opacity:1}b
    </div>
    <div class="panel hidden" id="tab-usuarios">
     <h3 style="margin:0 0 4px">Usuários e acessos</h3>
-    <p style="color:var(--ink2);font-size:13px;margin:0 0 12px">Quem entra no portal desta empresa e com qual papel. A diretoria global (Lucas, Gabriel, Eula e Jhonatas) enxerga todas as empresas.</p>
+    <p style="color:var(--ink2);font-size:13px;margin:0 0 12px">Quem entra no portal desta empresa e com qual papel. Por decisão do Lucas (07/12), só Lucas e Gabriel enxergam o Painel das empresas; os demais veem apenas o dash da própria empresa.</p>
     <div id="usuarios-list"></div>
    </div>
    <div class="panel hidden" id="tab-logs">
@@ -1623,6 +1623,8 @@ async function load(){
    rest('/rest/v1/licitacoes_detalhe?select=codigo,dados&limit=1000')]);
   if(lic&&obr&&obs&&lan){
    PERFIL=perf&&perf[0]?perf[0]:null;
+   // Decisão do Lucas (07/12 10:49): por hora, só Lucas e Gabriel veem o Painel das empresas; os demais ficam no dash da própria empresa
+   if(PERFIL&&PERFIL.acesso_global&&!['47a6ec16-0515-476e-b679-6ea0ab2741d6','a60f2925-dcde-42f4-b4d2-198d3d768511'].includes(PERFIL.id)) PERFIL.acesso_global=false;
    D={licitacoes:lic.map(l=>({id:l.codigo||'',orgao:l.orgao_nome||'',numero:l.numero||'',objeto:l.objeto||'',fase:l.fase||'',data_sessao:l.data_sessao,valor_estimado:l.valor_estimado})),
       obrigacoes:obr.map(o=>({_id:o.id,descricao:o.descricao||o.item||'',responsavel:o.responsavel||'',status:o.status||'',vencimento:o.vencimento,lic:o.licitacao_codigo||''})),
       obras:obs.map(o=>({_id:o.id,codigo:o.codigo||'',nome:o.nome||'',cidade:(o.cidade||'')+(o.uf?'/'+o.uf:''),uf:'',contrato:o.contrato_numero||'',valor:o.valor_contrato,status:o.status||''})),
