@@ -1235,6 +1235,58 @@ body:has(#login:not([style*="none"])) #appbar,body:has(#login:not([style*="none"
  .filters>*{min-width:0!important;flex:1 1 100%!important}
 }
 </style>
+<style id="rodada-estetica">
+/* Rodada estética 07/12 — identidade Certame360 (marinha #0A1428 + laranja #F59E0B), hover em tudo que é clicável, toque com retorno no celular */
+:root{--c360-navy:#0A1428;--c360-lar:#F59E0B;--c360-lar2:#EA580C;--c360-hov:rgba(245,158,11,.12);--c360-hov2:rgba(245,158,11,.22);--c360-sh:0 1px 2px rgba(10,20,40,.04),0 8px 24px rgba(10,20,40,.07);--c360-sh2:0 2px 4px rgba(10,20,40,.06),0 14px 34px rgba(10,20,40,.13)}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+*{-webkit-tap-highlight-color:rgba(245,158,11,.22)}
+::selection{background:rgba(245,158,11,.30)}
+/* hierarquia */
+#view-empresa .panel>h3,#view-empresa .tabview>h3,#setor-corpo h3{color:var(--c360-navy);font-weight:800;letter-spacing:-.01em}
+#view-empresa h4{color:#1E293B;font-weight:800}
+.hub-grupo h4{display:flex;align-items:center;gap:8px;text-transform:uppercase;font-size:12px!important;letter-spacing:.08em;color:#475569!important}
+.hub-grupo h4::before{content:"";width:4px;height:14px;border-radius:3px;background:var(--c360-lar)}
+.num,.dc-num,.cz-kpi .num{font-variant-numeric:tabular-nums}
+/* vidro */
+#view-empresa .panel,.kpi,.cz-tab,.dcard,.mc-card{backdrop-filter:blur(14px) saturate(1.15);-webkit-backdrop-filter:blur(14px) saturate(1.15)}
+.kpi{border-radius:16px!important;box-shadow:var(--c360-sh)!important;position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(var(--c360-lar),var(--c360-lar2));opacity:.55}
+/* transições */
+.sq-card,.dcard,.mc-card,.card,.obra-card,.lic-card2,.news-card,.tipo-card,.kpi,.est,.ho-pill,.chip,.gchip,.btn,button,.row,.fila-row,.doc-row,.law-row,.cz-linha,.notif-item,.sb-sec,.cert-tab,.rail-acao,.topo-acao,[onclick]{transition:background-color .16s ease,box-shadow .18s ease,transform .18s ease,border-color .16s ease,color .16s ease,filter .16s ease}
+[onclick],button,.btn,a.btn{cursor:pointer}
+/* HOVER — só em quem tem mouse */
+@media (hover:hover){
+ .sidebar button:hover:not(.on),.sidebar .sb-sec:hover{background:var(--c360-hov2)!important;color:var(--c360-navy)!important}
+ .sidebar button.on{box-shadow:inset 3px 0 0 var(--c360-lar)}
+ .sq-card:hover,.dcard:hover,.mc-card:hover,.card[onclick]:hover,.obra-card:hover,.lic-card2:hover,.news-card:hover,.tipo-card:hover{transform:translateY(-3px);box-shadow:var(--c360-sh2)!important;border-color:rgba(245,158,11,.55)!important;background-color:#FFFBF2!important}
+ .kpi[onclick]:hover,.kpi.cz-kpi:hover{transform:translateY(-2px);box-shadow:var(--c360-sh2)!important}
+ .est:hover,.ho-pill:hover,.chip:hover,.gchip:hover,.cert-tab:hover,[data-gtab]:hover:not(.on),.tag[onclick]:hover{background:var(--c360-hov2)!important;color:var(--c360-navy)!important;border-color:rgba(245,158,11,.6)!important}
+ .row:hover,.fila-row:hover,.doc-row:hover,.law-row:hover,.cz-linha:not(.cz-cab):hover,.notif-item:hover,#tab-tabelas tbody tr:hover,#view-empresa table tbody tr:hover{background:var(--c360-hov)!important}
+ .btn:hover,.rail-acao:hover,.topo-acao:hover,.pg-ant:hover,.pg-prox:hover{filter:none;background-color:var(--c360-lar)!important;color:#0A1428!important;border-color:var(--c360-lar)!important}
+ .btn.btn-dark:hover{background-color:#1E2A44!important;color:#fff!important}
+ [onclick]:not(.sq-card):not(.dcard):not(.mc-card):not(.kpi):not(.row):not(.cz-linha):not(.btn):not(button):not(.est):not(.ho-pill):not(.sb-sec):hover{filter:brightness(.96) saturate(1.1)}
+ #appbar button:hover,#appbar a:hover{color:var(--c360-lar)!important}
+}
+/* TOQUE — retorno visual no celular */
+.sq-card:active,.dcard:active,.mc-card:active,.obra-card:active,.lic-card2:active,.tipo-card:active,.kpi[onclick]:active{transform:scale(.985);background-color:#FFF4DD!important}
+.btn:active,button:active,.est:active,.ho-pill:active,.chip:active,.gchip:active,.cert-tab:active,.rail-acao:active{transform:scale(.96);background-color:var(--c360-hov2)!important}
+.row:active,.fila-row:active,.doc-row:active,.cz-linha:not(.cz-cab):active,.sb-sec:active,.sidebar button:active,.notif-item:active{background:var(--c360-hov2)!important}
+/* foco de teclado */
+:focus-visible{outline:2px solid var(--c360-lar)!important;outline-offset:2px;border-radius:8px}
+input.search:focus,.pg-bar input:focus,select:focus,textarea:focus{border-color:var(--c360-lar)!important;box-shadow:0 0 0 3px rgba(245,158,11,.22)!important;outline:none}
+/* pills e tags mais legíveis */
+.tag{font-weight:700;letter-spacing:.01em;border-radius:999px!important}
+/* rolagem fina */
+*{scrollbar-width:thin;scrollbar-color:#CBD5E1 transparent}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:8px}::-webkit-scrollbar-thumb:hover{background:#94A3B8}
+/* carregando: esqueleto nas listas enquanto os dados chegam */
+@keyframes c360sk{0%{background-position:-400px 0}100%{background-position:400px 0}}
+body.c360-carregando #view-empresa :is(#lic-list,#obr-list,#fin-list,#contrato-list,#obra-list,#trilho2,#dash-prazos,#par-list,#mod-lista):empty{min-height:150px;border-radius:14px;background:linear-gradient(90deg,#EEF2F7 0,#F8FAFC 50%,#EEF2F7 100%) 0 0/800px 100%;animation:c360sk 1.2s linear infinite}
+/* estado vazio desenhado */
+.c360-vazio{display:flex;align-items:center;gap:12px;border:1.5px dashed #CBD5E1;border-radius:14px;padding:16px 18px;color:#64748B;font-size:13px;background:rgba(255,255,255,.6)}
+.c360-vazio::before{content:"✓";flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#DCFCE7;color:#16A34A;font-weight:800}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
 </head>
 <body>
 <div class="marca-agua hidden" id="marca-agua" aria-hidden="true"><img src="icone.png" alt=""><div class="empresa-ma">ROTA<small>ENGENHARIA E AEROPORTOS</small></div></div>
@@ -3802,6 +3854,15 @@ document.addEventListener('click',function(e){
  if(typeof render==='function'){ const _r=render; render=async function(){ const r=await _r.apply(this,arguments); setTimeout(tick,50); return r; }; }
  document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('.sidebar button[data-tab],[onclick*="irTab"]')) setTimeout(tick,120); },true);
  let n=0; const iv=setInterval(()=>{ n++; if(typeof D!=='undefined'&&D&&D.raw&&D.raw.licitacoes){ tick(); clearInterval(iv);} if(n>60) clearInterval(iv); },1000);
+})();
+</script>
+<script id="rodada-estetica-js">
+(function(){
+ document.body.classList.add('c360-carregando');
+ let n=0; const iv=setInterval(()=>{ n++; if((typeof D!=='undefined'&&D&&D.raw&&D.raw.licitacoes)||n>40||document.getElementById('login')&&getComputedStyle(document.getElementById('login')).display!=='none'){ document.body.classList.remove('c360-carregando'); clearInterval(iv);} },500);
+ const VAZ=/^(nenhum|nenhuma|sem |não há|ainda não)/i;
+ const marcar=()=>{ document.querySelectorAll('#view-empresa p.d,#view-empresa .d').forEach(p=>{ if(p.classList.contains('c360-vazio')||p.children.length) return; const t=(p.textContent||'').trim(); if(t.length<140&&VAZ.test(t)) p.classList.add('c360-vazio'); }); };
+ new MutationObserver(()=>{ clearTimeout(window._c360v); window._c360v=setTimeout(marcar,120); }).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 </body>
