@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261207113516">
+<meta name="c360-build" content="20261207125029">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -2088,9 +2088,9 @@ function renderDash(){ if(typeof D==='undefined'||!D||!D.raw){ try{ load().then(
 }
 function renderSetores(){
  const R=D.raw||{};
- const fases=['Triagem','Em preparação','Sessão','Proposta enviada','Recurso','Vencida','Perdida','Desistência','Não participar'];
+ const fases=['Triagem','Em preparação','Sessão','Suspensa','Proposta enviada','Recurso','Vencida','Perdida','Desistência','Não participar'];
  const cont={}; (R.licitacoes||[]).forEach(l=>cont[l.fase]=(cont[l.fase]||0)+1);
- const FC={'Triagem':'f-triagem','Em preparação':'f-preparacao','Sessão':'f-sessao','Proposta enviada':'f-proposta','Recurso':'f-recurso','Vencida':'f-vencida','Perdida':'f-perdida','Desistência':'f-desistencia','Não participar':'f-nao'};
+ const FC={'Triagem':'f-triagem','Em preparação':'f-preparacao','Sessão':'f-sessao','Suspensa':'f-suspensa','Proposta enviada':'f-proposta','Recurso':'f-recurso','Vencida':'f-vencida','Perdida':'f-perdida','Desistência':'f-desistencia','Não participar':'f-nao'};
  $('funil').className='trilho';
  const FG=window.FASE_COR;
  $('funil').innerHTML=fases.filter(f=>cont[f]).map(f=>`<button class="fase ${FC[f]||''}" style="--st:${FG[f]||'#78716C'}" onclick="filtrarFase('${f}')"><b style="font-size:27px;display:block;line-height:1.05">${cont[f]}</b><span style="font-size:12.5px;font-weight:700;display:block">${f}</span></button>`).join('');
@@ -2820,7 +2820,7 @@ function abrirCertame(cod){
  const chk=chkGet(cod); const okN=chk.filter(c=>c.ok).length; const pct=chk.length?Math.round(okN*100/chk.length):0;
  const circ=2*Math.PI*26; const arco=circ*pct/100;
  const imp=r.data_sessao?diasUteisAntes(new Date(r.data_sessao),3):null;
- const FASES8=['Triagem','Em preparação','Proposta enviada','Sessão','Recurso','Vencida','Perdida','Desistência'];
+ const FASES8=['Triagem','Em preparação','Proposta enviada','Sessão','Suspensa','Recurso','Vencida','Perdida','Desistência'];
  const grupos={}; chk.forEach((c,i)=>{ (grupos[c.grupo]=grupos[c.grupo]||[]).push({c,i}); });
  const tri=X.triagem||{}; const riscos=X.riscos||[]; const planN=X.planilha_itens||0;
  const props=(D.raw&&D.raw.propostas||[]).filter(p=>p.licitacao_id===r.id);
@@ -3113,7 +3113,7 @@ async function pncpTriagem(i){
  if(ok){ alert('Edital enviado para triagem.'); await load(); render(); }
 }
 
-window.FASE_COR={'Triagem':'#F59E0B','Em preparação':'#D97706','Sessão':'#EA580C','Proposta enviada':'#B45309','Recurso':'#C2410C','Vencida':'#16A34A','Perdida':'#DC2626','Desistência':'#78716C','Não participar':'#A8A29E'};
+window.FASE_COR={'Triagem':'#F59E0B','Em preparação':'#D97706','Sessão':'#EA580C','Suspensa':'#92400E','Proposta enviada':'#B45309','Recurso':'#C2410C','Vencida':'#16A34A','Perdida':'#DC2626','Desistência':'#78716C','Não participar':'#A8A29E'};
 const SETOR_META={
  'Início':{c:'#0A1428',i:'<path d="M3 11.5L12 4l9 7.5M5.5 9.5V20h13V9.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'},
  'Comercial':{c:'#F59E0B',f:'#0A1428',i:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>'},
