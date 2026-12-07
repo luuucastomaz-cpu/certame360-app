@@ -1287,6 +1287,43 @@ body.c360-carregando #view-empresa :is(#lic-list,#obr-list,#fin-list,#contrato-l
 .c360-vazio::before{content:"✓";flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#DCFCE7;color:#16A34A;font-weight:800}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<style id="janela-acao-css">
+#ja-host{position:fixed;inset:0;z-index:9000;pointer-events:none}
+.ja-fundo{position:absolute;inset:0;background:rgba(10,20,40,.28);opacity:0;transition:opacity .18s ease;backdrop-filter:blur(2px)}
+.ja-painel{position:absolute;top:0;right:0;height:100%;width:min(560px,100%);background:rgba(255,255,255,.94);backdrop-filter:blur(18px);border-left:1px solid #E2E8F0;box-shadow:-16px 0 40px rgba(10,20,40,.14);transform:translateX(104%);transition:transform .2s ease;overflow-y:auto;padding:22px 24px 40px}
+body.ja-aberta #ja-host{pointer-events:auto}body.ja-aberta .ja-fundo{opacity:1}body.ja-aberta .ja-painel{transform:none}
+.ja-cab{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border-bottom:1px solid #E8EDF4;padding-bottom:14px}
+.ja-cab h3{margin:2px 0 8px;font-size:19px;color:#0A1428;line-height:1.25}
+.ja-tipo{text-transform:uppercase;letter-spacing:.08em;font-size:11px;font-weight:800;color:#F59E0B}
+.ja-st{display:inline-block;margin-right:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;color:var(--st);background:color-mix(in srgb,var(--st) 12%,white);border:1px solid color-mix(in srgb,var(--st) 35%,white)}
+.ja-x{border:1px solid #E2E8F0;background:#fff;border-radius:10px;width:36px;height:36px;font-size:15px;color:#33475F;flex:none}
+.ja-x:hover{background:#FEF3C7;border-color:#F59E0B}
+.ja-fatos{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#E8EDF4;border:1px solid #E8EDF4;border-radius:12px;overflow:hidden;margin:14px 0}
+.ja-fato{background:#fff;padding:10px 12px}.ja-fato small{display:block;color:#64748B;font-size:11px}.ja-fato b{font-size:14px;color:#0A1428;font-variant-numeric:tabular-nums}
+.ja-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.ja-bt{border:1px solid #CBD5E1;background:#fff;color:#0A1428;border-radius:10px;padding:9px 14px;font-weight:700;font-size:13px}
+.ja-bt:hover{background:#F59E0B;border-color:#F59E0B;color:#0A1428}
+.ja-ok{background:#16A34A;border-color:#16A34A;color:#fff}.ja-ok:hover{background:#15803D;border-color:#15803D;color:#fff}
+.ja-pri{background:#0A1428;border-color:#0A1428;color:#fff;margin-top:10px}.ja-pri:hover{background:#F59E0B;border-color:#F59E0B;color:#0A1428}
+.ja-mini{padding:5px 10px;font-size:12px}
+.ja-abas{display:flex;gap:4px;border-bottom:1px solid #E8EDF4;margin:6px 0 14px;overflow-x:auto}
+.ja-abas button{border:0;background:none;padding:9px 12px;font-weight:700;font-size:13px;color:#64748B;border-bottom:2px solid transparent;white-space:nowrap}
+.ja-abas button:hover{color:#0A1428;background:rgba(245,158,11,.12);border-radius:8px 8px 0 0}
+.ja-abas button.on{color:#0A1428;border-bottom-color:#F59E0B}
+.ja-campo{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid #F1F5F9;font-size:13px}.ja-campo span{color:#64748B}.ja-campo b{text-align:right;color:#0A1428;font-weight:600;overflow-wrap:anywhere}
+.ja-l{display:block;font-size:12px;font-weight:700;color:#33475F;margin:10px 0 4px}
+.ja-form input,.ja-form select,.ja-form textarea,#ja-info{width:100%;box-sizing:border-box;border:1px solid #CBD5E1;border-radius:10px;padding:9px 11px;font:inherit;font-size:14px;background:#fff}
+.ja-dica{font-size:12px;color:#64748B;margin:6px 0}
+.ja-drop{display:flex;flex-direction:column;align-items:center;gap:4px;border:2px dashed #CBD5E1;border-radius:14px;padding:26px 16px;text-align:center;cursor:pointer;background:rgba(248,250,252,.8);color:#0A1428}
+.ja-drop:hover,.ja-drop.on{border-color:#F59E0B;background:#FFFBEB}.ja-drop small{color:#64748B}
+.ja-upl{font-size:13px;padding:8px 10px;border-radius:8px;margin-top:8px;background:#F1F5F9}.ja-upl.ok{background:#DCFCE7;color:#166534}.ja-upl.erro{background:#FEE2E2;color:#991B1B}
+#ja-arqs h4{margin:18px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#475569}
+.ja-arq{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #F1F5F9;font-size:13px}.ja-arq small{display:block;color:#64748B;font-size:11px}
+.ja-arq:hover{background:rgba(245,158,11,.08)}
+.ja-hist{padding:9px 0;border-bottom:1px solid #F1F5F9;font-size:13px}.ja-hist span{color:#EA580C;margin-left:4px}.ja-hist small{display:block;color:#64748B}
+.ja-msg{margin-top:12px;font-size:13px;font-weight:700}.ja-msg.ok{color:#16A34A}.ja-msg.erro{color:#DC2626}
+@media(max-width:900px){.ja-painel{width:100%;border-left:0;padding:16px 16px calc(80px + env(safe-area-inset-bottom))}.ja-fatos{grid-template-columns:repeat(2,1fr)}}
+</style>
 </head>
 <body>
 <div class="marca-agua hidden" id="marca-agua" aria-hidden="true"><img src="icone.png" alt=""><div class="empresa-ma">ROTA<small>ENGENHARIA E AEROPORTOS</small></div></div>
@@ -2802,7 +2839,7 @@ function obraRDO(o){
   const eq=Array.isArray(c.equipamentos)?c.equipamentos.map(e=>(e.qtd||'')+' '+(e.nome||e.tipo||'')).join(', '):(c.equipamentos||'');
   const sv=Array.isArray(c.servicos)?c.servicos.map(x=>x.nome||x.descricao||x).join('; '):(c.servicos||c.atividades||'');
   const oc=c.ocorrencias||c.outros||'';
-  return `<div class="panel" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>RDO ${fmtD(r.data)}${r.versao>1?' · v'+r.versao:''}</b><span class="tag ${tagCls(r.status)}">${esc(r.status||'')}</span></div>
+  return `<div class="panel rdo-card" style="margin-bottom:10px;cursor:pointer" onclick="janela('rdos','${esc(r.id)}')"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>RDO ${fmtD(r.data)}${r.versao>1?' · v'+r.versao:''}</b><span class="tag ${tagCls(r.status)}">${esc(r.status||'')}</span></div>
   <div class="d" style="margin:2px 0 8px">${esc(r.autor_nome||'')}${r.fechado_em?' · fechado em '+fmtD(r.fechado_em):''}${r.validado_em?' · validado':''}</div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">
   ${c.clima?`<div><div class="d">Clima</div><b style="font-size:13px">${esc(String(c.clima))}</b></div>`:''}
@@ -3835,7 +3872,7 @@ document.addEventListener('click',function(e){
   const h=[...document.querySelectorAll('#tab-administrativo h3')].find(e=>/Obrigações e certidões/.test(e.textContent)); if(!h) return; if(!h.id) h.id='cz-h-obr';
   caixa('cz-salas',h.id,`<h3 style="margin:22px 0 4px">Conformidade e prazos · por setor</h3><p class="d" style="margin:0 0 10px">Pendências abertas de cada sala do escritório. Toque num setor para ver as pendências dele.</p><div class="setor-hub-grid">${salas.map(sala).join('')}</div>`);
  }
- window.czFiltrarObr=function(s){ const R=(typeof D!=='undefined'&&D&&D.raw)||{}; const ls=(R.obrigacoes||[]).filter(o=>(o.setor||'Sem setor')===s&&!/conclu|pago|baixad/i.test(o.status||'')).sort((a,b)=>String(a.vencimento||'9').localeCompare(String(b.vencimento||'9'))); let el=document.getElementById('cz-salas-det'); const box=document.getElementById('cz-salas'); if(!box) return; if(!el){ el=document.createElement('div'); el.id='cz-salas-det'; box.appendChild(el); } document.querySelectorAll('.cz-sala').forEach(c=>c.classList.toggle('cz-sel',c.dataset.s===s)); el.innerHTML=`<div class="cz-tab" style="margin-top:12px"><div class="cz-linha cz-l4 cz-cab"><span>${enc(s)} · ${ls.length} abertas</span><span>Responsável</span><span>Vencimento</span><span>Situação</span></div>${ls.map(o=>{ const d=o.vencimento?dd(o.vencimento):null; const c=d==null?'#64748B':d<0?'#DC2626':d<=7?'#F59E0B':'#16A34A'; return `<div class="cz-linha cz-l4" style="cursor:default"><span>${enc(o.descricao||o.item||'')}</span><span>${enc(o.responsavel||'—')}</span><span>${o.vencimento?fmtD(o.vencimento):'sem data'}</span><span style="color:${c};font-weight:800">${d==null?'a definir':d<0?'vencida há '+(-d)+' d':d===0?'vence hoje':'em '+d+' d'}</span></div>`; }).join('')}</div>`; el.scrollIntoView({behavior:'smooth',block:'nearest'}); };
+ window.czFiltrarObr=function(s){ const R=(typeof D!=='undefined'&&D&&D.raw)||{}; const ls=(R.obrigacoes||[]).filter(o=>(o.setor||'Sem setor')===s&&!/conclu|pago|baixad/i.test(o.status||'')).sort((a,b)=>String(a.vencimento||'9').localeCompare(String(b.vencimento||'9'))); let el=document.getElementById('cz-salas-det'); const box=document.getElementById('cz-salas'); if(!box) return; if(!el){ el=document.createElement('div'); el.id='cz-salas-det'; box.appendChild(el); } document.querySelectorAll('.cz-sala').forEach(c=>c.classList.toggle('cz-sel',c.dataset.s===s)); el.innerHTML=`<div class="cz-tab" style="margin-top:12px"><div class="cz-linha cz-l4 cz-cab"><span>${enc(s)} · ${ls.length} abertas</span><span>Responsável</span><span>Vencimento</span><span>Situação</span></div>${ls.map(o=>{ const d=o.vencimento?dd(o.vencimento):null; const c=d==null?'#64748B':d<0?'#DC2626':d<=7?'#F59E0B':'#16A34A'; return `<div class="cz-linha cz-l4" onclick="janela('obrigacoes','${enc(o.id)}')"><span>${enc(o.descricao||o.item||'')}</span><span>${enc(o.responsavel||'—')}</span><span>${o.vencimento?fmtD(o.vencimento):'sem data'}</span><span style="color:${c};font-weight:800">${d==null?'a definir':d<0?'vencida há '+(-d)+' d':d===0?'vence hoje':'em '+d+' d'}</span></div>`; }).join('')}</div>`; el.scrollIntoView({behavior:'smooth',block:'nearest'}); };
  function gestao(R){
   const LA=R.lancamentos||[], L=R.licitacoes||[], C=R.contratos||[], O=R.obras||[]; const ano=new Date().getFullYear();
   const meses=Array.from({length:12},(_,i)=>({i,e:0,s:0}));
@@ -3864,6 +3901,132 @@ document.addEventListener('click',function(e){
  const VAZ=/^(nenhum|nenhuma|sem |não há|ainda não)/i;
  const marcar=()=>{ document.querySelectorAll('#view-empresa p.d,#view-empresa .d').forEach(p=>{ if(p.classList.contains('c360-vazio')||p.children.length) return; const t=(p.textContent||'').trim(); if(t.length<140&&VAZ.test(t)) p.classList.add('c360-vazio'); }); };
  new MutationObserver(()=>{ clearTimeout(window._c360v); window._c360v=setTimeout(marcar,120); }).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+<script id="janela-acao">
+/* Janela de ação (07/12): todo registro abre com o registro completo e as ações Dar baixa, Informar, Subir comprovante e Editar, gravando no Supabase (auditoria por gatilho). */
+(function(){
+ const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const hoje=()=>new Date().toISOString().slice(0,10);
+ const quem=()=>(typeof PERFIL!=='undefined'&&PERFIL&&(PERFIL.nome||PERFIL.email))||'Portal';
+ const quemId=()=>(typeof PERFIL!=='undefined'&&PERFIL&&PERFIL.id)||null;
+ const carimbo=()=>{ const d=new Date(); return d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+' · '+quem(); };
+ const RAW=()=>(typeof D!=='undefined'&&D&&D.raw)||{};
+ const CFG={
+  obrigacoes:{nome:'Obrigação / certidão',tit:r=>r.descricao||r.item,nota:'notas',doc:'empresa',
+   baixa:r=>/conclu/i.test(r.status||'')?null:{rot:'Dar baixa (concluir)',campos:{status:'Concluído',baixa_em:hoje()}},
+   reabrir:r=>/conclu/i.test(r.status||'')?{rot:'Reabrir',campos:{status:'Pendente',baixa_em:null}}:null,
+   edit:['descricao','item','tipo','setor','vencimento','hora_limite','status','prioridade','responsavel','valor','link','recorrencia','notas'],
+   ops:{status:['Pendente','Em andamento','Aberta','Em dia','A confirmar','Concluído'],tipo:['tarefa','documento','pagamento','rotina'],prioridade:['alta','media','baixa']},
+   fatos:r=>[['Vencimento',r.vencimento?fmtD(r.vencimento):'—'],['Responsável',r.responsavel||'—'],['Setor',r.setor||'—'],['Baixa',r.baixa_em?fmtD(r.baixa_em):'—']]},
+  documentos:{nome:'Documento',tit:r=>r.nome,nota:'notas',doc:null,
+   baixa:r=>r.status==='vigente'?{rot:'Arquivar',campos:{status:'arquivado'}}:{rot:'Marcar como vigente',campos:{status:'vigente'}},
+   edit:['nome','categoria','emissao','validade','status','link_externo','sigiloso','notas'],
+   ops:{status:['vigente','substituido','vencido','arquivado'],sigiloso:['true','false']},
+   fatos:r=>[['Categoria',r.categoria||'—'],['Emissão',r.emissao?fmtD(r.emissao):'—'],['Validade',r.validade?fmtD(r.validade):'—'],['Versão',r.versao||1]]},
+  lancamentos:{nome:'Lançamento financeiro',tit:r=>r.descricao,nota:'obs',doc:'fiscal',comp:'comprovante',
+   baixa:r=>/PAGO|RECEBIDO/.test(r.status||'')?null:{rot:r.tipo==='ENTRADA'?'Dar baixa (recebido)':'Dar baixa (pago)',campos:{status:r.tipo==='ENTRADA'?'RECEBIDO':'PAGO',pagamento:hoje()}},
+   reabrir:r=>/PAGO|RECEBIDO/.test(r.status||'')?{rot:'Desfazer baixa',campos:{status:r.tipo==='ENTRADA'?'LANCADO':'A PAGAR',pagamento:null}}:null,
+   edit:['descricao','categoria','grupo','tipo','valor','status','vencimento','competencia','pagamento','fornecedor','conta','nf','obs'],
+   ops:{status:['A PAGAR','LANCADO','PAGO','RECEBIDO'],tipo:['ENTRADA','SAIDA']},
+   fatos:r=>[['Valor',fmt(r.valor)],['Tipo',r.tipo||'—'],['Vencimento',r.vencimento?fmtD(r.vencimento):'—'],['Pagamento',r.pagamento?fmtD(r.pagamento):'—']]},
+  rdos:{nome:'Diário de obra (RDO)',tit:r=>'RDO '+fmtD(r.data),doc:'rdo',fotos:true,
+   baixa:r=>r.status==='rascunho'?{rot:'Fechar o RDO (fica imutável)',campos:{status:'fechado',fechado_em:new Date().toISOString()},confirma:true}:null,
+   edit:['data'],trava:r=>r.status!=='rascunho',
+   fatos:r=>[['Data',fmtD(r.data)],['Autor',r.autor_nome||'—'],['Versão',r.versao||1],['Fotos',(r.fotos||[]).length]]},
+  contratos:{nome:'Contrato',tit:r=>(r.numero||r.codigo||'')+' '+(r.titulo||''),doc:'contrato',edit:['numero','titulo','contraparte','tipo','valor','valor_atual','data_assinatura','vigencia_inicio','vigencia_fim','status','garantia_pct','garantia_validade','responsavel','riscos'],
+   fatos:r=>[['Valor atual',fmt(r.valor_atual||r.valor)],['Vigência',r.vigencia_fim?fmtD(r.vigencia_fim):'—'],['Garantia',r.garantia_pct!=null?r.garantia_pct+'%':'—'],['Situação',r.status||'—']]},
+  obras:{nome:'Obra',tit:r=>(r.codigo||'')+' '+(r.nome||''),doc:'obra',edit:['nome','objeto','tipo','cidade','uf','status','valor_contratado','data_os','vigencia_ate','prazo_meses','resp_tecnico','fiscal','notas'],nota:'notas',
+   fatos:r=>[['Contratado',fmt(r.valor_contratado)],['Situação',r.status||'—'],['Cidade',(r.cidade||'')+(r.uf?'/'+r.uf:'')],['Prazo',r.vigencia_ate?fmtD(r.vigencia_ate):'—']]},
+  licitacoes:{nome:'Licitação',tit:r=>(r.codigo||'')+' · '+(r.orgao_nome||''),doc:'licitacao',edit:['numero','objeto','modalidade','fase','plataforma','portal_link','data_sessao','valor_estimado','uf','cidade','responsavel','proximo_passo','prazo_proximo_passo'],
+   fatos:r=>[['Sessão',r.data_sessao?fmtD(r.data_sessao):'—'],['Estimado',fmt(r.valor_estimado)],['Fase',r.fase||'—'],['Responsável',r.responsavel||'—']]},
+  solicitacoes:{nome:'Solicitação',tit:r=>r.titulo,doc:'empresa',baixa:r=>/conclu|fechad/i.test(r.status||'')?null:{rot:'Concluir',campos:{status:'concluida'}},edit:['titulo','descricao','status','responsavel'],fatos:r=>[['Situação',r.status||'—']]}
+ };
+ const TRAVA=new Set(['id','empresa_id','id_origem','created_at','updated_at','criado_em','atualizado_em','storage_path','versao','documento_pai_id','autor_id','autor_nome','entidade_tipo','entidade_id','entidade_codigo','orgao_id','contrato_id','licitacao_id','obra_id','responsavel_id','baixa_em','fechado_em','validado_por','validado_em','rdo_origem_id','historico','_raw']);
+ const ROT={descricao:'Descrição',item:'Item',tipo:'Tipo',setor:'Setor',vencimento:'Vencimento',hora_limite:'Hora limite',status:'Situação',prioridade:'Prioridade',responsavel:'Responsável',valor:'Valor (R$)',link:'Link',recorrencia:'Recorrência',notas:'Notas',nome:'Nome',categoria:'Categoria',emissao:'Emissão',validade:'Validade',link_externo:'Link externo',sigiloso:'Sigiloso',grupo:'Grupo',competencia:'Competência',pagamento:'Pagamento',fornecedor:'Fornecedor',conta:'Conta',nf:'Nota fiscal',obs:'Observações',data:'Data',numero:'Número',titulo:'Título',contraparte:'Contraparte',valor_atual:'Valor atual',data_assinatura:'Assinatura',vigencia_inicio:'Início da vigência',vigencia_fim:'Fim da vigência',garantia_pct:'Garantia (%)',garantia_validade:'Validade da garantia',riscos:'Riscos',objeto:'Objeto',cidade:'Cidade',uf:'UF',valor_contratado:'Valor contratado',data_os:'Ordem de serviço',vigencia_ate:'Vigência até',prazo_meses:'Prazo (meses)',resp_tecnico:'Responsável técnico',fiscal:'Fiscal',modalidade:'Modalidade',fase:'Fase',plataforma:'Plataforma',portal_link:'Link do portal',data_sessao:'Data da sessão',valor_estimado:'Valor estimado',proximo_passo:'Próximo passo',prazo_proximo_passo:'Prazo do próximo passo'};
+ const rot=k=>ROT[k]||k.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase());
+ const ehData=(k,v)=>/^(data|vencimento|validade|emissao|competencia|pagamento|prazo|vigencia|data_|garantia_validade|prazo_proximo)/.test(k)||/_ate$|_em$/.test(k)&&false||(typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v));
+ const ehNum=k=>/valor|_pct$|preco|prazo_meses|quantidade|qtd/.test(k);
+ const ehLongo=(k,v)=>/notas|obs|descricao|objeto|riscos|conteudo|detalhe/.test(k)||(typeof v==='string'&&v.length>80);
+ let J=null; // estado da janela aberta
+ function host(){ let h=document.getElementById('ja-host'); if(!h){ h=document.createElement('div'); h.id='ja-host'; h.innerHTML='<div class="ja-fundo" onclick="jaFechar()"></div><aside class="ja-painel" role="dialog" aria-modal="true"><div id="ja-corpo"></div></aside>'; document.body.appendChild(h); document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.body.classList.contains('ja-aberta')) jaFechar(); }); } return h; }
+ window.jaFechar=function(){ document.body.classList.remove('ja-aberta'); J=null; };
+ function pegar(){ if(!J) return null; if(J.mod){ const m=MODS_CACHE&&MODS_CACHE[J.mod]; return m&&m.rows[J.i]; } return (RAW()[J.t]||[]).find(x=>String(x.id)===String(J.id)); }
+ function cfg(){ if(J.mod) return {nome:'Registro do módulo '+(MODS_CACHE[J.mod].titulo||J.mod),tit:r=>r.nome||r.titulo||r.numero||r.assunto||r.descricao||'Registro',nota:'obs',doc:'empresa',modulo:true,
+   baixa:r=>/conclu|pago|entreg|aprov/i.test(r.status||'')?null:{rot:'Dar baixa (concluir)',campos:{status:'Concluído',baixa_em:hoje()}},
+   reabrir:r=>/conclu/i.test(r.status||'')?{rot:'Reabrir',campos:{status:'Pendente',baixa_em:null}}:null,
+   edit:Object.keys(pegar()||{}).filter(k=>!TRAVA.has(k)&&!['comprovantes'].includes(k)&&(pegar()[k]==null||typeof pegar()[k]!=='object')),
+   fatos:r=>[['Situação',r.status||'—'],['Responsável',r.responsavel||'—'],['Prazo',(r.prazo||r.vencimento||r.validade)?fmtD(r.prazo||r.vencimento||r.validade):'—'],['Valor',r.valor?fmt(r.valor):'—']]};
+  return CFG[J.t]||{nome:J.t,tit:r=>r.nome||r.titulo||r.descricao||'Registro',edit:Object.keys(pegar()||{}).filter(k=>!TRAVA.has(k)&&typeof pegar()[k]!=='object'),fatos:r=>[]}; }
+ function corSt(s){ return (window.corSit?corSit(s):'#64748B'); }
+ function desenhar(aba){ const r=pegar(); if(!r){ jaFechar(); return; } const c=cfg(); J.aba=aba||J.aba||'resumo';
+  const b=c.baixa&&c.baixa(r), re=c.reabrir&&c.reabrir(r), trav=c.trava&&c.trava(r); const st=r.status||'';
+  const fatos=(c.fatos?c.fatos(r):[]).map(([k,v])=>`<div class="ja-fato"><small>${E(k)}</small><b>${typeof v==='string'&&/^R\$/.test(v)?`<span style="color:#EA580C">${E(v)}</span>`:E(v)}</b></div>`).join('');
+  const abas=[['resumo','Resumo'],['informar','Informar'],['arquivo','Subir comprovante'],['editar','Editar'],['historico','Histórico']];
+  document.getElementById('ja-corpo').innerHTML=`<header class="ja-cab"><div><small class="ja-tipo">${E(c.nome)}</small><h3>${E(c.tit(r)||'Registro')}</h3>${st?`<span class="ja-st" style="--st:${corSt(st)}">${E(st)}</span>`:''}${trav?'<span class="ja-st" style="--st:#64748B">somente leitura (fechado)</span>':''}</div><button class="ja-x" onclick="jaFechar()" aria-label="Fechar">✕</button></header>
+  <div class="ja-fatos">${fatos}</div>
+  <div class="ja-acoes">${b&&!trav?`<button class="ja-bt ja-ok" onclick="jaBaixa()">${E(b.rot)}</button>`:''}${re?`<button class="ja-bt" onclick="jaReabrir()">${E(re.rot)}</button>`:''}</div>
+  <nav class="ja-abas">${abas.filter(([k])=>!(trav&&(k==='editar'||k==='informar'))).map(([k,t])=>`<button class="${J.aba===k?'on':''}" onclick="jaAba('${k}')">${t}</button>`).join('')}</nav>
+  <div id="ja-aba" class="ja-aba"></div><div id="ja-msg" class="ja-msg"></div>`;
+  const A=document.getElementById('ja-aba');
+  if(J.aba==='resumo'){ A.innerHTML=Object.entries(r).filter(([k,v])=>!['id','empresa_id','id_origem','_raw'].includes(k)&&v!=null&&v!=='').map(([k,v])=>{ let val=v; if(typeof v==='object') val=Array.isArray(v)?(k==='historico'?v.map(h=>h.quando+' — '+h.acao).join('\n'):v.map(x=>typeof x==='object'?Object.values(x).join(' '):x).join(' · ')):Object.entries(v).map(([a,b2])=>a+': '+(typeof b2==='object'?JSON.stringify(b2):b2)).join(' · '); else if(ehNum(k)&&!isNaN(+v)&&/valor|preco/.test(k)) val=fmt(v); else if(typeof v==='string'&&/^\d{4}-\d{2}-\d{2}/.test(v)) val=fmtD(v); return `<div class="ja-campo"><span>${E(rot(k))}</span><b>${E(val).replace(/\n/g,'<br>')}</b></div>`; }).join(''); arquivos(r,c,A); }
+  if(J.aba==='informar'){ A.innerHTML=`<label class="ja-l">Registrar informação ou observação</label><textarea id="ja-info" rows="5" placeholder="Ex.: certidão emitida no portal da Receita, válida até 30/06; protocolo 123…"></textarea><p class="ja-dica">Fica gravada no registro com data, hora e autor (${E(quem())}).</p><button class="ja-bt ja-pri" onclick="jaInformar()">Salvar informação</button>`; }
+  if(J.aba==='arquivo'){ A.innerHTML=`<label class="ja-drop" id="ja-drop"><input type="file" id="ja-file" multiple hidden><b>Arraste o comprovante aqui ou toque para escolher</b><small>PDF, imagem ou planilha · fica vinculado a este registro</small></label><div id="ja-up"></div>`; const inp=document.getElementById('ja-file'), dz=document.getElementById('ja-drop'); inp.onchange=()=>jaSubir(inp.files); dz.ondragover=e=>{e.preventDefault();dz.classList.add('on')}; dz.ondragleave=()=>dz.classList.remove('on'); dz.ondrop=e=>{e.preventDefault();dz.classList.remove('on');jaSubir(e.dataTransfer.files)}; arquivos(r,c,A); }
+  if(J.aba==='editar'){ const ops=c.ops||{}; const ks=(c.edit||[]).filter(k=>k in r||c.modulo||true); A.innerHTML=`<form id="ja-form" class="ja-form" onsubmit="event.preventDefault();jaSalvar()">${ks.map(k=>{ const v=r[k]; const id='ja-f-'+k; let inp; if(ops[k]) inp=`<select id="${id}" data-k="${k}"><option value=""></option>${ops[k].map(o=>`<option ${String(v)===o?'selected':''}>${E(o)}</option>`).join('')}</select>`; else if(ehLongo(k,v)) inp=`<textarea id="${id}" data-k="${k}" rows="3">${E(v)}</textarea>`; else if(ehData(k,v)) inp=`<input type="date" id="${id}" data-k="${k}" value="${E(String(v||'').slice(0,10))}">`; else if(ehNum(k)) inp=`<input type="number" step="any" id="${id}" data-k="${k}" value="${v==null?'':E(v)}">`; else inp=`<input id="${id}" data-k="${k}" value="${E(v)}">`; return `<label class="ja-l" for="${id}">${E(rot(k))}</label>${inp}`; }).join('')}<button class="ja-bt ja-pri" type="submit">Salvar alterações</button></form>`; }
+  if(J.aba==='historico'){ A.innerHTML='<p class="ja-dica">Carregando o histórico…</p>'; historico(r,A); }
+ }
+ window.jaAba=function(k){ desenhar(k); };
+ function msg(t,ok){ const m=document.getElementById('ja-msg'); if(m){ m.textContent=t; m.className='ja-msg '+(ok?'ok':'erro'); } }
+ async function gravar(campos){ const r=pegar(); if(!r) return false;
+  if(J.mod){ const m=MODS_CACHE[J.mod]; const novo={...r,...campos}; Object.keys(campos).forEach(k=>{ if(campos[k]===null) delete novo[k]; }); novo.historico=[...(r.historico||[]),{quando:carimbo(),acao:Object.keys(campos).join(', ')}]; const linhas=m.rows.map((x,i)=>i===J.i?novo:x);
+   const res=await sb('/rest/v1/modulos?chave=eq.'+encodeURIComponent(J.mod),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({linhas,autor:quem(),atualizado_em:new Date().toISOString()})});
+   if(res.status>=200&&res.status<300){ m.rows[J.i]=novo; if(typeof MOD_ATUAL!=='undefined'&&MOD_ATUAL&&MOD_ATUAL.nome===J.mod){ MOD_ATUAL.rows=m.rows; try{renderModuloLista()}catch(e){} } return true; } msg('Não foi possível salvar: '+(sbErro?sbErro(res.data,'erro '+res.status):res.status)); return false; }
+  const res=await sb('/rest/v1/'+J.t+'?id=eq.'+encodeURIComponent(J.id),{method:'PATCH',headers:{'Prefer':'return=representation'},body:JSON.stringify(campos)});
+  if(res.status>=200&&res.status<300){ const novo=Array.isArray(res.data)?res.data[0]:null; if(novo) Object.assign(r,novo); else Object.assign(r,campos); atualizarTelas(); return true; }
+  msg('Não foi possível salvar: '+(typeof sbErro==='function'?sbErro(res.data,'erro '+res.status):res.status)); return false; }
+ function atualizarTelas(){ try{ if(typeof render==='function') render(); }catch(e){} try{ if(window.czCruzar) czCruzar(); }catch(e){} }
+ window.jaBaixa=async function(){ const r=pegar(), c=cfg(), b=c.baixa&&c.baixa(r); if(!b) return; if(b.confirma&&!J.conf){ J.conf=1; msg('Toque de novo para confirmar: depois de fechado o RDO não pode mais ser alterado.'); return; } J.conf=0; if(await gravar(b.campos)){ desenhar(); msg('Baixa registrada · '+carimbo(),true); } };
+ window.jaReabrir=async function(){ const r=pegar(), c=cfg(), b=c.reabrir&&c.reabrir(r); if(b&&await gravar(b.campos)){ desenhar(); msg('Registro reaberto · '+carimbo(),true); } };
+ window.jaInformar=async function(){ const t=(document.getElementById('ja-info').value||'').trim(); if(!t){ msg('Escreva a informação antes de salvar.'); return; } const r=pegar(), c=cfg(); let campos;
+  if(J.t==='rdos'){ let co=r.conteudo; if(typeof co==='string'){ try{co=JSON.parse(co)}catch(e){co={texto:co}} } co=co||{}; co.informacoes=[...(co.informacoes||[]),{quando:carimbo(),texto:t}]; campos={conteudo:co}; }
+  else { const k=c.nota||(('notas' in r)?'notas':('obs' in r)?'obs':'notas'); campos={[k]:((r[k]?r[k]+'\n':'')+'['+carimbo()+'] '+t)}; }
+  if(await gravar(campos)){ desenhar('resumo'); msg('Informação registrada · '+carimbo(),true); } };
+ window.jaSalvar=async function(){ const r=pegar(); const campos={}; document.querySelectorAll('#ja-form [data-k]').forEach(el=>{ const k=el.dataset.k; let v=el.value; if(v===''){ v=null; } else if(el.type==='number') v=Number(v); else if(k==='sigiloso') v=(v==='true'); const atual=r[k]==null?null:(typeof r[k]==='string'&&el.type==='date'?r[k].slice(0,10):r[k]); if(String(atual)!==String(v)) campos[k]=v; });
+  if(!Object.keys(campos).length){ msg('Nada foi alterado.'); return; } if(await gravar(campos)){ desenhar('resumo'); msg(Object.keys(campos).length+' campo(s) salvo(s) · '+carimbo(),true); } };
+ const TIPO_DOC={obrigacoes:'empresa',lancamentos:'fiscal',rdos:'rdo',contratos:'contrato',obras:'obra',licitacoes:'licitacao',solicitacoes:'empresa'};
+ function chaveDoc(){ return J.mod?('modulo:'+J.mod+':'+(pegar().id||pegar().codigo||J.i)):(J.t+':'+J.id); }
+ window.jaSubir=async function(files){ const r=pegar(), c=cfg(); const box=document.getElementById('ja-up'); if(!files||!files.length) return; const emp=r.empresa_id||((RAW().licitacoes||[])[0]||{}).empresa_id||((RAW().obrigacoes||[])[0]||{}).empresa_id||(typeof PERFIL!=='undefined'&&PERFIL&&PERFIL.empresa_id);
+  for(const f of files){ const linha=document.createElement('div'); linha.className='ja-upl'; linha.textContent='Enviando '+f.name+'…'; box&&box.appendChild(linha);
+   try{ const empresa=emp; const path=empresa+'/'+(J.mod?'modulos/'+J.mod:J.t)+'/'+(J.id||J.i)+'/'+Date.now()+'-'+f.name.replace(/[^\w.\-]/g,'_');
+    const up=await fetch(SUPABASE_URL+'/storage/v1/object/documentos/'+path,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+sbToken,'x-upsert':'true','Content-Type':f.type||'application/octet-stream'},body:f});
+    if(!up.ok){ linha.textContent='Falhou o envio de '+f.name+' ('+up.status+')'; linha.classList.add('erro'); continue; }
+    if(J.t==='documentos'){ const ok=await gravar({storage_path:path,versao:(+r.versao||1)+1,status:'vigente'}); linha.textContent=ok?('Nova versão salva: '+f.name):'Arquivo enviado, mas o registro não foi atualizado'; continue; }
+    const tipo=J.mod?'empresa':(TIPO_DOC[J.t]||'empresa');
+    const ins=await sb('/rest/v1/documentos',{method:'POST',headers:{'Prefer':'return=representation'},body:JSON.stringify({empresa_id:empresa,entidade_tipo:tipo,entidade_id:(!J.mod&&/^[0-9a-f-]{36}$/i.test(String(J.id)))?J.id:null,entidade_codigo:chaveDoc(),nome:f.name,categoria:'Comprovante',storage_path:path,versao:1,status:'vigente',autor_id:quemId(),autor_nome:quem(),notas:'Comprovante de '+cfg().nome+' · '+carimbo()})});
+    if(!(ins.status>=200&&ins.status<300)){ linha.textContent='Arquivo enviado, mas o vínculo não gravou: '+(typeof sbErro==='function'?sbErro(ins.data,ins.status):ins.status); linha.classList.add('erro'); continue; }
+    const d=Array.isArray(ins.data)?ins.data[0]:null; if(d&&RAW().documentos) RAW().documentos.unshift(d);
+    if(c.comp) await gravar({[c.comp]:path}); else if(J.t==='rdos') await gravar({fotos:[...(r.fotos||[]),path]}); else if(J.mod) await gravar({comprovantes:[...(r.comprovantes||[]),path]});
+    linha.textContent='Comprovante salvo: '+f.name+' · '+carimbo(); linha.classList.add('ok');
+   }catch(e){ linha.textContent='Falhou o envio de '+f.name; linha.classList.add('erro'); } }
+  arquivos(pegar(),c,document.getElementById('ja-aba')); };
+ async function arquivos(r,c,alvo){ let box=document.getElementById('ja-arqs'); if(!box){ box=document.createElement('div'); box.id='ja-arqs'; alvo.appendChild(box); } box.innerHTML='<h4>Arquivos vinculados</h4><p class="ja-dica">Carregando…</p>';
+  let lista=[]; if(J.t==='documentos'){ lista=[r]; } else { const q1=J.mod?null:(/^[0-9a-f-]{36}$/i.test(String(J.id))?'/rest/v1/documentos?select=id,nome,storage_path,link_externo,autor_nome,created_at&entidade_id=eq.'+J.id+'&order=created_at.desc&limit=30':null); const q2='/rest/v1/documentos?select=id,nome,storage_path,link_externo,autor_nome,created_at&entidade_codigo=eq.'+encodeURIComponent(chaveDoc())+'&order=created_at.desc&limit=30'; const [a,b]=await Promise.all([q1?rest(q1):[],rest(q2)]); const vis={}; lista=[...(a||[]),...(b||[])].filter(x=>!vis[x.id]&&(vis[x.id]=1)); }
+  if(c.comp&&r[c.comp]&&!lista.some(x=>x.storage_path===r[c.comp])) lista.push({nome:'Comprovante do lançamento',storage_path:r[c.comp]});
+  if(J.t==='rdos') (r.fotos||[]).filter(p=>typeof p==='string'&&!lista.some(x=>x.storage_path===p)).forEach(p=>lista.push({nome:p.split('/').pop(),storage_path:p}));
+  if(J.t==='obrigacoes'&&r.link) lista.push({nome:'Link da obrigação',link_externo:r.link});
+  box.innerHTML='<h4>Arquivos vinculados</h4>'+(lista.length?lista.map((d,i)=>`<div class="ja-arq"><span>📄 ${E(d.nome||'arquivo')}<small>${d.autor_nome?E(d.autor_nome)+' · ':''}${d.created_at?fmtD(d.created_at):''}</small></span><button class="ja-bt ja-mini" data-p="${E(d.storage_path||'')}" data-l="${E(d.link_externo||'')}" onclick="jaAbrirArq(this)">Abrir</button></div>`).join(''):'<div class="c360-vazio">Nenhum arquivo vinculado ainda. Use “Subir comprovante”.</div>'); }
+ window.jaAbrirArq=async function(bt){ const p=bt.dataset.p, l=bt.dataset.l; const w=window.open('','_blank'); if(!p&&l){ if(w) w.location=l; return; } try{ const res=await fetch(SUPABASE_URL+'/storage/v1/object/sign/documentos/'+p.split('/').map(encodeURIComponent).join('/'),{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+sbToken,'Content-Type':'application/json'},body:JSON.stringify({expiresIn:600})}); const j=await res.json(); const u=j.signedURL||j.signedUrl; if(u&&w){ w.location=SUPABASE_URL+'/storage/v1'+u; return; } }catch(e){} if(w) w.close(); msg('Não foi possível abrir o arquivo agora.'); };
+ async function historico(r,alvo){ let rows; if(J.mod) rows=await rest('/rest/v1/auditoria?select=usuario_nome,acao,criado_em,dados&entidade=eq.modulos&order=criado_em.desc&limit=40'); else rows=await rest('/rest/v1/auditoria?select=usuario_nome,acao,criado_em,dados&entidade_id=eq.'+J.id+'&order=criado_em.desc&limit=20');
+  if(J.mod) rows=(rows||[]).filter(x=>x.dados&&x.dados.chave===J.mod).slice(0,10);
+  const loc=(J.mod?(r.historico||[]):[]).slice().reverse();
+  const AC={INSERT:'criou',UPDATE:'alterou',DELETE:'apagou'};
+  const mud=x=>{ try{ const a=x.dados&&x.dados.antes, d=x.dados&&x.dados.depois; if(!a||!d) return ''; return Object.keys(d).filter(k=>!/updated_at|atualizado_em/.test(k)&&JSON.stringify(a[k])!==JSON.stringify(d[k])).slice(0,6).map(rot).join(', '); }catch(e){ return ''; } };
+  alvo.innerHTML=(rows&&rows.length?rows.map(x=>`<div class="ja-hist"><b>${E(x.usuario_nome||'sistema')}</b> ${AC[x.acao]||E(x.acao)} ${mud(x)?'<span>'+E(mud(x))+'</span>':''}<small>${new Date(x.criado_em).toLocaleString('pt-BR')}</small></div>`).join(''):'')+(loc.length?loc.map(h=>`<div class="ja-hist"><b>${E(h.quando)}</b> ${E(h.acao)}</div>`).join(''):'')||'<div class="c360-vazio">Sem alterações registradas ainda.</div>'; }
+ window.janela=function(t,id){ host(); J={t,id,aba:'resumo'}; if(!pegar()) return false; document.body.classList.add('ja-aberta'); desenhar('resumo'); return true; };
+ window.janelaMod=function(i){ host(); const k=(typeof MOD_ATUAL!=='undefined'&&MOD_ATUAL)?MOD_ATUAL.nome:null; if(!k||!MODS_CACHE[k]) return false; J={mod:k,i,aba:'resumo'}; document.body.classList.add('ja-aberta'); desenhar('resumo'); return true; };
+ const ACEITA=new Set(Object.keys(CFG));
+ if(typeof detalheGen==='function'){ const _d=detalheGen; detalheGen=function(t,id){ if(ACEITA.has(t)&&window.janela(t,id)) return; return _d.apply(this,arguments); }; }
+ if(typeof detalheMod==='function'){ detalheMod=function(i){ window.janelaMod(i); }; }
 })();
 </script>
 </body>
