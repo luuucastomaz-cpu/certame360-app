@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261207142905">
+<meta name="c360-build" content="20261207142916">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -1327,7 +1327,7 @@ body.ja-aberta #ja-host{pointer-events:auto}body.ja-aberta .ja-fundo{opacity:1}b
    <div class="sb-content"><nav class="rail" id="rail"><div class="rail-util">
  <div class="rail-busca" onclick="abrirBusca()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span>Buscar licitação, obra, órgão, documento…</span><span style="margin-left:auto;font-size:11px;background:#fff;border:1px solid #E2E8F0;border-radius:6px;padding:2px 6px">Ctrl K</span></div>
  <button class="rail-acao" onclick="irTab('comercial')">+ Indicar licitação</button>
- <button class="rail-acao" onclick="irTab('gestao')">Enviar documento</button>
+ <button class="rail-acao" onclick="abrirEnvioDoc()">Enviar documento</button>
  <button class="rail-acao" onclick="irTab('comercial')">Buscar no PNCP</button>
  <button class="rail-acao" onclick="abrirSuporte()">Suporte</button>
 </div></nav><div id="view-modulo" class="hidden">
@@ -4155,7 +4155,7 @@ document.addEventListener('click',function(e){
  window.c3Acoes=function(){ let s=document.getElementById('c3-acoes'); if(s){ s.remove(); return; } s=document.createElement('div'); s.id='c3-acoes';
   s.innerHTML=`<div class="c3-acoes-fundo" onclick="c3Acoes()"></div><div class="c3-acoes-painel"><h4>Ações rápidas</h4><div class="c3-acoes-g">
    <button onclick="c3Acoes();appIr('comercial')">${svg(IC.plus)}<b>Indicar licitação</b></button>
-   <button onclick="c3Acoes();appIr('gestao')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><b>Enviar documento</b></button>
+   <button onclick="c3Acoes();abrirEnvioDoc()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><b>Enviar documento</b></button>
    <button onclick="c3Acoes();appIr('comercial');setTimeout(function(){var q=document.getElementById('pncp-q');if(q){q.scrollIntoView({block:'center'});q.focus();}},400)">${svg(IC.busca)}<b>Buscar no PNCP</b></button>
    <button onclick="c3Acoes();abrirAdm('obrig')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg><b>Obrigações</b></button>
    <button class="c3-larga" onclick="c3Acoes();abrirSuporte()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 13a8 8 0 0 1 16 0v4a2 2 0 0 1-2 2h-2v-6h4M4 13v4a2 2 0 0 0 2 2h2v-6H4"/></svg><b>Suporte Certame360</b></button>
@@ -5404,7 +5404,254 @@ footer{color:#94A3B8!important;background:transparent!important}
  #notif-panel{max-width:calc(100vw - 24px)!important;right:12px!important;left:auto!important}
 }
 @media (max-width:520px){ .mc-grid{grid-template-columns:1fr!important} }
+/* Enviar documento — tela de preenchimento + upload (07/12) */
+#ed-host{position:fixed;inset:0;z-index:9500;pointer-events:none}
+.ed-fundo{position:absolute;inset:0;background:rgba(10,20,40,.55);opacity:0;transition:opacity .18s ease}
+.ed-painel{box-sizing:border-box;position:absolute;left:50%;top:4vh;transform:translate(-50%,12px);width:min(780px,94vw);max-height:92vh;overflow:auto;background:#fff;border:1px solid #D6D3D1;border-radius:16px;box-shadow:0 24px 60px rgba(10,20,40,.35);padding:20px 22px;opacity:0;transition:opacity .18s ease,transform .18s ease;color:#0A1428}
+body.ed-aberta #ed-host{pointer-events:auto}body.ed-aberta .ed-fundo{opacity:1}body.ed-aberta .ed-painel{opacity:1;transform:translate(-50%,0)}
+.ed-cab{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.ed-cab h3{margin:2px 0 4px;font-size:20px;color:#0A1428}.ed-sup{text-transform:uppercase;letter-spacing:.08em;font-size:11px;font-weight:800;color:#F59E0B}.ed-sub{margin:0;color:#57534E;font-size:13px}
+.ed-x{border:1px solid #D6D3D1;background:#fff;border-radius:10px;width:36px;height:36px;color:#0A1428;cursor:pointer;flex:none}.ed-x:hover{background:#F59E0B;border-color:#F59E0B}
+.ed-abas{display:flex;gap:4px;border-bottom:1px solid #E7E5E4;margin:14px 0 12px}
+.ed-abas button{border:0;background:none;padding:8px 14px;font-weight:700;color:#57534E;border-bottom:3px solid transparent;cursor:pointer}.ed-abas button:hover{color:#0A1428;background:#FEF3C7}.ed-abas button.on{color:#0A1428;border-bottom-color:#F59E0B}
+.ed-passo{display:flex;gap:12px;padding:12px 0;border-bottom:1px dashed #E7E5E4}.ed-passo>b{flex:none;width:26px;height:26px;border-radius:50%;background:#0A1428;color:#fff;display:grid;place-items:center;font-size:13px}.ed-passo>div{flex:1;min-width:0}
+.ed-passo h4,.ed-destino h4{margin:2px 0 8px;font-size:14px}.ed-passo em,.ed-campo em{color:#DC2626;font-style:normal}.ed-campo i{color:#78716C;font-weight:400;font-size:11px}
+.ed-setores{display:flex;flex-wrap:wrap;gap:8px}
+.ed-setor{border:1.5px solid var(--cor);background:#fff;color:#0A1428;border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px;cursor:pointer}.ed-setor:hover{background:color-mix(in srgb,var(--cor) 14%,white)}.ed-setor.on{background:var(--cor);color:#fff}
+.ed-tipo,.ed-campo select,.ed-campo input,.ed-campo textarea{width:100%;box-sizing:border-box;border:1px solid #D6D3D1;border-radius:10px;padding:9px 10px;font:inherit;font-size:14px;color:#0A1428;background:#fff}
+.ed-tipo:hover,.ed-campo select:hover,.ed-campo input:hover,.ed-campo textarea:hover{border-color:#F59E0B}.ed-tipo:focus,.ed-campo select:focus,.ed-campo input:focus,.ed-campo textarea:focus{outline:2px solid #F59E0B;border-color:#F59E0B}
+.ed-grade{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ed-campo{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#44403C}.ed-largo{grid-column:1/-1}
+.ed-dica{color:#78716C;font-size:13px;margin:0;grid-column:1/-1}.ed-alerta{margin:8px 0 0;color:#DC2626;font-weight:700;font-size:13px}
+.ed-arq{display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;border:2px dashed #D6D3D1;border-radius:12px;padding:18px;cursor:pointer;text-align:center;font-size:14px}.ed-arq small{color:#78716C}
+.ed-arq:hover,.ed-arq.sobre{border-color:#F59E0B;background:#FFFBEB}.ed-arq.ok{border-style:solid;border-color:#16A34A;background:#F0FDF4}
+.ed-destino{margin:12px 0 0;border:1px solid #D6D3D1;border-top:3px solid #F59E0B;border-radius:12px;padding:10px 14px}
+.ed-destino dl,.ed-recibo dl{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;margin:0;font-size:13px}.ed-destino dt,.ed-recibo dt{color:#78716C}.ed-destino dd,.ed-recibo dd{margin:0;word-break:break-word}
+.ed-pe{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;margin-top:14px;position:sticky;bottom:-20px;background:#fff;padding:10px 0}
+.ed-ensaio{font-size:12px;color:#57534E;cursor:pointer;display:flex;gap:6px;align-items:center}.ed-ensaio:hover{color:#0A1428}
+.ed-trava{flex:1;min-width:200px;font-size:13px;font-weight:700;color:#B45309}.ed-trava.ok{color:#16A34A}
+.ed-enviar{border:1px solid #F59E0B;background:#F59E0B;color:#0A1428;border-radius:10px;padding:10px 18px;font-weight:800;font-size:14px;cursor:pointer}.ed-enviar:hover{background:#0A1428;border-color:#0A1428;color:#fff}.ed-enviar:disabled{opacity:.6;cursor:wait}
+.ed-sec{border:1px solid #0A1428;background:#fff;color:#0A1428;border-radius:10px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer}.ed-sec:hover{background:#F59E0B;border-color:#F59E0B}
+.ed-msg{margin-top:8px;font-size:13px}.ed-msg.erro{color:#991B1B;background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;padding:10px 12px}.ed-msg.erro ul{margin:6px 0 0 18px;padding:0}.ed-msg.ok{color:#166534}
+.ed-recibo{border:1px solid #D6D3D1;border-top:4px solid #16A34A;border-radius:12px;padding:14px 16px}.ed-recibo.ensaio{border-top-color:#F59E0B}
+.ed-recibo-cab{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}.ed-recibo-cab small{color:#57534E}
+.ed-selo{font-weight:800;padding:4px 12px;border-radius:999px;background:#DCFCE7;color:#166534}.ed-recibo.ensaio .ed-selo{background:#FEF3C7;color:#92400E}
+.ed-recibo-pe{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px}
+.ed-hoje-cab{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.ed-linha{display:flex;justify-content:space-between;gap:10px;border:1px solid #E7E5E4;border-radius:10px;padding:9px 12px;margin-bottom:6px;cursor:pointer}.ed-linha:hover{border-color:#F59E0B;background:#FFFBEB}
+.ed-linha b{display:block;font-size:13px}.ed-linha small{color:#78716C;font-size:12px}.ed-linha-d{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:12px;color:#57534E;flex:none}
+.ed-st{padding:2px 8px;border-radius:999px;font-weight:800;font-size:11px}.ed-st.ok{background:#DCFCE7;color:#166534}.ed-st.and{background:#FEF3C7;color:#92400E}.ed-st.teste{background:#E7E5E4;color:#44403C}
+.ed-vazio{color:#78716C;font-size:13px}
+@media (max-width:900px){.ed-painel{top:0;left:0;transform:none!important;width:100%;max-height:100%;height:100%;border-radius:0;padding:16px}.ed-grade{grid-template-columns:1fr}.ed-destino dl,.ed-recibo dl{grid-template-columns:1fr}.ed-destino dt,.ed-recibo dt{margin-top:6px}.ed-linha{flex-direction:column}.ed-linha-d{align-items:flex-start}}
 </style>
 
+<script id="enviar-documento">
+/* Enviar documento (ordem do Lucas 07/12 11:12–11:23): tela de preenchimento + upload.
+   Setor + tipo + vínculo + dados do tipo + observação + arquivo. Trava: nada grava sem setor e tipo coerentes e dados mínimos.
+   Grava no Supabase (documentos com autor; auditoria pelo gatilho), cria a tarefa de cópia PC → servidor (tarefas_agentes, destino claude),
+   pede o e-mail de recibo ao servidor (função recibo-documento) e entra no relatório do dia (id_origem ENVIO-…).
+   Ensaio: marcar "Ensaio" na tela ou window.C360E_SIMULAR=true — confere tudo e mostra o recibo sem gravar nada. */
+(function(){
+ const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const quem=()=>(typeof PERFIL!=='undefined'&&PERFIL&&(PERFIL.nome||PERFIL.email))||'Portal';
+ const quemId=()=>(typeof PERFIL!=='undefined'&&PERFIL&&PERFIL.id)||null;
+ const RAW=()=>(typeof D!=='undefined'&&D&&D.raw)||{};
+ const brl=v=>'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const dBR=s=>s?String(s).slice(0,10).split('-').reverse().join('/'):'—';
+ const hojeISO=()=>{ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+ const MESES=['JANEIRO','FEVEREIRO','MARÇO','ABRIL','MAIO','JUNHO','JULHO','AGOSTO','SETEMBRO','OUTUBRO','NOVEMBRO','DEZEMBRO'];
+ const PC='C:\\Users\\Lucas Tomaz\\OneDrive\\Documentos\\Área de Trabalho\\Lucas\\Clientes\\2026\\orçamento\\ROTA';
+ const SRV='C:\\ROTA - ONEDRIVE\\OneDrive\\ROTA - DOCUMENTOS COMPARTILHADOS';
+ const SETORES=[['Comercial','#F59E0B'],['Engenharia','#334155'],['Financeiro','#166534'],['Administrativo','#78716C'],['Jurídico','#7F1D1D'],['Gestão','#0A1428']];
+ const FPAG=['PIX','Transferência','Dinheiro','Cheque','Boleto'];
+ // campo: [chave, rótulo, tipo(text|date|month|money|select|area), obrigatório, opções]
+ const PASTA_COMP='04 - FINANCEIRO\\FINANCEIRO {ano}\\02. COMPROVANTES DE PAGAMENTO\\JANEIRO A DEZEMBRO.{ano}';
+ const T=[
+  // Financeiro
+  {id:'fin-acerto',setor:'Financeiro',rot:'Recibo de pagamento — acerto de salário',curto:'Recibo acerto salarial',vinc:'colaborador',lanc:'sal',campos:[['valor','Valor pago','money',1],['data','Data do pagamento','date',1],['competencia','Competência','month',1],['forma','Forma de pagamento','select',1,FPAG]],pasta:PASTA_COMP+'\\{mesSrv}'},
+  {id:'fin-holerite',setor:'Financeiro',rot:'Holerite / contracheque',curto:'Holerite',vinc:'colaborador',lanc:'sal',campos:[['competencia','Competência','month',1],['valor','Valor líquido','money',1]],pasta:'05 - RECURSOS HUMANOS (PESSOAL)\\{colab}\\HOLERITES'},
+  {id:'fin-comprov',setor:'Financeiro',rot:'Comprovante de pagamento de despesa',curto:'Comprovante de pagamento',vinc:'lancamento',vincObr:1,campos:[['valor','Valor pago','money',1],['data','Data do pagamento','date',1],['forma','Forma de pagamento','select',1,FPAG]],pasta:PASTA_COMP+'\\{mesSrv}'},
+  {id:'fin-nf',setor:'Financeiro',rot:'Nota fiscal de fornecedor',curto:'NF fornecedor',vinc:'lancamento',campos:[['numero','Número da NF','text',1],['fornecedor','Fornecedor','text',1],['valor','Valor','money',1],['emissao','Emissão','date',1]],pasta:'04 - FINANCEIRO\\FINANCEIRO {ano}\\NOTAS FISCAIS DE FORNECEDORES\\{mesSrv}'},
+  {id:'fin-boleto',setor:'Financeiro',rot:'Boleto ou guia a pagar (FGTS, INSS, DAS, ISS)',curto:'Boleto-guia',vinc:'lancamento',campos:[['favorecido','Favorecido / guia','text',1],['valor','Valor','money',1],['vencimento','Vencimento','date',1],['competencia','Competência','month',0]],pasta:'04 - FINANCEIRO\\FINANCEIRO {ano}\\BOLETOS E GUIAS\\{mesSrv}'},
+  {id:'fin-extrato',setor:'Financeiro',rot:'Extrato bancário',curto:'Extrato',vinc:null,campos:[['banco','Banco / conta','text',1],['competencia','Mês do extrato','month',1]],pasta:'04 - FINANCEIRO\\FINANCEIRO {ano}\\EXTRATOS'},
+  // Administrativo
+  {id:'adm-cert',setor:'Administrativo',rot:'Certidão',curto:'Certidão',vinc:'certidao',campos:[['numero','Número da certidão','text',1],['emissao','Emissão','date',1],['validade','Validade','date',1]],pasta:'06 - CERTIDÕES'},
+  {id:'adm-admissao',setor:'Administrativo',rot:'Admissão / contrato de trabalho',curto:'Admissão',vinc:'colaborador',campos:[['data','Data de admissão','date',1],['cargo','Cargo','text',1]],pasta:'05 - RECURSOS HUMANOS (PESSOAL)\\{colab}'},
+  {id:'adm-rescisao',setor:'Administrativo',rot:'Rescisão (TRCT e guias)',curto:'Rescisão',vinc:'colaborador',campos:[['data','Data do desligamento','date',1],['valor','Valor da rescisão','money',1]],pasta:'05 - RECURSOS HUMANOS (PESSOAL)\\{colab}'},
+  {id:'adm-aso',setor:'Administrativo',rot:'ASO / exame ocupacional',curto:'ASO',vinc:'colaborador',campos:[['exame','Tipo de exame','select',1,['Admissional','Periódico','Retorno ao trabalho','Mudança de função','Demissional']],['data','Data do exame','date',1],['validade','Válido até','date',1]],pasta:'05 - RECURSOS HUMANOS (PESSOAL)\\{colab}'},
+  {id:'adm-ferias',setor:'Administrativo',rot:'Aviso e recibo de férias',curto:'Férias',vinc:'colaborador',campos:[['inicio','Início das férias','date',1],['fim','Fim das férias','date',1]],pasta:'05 - RECURSOS HUMANOS (PESSOAL)\\{colab}'},
+  {id:'adm-soc',setor:'Administrativo',rot:'Documento societário (contrato social, alteração, cartão CNPJ)',curto:'Societário',vinc:null,campos:[['descricao','Qual documento','text',1],['data','Data','date',1]],pasta:'01 - DOCUMENTOS (ROTA AEROPORTOS E CONSTRUCOES LTDA)'},
+  // Comercial — tudo de licitação mora aqui
+  {id:'com-edital',setor:'Comercial',rot:'Edital e anexos',curto:'Edital',vinc:'licitacao',campos:[['numero','Número do edital','text',1]],pasta:'LIC'},
+  {id:'com-proposta',setor:'Comercial',rot:'Proposta de preços',curto:'Proposta',vinc:'licitacao',campos:[['valor','Valor da proposta','money',1],['data','Data da proposta','date',1]],pasta:'LIC'},
+  {id:'com-habil',setor:'Comercial',rot:'Documento de habilitação',curto:'Habilitação',vinc:'licitacao',campos:[['descricao','Qual documento','text',1]],pasta:'LIC'},
+  {id:'com-ata',setor:'Comercial',rot:'Ata ou resultado da sessão',curto:'Ata da sessão',vinc:'licitacao',campos:[['data','Data da sessão','date',1],['resultado','Resultado','select',1,['Arrematou','Classificada','Perdeu','Desclassificada','Fracassada','Suspensa']]],pasta:'LIC'},
+  {id:'com-recurso',setor:'Comercial',rot:'Recurso, contrarrazão ou impugnação',curto:'Recurso',vinc:'licitacao',campos:[['peca','Peça','select',1,['Recurso','Contrarrazão','Impugnação','Pedido de esclarecimento']],['prazo','Prazo final','date',1]],pasta:'LIC'},
+  // Engenharia
+  {id:'eng-medicao',setor:'Engenharia',rot:'Medição',curto:'Medição',vinc:'contrato',campos:[['numero','Nº da medição','text',1],['competencia','Período','month',1],['valor','Valor medido','money',1]],pasta:'CONTRATO:04. ENGENHARIA'},
+  {id:'eng-rdo',setor:'Engenharia',rot:'RDO / diário de obra',curto:'RDO',vinc:'obra',campos:[['data','Data do RDO','date',1]],pasta:'09 - ENGENHARIA\\{obra}\\RDO'},
+  {id:'eng-art',setor:'Engenharia',rot:'ART / RRT',curto:'ART',vinc:'obra',campos:[['numero','Número da ART/RRT','text',1],['data','Data','date',1]],pasta:'08 - CREA. CFT. CAU\\ART'},
+  {id:'eng-fotos',setor:'Engenharia',rot:'Fotos da obra',curto:'Fotos',vinc:'obra',img:1,campos:[['data','Data das fotos','date',1]],pasta:'12 - FOTOS OBRAS\\{obra}'},
+  {id:'eng-projeto',setor:'Engenharia',rot:'Projeto, planilha ou orçamento',curto:'Projeto',vinc:'obra',vincOpc:1,campos:[['descricao','Qual peça','text',1]],pasta:'09 - ENGENHARIA\\{obra}'},
+  {id:'eng-cat',setor:'Engenharia',rot:'Atestado de capacidade técnica / CAT',curto:'Atestado-CAT',vinc:null,campos:[['numero','Número','text',1],['emissor','Órgão emissor','text',1],['emissao','Emissão','date',1]],pasta:'08 - CREA. CFT. CAU\\ACERVO'},
+  // Jurídico
+  {id:'jur-contrato',setor:'Jurídico',rot:'Contrato assinado',curto:'Contrato assinado',vinc:'contrato',campos:[['data','Data da assinatura','date',1],['valor','Valor do contrato','money',1]],pasta:'CONTRATO:01. JURÍDICO E CONTRATO'},
+  {id:'jur-aditivo',setor:'Jurídico',rot:'Termo aditivo',curto:'Aditivo',vinc:'contrato',campos:[['numero','Nº do aditivo','text',1],['data','Data','date',1]],pasta:'CONTRATO:01. JURÍDICO E CONTRATO'},
+  {id:'jur-oficio',setor:'Jurídico',rot:'Ofício ou notificação',curto:'Ofício',vinc:'contrato',vincOpc:1,campos:[['numero','Número','text',1],['data','Data','date',1]],pasta:'10 - OFICIOS'},
+  {id:'jur-processo',setor:'Jurídico',rot:'Peça ou decisão de processo',curto:'Processo',vinc:null,campos:[['numero','Nº do processo','text',1],['data','Data','date',1]],pasta:'16 - DOCUMENTOS DIVERSOS\\JURÍDICO'},
+  {id:'jur-procuracao',setor:'Jurídico',rot:'Procuração',curto:'Procuração',vinc:null,campos:[['outorgado','Outorgado','text',1],['validade','Validade','date',0]],pasta:'19 - PROCURAÇÃO'},
+  // Gestão
+  {id:'ges-ata',setor:'Gestão',rot:'Ata de reunião da diretoria',curto:'Ata de reunião',vinc:null,campos:[['data','Data da reunião','date',1]],pasta:'24 - CONTROLE GERAL ROTA\\ATAS'},
+  {id:'ges-outro',setor:'Gestão',rot:'Outro documento da diretoria',curto:'Documento',vinc:null,campos:[['descricao','Do que se trata','text',1]],pasta:'16 - DOCUMENTOS DIVERSOS'}
+ ];
+ const VINC={colaborador:'Colaborador',lancamento:'Lançamento financeiro',licitacao:'Licitação (L-)',contrato:'Contrato (C-)',obra:'Obra',certidao:'Certidão da planilha'};
+ const LIC_RX=/\b(edital|preg[aã]o|concorr[eê]ncia|habilita[cç][aã]o|proposta de pre[cç]os?|impugna[cç][aã]o|contrarraz|\bL-\d{3})/i;
+ const SAL_RX=/D\.0[1-4]|sal[aá]ri|folha|rescis|acerto|f[eé]rias|pr[oó].?labore|benef[ií]cio|13[ºo°]?|d[eé]cimo/i;
+ const EXT_OK=/\.(pdf|jpe?g|png|webp|heic|docx?|xlsx?|csv|zip|rar|txt|odt|ods)$/i;
+ const EXT_IMG=/\.(jpe?g|png|webp|heic)$/i;
+ const MAX=50*1024*1024;
+ let S=null;
+ const emp=()=>((RAW().lancamentos||[])[0]||{}).empresa_id||((RAW().licitacoes||[])[0]||{}).empresa_id||((RAW().obrigacoes||[])[0]||{}).empresa_id||(typeof PERFIL!=='undefined'&&PERFIL&&PERFIL.empresa_id);
+ const tipo=()=>T.find(t=>t.id===(S&&S.tipo));
+ const simular=()=>!!(window.C360E_SIMULAR||(S&&S.ensaio));
+
+ function host(){ let h=document.getElementById('ed-host'); if(!h){ h=document.createElement('div'); h.id='ed-host'; h.innerHTML='<div class="ed-fundo" onclick="edFechar()"></div><section class="ed-painel" role="dialog" aria-modal="true" aria-label="Enviar documento"><div id="ed-corpo"></div></section>'; document.body.appendChild(h); document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.body.classList.contains('ed-aberta')) edFechar(); }); } return h; }
+ window.edFechar=function(){ document.body.classList.remove('ed-aberta'); };
+ window.abrirEnvioDoc=async function(pre){ host(); S={setor:'',tipo:'',v:{},vinc:'',lanc:'',arq:null,ensaio:!!window.C360E_SIMULAR,aba:'novo',...(pre||{})}; document.body.classList.add('ed-aberta'); desenhar();
+  try{ if(typeof carregarMods==='function'&&!MODS_CACHE){ await carregarMods(); desenhar(); } }catch(e){} };
+
+ // ---------- opções de vínculo ----------
+ function opcoes(k){ const R=RAW();
+  if(k==='colaborador'){ const rows=((typeof MODS_CACHE!=='undefined'&&MODS_CACHE&&MODS_CACHE.rh&&MODS_CACHE.rh.rows)||[]).filter(r=>r&&r.nome); return rows.map((r,i)=>({id:'rh:'+r.nome,rot:r.nome+(r.funcao||r.cargo?' · '+(r.funcao||r.cargo):'')+(r.status&&!/ativ/i.test(r.status)?' ('+r.status+')':''),nome:r.nome})).sort((a,b)=>a.rot.localeCompare(b.rot,'pt-BR')); }
+  if(k==='licitacao') return (R.licitacoes||[]).filter(l=>l.codigo).sort((a,b)=>String(b.codigo).localeCompare(String(a.codigo))).map(l=>({id:l.id,rot:l.codigo+' · '+(l.orgao_nome||l.cidade||'')+(l.fase?' · '+l.fase:''),cod:l.codigo,nome:l.codigo}));
+  if(k==='contrato') return (R.contratos||[]).map(c=>({id:c.id,rot:(c.codigo||c.numero||'C-?')+' · '+(c.titulo||c.contraparte||''),cod:c.codigo||c.numero,nome:(c.codigo||c.numero||'')+' '+(c.titulo||'')}));
+  if(k==='obra') return (R.obras||[]).map(o=>({id:o.id,rot:(o.codigo||'')+' · '+(o.nome||o.cidade||''),cod:o.codigo,nome:((o.codigo||'')+' '+(o.nome||'')).trim()}));
+  if(k==='certidao'){ const rows=((typeof MODS_CACHE!=='undefined'&&MODS_CACHE&&MODS_CACHE.certidoes&&MODS_CACHE.certidoes.rows)||[]); return rows.filter(r=>r&&r.certidao).map((r,i)=>({id:'certidao:'+(r.n||r.obr||('linha'+i)),rot:(r.n?r.n+' · ':'')+r.certidao,nome:r.certidao})); }
+  if(k==='lancamento'){ const t=tipo(); const sal=t&&t.lanc==='sal'; return (R.lancamentos||[]).filter(l=>l.tipo!=='ENTRADA').map(l=>({id:l.id,l,s:SAL_RX.test((l.grupo||'')+' '+(l.categoria||'')+' '+(l.descricao||''))})).sort((a,b)=>(sal?(b.s-a.s):0)||String(b.l.vencimento||'').localeCompare(String(a.l.vencimento||''))).slice(0,400).map(x=>({id:x.id,rot:(x.l.vencimento?dBR(x.l.vencimento)+' · ':'')+(x.l.descricao||'').slice(0,60)+' · '+brl(x.l.valor)+' · '+(x.l.status||''),nome:x.l.descricao,l:x.l})); }
+  return []; }
+ const achar=(k,id)=>opcoes(k).find(o=>String(o.id)===String(id));
+
+ // ---------- trava de qualidade ----------
+ function conferir(){ const t=tipo(), erros=[];
+  if(!S.setor) erros.push('Escolha o setor do documento.');
+  if(!S.tipo) erros.push('Escolha o tipo do documento.');
+  if(t&&S.setor&&t.setor!==S.setor) erros.push(`“${t.rot}” é do setor ${t.setor}, não do ${S.setor}. Troque o setor ou o tipo.`);
+  if(t){
+   if(t.vinc&&t.vinc!=='lancamento'&&!t.vincOpc&&!S.vinc) erros.push('Escolha o vínculo: '+VINC[t.vinc]+'.');
+   if(t.vinc&&t.vinc!=='lancamento'&&S.vinc&&!achar(t.vinc,S.vinc)) erros.push('O vínculo escolhido não existe mais no Portal. Escolha de novo.');
+   if(t.vincObr&&!S.lanc) erros.push('Escolha o lançamento financeiro que este comprovante quita.');
+   t.campos.forEach(([k,r,tp,ob])=>{ const v=S.v[k]; if(ob&&(v==null||String(v).trim()==='')) erros.push('Preencha: '+r+'.'); if(tp==='money'&&v!=null&&v!==''&&!(Number(v)>0)) erros.push(r+' precisa ser maior que zero.'); });
+   if(S.v.validade&&S.v.emissao&&S.v.validade<S.v.emissao) erros.push('A validade não pode ser antes da emissão.');
+   if(S.v.fim&&S.v.inicio&&S.v.fim<S.v.inicio) erros.push('O fim das férias não pode ser antes do início.');
+   if(S.v.data&&S.v.data>hojeISO()&&/fin-acerto|fin-comprov|eng-rdo|eng-fotos|com-ata/.test(t.id)) erros.push('A data não pode estar no futuro para este tipo.');
+   if(S.lanc){ const o=achar('lancamento',S.lanc); if(!o) erros.push('O lançamento escolhido não foi encontrado.'); else { const l=o.l;
+     if(t.lanc==='sal'&&!SAL_RX.test((l.grupo||'')+' '+(l.categoria||'')+' '+(l.descricao||''))) erros.push(`O lançamento escolhido é de “${l.categoria||l.grupo||'outra categoria'}”, não de salário. Escolha o lançamento do salário ou deixe sem lançamento.`);
+     if(S.v.valor&&Math.abs(Number(S.v.valor)-Number(l.valor||0))>0.009) erros.push(`O valor do documento (${brl(S.v.valor)}) não bate com o do lançamento (${brl(l.valor)}).`); } }
+  }
+  if(S.setor&&S.setor!=='Comercial'){ const txt=((S.arq&&S.arq.name)||'')+' '+(S.v.descricao||'')+' '+(S.obs||''); if(LIC_RX.test(txt)) erros.push('Isto parece documento de licitação. Tudo de licitação entra só no setor Comercial.'); }
+  if(!S.arq) erros.push('Anexe o arquivo.');
+  else { if(!EXT_OK.test(S.arq.name)) erros.push('Formato não aceito. Envie PDF, imagem, Word, Excel ou ZIP.'); if(t&&t.img&&!EXT_IMG.test(S.arq.name)) erros.push('Fotos da obra aceitam só imagem (JPG, PNG, WEBP, HEIC).'); if(S.arq.size>MAX) erros.push('Arquivo acima de 50 MB.'); if(!S.arq.size) erros.push('O arquivo está vazio.'); }
+  return erros; }
+
+ // ---------- destino (setor, pasta, registro) ----------
+ function destino(){ const t=tipo(); const ref=(S.v.data||S.v.emissao||S.v.vencimento||(S.v.competencia?S.v.competencia+'-01':'')||hojeISO()); const ano=ref.slice(0,4), mi=(+ref.slice(5,7)||1)-1;
+  const mesSrv=String(mi+1).padStart(2,'0')+'. '+MESES[mi]; const v=t.vinc&&S.vinc?achar(t.vinc,S.vinc):null; const limpa=s=>String(s||'').replace(/[\\/:*?"<>|]/g,'-').replace(/\s+/g,' ').trim();
+  const sub=p=>p.replace(/\{ano\}/g,ano).replace(/\{mesSrv\}/g,mesSrv).replace(/\{colab\}/g,limpa(v&&v.nome).toUpperCase()).replace(/\{obra\}/g,limpa(v?v.nome:'SEM OBRA')).replace(/\\\\+/g,'\\');
+  let pc,srv;
+  if(t.pasta==='LIC'){ const cod=limpa(v&&v.cod); pc=PC+'\\01 LICITAÇÕES\\'+MESES[new Date().getMonth()].toLowerCase()+'\\'+cod+' (pasta que começa com '+cod+')'; srv=SRV+'\\20 - LICITAÇÕES\\02 - EM VIGOR '+ano+'\\01 - EM DISPUTA\\'+mesSrv+'\\'+cod+' (pasta que começa com '+cod+')'; }
+  else if(/^CONTRATO:/.test(t.pasta)||(t.vinc==='contrato'&&v&&!/^\d/.test(t.pasta))){ const subp=/^CONTRATO:/.test(t.pasta)?t.pasta.slice(9):''; const cod=limpa(v&&v.cod)||'SEM CONTRATO'; if(subp){ pc=PC+'\\CONTRATOS\\'+cod+' (pasta do contrato)\\'+subp; srv=SRV+'\\07 - CONTRATOS\\05 - CONTRATOS - '+ano+'\\'+cod+' (pasta do contrato)\\'+subp; } else { pc=PC+'\\'+sub(t.pasta); srv=SRV+'\\'+sub(t.pasta); } }
+  else { const rel=sub(t.pasta); pc=PC+'\\'+rel; srv=SRV+'\\'+rel; }
+  const ext=(S.arq&&(S.arq.name.match(/\.[a-z0-9]+$/i)||[''])[0].toLowerCase())||'';
+  const dd=(S.v.data||S.v.emissao||hojeISO()); const nome=limpa([t.curto,v&&v.nome,S.v.numero,S.v.competencia&&!S.v.data?S.v.competencia.split('-').reverse().join('-'):null,dd.split('-').reverse().join('-')].filter(Boolean).join(' - ')).slice(0,150)+ext;
+  const etipo={colaborador:'colaborador',licitacao:'licitacao',contrato:'contrato',obra:'obra',certidao:'empresa',lancamento:'fiscal'}[t.vinc]||'empresa';
+  const ecod=!v?(S.lanc?'lancamentos:'+S.lanc:'envio:'+t.id):(t.vinc==='colaborador'?'colaborador:'+v.nome:t.vinc==='certidao'?v.id:t.vinc==='lancamento'?'lancamentos:'+v.id:(v.cod||t.vinc+':'+v.id));
+  const eid=(v&&/^[0-9a-f-]{36}$/i.test(String(v.id)))?v.id:((t.vinc==='lancamento'||!v)&&S.lanc?S.lanc:null);
+  return {pc,srv,nome,etipo,ecod,eid,v,mesSrv}; }
+
+ function dadosTxt(){ const t=tipo(); return t.campos.filter(([k])=>S.v[k]!=null&&S.v[k]!=='').map(([k,r,tp])=>r+': '+(tp==='money'?brl(S.v[k]):tp==='date'?dBR(S.v[k]):tp==='month'?S.v[k].split('-').reverse().join('/'):S.v[k])); }
+
+ // ---------- desenho ----------
+ function campoHtml([k,r,tp,ob,ops]){ const v=S.v[k]==null?'':S.v[k]; const id='ed-f-'+k; const req=ob?'<em>*</em>':'<i>opcional</i>';
+  let inp; if(tp==='select') inp=`<select id="${id}" onchange="edCampo('${k}',this.value)"><option value="">Escolha…</option>${ops.map(o=>`<option ${o===v?'selected':''}>${E(o)}</option>`).join('')}</select>`;
+  else if(tp==='money') inp=`<input id="${id}" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00" value="${E(v)}" oninput="edCampo('${k}',this.value,1)">`;
+  else inp=`<input id="${id}" type="${tp==='date'?'date':tp==='month'?'month':'text'}" value="${E(v)}" oninput="edCampo('${k}',this.value,1)" onchange="edCampo('${k}',this.value)">`;
+  return `<label class="ed-campo"><span>${E(r)} ${req}</span>${inp}</label>`; }
+ function desenhar(){ const c=document.getElementById('ed-corpo'); if(!c||!S) return; const t=tipo();
+  const abas=`<nav class="ed-abas"><button class="${S.aba==='novo'?'on':''}" onclick="edAba('novo')">Novo envio</button><button class="${S.aba==='hoje'?'on':''}" onclick="edAba('hoje')">Enviados hoje</button></nav>`;
+  const cab=`<header class="ed-cab"><div><small class="ed-sup">Enviar documento</small><h3>${S.aba==='hoje'?'Relatório do dia':'Preencha os dados e anexe o arquivo'}</h3><p class="ed-sub">A Muse direciona ao setor, à pasta (PC → servidor) e ao registro certos. Autor e hora ficam gravados.</p></div><button class="ed-x" onclick="edFechar()" aria-label="Fechar">✕</button></header>`;
+  if(S.aba==='hoje'){ c.innerHTML=cab+abas+'<div id="ed-hoje"><p class="ed-vazio">Carregando os envios de hoje…</p></div>'; hoje(); return; }
+  if(S.recibo){ c.innerHTML=cab+abas+S.recibo; return; }
+  const setores=SETORES.map(([s,cor])=>`<button class="ed-setor ${S.setor===s?'on':''}" style="--cor:${cor}" onclick="edSetor('${s}')">${E(s)}</button>`).join('');
+  const grupos=SETORES.map(([s])=>{ const ts=T.filter(x=>x.setor===s); return `<optgroup label="${E(s)}${S.setor&&S.setor!==s?' (outro setor)':''}">${ts.map(x=>`<option value="${x.id}" ${S.tipo===x.id?'selected':''}>${E(x.rot)}</option>`).join('')}</optgroup>`; });
+  const ordem=S.setor?[grupos[SETORES.findIndex(x=>x[0]===S.setor)],...grupos.filter((g,i)=>SETORES[i][0]!==S.setor)]:grupos;
+  let vinc=''; if(t&&t.vinc&&t.vinc!=='lancamento'){ const ops=opcoes(t.vinc); vinc=`<label class="ed-campo ed-largo"><span>${E(VINC[t.vinc])} ${t.vincOpc?'<i>opcional</i>':'<em>*</em>'}</span><select onchange="edVinc(this.value)"><option value="">${ops.length?'Escolha…':'Nenhum cadastrado no Portal'}</option>${ops.map(o=>`<option value="${E(o.id)}" ${String(S.vinc)===String(o.id)?'selected':''}>${E(o.rot)}</option>`).join('')}</select></label>`; }
+  let lanc=''; if(t&&(t.lanc||t.vinc==='lancamento')){ const ops=opcoes('lancamento'); lanc=`<label class="ed-campo ed-largo"><span>Lançamento financeiro ${t.vincObr?'<em>*</em>':'<i>opcional — se já lançado</i>'}</span><select onchange="edLanc(this.value)"><option value="">${t.vincObr?'Escolha o lançamento…':'Sem lançamento vinculado'}</option>${ops.map(o=>`<option value="${E(o.id)}" ${String(S.lanc)===String(o.id)?'selected':''}>${E(o.rot)}</option>`).join('')}</select></label>`; }
+  const campos=t?t.campos.map(campoHtml).join(''):'<p class="ed-dica">Os campos aparecem quando você escolher o tipo.</p>';
+  const erros=conferir(); const pronto=!erros.length; const dst=(t&&S.setor===t.setor&&(!t.vinc||t.vincOpc||t.vinc==='lancamento'||S.vinc))?destino():null;
+  c.innerHTML=cab+abas+`
+  <div class="ed-passo"><b>1</b><div><h4>Setor <em>*</em></h4><div class="ed-setores">${setores}</div></div></div>
+  <div class="ed-passo"><b>2</b><div><h4>Tipo do documento <em>*</em></h4><select class="ed-tipo" onchange="edTipo(this.value)"><option value="">Escolha o tipo…</option>${ordem.join('')}</select>${t&&S.setor&&t.setor!==S.setor?`<p class="ed-alerta">“${E(t.rot)}” é do setor ${E(t.setor)}. Combinação recusada.</p>`:''}</div></div>
+  <div class="ed-passo"><b>3</b><div><h4>Vínculo e dados</h4><div class="ed-grade">${vinc}${lanc}${campos}<label class="ed-campo ed-largo"><span>Observação <i>opcional</i></span><textarea rows="2" oninput="edObs(this.value)" placeholder="Algo que o Lucas ou o setor precisa saber">${E(S.obs||'')}</textarea></label></div></div></div>
+  <div class="ed-passo"><b>4</b><div><h4>Arquivo <em>*</em></h4><label class="ed-arq ${S.arq?'ok':''}" ondragover="event.preventDefault();this.classList.add('sobre')" ondragleave="this.classList.remove('sobre')" ondrop="event.preventDefault();this.classList.remove('sobre');edArq(event.dataTransfer.files)"><input type="file" onchange="edArq(this.files)" hidden>${S.arq?`📄 <b>${E(S.arq.name)}</b> <small>${(S.arq.size/1024).toFixed(0)} KB · clique para trocar</small>`:'<b>Clique ou arraste o arquivo aqui</b><small>PDF, imagem, Word, Excel ou ZIP · até 50 MB</small>'}</label></div></div>
+  ${dst?`<div class="ed-destino"><h4>Para onde vai</h4><dl><dt>Registro</dt><dd>${E(S.setor)} · ${E(t.rot)}${dst.v?' · '+E(dst.v.nome):''}${S.lanc?' · lançamento vinculado':''}</dd><dt>Nome do arquivo</dt><dd>${E(dst.nome)}</dd><dt>1º PC</dt><dd>${E(dst.pc)}</dd><dt>2º Servidor</dt><dd>${E(dst.srv)}</dd></dl></div>`:''}
+  <div class="ed-pe"><label class="ed-ensaio"><input type="checkbox" ${S.ensaio?'checked':''} onchange="edEnsaio(this.checked)"> Ensaio (confere e mostra o recibo, sem gravar)</label>
+   <div class="ed-trava ${pronto?'ok':''}">${pronto?'✓ Tudo certo para enviar':'Falta: '+E(erros[0])+(erros.length>1?` <small>(+${erros.length-1})</small>`:'')}</div>
+   <button class="ed-enviar" onclick="edEnviar()">${S.ensaio?'Conferir (ensaio)':'Enviar documento'}</button></div>
+  <div id="ed-msg" class="ed-msg"></div>`; }
+ function redesenhar(manter){ const a=document.activeElement, id=a&&a.id, pos=a&&a.selectionStart; desenhar(); if(manter&&id){ const n=document.getElementById(id); if(n){ n.focus(); try{ if(pos!=null) n.setSelectionRange(pos,pos); }catch(e){} } } }
+ window.edAba=function(a){ S.aba=a; if(a==='novo'&&S.recibo){ S={setor:S.setor,tipo:'',v:{},vinc:'',lanc:'',arq:null,ensaio:S.ensaio,aba:'novo'}; } desenhar(); };
+ window.edSetor=function(s){ S.setor=s; const t=tipo(); if(t&&t.setor!==s){} desenhar(); };
+ window.edTipo=function(id){ const ant=tipo(); S.tipo=id; const t=tipo(); if(!S.setor&&t) S.setor=t.setor; if(ant&&t&&ant.vinc!==t.vinc) S.vinc=''; if(t&&!(t.lanc||t.vinc==='lancamento')) S.lanc=''; desenhar(); };
+ window.edVinc=function(v){ S.vinc=v; desenhar(); };
+ window.edLanc=function(v){ S.lanc=v; const o=v&&achar('lancamento',v); if(o&&!S.v.valor) S.v.valor=String(o.l.valor||''); desenhar(); };
+ window.edCampo=function(k,v,digitando){ S.v[k]=v; if(digitando) atualizarTrava(); else redesenhar(true); };
+ window.edObs=function(v){ S.obs=v; atualizarTrava(); };
+ window.edArq=function(fs){ S.arq=fs&&fs[0]||null; desenhar(); };
+ window.edEnsaio=function(b){ S.ensaio=b; desenhar(); };
+ function atualizarTrava(){ const el=document.querySelector('#ed-corpo .ed-trava'); if(!el) return; const er=conferir(); el.className='ed-trava '+(er.length?'':'ok'); el.innerHTML=er.length?'Falta: '+E(er[0])+(er.length>1?` <small>(+${er.length-1})</small>`:''):'✓ Tudo certo para enviar'; }
+ function msg(t,ok){ const m=document.getElementById('ed-msg'); if(m){ m.innerHTML=t; m.className='ed-msg '+(ok?'ok':'erro'); m.scrollIntoView({block:'nearest'}); } }
+
+ // ---------- envio ----------
+ window.edEnviar=async function(){ const erros=conferir(); if(erros.length){ msg('<b>Envio recusado.</b><ul>'+erros.map(e=>'<li>'+E(e)+'</li>').join('')+'</ul>'); return; }
+  const t=tipo(), d=destino(), agora=new Date(), ts=agora.getTime(), em=emp(); const carimbo=agora.toLocaleDateString('pt-BR')+' '+agora.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  const vincTxt=[d.v?VINC[t.vinc]+': '+d.v.rot:null,S.lanc?'Lançamento: '+(achar('lancamento',S.lanc)||{}).rot:null].filter(Boolean).join(' | ')||'sem vínculo';
+  const path=em+'/envios/'+agora.getFullYear()+'-'+String(agora.getMonth()+1).padStart(2,'0')+'/'+ts+'-'+d.nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w.\-]/g,'_');
+  const notas=['Enviado pelo botão Enviar documento · '+carimbo+' · '+quem(),'Setor: '+S.setor+' | Tipo: '+t.rot,'Vínculo: '+vincTxt,...dadosTxt(),S.obs?'Observação: '+S.obs:null,'Arquivo original: '+S.arq.name+' ('+Math.round(S.arq.size/1024)+' KB)','Pasta PC (1º): '+d.pc,'Pasta servidor (2º): '+d.srv,'Cópia PC → servidor: pendente'].filter(Boolean).join('\n');
+  const doc={empresa_id:em,entidade_tipo:d.etipo,entidade_id:d.eid,entidade_codigo:d.ecod,nome:d.nome,categoria:S.setor+' · '+t.rot,storage_path:path,versao:1,status:'vigente',autor_id:quemId(),autor_nome:quem(),emissao:S.v.emissao||S.v.data||null,validade:S.v.validade||null,id_origem:'ENVIO-'+ts,notas};
+  const tarefa={empresa_id:em,titulo:('Salvar no PC e replicar ao servidor: '+d.nome).slice(0,120),descricao:['Documento enviado pelo Portal por '+quem()+' em '+carimbo+'.','Arquivo no Portal (bucket documentos): '+path,'1º salvar no PC: '+d.pc+'\\'+d.nome,'2º replicar ao servidor: '+d.srv+'\\'+d.nome,'Registrar os dois caminhos no manifesto da pasta e trocar "Cópia PC → servidor: pendente" nas notas do documento por "feita".','Setor: '+S.setor+' | Tipo: '+t.rot+' | '+vincTxt].join('\n'),destino:'claude',prioridade:'normal',status:'pendente',autor:quem()};
+  const bt=document.querySelector('.ed-enviar'); if(bt){ bt.disabled=true; bt.textContent=simular()?'Conferindo…':'Enviando…'; }
+  let docId=null, email='não pedido (ensaio)';
+  if(simular()){ docId='ensaio'; }
+  else {
+   try{ const up=await fetch(SUPABASE_URL+'/storage/v1/object/documentos/'+path.split('/').map(encodeURIComponent).join('/'),{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+sbToken,'x-upsert':'false','Content-Type':S.arq.type||'application/octet-stream'},body:S.arq});
+    if(!up.ok){ msg('<b>O arquivo não subiu</b> (erro '+up.status+'). Nada foi gravado. Tente de novo.'); if(bt){bt.disabled=false;bt.textContent='Enviar documento';} return; } }
+   catch(e){ msg('<b>Sem conexão com o servidor.</b> Nada foi gravado. Tente de novo.'); if(bt){bt.disabled=false;bt.textContent='Enviar documento';} return; }
+   const ins=await sb('/rest/v1/documentos',{method:'POST',headers:{'Prefer':'return=representation'},body:JSON.stringify(doc)});
+   if(!(ins.status>=200&&ins.status<300)){ msg('<b>O arquivo subiu, mas o registro não gravou</b>: '+E(typeof sbErro==='function'?sbErro(ins.data,'erro '+ins.status):ins.status)+'. Avise o Lucas.'); if(bt){bt.disabled=false;bt.textContent='Enviar documento';} return; }
+   const row=Array.isArray(ins.data)?ins.data[0]:null; docId=row&&row.id; if(row&&RAW().documentos) RAW().documentos.unshift(row);
+   if(S.lanc){ const l=(achar('lancamento',S.lanc)||{}).l; if(l){ const campos={obs:((l.obs||'')+' [Documento vinculado: '+d.nome+' · '+carimbo+' · '+quem()+']').trim()}; if(!l.comprovante) campos.comprovante=path; const r=await sb('/rest/v1/lancamentos?id=eq.'+encodeURIComponent(l.id),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify(campos)}); if(r.status>=200&&r.status<300) Object.assign(l,campos); } }
+   tarefa.descricao+='\nDocumento: '+docId; await sb('/rest/v1/tarefas_agentes',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify(tarefa)});
+   email=await pedirRecibo(docId);
+  }
+  const linhas=[['Documento',d.nome],['Setor',S.setor],['Tipo',t.rot],['Vínculo',vincTxt],...dadosTxt().map(x=>{const i=x.indexOf(': ');return [x.slice(0,i),x.slice(i+2)];}),S.obs?['Observação',S.obs]:null,['Autor',quem()],['Data e hora',carimbo],['1º PC',d.pc],['2º Servidor',d.srv],['Cópia PC → servidor',simular()?'não pedida (ensaio)':'tarefa criada para a Muse/Claude'],['E-mail de recibo ao Lucas',email],['Relatório do dia',simular()?'não entra (ensaio)':'incluído']].filter(Boolean);
+  S.recibo=`<div class="ed-recibo ${simular()?'ensaio':''}"><div class="ed-recibo-cab"><span class="ed-selo">${simular()?'ENSAIO — nada foi gravado':'✓ Documento recebido'}</span><small>${simular()?'A trava aprovou o envio. Desmarque “Ensaio” para gravar de verdade.':'Registro '+E(String(docId).slice(0,8))+' · auditado com autor e hora'}</small></div><dl>${linhas.map(([k,v])=>`<dt>${E(k)}</dt><dd>${E(v)}</dd>`).join('')}</dl><div class="ed-recibo-pe">${docId&&docId!=='ensaio'?`<button class="ed-sec" onclick="edFechar();detalheGen('documentos','${E(docId)}')">Abrir o registro</button>`:''}<button class="ed-sec" onclick="edAba('hoje')">Ver enviados hoje</button><button class="ed-enviar" onclick="edAba('novo')">Enviar outro</button></div></div>`;
+  desenhar(); };
+
+ async function pedirRecibo(id){ try{ const r=await fetch(SUPABASE_URL+'/functions/v1/recibo-documento',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+sbToken,'Content-Type':'application/json'},body:JSON.stringify({documento_id:id})}); if(r.ok) return 'enviado'; if(r.status===404) return 'pendente: o servidor de e-mail ainda não foi ligado (fica no relatório do dia)'; return 'falhou (erro '+r.status+'); fica no relatório do dia'; }catch(e){ return 'pendente: o servidor de e-mail ainda não foi ligado (fica no relatório do dia)'; } }
+
+ // ---------- relatório do dia ----------
+ async function hoje(){ const box=document.getElementById('ed-hoje'); if(!box) return; const ini=new Date(); ini.setHours(0,0,0,0);
+  const rows=await rest('/rest/v1/documentos?select=id,nome,categoria,entidade_codigo,autor_nome,created_at,notas,status&id_origem=like.ENVIO-*&created_at=gte.'+encodeURIComponent(ini.toISOString())+'&order=created_at.desc&limit=200')||[];
+  const vinc=n=>((String(n||'').match(/^Vínculo: (.*)$/m)||[])[1]||'—'); const copia=n=>/Cópia PC → servidor: feita/.test(n||'')?'feita':'pendente';
+  box.innerHTML=`<div class="ed-hoje-cab"><b>${rows.length} documento(s) enviados hoje</b><button class="ed-sec" onclick="edImprimirDia()">Imprimir relatório</button></div>`+(rows.length?rows.map(r=>`<div class="ed-linha" onclick="edFechar();detalheGen('documentos','${E(r.id)}')"><div><b>${E(r.nome)}</b><small>${E(r.categoria||'')} · ${E(vinc(r.notas))}</small></div><div class="ed-linha-d"><span>${E(r.autor_nome||'—')} · ${new Date(r.created_at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</span><span class="ed-st ${copia(r.notas)==='feita'?'ok':'and'}">PC/servidor ${copia(r.notas)}</span>${/TESTE/.test(r.nome+r.notas)?'<span class="ed-st teste">teste</span>':''}</div></div>`).join(''):'<p class="ed-vazio">Nenhum documento enviado hoje ainda.</p>');
+  window._edDia=rows; }
+ window.edImprimirDia=function(){ const rows=window._edDia||[]; const w=window.open('','_blank'); if(!w) return; const vinc=n=>((String(n||'').match(/^Vínculo: (.*)$/m)||[])[1]||'—');
+  w.document.write(`<!DOCTYPE html><meta charset="utf-8"><title>Documentos enviados em ${new Date().toLocaleDateString('pt-BR')}</title><style>body{font-family:system-ui,Arial;color:#0A1428;margin:28px}h1{font-size:20px}table{border-collapse:collapse;width:100%;font-size:12px}th,td{border:1px solid #D6D3D1;padding:6px 8px;text-align:left;vertical-align:top}th{background:#0A1428;color:#fff}</style><h1>Documentos enviados pelo Portal — ${new Date().toLocaleDateString('pt-BR')}</h1><p>${rows.length} documento(s). Gerado por ${E(quem())} às ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}.</p><table><tr><th>Hora</th><th>Documento</th><th>Setor · tipo</th><th>Vínculo</th><th>Autor</th><th>PC/servidor</th></tr>${rows.map(r=>`<tr><td>${new Date(r.created_at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</td><td>${E(r.nome)}</td><td>${E(r.categoria)}</td><td>${E(vinc(r.notas))}</td><td>${E(r.autor_nome)}</td><td>${/Cópia PC → servidor: feita/.test(r.notas||'')?'feita':'pendente'}</td></tr>`).join('')}</table>`); w.document.close(); setTimeout(()=>w.print(),300); };
+
+ // ---------- liga os botões "Enviar documento" ----------
+ function ligar(){ document.querySelectorAll('button').forEach(b=>{ const oc=b.getAttribute('onclick')||''; if(/irTab\('gestao'\)|appIr\('gestao'\)/.test(oc)&&/Enviar documento/.test(b.textContent)){ b.setAttribute('onclick',(/c3Acoes\(\)/.test(oc)?'c3Acoes();':'')+'abrirEnvioDoc()'); } }); }
+ let agl=0; ligar(); new MutationObserver(()=>{ if(agl) return; agl=setTimeout(()=>{ agl=0; ligar(); },250); }).observe(document.body,{childList:true,subtree:true});
+ window.C360E={tipos:T,conferir:()=>S&&conferir(),estado:()=>S};
+})();
+</script>
 </body>
 </html>
