@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261208160121">
+<meta name="c360-build" content="20261208192533">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -3893,7 +3893,7 @@ document.addEventListener('click',function(e){
   const cont={}; parts.forEach(l=>{const f=faseFunil(l); cont[f]=(cont[f]||0)+1;});
   const _ps=window._partSit||''; const lista=parts.filter(l=>(sel==='Todas'||faseFunil(l)===sel)&&(!_ps||(window.czSit&&czSit(l).k===_ps)));
   const em1=parts.filter(l=>ehPrimeiro(l,(det[l.id]||{}))).length;
-  return `<h3 style="margin:18px 0 4px">Participações · funil do certame</h3><p class="d" style="margin:0 0 10px">${parts.length} participações ativas · ${em1} em 1º lugar. Filtre pelo status no trilho — cada card traz objeto, status, sugestão, portal e garantia.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">${fases.map(f=>`<button class="btn ${sel===f?'':'btn-soft'}" style="${sel===f?'background:#F59E0B;color:#0A1428':''};height:36px" onclick="filtrarParticipacoes('${f}')">${f} · ${f==='Todas'?parts.length:(cont[f]||0)}</button>`).join('')}</div>${lista.length?`<div class="setor-hub-grid">${lista.map(partCard).join('')}</div>`:'<div class="cz-vazio">Nenhuma participação neste status.</div>'}`;
+  return `<h3 style="margin:18px 0 4px">Participações · funil do certame</h3><p class="d" style="margin:0 0 10px">${parts.length} participações · <b style="color:#177245">${parts.filter(l=>window.czSit&&czSit(l).k==='g').length} ganhando</b> · <b style="color:#9A6A00">${parts.filter(l=>window.czSit&&czSit(l).k==='a').length} aguardando</b> · <b style="color:#B3261E">${parts.filter(l=>window.czSit&&czSit(l).k==='r').length} atenção</b> · ${parts.filter(l=>/Vencida/i.test(l.fase||'')).length} vencidas. Verde ganhando, âmbar aguardando, vermelho atenção.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">${fases.map(f=>`<button class="btn ${sel===f?'':'btn-soft'}" style="${sel===f?'background:#F59E0B;color:#0A1428':''};height:36px" onclick="filtrarParticipacoes('${f}')">${f} · ${f==='Todas'?parts.length:(cont[f]||0)}</button>`).join('')}</div>${lista.length?`<div class="setor-hub-grid">${lista.map(partCard).join('')}</div>`:'<div class="cz-vazio">Nenhuma participação neste status.</div>'}`;
  }
  window.filtrarParticipacoes=function(f){ window._partFiltro=f; if(window.czCruzar) window.czCruzar(); };
  window.pedirVerificacao=function(cod){ try{ const t=document.getElementById('sup-titulo'); if(t) t.value='Verificação '+cod+' — checar situação, classificação e próximo passo'; if(typeof abrirSuporte==='function'){ abrirSuporte(); return; } }catch(e){} if(typeof abrirCertame==='function') abrirCertame(cod); };
@@ -6426,7 +6426,7 @@ body.sm-aberto{overflow:hidden}
  const RE_TRAVA=/indeferid|enviar |assinar|assinatura|\bfalta:|rota[^.;|]{0,25}(inabilitad|desclassificad)|dilig[êe]ncia (à|a|para a|da) rota|prazo (final|fatal)|vence (hoje|amanh)|reativar/i;
  function czSit(l){
   const c=(l&&l.atual!==undefined)?l:czRec(l);
-  if(FIM.test(c.fase)) return {k:'f',cor:'#94A3B8',rot:c.fase,pri:/Vencida/i.test(c.fase),c};
+  if(FIM.test(c.fase)) return {k:'f',cor:/Vencida/i.test(c.fase)?'#16A34A':'#94A3B8',rot:c.fase,pri:/Vencida/i.test(c.fase),c};
   const t=c.atual+' '+c.resultado+' '+c.fase;
   const d=dd(c.data_sessao), dp=dd(c.prazo);
   const pri=RE_PRI.test(t)&&!RE_NAO_PRI.test(c.atual);
