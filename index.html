@@ -3905,7 +3905,7 @@ document.addEventListener('click',function(e){
   const disputa=and.reduce((a,l)=>a+(Number(l.valor_estimado)||0),0);
   const prox=L.filter(l=>l.data_sessao&&dd(l.data_sessao)>=0&&dd(l.data_sessao)<=15&&!FIM.test(l.fase||'')).sort((a,b)=>String(a.data_sessao).localeCompare(String(b.data_sessao)));
   const card=l=>{const d=dd(l.data_sessao); const c=d<=2?'#DC2626':d<=7?'#F59E0B':'#334155'; return `<div class="sq-card cz-card" onclick="abrirCertame('${enc(l.codigo||l.id)}')" style="--cz-c:${c}"><div class="sq-top"><span class="tag" style="background:${c}1f!important;color:${c}!important">${d===0?'Hoje':d===1?'Amanhã':'em '+d+' dias'}</span><span class="tag">${enc(l.fase||'')}</span></div><div class="sq-tit">${enc(l.codigo||'')} · ${enc(l.orgao_nome||'')}</div><div class="sq-sub">${enc((l.objeto||'').slice(0,90))}</div><div class="sq-foot">Sessão ${fmtD(l.data_sessao)}${l.valor_estimado?' · <b style="color:#EA580C">'+mi(l.valor_estimado)+'</b>':''}</div></div>`;};
-  caixa('cz-com','trilho2',`<div class="kpis cz-kpis">${kpi(and.length,'certames em andamento','#F59E0B')}${kpi(s7,'sessões nos próximos 7 dias',s7?'#EA580C':'#16A34A')}${kpi(mi(disputa),'em disputa (valor estimado)','#EA580C')}${kpi(tx+'%','taxa de vitória ('+ven+' vencidas × '+per+' perdidas)',tx>=30?'#16A34A':'#DC2626')}</div>`);
+  caixa('cz-com','trilho2',(window.czKpis?czKpis(R,and,s7,ven,per,tx,disputa):''));
   caixa('cz-participacoes','fila-envio',participacoesHTML(R));
   caixa('cz-sessoes','fila-envio',`<h3 style="margin:18px 0 4px">Próximas sessões · 15 dias</h3><p class="d" style="margin:0 0 10px">${prox.length} sessões. Vermelho até 2 dias, âmbar até 7. Toque para abrir o certame.</p>${prox.length?`<div class="setor-hub-grid">${prox.slice(0,12).map(card).join('')}</div>`:'<div class="cz-vazio">Nenhuma sessão marcada nos próximos 15 dias.</div>'}`);
  }
@@ -6404,6 +6404,40 @@ function trilhoPrev(st){ try{
   +'<div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#EA580C;margin-bottom:8px"><span>MOUSE SOBRE “'+enc(st.toUpperCase())+'” — CARDS REVELADOS</span><span style="color:#64748B;font-weight:600">clique na estação fixa o filtro</span></div>'
   +'<div style="display:flex;gap:10px;flex-wrap:wrap">'+itens.map(mini).join('')+'</div></div>';
  }catch(e){} }
+
+function czKpis(R,and,s7,ven,per,tx,disputa){ try{
+ const det=window.LICD||{}; const L=R.licitacoes||[];
+ const pri=l=>(typeof ehPrimeiro==='function')&&ehPrimeiro(l,det[l.id]||{});
+ const g=and.filter(pri).length;
+ const r=and.filter(l=>{ const d=(typeof dd==='function')?dd(l.data_sessao):null; return (d!=null&&d<=2)||/suspensa|indeferid/i.test(l.fase||''); }).length;
+ const a=Math.max(0,and.length-g-r); const tt=Math.max(1,and.length);
+ const pg=Math.round(g*100/tt), pa=Math.round(a*100/tt), pr=Math.max(0,100-pg-pa);
+ const seg=(p,off,c)=>'<circle cx="21" cy="21" r="15.9155" fill="none" stroke="'+c+'" stroke-width="6" stroke-dasharray="'+p+' '+(100-p)+'" stroke-dashoffset="'+off+'" transform="rotate(-90 21 21)"/>';
+ const donut='<svg width="52" height="52" viewBox="0 0 42 42"><circle cx="21" cy="21" r="15.9155" fill="none" stroke="#EEF2F7" stroke-width="6"/>'+seg(pg,0,'#16A34A')+seg(pa,-pg,'#F59E0B')+seg(pr,-(pg+pa),'#DC2626')+'</svg>';
+ const dias=[]; let mx=1; for(let i=0;i<7;i++){ const c=L.filter(l=>l.data_sessao&&(typeof dd==='function')&&dd(l.data_sessao)===i).length; dias.push(c); if(c>mx)mx=c; }
+ const bars='<div style="display:flex;gap:4px;align-items:flex-end;height:44px">'+dias.map((c,i)=>'<div title="'+c+'" style="width:13px;border-radius:3px 3px 0 0;background:'+(i===0?'#DC2626':'#F59E0B')+';height:'+Math.max(12,Math.round(c*44/mx))+'px"></div>').join('')+'</div>';
+ const soma=grp=>and.filter(grp).reduce((s,l)=>s+(Number(l.valor_estimado)||0),0);
+ const vg=soma(pri), vr=soma(l=>{ const d=(typeof dd==='function')?dd(l.data_sessao):null; return (d!=null&&d<=2)||/suspensa|indeferid/i.test(l.fase||''); }), va=Math.max(0,disputa-vg-vr);
+ const vt=Math.max(1,disputa); const wg=Math.round(vg*100/vt), wa=Math.round(va*100/vt), wr=Math.max(0,100-wg-wa);
+ const stack='<div style="display:flex;height:11px;border-radius:6px;overflow:hidden;margin-top:7px;width:180px;max-width:100%"><div style="background:#16A34A;width:'+wg+'%"></div><div style="background:#F59E0B;width:'+wa+'%"></div><div style="background:#DC2626;width:'+wr+'%"></div></div>';
+ const txd='<svg width="52" height="52" viewBox="0 0 42 42"><circle cx="21" cy="21" r="15.9155" fill="none" stroke="#F3C1C1" stroke-width="6"/><circle cx="21" cy="21" r="15.9155" fill="none" stroke="#16A34A" stroke-width="6" stroke-dasharray="'+tx+' '+(100-tx)+'" transform="rotate(-90 21 21)"/><text x="21" y="25" text-anchor="middle" font-size="10" font-weight="900" fill="#0A1428">'+tx+'%</text></svg>';
+ const card='background:#fff;border:1px solid #E3E7EF;border-radius:14px;padding:13px 15px;display:flex;gap:13px;align-items:center';
+ const num='font-size:26px;font-weight:900;color:#0A1428;line-height:1';
+ const rot='font-size:10.5px;font-weight:800;letter-spacing:.5px;color:#5A6B8C;text-transform:uppercase;margin-top:4px';
+ const det2='font-size:11px;color:#5A6B8C;margin-top:3px;line-height:1.35';
+ return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-bottom:14px">'
+ +'<div style="'+card+'">'+donut+'<div><div style="'+num+'">'+and.length+'</div><div style="'+rot+'">Certames em andamento</div><div style="'+det2+'"><b style="color:#177245">'+g+' ganhando</b> · <b style="color:#9A6A00">'+a+' aguardando</b> · <b style="color:#B3261E">'+r+' atenção</b></div></div></div>'
+ +'<div style="'+card+'">'+bars+'<div><div style="'+num+'">'+s7+'</div><div style="'+rot+'">Sessões nos próximos 7 dias</div><div style="'+det2+'">Barras por dia — hoje em vermelho.</div></div></div>'
+ +'<div style="'+card+'"><div><div style="'+num+';color:#EA580C">'+mi(disputa)+'</div><div style="'+rot+'">Em disputa (valor estimado)</div>'+stack+'<div style="'+det2+'"><b style="color:#177245">'+wg+'% ganhando</b> · <b style="color:#9A6A00">'+wa+'% aguardando</b> · <b style="color:#B3261E">'+wr+'% atenção</b></div></div></div>'
+ +'<div style="'+card+'">'+txd+'<div><div style="font-size:19px;font-weight:900;color:#0A1428">Taxa de vitória</div><div style="'+rot+'">Histórico fechado</div><div style="'+det2+'"><b style="color:#177245">'+ven+' vencidas</b> × <b style="color:#B3261E">'+per+' perdidas</b></div></div></div>'
+ +'</div>';
+ }catch(e){ return ''; } }
+</script>
+<style>
+#cz-participacoes .setor-hub-grid{grid-template-columns:repeat(4,1fr)!important}
+@media(max-width:1100px){#cz-participacoes .setor-hub-grid{grid-template-columns:repeat(2,1fr)!important}}
+</style>
+<script>
 function trilhoPrevHide(){ if(_trilhoTimer) clearTimeout(_trilhoTimer); _trilhoTimer=setTimeout(()=>{ const b=document.getElementById('trilho-prev'); if(b) b.innerHTML=''; },300); }
 </script>
 </body>
