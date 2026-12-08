@@ -6386,7 +6386,7 @@ body.sm-aberto{overflow:hidden}
 .cd-at-card:hover{border-color:#DC2626;box-shadow:0 3px 10px rgba(220,38,38,.15)}
 .cd-mini{background:#fff;border:1px solid #E3E7EF;border-radius:9px;padding:8px 11px;cursor:pointer;min-width:0}
 .cd-mini:hover{border-color:#F59E0B}
-.cd-chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:800;white-space:nowrap}
+.cd-chip{display:inline-block!important;flex:0 0 auto;padding:2px 8px!important;border-radius:999px!important;font-size:10.5px!important;font-weight:800;white-space:nowrap;line-height:1.5!important;height:auto!important;min-height:0!important;width:auto!important}
 </style>
 <script id="comercial-dash">
 /* Dash Comercial (Claude, 08/12/2026) — substitui a tentativa c87d7e6/46b8001/195e25d.
@@ -6451,11 +6451,11 @@ body.sm-aberto{overflow:hidden}
   const L=ativos().map(l=>czSit(l)).filter(s=>s.k==='r').sort((a,b)=>{ const u=s=>(s.d!=null&&s.d>=0?s.d:99); return u(a)-u(b)||String(a.c.codigo).localeCompare(String(b.c.codigo)); });
   if(!L.length) return '';
   const card=s=>{ const c=s.c; const val=c.valor_proposta||c.valor_estimado; const quando=s.d!=null&&s.d>=0&&s.d<=2?(s.d===0?'Sessão HOJE':s.d===1?'Sessão AMANHÃ':'Sessão em 2 dias'):'Ação pendente';
-   return '<div class="cd-at-card" onclick="abrirCertame(\''+enc(c.codigo)+'\')"><div style="display:flex;justify-content:space-between;gap:6px"><b style="font-size:12.5px">'+enc(c.codigo)+' · '+enc(c.orgao_nome)+'</b><span class="cd-chip" style="background:#DC26261f;color:#B3261E">'+quando+'</span></div>'
+   return '<div class="cd-at-card" onclick="abrirCertame(\''+enc(c.codigo)+'\')"><div style="display:flex;justify-content:space-between;gap:6px"><b style="font-size:12.5px">'+enc(c.codigo)+' · '+enc(c.orgao_nome)+'</b><b class="cd-chip" style="background:#FDE2E2;color:#B3261E">'+quando+'</b></div>'
    +'<div style="font-size:11.5px;color:#5A6B8C;margin-top:2px">'+enc(c.objeto.slice(0,80))+'</div>'
    +'<div style="font-size:11.5px;color:#33415C;margin-top:3px">'+enc(portalCurto(c.plataforma))+(val?' · <b>'+mi(val)+'</b>':'')+'</div>'
    +'<div style="font-size:11.5px;font-weight:700;color:#B3261E;margin-top:4px">AÇÃO: '+enc(c.atual.replace(/^\d{2}\/\d{2}( \d{1,2}h\d{0,2})?:?\s*/,'').slice(0,130)||'verificar o andamento')+'</div></div>'; };
-  const mostra=L.slice(0,8);
+  const mostra=L.slice(0,4);
   return '<div class="cd-at"><div class="cd-at-cab">⚠ ATENÇÃO AGORA <span style="color:#B3261E;font-weight:700">— '+L.length+' certame'+(L.length>1?'s':'')+' com sessão/prazo em 48 h ou travado</span>'+(L.length>mostra.length?' <a href="javascript:czFiltrarSit(\'r\')" style="color:#EA580C;font-size:12px">ver todos ('+L.length+')</a>':'')+'</div><div class="cd-at-grid">'+mostra.map(card).join('')+'</div></div>';
  }catch(e){ console.warn('atencaoHTML',e); return ''; } }
 
@@ -6476,7 +6476,7 @@ body.sm-aberto{overflow:hidden}
   +'<div class="cd-kpi" onclick="czIr(\'cz-participacoes\')">'+anel([[o.g,COR.g],[o.a,COR.a],[o.r,COR.r]])+'<div style="min-width:0"><div class="cd-num">'+n+'</div><div class="cd-rot">Certames em andamento</div><div class="cd-det"><span class="cd-g">'+o.g+' ganhando</span> · <span class="cd-a">'+o.a+' aguardando</span> · <span class="cd-r">'+o.r+' atenção</span></div></div></div>'
   +'<div class="cd-kpi" onclick="czIr(\'cz-sessoes\')">'+bars+'<div style="min-width:0"><div class="cd-num">'+s7+'</div><div class="cd-rot">Sessões nos próximos 7 dias</div><div class="cd-det">Por dia · vermelho até 48 h</div></div></div>'
   +'<div class="cd-kpi" onclick="czIr(\'cz-participacoes\')"><div style="min-width:0;width:100%"><div class="cd-num" style="color:#EA580C">'+mi(disputa)+'</div><div class="cd-rot">Em disputa (valor estimado)</div>'+stack+'<div class="cd-det"><span class="cd-g">'+p(o.vg)+'% ganhando</span> · <span class="cd-a">'+p(o.va)+'% aguardando</span> · <span class="cd-r">'+p(o.vr)+'% atenção</span></div></div></div>'
-  +'<div class="cd-kpi" onclick="filtrarFase(\'Vencida\')">'+anel([[ven,COR.g],[per,COR.r]],tx+'%')+'<div style="min-width:0"><div class="cd-num">'+tx+'%</div><div class="cd-rot">Taxa de vitória</div><div class="cd-det"><span class="cd-g">'+ven+' vencidas</span> × <span class="cd-r">'+per+' perdidas</span></div></div></div>'
+  +'<div class="cd-kpi" onclick="filtrarFase(\'Vencida\')">'+anel([[ven,COR.g],[per,COR.r]],tx+'%')+'<div style="min-width:0"><div class="cd-num" style="font-size:19px">Taxa de vitória</div><div class="cd-rot">Histórico fechado</div><div class="cd-det"><span class="cd-g">'+ven+' vencidas</span> × <span class="cd-r">'+per+' perdidas</span></div></div></div>'
   +'</div>';
  }catch(e){ console.warn('czKpis',e); return ''; } }
 
@@ -6492,7 +6492,7 @@ body.sm-aberto{overflow:hidden}
   const vivos=L.filter(c=>!c.data_sessao||dd(c.data_sessao)>=0); const itens=(vivos.length>=4?vivos:L).slice(0,4);
   if(!itens.length){ box.innerHTML=''; return; }
   const mini=c=>{ const s=czSit(c); const val=c.valor_proposta||c.valor_estimado;
-   return '<div class="cd-mini" style="border-top:3px solid '+s.cor+'" onclick="abrirCertame(\''+enc(c.codigo)+'\')"><div style="display:flex;justify-content:space-between;gap:6px"><b style="font-size:12px">'+enc(c.codigo)+' · '+enc(c.orgao_nome.slice(0,34))+'</b><span class="cd-chip" style="background:'+s.cor+'1f;color:'+s.cor+'">'+enc(s.rot)+'</span></div>'
+   return '<div class="cd-mini" style="border-top:3px solid '+s.cor+'" onclick="abrirCertame(\''+enc(c.codigo)+'\')"><div style="display:flex;justify-content:space-between;gap:6px"><b style="font-size:12px">'+enc(c.codigo)+' · '+enc(c.orgao_nome.slice(0,34))+'</b><b class="cd-chip" style="background:'+s.cor+'22;color:'+s.cor+'">'+enc(s.rot)+'</b></div>'
    +'<div style="font-size:10.5px;color:#5A6B8C;margin-top:2px">'+enc(c.objeto.slice(0,60))+' · '+enc(portalCurto(c.plataforma))+'</div>'
    +'<div style="font-size:12px;font-weight:800;margin-top:4px">'+(val?mi(val):'')+(c.data_sessao?' · Sessão '+fD(c.data_sessao):'')+'</div></div>'; };
   box.innerHTML='<div style="border:1.5px dashed #CBD5E1;border-radius:12px;padding:10px 12px"><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#EA580C;margin-bottom:8px"><span>'+enc(st.toUpperCase())+' · '+L.length+'</span><span style="color:#64748B;font-weight:600">clique na estação fixa o filtro</span></div><div class="cd-at-grid">'+itens.map(mini).join('')+'</div></div>';
