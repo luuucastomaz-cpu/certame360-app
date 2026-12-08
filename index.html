@@ -3749,7 +3749,7 @@ function renderComercialExtra(){
  // Trilho em estações
  const est=[['Todas',L.length,'#EA580C'],['Triagem',0,'#F59E0B'],['Em preparação',0,'#F59E0B'],['Proposta enviada',0,'#F59E0B'],['Sessão',0,'#F59E0B'],['Recurso',0,'#F59E0B'],['Vencida',0,'#16A34A'],['Perdida',0,'#DC2626'],['Desistência',0,'#94A3B8']];
  L.forEach(l=>{const f=l.fase||''; if(/triagem/i.test(f))est[1][1]++; else if(/prepara/i.test(f))est[2][1]++; else if(/proposta enviada/i.test(f))est[3][1]++; else if(/sess/i.test(f))est[4][1]++; else if(/recurso/i.test(f))est[5][1]++; else if(/vencida|vencid/i.test(f))est[6][1]++; else if(/perdid/i.test(f))est[7][1]++; else if(/desist|não participar|nao participar/i.test(f))est[8][1]++;});
- window._trilhoL=L; window._trilhoDet=det; const _atv=L.filter(l=>!/perdida|desist|vencida|homolog|contrato|triagem/i.test(l.fase||'')); const _g=_atv.filter(l=>(typeof ehPrimeiro==='function')&&ehPrimeiro(l,det[l.id]||{})).length; const _r=_atv.filter(l=>{const d=(typeof dd==='function')?dd(l.data_sessao):null; return (d!=null&&d<=2)||/suspensa|indeferid/i.test(l.fase||'');}).length; const _a=Math.max(0,_atv.length-_g-_r); const _tt=Math.max(1,_atv.length); const _bar='<div style="display:flex;height:10px;border-radius:5px;overflow:hidden;margin:2px 0 6px"><div style="background:#16A34A;width:'+Math.round(_g*100/_tt)+'%"></div><div style="background:#F59E0B;width:'+Math.round(_a*100/_tt)+'%"></div><div style="background:#DC2626;width:'+Math.round(_r*100/_tt)+'%"></div></div><p class="d" style="margin:0 0 12px">'+_g+' ganhando · '+_a+' aguardando · '+_r+' precisam de atenção</p>'; const tr=document.getElementById('trilho2');
+ window._trilhoL=L; window._trilhoDet=det; const _ds=l=>((det[l.id]||{}).data_sessao||l.data_sessao); const _atv=L.filter(l=>!/perdida|desist|vencida|homolog|contrato|triagem/i.test(l.fase||'')); const _g=_atv.filter(l=>(typeof ehPrimeiro==='function')&&ehPrimeiro(l,det[l.id]||{})).length; const _r=_atv.filter(l=>{const d=(typeof dd==='function')?dd(_ds(l)):null; return (d!=null&&d<=2)||/suspensa|indeferid/i.test(l.fase||'');}).length; const _a=Math.max(0,_atv.length-_g-_r); const _tt=Math.max(1,_atv.length); const _bar='<div id="cz-sitbar"><div style="display:flex;height:10px;border-radius:5px;overflow:hidden;margin:2px 0 6px"><div style="background:#16A34A;width:'+Math.round(_g*100/_tt)+'%"></div><div style="background:#F59E0B;width:'+Math.round(_a*100/_tt)+'%"></div><div style="background:#DC2626;width:'+Math.round(_r*100/_tt)+'%"></div></div><p class="d" style="margin:0 0 12px">'+_g+' ganhando · '+_a+' aguardando · '+_r+' precisam de atenção</p></div>'; const tr=document.getElementById('trilho2');
  if(tr) tr.innerHTML='<div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 4px">Trilho do certame</h3><p class="d" style="margin:0 0 12px">Passe o mouse para revelar os cards · toque para filtrar Participações e Licitações.</p>'+_bar+'<div class="trilho">'+est.map(e=>'<button class="est" onclick="filtrarFase(\''+(e[0]==='Todas'?'':e[0])+'\')" onmouseenter="trilhoPrev(\''+e[0]+'\')" onmouseleave="trilhoPrevHide()"><span class="est-c" style="border-color:'+e[2]+'">'+e[1]+'</span><b>'+e[0]+'</b></button>').join('')+'</div><div id="trilho-prev" style="margin-top:10px"></div></div>';
  // Fila de envio 30 dias
  const hoje=new Date(); hoje.setHours(0,0,0,0);
@@ -6371,10 +6371,10 @@ function czCor(l,x){ try{
 function atencaoHTML(R){ try{
  const det=window.LICD||{};
  const L=(R.licitacoes||[]).filter(l=>!/triagem/i.test(l.fase||'')&&!/perdida|desist|não participar|vencida|homolog|contrato/i.test(l.fase||''));
- const itens=L.filter(l=>{ const d=(typeof dd==='function')?dd(l.data_sessao):null; const pp=l.proximo_passo||'';
+ const itens=L.filter(l=>{ const x=det[l.id]||{}; const d=(typeof dd==='function')?dd(x.data_sessao||l.data_sessao):null; const pp=l.proximo_passo||x.proximo_passo||((x.atencao||[]).join(' '));
   return (d!=null&&d>=0&&d<=2)||/suspensa|indeferid|dilig[êe]ncia/i.test((l.fase||'')+' '+pp)||/assin/i.test(pp); })
   .sort((a,b)=>{ const da=(typeof dd==='function')?dd(a.data_sessao):null, db=(typeof dd==='function')?dd(b.data_sessao):null; return (da==null?99:da)-(db==null?99:db); }).slice(0,4);
- if(!itens.length) return '';
+ setTimeout(()=>{ if(window.czSitBar) czSitBar(R); },0); if(!itens.length) return '';
  const card=l=>{ const x=det[l.id]||{}; const portal=portalCurto(l.plataforma||x.plataforma||'Portal');
   const val=l.valor_proposta||l.valor_estimado;
   return '<div style="flex:1;min-width:230px;background:#fff;border:1px solid #F0D9A8;border-radius:9px;padding:9px 12px">'
@@ -6409,15 +6409,15 @@ function czKpis(R,and,s7,ven,per,tx,disputa){ try{
  const det=window.LICD||{}; const L=R.licitacoes||[];
  const pri=l=>(typeof ehPrimeiro==='function')&&ehPrimeiro(l,det[l.id]||{});
  const g=and.filter(pri).length;
- const r=and.filter(l=>{ const d=(typeof dd==='function')?dd(l.data_sessao):null; return (d!=null&&d<=2)||/suspensa|indeferid/i.test(l.fase||''); }).length;
+ const r=and.filter(l=>{ const d=(typeof dd==='function')?dd((det[l.id]||{}).data_sessao||l.data_sessao):null; return (d!=null&&d<=2)||/suspensa|indeferid/i.test(l.fase||''); }).length;
  const a=Math.max(0,and.length-g-r); const tt=Math.max(1,and.length);
  const pg=Math.round(g*100/tt), pa=Math.round(a*100/tt), pr=Math.max(0,100-pg-pa);
  const seg=(p,off,c)=>'<circle cx="21" cy="21" r="15.9155" fill="none" stroke="'+c+'" stroke-width="6" stroke-dasharray="'+p+' '+(100-p)+'" stroke-dashoffset="'+off+'" transform="rotate(-90 21 21)"/>';
  const donut='<svg width="52" height="52" viewBox="0 0 42 42"><circle cx="21" cy="21" r="15.9155" fill="none" stroke="#EEF2F7" stroke-width="6"/>'+seg(pg,0,'#16A34A')+seg(pa,-pg,'#F59E0B')+seg(pr,-(pg+pa),'#DC2626')+'</svg>';
- const dias=[]; let mx=1; for(let i=0;i<7;i++){ const c=L.filter(l=>l.data_sessao&&(typeof dd==='function')&&dd(l.data_sessao)===i).length; dias.push(c); if(c>mx)mx=c; }
+ const dias=[]; let mx=1; for(let i=0;i<7;i++){ const c=L.filter(l=>{ const ds=(det[l.id]||{}).data_sessao||l.data_sessao; return ds&&(typeof dd==='function')&&dd(ds)===i; }).length; dias.push(c); if(c>mx)mx=c; }
  const bars='<div style="display:flex;gap:4px;align-items:flex-end;height:44px">'+dias.map((c,i)=>'<div title="'+c+'" style="width:13px;border-radius:3px 3px 0 0;background:'+(i===0?'#DC2626':'#F59E0B')+';height:'+Math.max(12,Math.round(c*44/mx))+'px"></div>').join('')+'</div>';
  const soma=grp=>and.filter(grp).reduce((s,l)=>s+(Number(l.valor_estimado)||0),0);
- const vg=soma(pri), vr=soma(l=>{ const d=(typeof dd==='function')?dd(l.data_sessao):null; return (d!=null&&d<=2)||/suspensa|indeferid/i.test(l.fase||''); }), va=Math.max(0,disputa-vg-vr);
+ const vg=soma(pri), vr=soma(l=>{ const d=(typeof dd==='function')?dd((det[l.id]||{}).data_sessao||l.data_sessao):null; return (d!=null&&d<=2)||/suspensa|indeferid/i.test(l.fase||''); }), va=Math.max(0,disputa-vg-vr);
  const vt=Math.max(1,disputa); const wg=Math.round(vg*100/vt), wa=Math.round(va*100/vt), wr=Math.max(0,100-wg-wa);
  const stack='<div style="display:flex;height:11px;border-radius:6px;overflow:hidden;margin-top:7px;width:180px;max-width:100%"><div style="background:#16A34A;width:'+wg+'%"></div><div style="background:#F59E0B;width:'+wa+'%"></div><div style="background:#DC2626;width:'+wr+'%"></div></div>';
  const txd='<svg width="52" height="52" viewBox="0 0 42 42"><circle cx="21" cy="21" r="15.9155" fill="none" stroke="#F3C1C1" stroke-width="6"/><circle cx="21" cy="21" r="15.9155" fill="none" stroke="#16A34A" stroke-width="6" stroke-dasharray="'+tx+' '+(100-tx)+'" transform="rotate(-90 21 21)"/><text x="21" y="25" text-anchor="middle" font-size="10" font-weight="900" fill="#0A1428">'+tx+'%</text></svg>';
@@ -6438,6 +6438,7 @@ function czKpis(R,and,s7,ven,per,tx,disputa){ try{
 @media(max-width:1100px){#cz-participacoes .setor-hub-grid{grid-template-columns:repeat(2,1fr)!important}}
 </style>
 <script>
+function czSitBar(R){ try{ const det=window.LICD||{}; const box=document.getElementById('cz-sitbar'); if(!box) return; const L=(R.licitacoes||[]).filter(l=>!/perdida|desist|vencida|homolog|contrato|triagem/i.test(l.fase||'')); const g=L.filter(l=>(typeof ehPrimeiro==='function')&&ehPrimeiro(l,det[l.id]||{})).length; const r=L.filter(l=>{ const x=det[l.id]||{}; const d=(typeof dd==='function')?dd(x.data_sessao||l.data_sessao):null; return (d!=null&&d<=2)||/suspensa|indeferid/i.test(l.fase||''); }).length; const a=Math.max(0,L.length-g-r); const tt=Math.max(1,L.length); box.innerHTML='<div style="display:flex;height:10px;border-radius:5px;overflow:hidden;margin:2px 0 6px"><div style="background:#16A34A;width:'+Math.round(g*100/tt)+'%"></div><div style="background:#F59E0B;width:'+Math.round(a*100/tt)+'%"></div><div style="background:#DC2626;width:'+Math.round(r*100/tt)+'%"></div></div><p class="d" style="margin:0 0 12px">'+g+' ganhando · '+a+' aguardando · '+r+' precisam de atenção</p>'; }catch(e){} }
 function trilhoPrevHide(){ if(_trilhoTimer) clearTimeout(_trilhoTimer); _trilhoTimer=setTimeout(()=>{ const b=document.getElementById('trilho-prev'); if(b) b.innerHTML=''; },300); }
 </script>
 </body>
