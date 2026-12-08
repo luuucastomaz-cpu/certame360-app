@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261208041312">
+<meta name="c360-build" content="20261208160121">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -3359,7 +3359,7 @@ function abrirBusca(){ if(window._buscaBloqueada) return; const o=$('busca-overl
 function fecharBusca(){ const o=$('busca-overlay'); o.classList.add('hidden'); o.style.display='none'; }
 function renderPlataforma(){
  const R=D.raw||{};
- if(PERFIL) ($('topo-papel')||$('top-user')||document.createElement('span')).textContent=PERFIL.acesso_global?'diretoria global':(PERFIL.papel||'usuário');
+ if(PERFIL) ($('topo-papel')||$('top-user')||document.createElement('span')).textContent=PERFIL.acesso_global?'diretoria global':(/OPERADORA/i.test(PERFIL.setor||'')?'operadora · todos os setores':(PERFIL.papel||'usuário'));
  renderTabela();
  $('usuarios-list').innerHTML=(R.perfis||[]).map(p=>`<div class="row" style="cursor:pointer" onclick="detalheGen('perfis','${esc(p.id)}')"><div><div class="t">${p.nome||p.email||''}</div><div class="d">${esc(p.email||'')} · ${p.acesso_global?'diretoria global':(p.papel||'')}</div></div><span class="tag ${p.ativo?'green':'red'}">${p.ativo?'ativo':'inativo'}</span></div>`).join('')||'<p class="d">Nenhum usuário ainda. Convide Gabriel, Eula e Jhonatas pelo cadastro do Portal.</p>';
  $('logs-list').innerHTML=(R.auditoria||[]).slice(0,50).map(a=>`<div class="row"><div><div class="t">${a.acao||a.operacao||'Registro'} · ${a.tabela||a.entidade||''}</div><div class="d">${fmtD(a.criado_em||a.created_at)} · ${esc(a.usuario_nome||a.autor_email||a.autor||'sistema')}</div></div></div>`).join('')||'<p class="d">Sem registros de auditoria visíveis ainda.</p>';
@@ -4402,7 +4402,18 @@ body.sem-neutra #btn-voltar-empresas{display:none!important}
 
  /* ---------- (a) gancho: toda gravação do Portal acorda o motor ---------- */
  const _sb=sb;
- sb=async function(path,opts){ const r=await _sb(path,opts); try{ const met=String((opts&&opts.method)||'GET').toUpperCase(); if(met!=='GET'&&r&&r.status>=200&&r.status<300){ const t=(String(path).match(/^\/rest\/v1\/([a-z_]+)/)||[])[1]; if(t){ if(t==='modulos'){ try{ MODS_CACHE=null; }catch(e){} } M.sujo.add(t); agendar(900); } } }catch(e){} return r; };
+ /* DELIBERAÇÃO (decisão do Lucas 08/12 13:00): só Lucas e Gabriel decidem/aprovam no Portal.
+    Os demais (ex.: Alice, operadora de todos os setores) leem e operam, mas aprovar/rejeitar, mudar papel/acesso
+    de pessoas e marcar decisão como resolvida fica bloqueado aqui (o banco ganha a mesma trava com o SQL do admin). */
+ const DELIBERAM=['47a6ec16-0515-476e-b679-6ea0ab2741d6','a60f2925-dcde-42f4-b4d2-198d3d768511'];
+ const podeDeliberar=()=>typeof PERFIL!=='undefined'&&PERFIL&&DELIBERAM.includes(PERFIL.id);
+ window.podeDeliberar=podeDeliberar;
+ function ehDeliberacao(path,opts){ const met=String((opts&&opts.method)||'GET').toUpperCase(); if(met==='GET') return false; const p=String(path); let b={}; try{ b=JSON.parse((opts&&opts.body)||'{}')||{}; }catch(e){}
+  const campos=Array.isArray(b)?Object.keys(b[0]||{}):Object.keys(b);
+  if(/^\/rest\/v1\/aprovacoes/.test(p)&&met!=='POST'&&campos.includes('status')) return true;
+  if(/^\/rest\/v1\/perfis/.test(p)&&campos.some(k=>['papel','acesso_global','ativo','empresa_id'].includes(k))&&!(campos.length===1&&campos[0]==='ativo'&&String(p).includes(PERFIL&&PERFIL.id))) return true;
+  return false; }
+ sb=async function(path,opts){ if(typeof PERFIL!=='undefined'&&PERFIL&&!podeDeliberar()&&ehDeliberacao(path,opts)){ try{ alert('Só o Lucas e o Gabriel deliberam no Portal (aprovar, rejeitar, mudar acesso). Você pode ver e operar, mas esta decisão fica com eles.'); }catch(e){} return {status:403,data:{message:'Somente Lucas e Gabriel deliberam no Portal.'}}; } const r=await _sb(path,opts); try{ const met=String((opts&&opts.method)||'GET').toUpperCase(); if(met!=='GET'&&r&&r.status>=200&&r.status<300){ const t=(String(path).match(/^\/rest\/v1\/([a-z_]+)/)||[])[1]; if(t){ if(t==='modulos'){ try{ MODS_CACHE=null; }catch(e){} } M.sujo.add(t); agendar(900); } } }catch(e){} return r; };
  function agendar(ms){ clearTimeout(M.t); M.t=setTimeout(ciclo,ms); }
  async function get(p){ const r=await _sb(p); return (r&&r.status>=200&&r.status<300&&Array.isArray(r.data))?r.data:[]; }
  async function w(path,method,body,prefer){ if(M.simular){ M.sim.push(method+' '+path.split('?')[0]+' '+JSON.stringify(body).slice(0,180)); return {status:201,data:[Object.assign({id:'sim-'+M.sim.length},body)]}; } const r=await _sb(path,{method,headers:{'Content-Type':'application/json','Prefer':prefer||'return=minimal'},body:JSON.stringify(body)}); if(!(r&&r.status>=200&&r.status<300)){ const msg=path.split('?')[0]+' '+(r&&r.status)+' '+JSON.stringify(r&&r.data).slice(0,200); console.warn('retroalimentação:',msg); M.log.push({em:new Date().toISOString(),erro:msg}); return null; } return r; }
@@ -4657,7 +4668,7 @@ body.sem-neutra #btn-voltar-empresas{display:none!important}
     Os demais logins (ex.: Alice, diretoria provisória) veem todos os setores da própria empresa, mas não voltam para a tela neutra. */
  const temNeutra=()=>typeof PERFIL!=='undefined'&&PERFIL&&PERFIL.acesso_global===true;
  if(typeof voltarEmpresas==='function'){ const _ve=voltarEmpresas; voltarEmpresas=function(){ if(typeof PERFIL!=='undefined'&&PERFIL&&!temNeutra()){ try{ abrirEmpresa(); }catch(e){} return; } return _ve.apply(this,arguments); }; }
- setInterval(()=>{ if(typeof PERFIL==='undefined'||!PERFIL) return; const sem=!temNeutra(); document.body.classList.toggle('sem-neutra',sem); if(sem){ const ve=document.getElementById('view-empresas'); if(ve&&!ve.classList.contains('hidden')){ try{ abrirEmpresa(); }catch(e){} } } },1500);
+ setInterval(()=>{ if(typeof PERFIL==='undefined'||!PERFIL) return; const sem=!temNeutra(); document.body.classList.toggle('sem-deliberar',!podeDeliberar()); document.body.classList.toggle('sem-neutra',sem); if(sem){ const ve=document.getElementById('view-empresas'); if(ve&&!ve.classList.contains('hidden')){ try{ abrirEmpresa(); }catch(e){} } } },1500);
  /* REGISTRO DE ACESSO (07/12): cada entrada no Portal grava e-mail, papel e hora na auditoria (1 registro a cada 30 min por pessoa).
     Se o banco não aceitar a gravação direta na auditoria, toca o próprio perfil: o gatilho do banco audita o UPDATE com autor e hora. */
  async function registrarAcesso(){ if(typeof sbToken==='undefined'||!sbToken||typeof PERFIL==='undefined'||!PERFIL||!PERFIL.id||M.acessoOk) return; M.acessoOk=true;
@@ -4736,7 +4747,7 @@ body.sem-neutra #btn-voltar-empresas{display:none!important}
  window.cgIncluir=async function(tipo){ const v=k=>((document.getElementById('cg-'+k+'-'+tipo)||{}).value||'').trim(); const t=v('t'); if(!t){ alert('Escreva o item.'); return; }
   await cgLer(); const L=(CG&&CG.linhas)||[]; L.push({tipo,titulo:t,detalhe:v('d'),dono:v('o'),prazo:v('p')||'',status:tipo==='feito'?'feito':tipo==='andamento'?'em andamento':'aberta',dia:hojeISO(),autor:quem(),em:new Date().toISOString()});
   if(await cgGravar(L)) controleGeral(); };
- window.cgMarcar=async function(idx,st){ await cgLer(); const L=(CG&&CG.linhas)||[]; const x=L[idx]; if(!x) return; const obs=prompt('Registrar como "'+st+'": '+x.titulo+'\nObservação (opcional):'); if(obs===null) return;
+ window.cgMarcar=async function(idx,st){ if(st==='resolvido'&&!podeDeliberar()){ alert('Só o Lucas e o Gabriel resolvem decisões.'); return; } await cgLer(); const L=(CG&&CG.linhas)||[]; const x=L[idx]; if(!x) return; const obs=prompt('Registrar como "'+st+'": '+x.titulo+'\nObservação (opcional):'); if(obs===null) return;
   x.status=st; x.fechado_em=new Date().toISOString(); x.fechado_por=quem(); if(obs) x.detalhe=(x.detalhe?x.detalhe+' | ':'')+obs;
   if(st==='concluido') L.push({tipo:'feito',titulo:x.titulo,detalhe:obs||x.detalhe||'',dono:x.dono||'',status:'feito',dia:hojeISO(),autor:quem(),em:new Date().toISOString()});
   if(await cgGravar(L)) controleGeral(); };
@@ -5336,6 +5347,8 @@ body.sem-neutra #btn-voltar-empresas{display:none!important}
 })();
 </script>
 <style id="controle-geral-css">
+body.sem-deliberar .c3-dec button,body.sem-deliberar button[onclick*="decidirAprov"],body.sem-deliberar button[onclick*="c3Decidir"]{display:none!important}
+
 /* Controle geral (Minha central) */
 #rr-controle .cg-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 #rr-controle .cg-col{background:#fff;border:1px solid #D6D3D1;border-top:4px solid #F59E0B;border-radius:12px;padding:12px 14px;min-width:0}
