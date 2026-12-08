@@ -3749,8 +3749,8 @@ function renderComercialExtra(){
  // Trilho em estações
  const est=[['Todas',L.length,'#EA580C'],['Triagem',0,'#F59E0B'],['Em preparação',0,'#F59E0B'],['Proposta enviada',0,'#F59E0B'],['Sessão',0,'#F59E0B'],['Recurso',0,'#F59E0B'],['Vencida',0,'#16A34A'],['Perdida',0,'#DC2626'],['Desistência',0,'#94A3B8']];
  L.forEach(l=>{const f=l.fase||''; if(/triagem/i.test(f))est[1][1]++; else if(/prepara/i.test(f))est[2][1]++; else if(/proposta enviada/i.test(f))est[3][1]++; else if(/sess/i.test(f))est[4][1]++; else if(/recurso/i.test(f))est[5][1]++; else if(/vencida|vencid/i.test(f))est[6][1]++; else if(/perdid/i.test(f))est[7][1]++; else if(/desist|não participar|nao participar/i.test(f))est[8][1]++;});
- window._trilhoL=L; window._trilhoDet=det; const _ds=l=>((det[l.id]||{}).data_sessao||l.data_sessao); const _atv=L.filter(l=>!/perdida|desist|vencida|homolog|contrato|triagem/i.test(l.fase||'')); const _g=_atv.filter(l=>(typeof ehPrimeiro==='function')&&ehPrimeiro(l,det[l.id]||{})).length; const _r=_atv.filter(l=>{const d=(typeof dd==='function')?dd(_ds(l)):null; return (d!=null&&d<=2)||/suspensa|indeferid/i.test(l.fase||'');}).length; const _a=Math.max(0,_atv.length-_g-_r); const _tt=Math.max(1,_atv.length); const _bar='<div id="cz-sitbar"><div style="display:flex;height:10px;border-radius:5px;overflow:hidden;margin:2px 0 6px"><div style="background:#16A34A;width:'+Math.round(_g*100/_tt)+'%"></div><div style="background:#F59E0B;width:'+Math.round(_a*100/_tt)+'%"></div><div style="background:#DC2626;width:'+Math.round(_r*100/_tt)+'%"></div></div><p class="d" style="margin:0 0 12px">'+_g+' ganhando · '+_a+' aguardando · '+_r+' precisam de atenção</p></div>'; const tr=document.getElementById('trilho2');
- if(tr) tr.innerHTML='<div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 4px">Trilho do certame</h3><p class="d" style="margin:0 0 12px">Passe o mouse para revelar os cards · toque para filtrar Participações e Licitações.</p>'+_bar+'<div class="trilho">'+est.map(e=>'<button class="est" onclick="filtrarFase(\''+(e[0]==='Todas'?'':e[0])+'\')" onmouseenter="trilhoPrev(\''+e[0]+'\')" onmouseleave="trilhoPrevHide()"><span class="est-c" style="border-color:'+e[2]+'">'+e[1]+'</span><b>'+e[0]+'</b></button>').join('')+'</div><div id="trilho-prev" style="margin-top:10px"></div></div>';
+ const _bar='<div id="cz-sitbar"></div>'; const tr=document.getElementById('trilho2');
+ if(tr) tr.innerHTML='<div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 4px">Trilho do certame</h3><p class="d" style="margin:0 0 12px">Passe o mouse para revelar os cards · clique para fixar o filtro em Participações e Licitações.</p>'+_bar+'<div class="trilho">'+est.map(e=>'<button class="est" onclick="filtrarFase(\''+(e[0]==='Todas'?'':e[0])+'\')" onmouseenter="trilhoPrev(\''+e[0]+'\')" onmouseleave="trilhoPrevHide()"><span class="est-c" style="border-color:'+e[2]+'">'+e[1]+'</span><b>'+e[0]+'</b></button>').join('')+'</div><div id="trilho-prev" style="margin-top:10px"></div></div>'; if(window.czSitBar) czSitBar();
  // Fila de envio 30 dias
  const hoje=new Date(); hoje.setHours(0,0,0,0);
  const fila=L.map(l=>({l,x:det[l.id]||{}})).filter(o=>{const ds=o.x.data_sessao||o.l.data_sessao; if(!ds)return false; const d=new Date(ds); return d>=hoje&&d<=(new Date(hoje.getTime()+30*86400000))}).sort((a,b)=>new Date(a.x.data_sessao||a.l.data_sessao)-new Date(b.x.data_sessao||b.l.data_sessao));
@@ -3883,17 +3883,17 @@ document.addEventListener('click',function(e){
 
  function faseFunil(l){ const f=l.fase||''; if(/contrato|assinatura/i.test(f)) return 'Contrato'; if(/homolog|adjudic/i.test(f)) return 'Homologação'; if(/recurso|contrarraz/i.test(f)) return 'Recurso'; if(/habilit/i.test(f)) return 'Habilitação'; if(/julgamento|aceite|dilig/i.test(f)) return 'Julgamento'; return 'Em disputa'; }
  function garantiaTxt(l,x){ const g=x.garantia||x.garantia_proposta||x.garantia_exigida||l.garantia; if(g===true) return 'Exige garantia — conferir o tipo no edital'; if(g) return String(g); if(/seguro|garantia/i.test((x.obs||'')+' '+((x.atencao||[]).join(' ')))) return 'Exige garantia — conferir o tipo no edital'; return 'a confirmar no edital'; }
- function ehPrimeiro(l,x){ return /1º|primeiro lugar/i.test((l.fase||'')+' '+(x.resultado||'')+' '+(l.proximo_passo||'')); }
- function partCard(l){ const x=(window.LICD||{})[l.id]||{}; const ff=faseFunil(l); const d=dd(l.data_sessao); const pri=ehPrimeiro(l,x); const c=pri?'#16A34A':/indeferido|inabilitado|desclassificado/i.test((l.fase||'')+' '+(x.resultado||''))?'#DC2626':(d!=null&&d<=2?'#DC2626':d!=null&&d<=7?'#F59E0B':'#334155'); const portal=l.plataforma||x.plataforma||'Portal'; const link=l.portal_link||x.portal_link||x.pncp_link||''; const sug=l.proximo_passo||'Aguardar o andamento do certame.'; return `<div class="sq-card cz-card" style="--cz-c:${c}"><div class="sq-top"><span class="tag" style="background:${c}1f!important;color:${c}!important">${pri?'1º · ':''}${enc(ff)}</span><span class="tag">${enc(portalCurto(portal))}</span></div><div class="sq-tit">${enc(l.codigo||l.id||'')} · ${enc(l.orgao_nome||'')}</div><div class="sq-sub">${enc((l.objeto||'').slice(0,90))}</div><div class="sq-sub" style="margin-top:6px"><b>Sugestão:</b> ${enc(String(sug).slice(0,120))}</div><div class="sq-sub"><b>Garantia:</b> ${enc(garantiaTxt(l,x))}</div><div class="sq-foot">Sessão ${l.data_sessao?fmtD(l.data_sessao):'—'}${l.valor_estimado?' · <b style="color:#EA580C">'+mi(l.valor_estimado)+'</b>':(l.valor_proposta?' · <b style="color:#EA580C">'+mi(l.valor_proposta)+'</b>':'')}</div><div style="display:flex;gap:6px;margin-top:8px">${link?`<a class="btn btn-soft" style="flex:1;text-align:center" href="${enc(link)}" target="_blank" rel="noopener">Abrir ↗</a>`:''}<button class="btn" style="flex:1" onclick="pedirVerificacao('${enc(l.codigo||l.id)}')">Pedir verificação</button><button class="btn btn-soft" style="flex:1" onclick="abrirCertame('${enc(l.codigo||l.id)}')">Atualizar</button></div></div>`; }
+ function ehPrimeiro(l,x){ return window.czSit?czSit(l).pri:false; }
+ function partCard(l){ const x=(window.LICD||{})[l.id]||{}; const ff=faseFunil(l); const d=dd(l.data_sessao); const pri=ehPrimeiro(l,x); const c=window.czCor?czCor(l):'#334155'; const portal=l.plataforma||x.plataforma||'Portal'; const link=l.portal_link||x.portal_link||x.pncp_link||''; const sug=l.proximo_passo||'Aguardar o andamento do certame.'; return `<div class="sq-card cz-card" style="--cz-c:${c}"><div class="sq-top"><span class="tag" style="background:${c}1f!important;color:${c}!important">${pri?'1º · ':''}${enc(ff)}</span><span class="tag">${enc(portalCurto(portal))}</span></div><div class="sq-tit">${enc(l.codigo||l.id||'')} · ${enc(l.orgao_nome||'')}</div><div class="sq-sub">${enc((l.objeto||'').slice(0,90))}</div><div class="sq-sub" style="margin-top:6px"><b>Sugestão:</b> ${enc(String(sug).slice(0,120))}</div><div class="sq-sub"><b>Garantia:</b> ${enc(garantiaTxt(l,x))}</div><div class="sq-foot">Sessão ${l.data_sessao?fmtD(l.data_sessao):'—'}${l.valor_estimado?' · <b style="color:#EA580C">'+mi(l.valor_estimado)+'</b>':(l.valor_proposta?' · <b style="color:#EA580C">'+mi(l.valor_proposta)+'</b>':'')}</div><div style="display:flex;gap:6px;margin-top:8px">${link?`<a class="btn btn-soft" style="flex:1;text-align:center" href="${enc(link)}" target="_blank" rel="noopener">Abrir ↗</a>`:''}<button class="btn" style="flex:1" onclick="pedirVerificacao('${enc(l.codigo||l.id)}')">Pedir verificação</button><button class="btn btn-soft" style="flex:1" onclick="abrirCertame('${enc(l.codigo||l.id)}')">Atualizar</button></div></div>`; }
  function participacoesHTML(R){
   const det=window.LICD||{};
   const parts=(R.licitacoes||[]).filter(l=>!/triagem/i.test(l.fase||'')&&!/perdida|desist|não participar/i.test(l.fase||''));
   const fases=['Todas','Em disputa','Julgamento','Habilitação','Recurso','Homologação','Contrato'];
   const sel=window._partFiltro||'Todas';
   const cont={}; parts.forEach(l=>{const f=faseFunil(l); cont[f]=(cont[f]||0)+1;});
-  const lista=parts.filter(l=>sel==='Todas'||faseFunil(l)===sel);
+  const _ps=window._partSit||''; const lista=parts.filter(l=>(sel==='Todas'||faseFunil(l)===sel)&&(!_ps||(window.czSit&&czSit(l).k===_ps)));
   const em1=parts.filter(l=>ehPrimeiro(l,(det[l.id]||{}))).length;
-  return (window.atencaoHTML?atencaoHTML(R):'')+`<h3 style="margin:18px 0 4px">Participações · funil do certame</h3><p class="d" style="margin:0 0 10px">${parts.length} participações ativas · ${em1} em 1º lugar. Filtre pelo status no trilho — cada card traz objeto, status, sugestão, portal e garantia.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">${fases.map(f=>`<button class="btn ${sel===f?'':'btn-soft'}" style="${sel===f?'background:#F59E0B;color:#0A1428':''};height:36px" onclick="filtrarParticipacoes('${f}')">${f} · ${f==='Todas'?parts.length:(cont[f]||0)}</button>`).join('')}</div>${lista.length?`<div class="setor-hub-grid">${lista.map(partCard).join('')}</div>`:'<div class="cz-vazio">Nenhuma participação neste status.</div>'}`;
+  return `<h3 style="margin:18px 0 4px">Participações · funil do certame</h3><p class="d" style="margin:0 0 10px">${parts.length} participações ativas · ${em1} em 1º lugar. Filtre pelo status no trilho — cada card traz objeto, status, sugestão, portal e garantia.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">${fases.map(f=>`<button class="btn ${sel===f?'':'btn-soft'}" style="${sel===f?'background:#F59E0B;color:#0A1428':''};height:36px" onclick="filtrarParticipacoes('${f}')">${f} · ${f==='Todas'?parts.length:(cont[f]||0)}</button>`).join('')}</div>${lista.length?`<div class="setor-hub-grid">${lista.map(partCard).join('')}</div>`:'<div class="cz-vazio">Nenhuma participação neste status.</div>'}`;
  }
  window.filtrarParticipacoes=function(f){ window._partFiltro=f; if(window.czCruzar) window.czCruzar(); };
  window.pedirVerificacao=function(cod){ try{ const t=document.getElementById('sup-titulo'); if(t) t.value='Verificação '+cod+' — checar situação, classificação e próximo passo'; if(typeof abrirSuporte==='function'){ abrirSuporte(); return; } }catch(e){} if(typeof abrirCertame==='function') abrirCertame(cod); };
@@ -3905,7 +3905,9 @@ document.addEventListener('click',function(e){
   const disputa=and.reduce((a,l)=>a+(Number(l.valor_estimado)||0),0);
   const prox=L.filter(l=>l.data_sessao&&dd(l.data_sessao)>=0&&dd(l.data_sessao)<=15&&!FIM.test(l.fase||'')).sort((a,b)=>String(a.data_sessao).localeCompare(String(b.data_sessao)));
   const card=l=>{const d=dd(l.data_sessao); const c=d<=2?'#DC2626':d<=7?'#F59E0B':'#334155'; return `<div class="sq-card cz-card" onclick="abrirCertame('${enc(l.codigo||l.id)}')" style="--cz-c:${c}"><div class="sq-top"><span class="tag" style="background:${c}1f!important;color:${c}!important">${d===0?'Hoje':d===1?'Amanhã':'em '+d+' dias'}</span><span class="tag">${enc(l.fase||'')}</span></div><div class="sq-tit">${enc(l.codigo||'')} · ${enc(l.orgao_nome||'')}</div><div class="sq-sub">${enc((l.objeto||'').slice(0,90))}</div><div class="sq-foot">Sessão ${fmtD(l.data_sessao)}${l.valor_estimado?' · <b style="color:#EA580C">'+mi(l.valor_estimado)+'</b>':''}</div></div>`;};
-  caixa('cz-com','trilho2',(window.czKpis?czKpis(R,and,s7,ven,per,tx,disputa):''));
+  caixa('cz-com','trilho2',(window.czKpis?czKpis():''));
+  caixa('cz-atencao','trilho2',(window.atencaoHTML?atencaoHTML():''));
+  if(window.czSitBar) czSitBar();
   caixa('cz-participacoes','fila-envio',participacoesHTML(R));
   caixa('cz-sessoes','fila-envio',`<h3 style="margin:18px 0 4px">Próximas sessões · 15 dias</h3><p class="d" style="margin:0 0 10px">${prox.length} sessões. Vermelho até 2 dias, âmbar até 7. Toque para abrir o certame.</p>${prox.length?`<div class="setor-hub-grid">${prox.slice(0,12).map(card).join('')}</div>`:'<div class="cz-vazio">Nenhuma sessão marcada nos próximos 15 dias.</div>'}`);
  }
@@ -5125,7 +5127,7 @@ body.sem-neutra #btn-voltar-empresas{display:none!important}
  // ---- Comercial ----
  function licitacoes(){ const el=document.getElementById('lic-list'); if(!el||!document.getElementById('lic-q')) return; const q=(document.getElementById('lic-q').value||'').toLowerCase(), f=document.getElementById('lic-fase').value; const det=window.LICD||{};
   const L=filtroLicLista(D.licitacoes||[]); const RL=RAW().licitacoes||[];
-  montar('lic-list',{id:'lic',rows:L,semBarra:1,cols:[{t:'Código',v:r=>{ const x=RL.find(y=>y.id===r.id); return (x&&x.codigo)||r.id||''; }},{t:'Órgão',w:1,v:r=>r.orgao||''},{t:'Objeto',w:1,v:r=>r.objeto||''},{t:'Fase',v:r=>r.fase||'',h:r=>sit(r.fase)},{t:'Sessão',v:r=>fD(r.data_sessao),h:r=>r.data_sessao?prazo(r.data_sessao):''},{t:'Estimado',v:r=>money(r.valor_estimado)},{t:'Assertividade',v:r=>{ const x=det[r.id]||{}; return x.assertividade!=null?x.assertividade+'%':''; }},{t:'Aderência',v:r=>(det[r.id]||{}).aderencia||''}],clic:r=>`abrirCertame('${String(r.id).replace(/'/g,'')}')`,vazio:'Nenhuma licitação encontrada.'}); }
+  montar('lic-list',{id:'lic',rows:L,semBarra:1,cols:[{t:'Código',v:r=>{ const x=RL.find(y=>y.id===r.id); return (x&&x.codigo)||r.id||''; }},{t:'Órgão',w:1,v:r=>r.orgao||''},{t:'Objeto',w:1,v:r=>r.objeto||''},{t:'Fase',v:r=>r.fase||'',h:r=>{ const _s=window.czSit?czSit(r):null; return _s&&_s.k!=='f'?'<span title="'+_s.rot+'" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+_s.cor+';margin-right:6px"></span>'+sit(r.fase):sit(r.fase); }},{t:'Sessão',v:r=>fD(r.data_sessao),h:r=>r.data_sessao?prazo(r.data_sessao):''},{t:'Estimado',v:r=>money(r.valor_estimado)},{t:'Assertividade',v:r=>{ const x=det[r.id]||{}; return x.assertividade!=null?x.assertividade+'%':''; }},{t:'Aderência',v:r=>(det[r.id]||{}).aderencia||''}],clic:r=>`abrirCertame('${String(r.id).replace(/'/g,'')}')`,vazio:'Nenhuma licitação encontrada.'}); }
  // ---- Gestão ----
  function logs(){ const R=RAW(); montar('logs-list',{id:'logs',rows:(R.auditoria||[]).slice(0,500),filtros:[1,2],cols:[{t:'Quando',v:r=>{ const d=r.criado_em||r.created_at; return d?new Date(d).toLocaleString('pt-BR'):''; }},{t:'Ação',v:r=>r.acao||r.operacao||'Registro'},{t:'Tabela',v:r=>r.tabela||r.entidade||''},{t:'Usuário',v:r=>r.usuario_nome||r.autor_email||r.autor||'sistema'}],vazio:'Sem registros de auditoria visíveis ainda.'}); }
  // ---- módulos (Ofícios, Avisos, Rotinas, Bancos, Notas fiscais, Peças jurídicas…) ----
@@ -6346,100 +6348,176 @@ body.sm-aberto{overflow:hidden}
 })();
 </script>
 
-<script>
-/* Comercial v2 — Muse 08/12/2026: portal curto, atenção agora, hover do trilho */
-function portalCurto(p){ p=String(p||'Portal'); const s=p.toLowerCase();
- if(/licitanet/.test(s)) return 'Licitanet';
- if(/comprasbr/.test(s)) return 'ComprasBR';
- if(/bbmnet/.test(s)) return 'BBMNET';
- if(/bll/.test(s)) return 'BLL';
- if(/bnc|bolsa nacional/.test(s)) return 'BNC';
- if(/compras\.gov|comprasnet|uasg/.test(s)) return 'Compras.gov';
- if(/portaldecompraspublicas|compras p[úu]blicas/.test(s)) return 'PCP';
- if(/e-lic|elic/.test(s)) return 'e-lic';
- if(/licitar/.test(s)) return 'Licitar';
- if(/equiplano/.test(s)) return 'Equiplano';
- if(/pncp/.test(s)) return 'PNCP';
- return p.replace(/https?:\/\/[^\s]*/g,'').replace(/www\./g,'').trim().slice(0,22)||'Portal'; }
-function czCor(l,x){ try{
- if(typeof ehPrimeiro==='function'&&ehPrimeiro(l,x)) return '#16A34A';
- const d=(typeof dd==='function')?dd(l.data_sessao):null;
- if(/indeferid|suspensa|inabilit/i.test((l.fase||'')+' '+((x||{}).resultado||''))) return '#DC2626';
- if(d!=null&&d<=2) return '#DC2626';
- if(d!=null&&d<=7) return '#F59E0B';
- return '#64748B'; }catch(e){ return '#64748B'; } }
-function atencaoHTML(R){ try{
- const det=window.LICD||{};
- const L=(R.licitacoes||[]).filter(l=>!/triagem/i.test(l.fase||'')&&!/perdida|desist|não participar|vencida|homolog|contrato/i.test(l.fase||''));
- const itens=L.filter(l=>{ const x=det[l.id]||{}; const d=(typeof dd==='function')?dd(x.data_sessao||l.data_sessao):null; const pp=l.proximo_passo||x.proximo_passo||((x.atencao||[]).join(' '));
-  return (d!=null&&d>=0&&d<=2)||/suspensa|indeferid|dilig[êe]ncia/i.test((l.fase||'')+' '+pp)||/assin/i.test(pp); })
-  .sort((a,b)=>{ const da=(typeof dd==='function')?dd(a.data_sessao):null, db=(typeof dd==='function')?dd(b.data_sessao):null; return (da==null?99:da)-(db==null?99:db); }).slice(0,4);
- setTimeout(()=>{ if(window.czSitBar) czSitBar(R); },0); if(!itens.length) return '';
- const card=l=>{ const x=det[l.id]||{}; const portal=portalCurto(l.plataforma||x.plataforma||'Portal');
-  const val=l.valor_proposta||l.valor_estimado;
-  return '<div style="flex:1;min-width:230px;background:#fff;border:1px solid #F0D9A8;border-radius:9px;padding:9px 12px">'
-  +'<b style="font-size:12.5px">'+enc(l.codigo||'')+' · '+enc(l.orgao_nome||'')+'</b>'
-  +'<div style="font-size:11.5px;color:#5A6B8C;margin-top:2px">'+enc(String(l.objeto||'').slice(0,80))+'</div>'
-  +'<div style="font-size:11.5px;color:#33415C;margin-top:3px">'+enc(portal)+(val?' · <b>'+mi(val)+'</b>':'')+' · Garantia: '+enc((typeof garantiaTxt==='function')?garantiaTxt(l,x):'a confirmar no edital')+'</div>'
-  +'<div style="font-size:11.5px;font-weight:700;color:#B3261E;margin-top:4px">AÇÃO: '+enc(String(l.proximo_passo||'verificar o andamento').slice(0,130))+'</div></div>'; };
- return '<div style="background:#fff;border:1px solid #EAD9C2;border-left:6px solid #DC2626;border-radius:12px;padding:11px 14px;margin:14px 0 4px">'
-  +'<div style="font-size:13px;font-weight:900;color:#0A1428;margin-bottom:8px">⚠ ATENÇÃO AGORA <span style="color:#B3261E;font-weight:700">— vence em 48h ou está travado</span></div>'
-  +'<div style="display:flex;gap:10px;flex-wrap:wrap">'+itens.map(card).join('')+'</div></div>';
- }catch(e){ return ''; } }
-let _trilhoTimer=null;
-function trilhoPrev(st){ try{
- const box=document.getElementById('trilho-prev'); if(!box) return;
- if(_trilhoTimer){ clearTimeout(_trilhoTimer); _trilhoTimer=null; }
- const L=window._trilhoL||[]; const det=window._trilhoDet||{};
- const RE={'Triagem':/triagem/i,'Em preparação':/prepara/i,'Proposta enviada':/proposta enviada/i,'Sessão':/sess/i,'Recurso':/recurso/i,'Vencida':/vencida|vencid/i,'Perdida':/perdid/i,'Desistência':/desist|não participar|nao participar/i};
- const f=RE[st]; const itens=(f?L.filter(l=>f.test(l.fase||'')):L.slice())
-  .sort((a,b)=>String(a.data_sessao||'9999').localeCompare(String(b.data_sessao||'9999'))).slice(0,4);
- if(!itens.length){ box.innerHTML=''; return; }
- const mini=l=>{ const x=det[l.id]||{}; const c=czCor(l,x); const val=l.valor_proposta||l.valor_estimado;
-  return '<div style="flex:1;min-width:210px;background:#fff;border-top:3px solid '+c+';border-radius:9px;padding:8px 11px">'
-  +'<b style="font-size:12px">'+enc(l.codigo||'')+' · '+enc(l.orgao_nome||'')+'</b>'
-  +'<div style="font-size:10.5px;color:#5A6B8C;margin-top:2px">'+enc(String(l.objeto||'').slice(0,60))+' · '+enc(portalCurto(l.plataforma||x.plataforma||'Portal'))+'</div>'
-  +'<div style="font-size:12px;font-weight:800;margin-top:4px">'+(val?mi(val):(l.data_sessao?('Sessão '+fmtD(l.data_sessao)):''))+'</div></div>'; };
- box.innerHTML='<div style="border:1.5px dashed #CBD5E1;border-radius:12px;padding:10px 12px">'
-  +'<div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#EA580C;margin-bottom:8px"><span>MOUSE SOBRE “'+enc(st.toUpperCase())+'” — CARDS REVELADOS</span><span style="color:#64748B;font-weight:600">clique na estação fixa o filtro</span></div>'
-  +'<div style="display:flex;gap:10px;flex-wrap:wrap">'+itens.map(mini).join('')+'</div></div>';
- }catch(e){} }
-
-function czKpis(R,and,s7,ven,per,tx,disputa){ try{
- const det=window.LICD||{}; const L=R.licitacoes||[];
- const pri=l=>(typeof ehPrimeiro==='function')&&ehPrimeiro(l,det[l.id]||{});
- const g=and.filter(pri).length;
- const r=and.filter(l=>{ const d=(typeof dd==='function')?dd((det[l.id]||{}).data_sessao||l.data_sessao):null; return (d!=null&&d<=2)||/suspensa|indeferid/i.test(l.fase||''); }).length;
- const a=Math.max(0,and.length-g-r); const tt=Math.max(1,and.length);
- const pg=Math.round(g*100/tt), pa=Math.round(a*100/tt), pr=Math.max(0,100-pg-pa);
- const seg=(p,off,c)=>'<circle cx="21" cy="21" r="15.9155" fill="none" stroke="'+c+'" stroke-width="6" stroke-dasharray="'+p+' '+(100-p)+'" stroke-dashoffset="'+off+'" transform="rotate(-90 21 21)"/>';
- const donut='<svg width="52" height="52" viewBox="0 0 42 42"><circle cx="21" cy="21" r="15.9155" fill="none" stroke="#EEF2F7" stroke-width="6"/>'+seg(pg,0,'#16A34A')+seg(pa,-pg,'#F59E0B')+seg(pr,-(pg+pa),'#DC2626')+'</svg>';
- const dias=[]; let mx=1; for(let i=0;i<7;i++){ const c=L.filter(l=>{ const ds=(det[l.id]||{}).data_sessao||l.data_sessao; return ds&&(typeof dd==='function')&&dd(ds)===i; }).length; dias.push(c); if(c>mx)mx=c; }
- const bars='<div style="display:flex;gap:4px;align-items:flex-end;height:44px">'+dias.map((c,i)=>'<div title="'+c+'" style="width:13px;border-radius:3px 3px 0 0;background:'+(i===0?'#DC2626':'#F59E0B')+';height:'+Math.max(12,Math.round(c*44/mx))+'px"></div>').join('')+'</div>';
- const soma=grp=>and.filter(grp).reduce((s,l)=>s+(Number(l.valor_estimado)||0),0);
- const vg=soma(pri), vr=soma(l=>{ const d=(typeof dd==='function')?dd((det[l.id]||{}).data_sessao||l.data_sessao):null; return (d!=null&&d<=2)||/suspensa|indeferid/i.test(l.fase||''); }), va=Math.max(0,disputa-vg-vr);
- const vt=Math.max(1,disputa); const wg=Math.round(vg*100/vt), wa=Math.round(va*100/vt), wr=Math.max(0,100-wg-wa);
- const stack='<div style="display:flex;height:11px;border-radius:6px;overflow:hidden;margin-top:7px;width:180px;max-width:100%"><div style="background:#16A34A;width:'+wg+'%"></div><div style="background:#F59E0B;width:'+wa+'%"></div><div style="background:#DC2626;width:'+wr+'%"></div></div>';
- const txd='<svg width="52" height="52" viewBox="0 0 42 42"><circle cx="21" cy="21" r="15.9155" fill="none" stroke="#F3C1C1" stroke-width="6"/><circle cx="21" cy="21" r="15.9155" fill="none" stroke="#16A34A" stroke-width="6" stroke-dasharray="'+tx+' '+(100-tx)+'" transform="rotate(-90 21 21)"/><text x="21" y="25" text-anchor="middle" font-size="10" font-weight="900" fill="#0A1428">'+tx+'%</text></svg>';
- const card='background:#fff;border:1px solid #E3E7EF;border-radius:14px;padding:13px 15px;display:flex;gap:13px;align-items:center';
- const num='font-size:26px;font-weight:900;color:#0A1428;line-height:1';
- const rot='font-size:10.5px;font-weight:800;letter-spacing:.5px;color:#5A6B8C;text-transform:uppercase;margin-top:4px';
- const det2='font-size:11px;color:#5A6B8C;margin-top:3px;line-height:1.35';
- return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-bottom:14px">'
- +'<div style="'+card+'">'+donut+'<div><div style="'+num+'">'+and.length+'</div><div style="'+rot+'">Certames em andamento</div><div style="'+det2+'"><b style="color:#177245">'+g+' ganhando</b> · <b style="color:#9A6A00">'+a+' aguardando</b> · <b style="color:#B3261E">'+r+' atenção</b></div></div></div>'
- +'<div style="'+card+'">'+bars+'<div><div style="'+num+'">'+s7+'</div><div style="'+rot+'">Sessões nos próximos 7 dias</div><div style="'+det2+'">Barras por dia — hoje em vermelho.</div></div></div>'
- +'<div style="'+card+'"><div><div style="'+num+';color:#EA580C">'+mi(disputa)+'</div><div style="'+rot+'">Em disputa (valor estimado)</div>'+stack+'<div style="'+det2+'"><b style="color:#177245">'+wg+'% ganhando</b> · <b style="color:#9A6A00">'+wa+'% aguardando</b> · <b style="color:#B3261E">'+wr+'% atenção</b></div></div></div>'
- +'<div style="'+card+'">'+txd+'<div><div style="font-size:19px;font-weight:900;color:#0A1428">Taxa de vitória</div><div style="'+rot+'">Histórico fechado</div><div style="'+det2+'"><b style="color:#177245">'+ven+' vencidas</b> × <b style="color:#B3261E">'+per+' perdidas</b></div></div></div>'
- +'</div>';
- }catch(e){ return ''; } }
-</script>
-<style>
+<style id="comercial-dash-css">
+/* Dash Comercial — desenho aprovado pelo Lucas (08/12). Verde = ganhando · âmbar = aguardando · vermelho = atenção */
 #cz-participacoes .setor-hub-grid{grid-template-columns:repeat(4,1fr)!important}
 @media(max-width:1100px){#cz-participacoes .setor-hub-grid{grid-template-columns:repeat(2,1fr)!important}}
+@media(max-width:600px){#cz-participacoes .setor-hub-grid{grid-template-columns:1fr!important}}
+.cd-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+@media(max-width:1100px){.cd-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.cd-kpis{grid-template-columns:1fr}}
+.cd-kpi{background:#fff!important;border:1px solid #D6D3D1;border-top:3px solid #F59E0B;border-radius:14px;padding:13px 15px;display:flex;gap:14px;align-items:center;cursor:pointer;transition:border-color .15s,box-shadow .15s;box-shadow:0 1px 3px rgba(10,20,40,.06);min-width:0}
+.cd-kpi:hover{border-color:#F59E0B;box-shadow:0 4px 14px rgba(245,158,11,.25)}
+.cd-kpi svg{flex:0 0 auto}
+.cd-num{font-size:26px;font-weight:900;color:#0A1428;line-height:1}
+.cd-rot{font-size:10.5px;font-weight:800;letter-spacing:.5px;color:#5A6B8C;text-transform:uppercase;margin-top:4px}
+.cd-det{font-size:11px;color:#5A6B8C;margin-top:4px;line-height:1.4}
+.cd-g{color:#177245;font-weight:800}.cd-a{color:#9A6A00;font-weight:800}.cd-r{color:#B3261E;font-weight:800}
+.cd-dias{display:flex;gap:5px;align-items:flex-end;height:58px}
+.cd-dia{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:2px}
+.cd-dia i{display:block;width:14px;border-radius:3px 3px 0 0;min-height:3px}
+.cd-dia small{font-size:9px;color:#64748B;line-height:1}
+.cd-dia em{font-style:normal;font-size:9.5px;font-weight:800;color:#0A1428;line-height:1}
+.cd-stack{display:flex;height:12px;border-radius:6px;overflow:hidden;margin-top:8px;width:100%;background:#EEF2F7}
+.cd-stack>div{height:100%}
+#cz-sitbar .cd-sbar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:2px 0 6px;background:#EEF2F7}
+#cz-sitbar .cd-sbar>div{height:100%;cursor:pointer;transition:filter .15s}
+#cz-sitbar .cd-sbar>div:hover{filter:brightness(1.15)}
+#cz-sitbar .cd-leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;margin:0 0 12px}
+#cz-sitbar .cd-leg span{cursor:pointer}#cz-sitbar .cd-leg span:hover{text-decoration:underline}
+.cd-ponto{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+.cd-sel{outline:2px solid #F59E0B;outline-offset:2px;border-radius:4px}
+.cd-at{background:#fff!important;border:1px solid #EAD9C2;border-left:6px solid #DC2626;border-radius:12px;padding:11px 14px;margin:14px 0 4px}
+.cd-at-cab{font-size:13px;font-weight:900;color:#0A1428;margin-bottom:8px}
+.cd-at-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:1100px){.cd-at-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.cd-at-grid{grid-template-columns:1fr}}
+.cd-at-card{background:#fff;border:1px solid #F0D9A8;border-radius:9px;padding:9px 12px;cursor:pointer;min-width:0}
+.cd-at-card:hover{border-color:#DC2626;box-shadow:0 3px 10px rgba(220,38,38,.15)}
+.cd-mini{background:#fff;border:1px solid #E3E7EF;border-radius:9px;padding:8px 11px;cursor:pointer;min-width:0}
+.cd-mini:hover{border-color:#F59E0B}
+.cd-chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:800;white-space:nowrap}
 </style>
-<script>
-function czSitBar(R){ try{ const det=window.LICD||{}; const box=document.getElementById('cz-sitbar'); if(!box) return; const L=(R.licitacoes||[]).filter(l=>!/perdida|desist|vencida|homolog|contrato|triagem/i.test(l.fase||'')); const g=L.filter(l=>(typeof ehPrimeiro==='function')&&ehPrimeiro(l,det[l.id]||{})).length; const r=L.filter(l=>{ const x=det[l.id]||{}; const d=(typeof dd==='function')?dd(x.data_sessao||l.data_sessao):null; return (d!=null&&d<=2)||/suspensa|indeferid/i.test(l.fase||''); }).length; const a=Math.max(0,L.length-g-r); const tt=Math.max(1,L.length); box.innerHTML='<div style="display:flex;height:10px;border-radius:5px;overflow:hidden;margin:2px 0 6px"><div style="background:#16A34A;width:'+Math.round(g*100/tt)+'%"></div><div style="background:#F59E0B;width:'+Math.round(a*100/tt)+'%"></div><div style="background:#DC2626;width:'+Math.round(r*100/tt)+'%"></div></div><p class="d" style="margin:0 0 12px">'+g+' ganhando · '+a+' aguardando · '+r+' precisam de atenção</p>'; }catch(e){} }
-function trilhoPrevHide(){ if(_trilhoTimer) clearTimeout(_trilhoTimer); _trilhoTimer=setTimeout(()=>{ const b=document.getElementById('trilho-prev'); if(b) b.innerHTML=''; },300); }
+<script id="comercial-dash">
+/* Dash Comercial (Claude, 08/12/2026) — substitui a tentativa c87d7e6/46b8001/195e25d.
+   Causa dos "0 ganhando / 0 atenção": as funções globais chamavam dd/ehPrimeiro/enc/mi, que só existem
+   dentro do script #cruzamento-rota (fechado), e liam D.licitacoes (resumo, sem proximo_passo/plataforma).
+   Agora tudo sai de czRec(): linha completa de licitacoes (D.raw) + detalhe LICD[codigo]. */
+(function(){
+ const H=()=>{const d=new Date();d.setHours(0,0,0,0);return d;};
+ const dd=v=>{ if(!v) return null; const d=new Date(String(v).slice(0,10)+'T00:00:00'); return isNaN(d)?null:Math.round((d-H())/864e5); };
+ const enc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const mi=v=>{v=Number(v)||0; return v>=1e6?'R$ '+(v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mi':'R$ '+v.toLocaleString('pt-BR',{maximumFractionDigits:0});};
+ const fD=v=>{ if(!v) return '—'; const s=String(v).slice(0,10).split('-'); return s.length===3?s[2]+'/'+s[1]:'—'; };
+ const FIM=/Vencida|Perdida|Desist|Não participar|Nao participar/i;
+ const COR={g:'#16A34A',a:'#F59E0B',r:'#DC2626'}, TXT={g:'Ganhando',a:'Aguardando',r:'Atenção'};
+ const txt=v=>v==null?'':(typeof v==='object'?Object.values(v).map(txt).join(' '):String(v));
+
+ let _mapa=null,_mapaSrc=null;
+ function mapa(){ const R=(typeof D!=='undefined'&&D&&D.raw&&D.raw.licitacoes)||[]; if(_mapaSrc!==R){ _mapa={}; R.forEach(r=>{ if(r&&r.codigo) _mapa[r.codigo]=r; }); _mapaSrc=R; } return _mapa; }
+ function lista(){ return (typeof D!=='undefined'&&D&&D.raw&&D.raw.licitacoes)||[]; }
+
+ // Registro completo de uma licitação: aceita a linha do resumo (id = código) ou a linha da tabela
+ function czRec(l){
+  l=l||{}; const cod=l.codigo||l.id||''; const r=mapa()[cod]||l; const x=(window.LICD||{})[cod]||{};
+  const pp=String(r.proximo_passo||'');
+  const atual=pp.split(' | ')[0];             // o que vale agora é o 1º trecho; o resto é histórico
+  const res=txt(x.resultado);
+  return {codigo:cod, orgao_nome:r.orgao_nome||l.orgao||'', objeto:r.objeto||l.objeto||'', fase:r.fase||l.fase||'',
+   data_sessao:r.data_sessao||x.data_sessao||l.data_sessao||null, prazo:r.prazo_proximo_passo||null,
+   resultado:res, proximo_passo:pp, atual, plataforma:r.plataforma||x.plataforma||'', portal_link:r.portal_link||x.portal_link||x.pncp_link||'',
+   valor_estimado:Number(r.valor_estimado||x.valor||l.valor_estimado)||0, valor_proposta:Number(r.valor_proposta)||0, x, r};
+ }
+ // Situação: vermelho (ação em até 48 h ou travado) > verde (Rota em 1º) > âmbar (aguardando)
+ // verde: o texto atual diz que a ROTA está em 1º (não basta "1º" de outra empresa)
+ const RE_PRI=/\brota\s+(?:[a-zà-ú]+\s+){0,2}?(1º|1ª|1o\b|1a\b|primeir[oa]\b)|\b(arrematou|arrematamos)\b|rota (vencedora|adjudicada|homologada)/i;
+ const RE_NAO_PRI=/\brota\s+(fora|sem|não|nao|perdeu|caiu|deixou)\b/i;
+ // vermelho: ação da Rota pendente ou decisão contra (além da sessão em até 48 h)
+ const RE_TRAVA=/indeferid|enviar |assinar|assinatura|\bfalta:|rota[^.;|]{0,25}(inabilitad|desclassificad)|dilig[êe]ncia (à|a|para a|da) rota|prazo (final|fatal)|vence (hoje|amanh)|reativar/i;
+ function czSit(l){
+  const c=(l&&l.atual!==undefined)?l:czRec(l);
+  if(FIM.test(c.fase)) return {k:'f',cor:'#94A3B8',rot:c.fase,pri:/Vencida/i.test(c.fase),c};
+  const t=c.atual+' '+c.resultado+' '+c.fase;
+  const d=dd(c.data_sessao), dp=dd(c.prazo);
+  const pri=RE_PRI.test(t)&&!RE_NAO_PRI.test(c.atual);
+  const urg=(d!=null&&d>=0&&d<=2)||RE_TRAVA.test(c.atual+' '+c.fase);
+  const k=urg?'r':pri?'g':'a';
+  return {k,cor:COR[k],rot:TXT[k],pri,urg,d,dp,c};
+ }
+ function ativos(){ return lista().filter(l=>!FIM.test(l.fase||'')&&!/triagem/i.test(l.fase||'')); }
+ function contar(L){ const o={g:0,a:0,r:0,vg:0,va:0,vr:0,L:[]}; L.forEach(l=>{ const s=czSit(l); if(!o[s.k]&&o[s.k]!==0) return; o[s.k]++; o['v'+s.k]+=s.c.valor_estimado; o.L.push(s); }); return o; }
+
+ // Barra de situação do trilho
+ function czSitBar(){ try{
+  const box=document.getElementById('cz-sitbar'); if(!box) return;
+  const o=contar(ativos()); const tt=Math.max(1,o.g+o.a+o.r); const sel=window._partSit||'';
+  const seg=(k)=>o[k]?'<div title="'+o[k]+' '+TXT[k].toLowerCase()+'" class="'+(sel===k?'cd-sel':'')+'" style="background:'+COR[k]+';width:'+(o[k]*100/tt)+'%" onclick="czFiltrarSit(\''+k+'\')"></div>':'';
+  const leg=(k,t)=>'<span class="'+(sel===k?'cd-sel':'')+'" onclick="czFiltrarSit(\''+k+'\')"><i class="cd-ponto" style="background:'+COR[k]+'"></i><b class="cd-'+k+'">'+o[k]+'</b> '+t+'</span>';
+  box.innerHTML='<div class="cd-sbar">'+seg('g')+seg('a')+seg('r')+'</div><div class="cd-leg">'+leg('g','ganhando')+leg('a','aguardando')+leg('r','precisam de atenção')+(sel?'<span onclick="czFiltrarSit(\'\')" style="color:#EA580C;font-weight:700">limpar filtro ✕</span>':'')+'</div>';
+ }catch(e){ console.warn('czSitBar',e); } }
+
+ // Faixa ATENÇÃO AGORA
+ function atencaoHTML(){ try{
+  const L=ativos().map(l=>czSit(l)).filter(s=>s.k==='r').sort((a,b)=>{ const u=s=>(s.d!=null&&s.d>=0?s.d:99); return u(a)-u(b)||String(a.c.codigo).localeCompare(String(b.c.codigo)); });
+  if(!L.length) return '';
+  const card=s=>{ const c=s.c; const val=c.valor_proposta||c.valor_estimado; const quando=s.d!=null&&s.d>=0&&s.d<=2?(s.d===0?'Sessão HOJE':s.d===1?'Sessão AMANHÃ':'Sessão em 2 dias'):'Ação pendente';
+   return '<div class="cd-at-card" onclick="abrirCertame(\''+enc(c.codigo)+'\')"><div style="display:flex;justify-content:space-between;gap:6px"><b style="font-size:12.5px">'+enc(c.codigo)+' · '+enc(c.orgao_nome)+'</b><span class="cd-chip" style="background:#DC26261f;color:#B3261E">'+quando+'</span></div>'
+   +'<div style="font-size:11.5px;color:#5A6B8C;margin-top:2px">'+enc(c.objeto.slice(0,80))+'</div>'
+   +'<div style="font-size:11.5px;color:#33415C;margin-top:3px">'+enc(portalCurto(c.plataforma))+(val?' · <b>'+mi(val)+'</b>':'')+'</div>'
+   +'<div style="font-size:11.5px;font-weight:700;color:#B3261E;margin-top:4px">AÇÃO: '+enc(c.atual.replace(/^\d{2}\/\d{2}( \d{1,2}h\d{0,2})?:?\s*/,'').slice(0,130)||'verificar o andamento')+'</div></div>'; };
+  const mostra=L.slice(0,8);
+  return '<div class="cd-at"><div class="cd-at-cab">⚠ ATENÇÃO AGORA <span style="color:#B3261E;font-weight:700">— '+L.length+' certame'+(L.length>1?'s':'')+' com sessão/prazo em 48 h ou travado</span>'+(L.length>mostra.length?' <a href="javascript:czFiltrarSit(\'r\')" style="color:#EA580C;font-size:12px">ver todos ('+L.length+')</a>':'')+'</div><div class="cd-at-grid">'+mostra.map(card).join('')+'</div></div>';
+ }catch(e){ console.warn('atencaoHTML',e); return ''; } }
+
+ // Os 4 gráficos do desenho aprovado
+ function anel(partes,centro){ const tt=partes.reduce((a,p)=>a+p[0],0); let off=0; const C=2*Math.PI*15.9155;
+  const segs=tt?partes.filter(p=>p[0]>0).map(p=>{ const len=p[0]*100/tt; const s='<circle cx="21" cy="21" r="15.9155" fill="none" stroke="'+p[1]+'" stroke-width="6" stroke-dasharray="'+len+' '+(100-len)+'" stroke-dashoffset="'+(-off)+'" pathLength="100" transform="rotate(-90 21 21)"/>'; off+=len; return s; }).join(''):'';
+  return '<svg width="62" height="62" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="15.9155" fill="none" stroke="#EEF2F7" stroke-width="6"/>'+segs+(centro?'<text x="21" y="24.5" text-anchor="middle" font-size="9.5" font-weight="900" fill="#0A1428">'+centro+'</text>':'')+'</svg>'; }
+ function czKpis(){ try{
+  const L=lista(); const o=contar(ativos()); const n=o.g+o.a+o.r;
+  // sessões por dia (hoje + 6)
+  const SEM=['dom','seg','ter','qua','qui','sex','sáb']; const dias=[]; let mx=1, s7=0;
+  for(let i=0;i<7;i++){ const c=L.filter(l=>!FIM.test(l.fase||'')&&dd(czRec(l).data_sessao)===i).length; s7+=c; dias.push(c); if(c>mx) mx=c; }
+  const h0=H(); const bars='<div class="cd-dias">'+dias.map((c,i)=>{ const dt=new Date(h0.getTime()+i*864e5); return '<div class="cd-dia" title="'+c+' sessão(ões) '+dt.toLocaleDateString('pt-BR')+'"><em>'+(c||'')+'</em><i style="height:'+(c?Math.max(6,Math.round(c*40/mx)):3)+'px;background:'+(c?(i<=2?'#DC2626':'#F59E0B'):'#E2E8F0')+'"></i><small>'+(i===0?'hoje':SEM[dt.getDay()])+'</small></div>'; }).join('')+'</div>';
+  const disputa=o.vg+o.va+o.vr; const vt=Math.max(1,disputa); const p=v=>Math.round(v*100/vt);
+  const stack='<div class="cd-stack"><div style="background:#16A34A;width:'+(o.vg*100/vt)+'%"></div><div style="background:#F59E0B;width:'+(o.va*100/vt)+'%"></div><div style="background:#DC2626;width:'+(o.vr*100/vt)+'%"></div></div>';
+  const ven=L.filter(l=>/Vencida/i.test(l.fase||'')).length, per=L.filter(l=>/Perdida/i.test(l.fase||'')).length; const tx=(ven+per)?Math.round(ven*100/(ven+per)):0;
+  return '<div class="cd-kpis">'
+  +'<div class="cd-kpi" onclick="czIr(\'cz-participacoes\')">'+anel([[o.g,COR.g],[o.a,COR.a],[o.r,COR.r]])+'<div style="min-width:0"><div class="cd-num">'+n+'</div><div class="cd-rot">Certames em andamento</div><div class="cd-det"><span class="cd-g">'+o.g+' ganhando</span> · <span class="cd-a">'+o.a+' aguardando</span> · <span class="cd-r">'+o.r+' atenção</span></div></div></div>'
+  +'<div class="cd-kpi" onclick="czIr(\'cz-sessoes\')">'+bars+'<div style="min-width:0"><div class="cd-num">'+s7+'</div><div class="cd-rot">Sessões nos próximos 7 dias</div><div class="cd-det">Por dia · vermelho até 48 h</div></div></div>'
+  +'<div class="cd-kpi" onclick="czIr(\'cz-participacoes\')"><div style="min-width:0;width:100%"><div class="cd-num" style="color:#EA580C">'+mi(disputa)+'</div><div class="cd-rot">Em disputa (valor estimado)</div>'+stack+'<div class="cd-det"><span class="cd-g">'+p(o.vg)+'% ganhando</span> · <span class="cd-a">'+p(o.va)+'% aguardando</span> · <span class="cd-r">'+p(o.vr)+'% atenção</span></div></div></div>'
+  +'<div class="cd-kpi" onclick="filtrarFase(\'Vencida\')">'+anel([[ven,COR.g],[per,COR.r]],tx+'%')+'<div style="min-width:0"><div class="cd-num">'+tx+'%</div><div class="cd-rot">Taxa de vitória</div><div class="cd-det"><span class="cd-g">'+ven+' vencidas</span> × <span class="cd-r">'+per+' perdidas</span></div></div></div>'
+  +'</div>';
+ }catch(e){ console.warn('czKpis',e); return ''; } }
+
+ // Cor do card (lista de certames, Participações, prévia do trilho)
+ function czCor(l){ try{ return czSit(l).cor; }catch(e){ return '#64748B'; } }
+
+ // Prévia do trilho no hover
+ let _tt=null;
+ const RE_EST={'Triagem':/triagem/i,'Em preparação':/prepara/i,'Proposta enviada':/proposta enviada/i,'Sessão':/sess/i,'Recurso':/recurso/i,'Vencida':/vencid/i,'Perdida':/perdid/i,'Desistência':/desist|não participar|nao participar/i};
+ function trilhoPrev(st){ try{
+  const box=document.getElementById('trilho-prev'); if(!box) return; if(_tt){ clearTimeout(_tt); _tt=null; }
+  const f=RE_EST[st]; const L=lista().filter(l=>!f||f.test(l.fase||'')).map(czRec).sort((a,b)=>String(a.data_sessao||'9999').localeCompare(String(b.data_sessao||'9999')));
+  const vivos=L.filter(c=>!c.data_sessao||dd(c.data_sessao)>=0); const itens=(vivos.length>=4?vivos:L).slice(0,4);
+  if(!itens.length){ box.innerHTML=''; return; }
+  const mini=c=>{ const s=czSit(c); const val=c.valor_proposta||c.valor_estimado;
+   return '<div class="cd-mini" style="border-top:3px solid '+s.cor+'" onclick="abrirCertame(\''+enc(c.codigo)+'\')"><div style="display:flex;justify-content:space-between;gap:6px"><b style="font-size:12px">'+enc(c.codigo)+' · '+enc(c.orgao_nome.slice(0,34))+'</b><span class="cd-chip" style="background:'+s.cor+'1f;color:'+s.cor+'">'+enc(s.rot)+'</span></div>'
+   +'<div style="font-size:10.5px;color:#5A6B8C;margin-top:2px">'+enc(c.objeto.slice(0,60))+' · '+enc(portalCurto(c.plataforma))+'</div>'
+   +'<div style="font-size:12px;font-weight:800;margin-top:4px">'+(val?mi(val):'')+(c.data_sessao?' · Sessão '+fD(c.data_sessao):'')+'</div></div>'; };
+  box.innerHTML='<div style="border:1.5px dashed #CBD5E1;border-radius:12px;padding:10px 12px"><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#EA580C;margin-bottom:8px"><span>'+enc(st.toUpperCase())+' · '+L.length+'</span><span style="color:#64748B;font-weight:600">clique na estação fixa o filtro</span></div><div class="cd-at-grid">'+itens.map(mini).join('')+'</div></div>';
+ }catch(e){ console.warn('trilhoPrev',e); } }
+ function trilhoPrevHide(){ if(_tt) clearTimeout(_tt); _tt=setTimeout(()=>{ const b=document.getElementById('trilho-prev'); if(b) b.innerHTML=''; },300); }
+
+ window.czFiltrarSit=function(k){ window._partSit=(window._partSit===k)?'':k; if(window.czCruzar) czCruzar(); czSitBar(); czIr('cz-participacoes'); };
+ window.czIr=function(id){ const el=document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); };
+ Object.assign(window,{portalCurto,czRec,czSit,czCor,czSitBar,atencaoHTML,czKpis,trilhoPrev,trilhoPrevHide});
+})();
+function portalCurto(p){ p=String(p||'Portal'); const s=p.toLowerCase();
+ if(/licitanet/.test(s)) return 'Licitanet';
+ if(/comprasbr|compras br/.test(s)) return 'ComprasBR';
+ if(/bbmnet/.test(s)) return 'BBMNET';
+ if(/\bbll\b|bllcompras/.test(s)) return 'BLL';
+ if(/\bbnc\b|bolsa nacional/.test(s)) return 'BNC';
+ if(/compras\.gov|comprasnet|uasg|gov\.br\/compras/.test(s)) return 'Compras.gov';
+ if(/portaldecompraspublicas|compras p[úu]blicas|\bpcp\b/.test(s)) return 'PCP';
+ if(/e-lic|\belic\b/.test(s)) return 'e-lic';
+ if(/licitar digital|licitardigital/.test(s)) return 'Licitar Digital';
+ if(/weblic/.test(s)) return 'WebLic';
+ if(/equiplano/.test(s)) return 'Equiplano';
+ if(/pncp/.test(s)) return 'PNCP';
+ const t=p.replace(/https?:\/\/\S*/g,'').replace(/\([^)]*\)/g,'').replace(/www\.\S*/g,'').trim();
+ return (t||'Portal').slice(0,22); }
 </script>
 </body>
 </html>
