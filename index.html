@@ -1371,17 +1371,8 @@ body.ja-aberta #ja-host{pointer-events:auto}body.ja-aberta .ja-fundo{opacity:1}b
 <div class="panel" id="painel-exito" style="margin-top:14px;display:none"><h3 style="margin:0 0 10px">Livro de êxito (2,5%)</h3><div id="exito-list"></div></div>
    </div>
    <div class="panel hidden" id="tab-comercial">
-    <div id="trilho2"></div><div id="tipologia-cards"></div><div id="funil" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px"></div><div id="fila-envio"></div><div id="propostas-panel"></div>
-    <h3 style="margin:0 0 10px">Licitações</h3>
-    <div class="filters">
-     <input class="search" id="lic-q" placeholder="Buscar por órgão, objeto ou número…">
-     <select id="lic-fase" style="height:42px"><option value="">Todas as fases</option></select>
-    </div>
-    <div class="tbl-head"><span>Licitação</span><span>Status</span></div><div id="lic-list"></div>
-    <h3 style="margin:20px 0 4px">Indicações em triagem</h3>
-    <div class="tbl-head"><span>Indicação</span><span>Status</span></div><div id="ind-list"></div>
-    
-    <div class="panel" style="margin-bottom:14px">
+    <!-- Captação no topo — ordem aprovada por Lucas 08/12/2026 -->
+<div class="panel" style="margin-bottom:14px">
      <h3 style="margin:0 0 4px">Buscar oportunidades no PNCP</h3>
      <p class="d" style="margin:0 0 12px">Busca oficial em tempo real nos editais publicados. Ao encontrar um edital, envie para triagem com um clique.</p>
      <div style="display:flex;gap:10px;flex-wrap:wrap"><input id="pncp-q" placeholder="Ex.: pavimentação, ponte, aeroporto…" style="flex:1;min-width:220px"><button class="btn" style="height:44px" onclick="buscarPNCP()">Buscar no PNCP</button></div>
@@ -1399,9 +1390,22 @@ body.ja-aberta #ja-host{pointer-events:auto}body.ja-aberta .ja-fundo{opacity:1}b
       <p class="msg" id="ind-msg"></p>
      </div>
     </div>
-    <h3 style="margin:20px 0 4px">Órgãos e portais</h3>
-    <input class="search" id="org-q" placeholder="Buscar órgão…" style="margin-bottom:10px">
-    <div class="tbl-head"><span>Órgão</span><span>Status</span></div><div id="org-list"></div>
+<h3 style="margin:20px 0 4px">Indicações em triagem</h3>
+    <div class="tbl-head"><span>Indicação</span><span>Status</span></div><div id="ind-list"></div>
+    <div id="trilho2"></div><div id="funil" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px"></div><div id="fila-envio"></div>
+    <h3 style="margin:0 0 10px">Licitações</h3>
+    <div class="filters">
+     <input class="search" id="lic-q" placeholder="Buscar por órgão, objeto ou número…">
+     <select id="lic-fase" style="height:42px"><option value="">Todas as fases</option></select>
+     <select id="lic-portal" style="height:42px"><option value="">Todos os portais</option></select>
+     <select id="lic-situacao" style="height:42px"><option value="ativas">Ativas</option><option value="">Todas</option><option value="encerradas">Encerradas</option></select>
+    </div>
+    <div class="tbl-head"><span>Licitação</span><span>Status</span></div><div id="lic-list"></div>
+    
+    
+    
+
+    
    </div>
    <div class="panel hidden" id="tab-contratos">
     <h3 style="margin:0 0 4px">Engenharia — contratos e obras</h3><p style="color:#33475F;font-size:13px;margin:0 0 12px">Contratos, obras, mapa e diários juntos: abra um card para ver tudo do contrato e da obra.</p><div id="eng-modulos" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px"></div><h3 style="margin:0 0 10px">Contratos</h3>
@@ -1828,12 +1832,25 @@ async function render(){
  if($('p-rec'))if($('p-rec'))$('p-rec').textContent=fmt(rec);
  const fases=[...new Set(d.licitacoes.map(l=>l.fase).filter(Boolean))];
  $('lic-fase').innerHTML='<option value="">Todas as fases</option>'+fases.map(f=>`<option>${f}</option>`).join('');
+ const _lp=$('lic-portal'); if(_lp){ const _sel=_lp.value; const _ports=[...new Set(d.licitacoes.map(l=>l.plataforma).filter(Boolean))].sort(); _lp.innerHTML='<option value="">Todos os portais</option>'+_ports.map(p=>`<option${p===_sel?' selected':''}>${p}</option>`).join(''); }
  [renderLic,renderObras,renderFin,renderNoticias,renderSetores,renderPlataforma,renderDash,topoUsuario].forEach(f=>{try{f()}catch(e){console.warn(f.name,e)}}); renderModulosSidebar().then(aplicarSetores).catch(()=>{}); try{aplicarSetores()}catch(e){}
+}
+
+/* Filtro único da lista Licitações (Lucas 08/12): portal + situação, ativas primeiro. */
+function filtroLicLista(L){
+ const lp=(document.getElementById('lic-portal')||{}).value||'';
+ const ls=(document.getElementById('lic-situacao')||{}).value||'ativas';
+ const q=(($('lic-q')||{}).value||'').toLowerCase(), f=(($('lic-fase')||{}).value||'');
+ const FIML=/Vencida|Perdida|Desist|Não participar/i;
+ let out=(L||[]).filter(l=>(!f||l.fase===f)&&(!lp||(l.plataforma||'')===lp)&&(!q||JSON.stringify(l).toLowerCase().includes(q)));
+ if(ls==='ativas') out=out.filter(l=>!FIML.test(l.fase||''));
+ if(ls==='encerradas') out=out.filter(l=>FIML.test(l.fase||''));
+ out.sort((a,b)=>{const fa=FIML.test(a.fase||'')?1:0, fb=FIML.test(b.fase||'')?1:0; return fa-fb||String(a.data_sessao||'9').localeCompare(String(b.data_sessao||'9'));});
+ return out;
 }
 function renderLic(){
  try{renderComercialExtra()}catch(e){}
- const q=($('lic-q').value||'').toLowerCase(), f=$('lic-fase').value;
- const list=D.licitacoes.filter(l=>(!f||l.fase===f)&&(!q||JSON.stringify(l).toLowerCase().includes(q))); window._repag=window._repag||{}; window._repag['lic-list']=renderLic;
+ const list=filtroLicLista(D.licitacoes); window._repag=window._repag||{}; window._repag['lic-list']=renderLic;
  if(!list.length){$('lic-list').innerHTML='<p class="d">Nenhuma licitação encontrada.</p>';return;} paginar('lic-list',list,6,l=>{const x=(window.LICD||{})[l.id]||{};const pct=x.assertividade;const ring=pct==null?'<div class="ring-vazio">—</div>':'<div class="ring" style="--p:'+pct+'"><span>'+pct+'%</span></div>';return `<article class="lic-card2">
 <div class="lc-top"><span class="lc-fase">${esc(l.fase||'')}</span><span class="lc-id">${esc(l.id||'')}</span></div>
 <h4>${esc(l.orgao||'')}</h4>
@@ -2107,7 +2124,7 @@ function renderSetores(){
  const FG=window.FASE_COR;
  $('funil').innerHTML=fases.filter(f=>cont[f]).map(f=>`<button class="fase ${FC[f]||''}" style="--st:${FG[f]||'#78716C'}" onclick="filtrarFase('${f}')"><b style="font-size:27px;display:block;line-height:1.05">${cont[f]}</b><span style="font-size:12.5px;font-weight:700;display:block">${f}</span></button>`).join('');
  $('ind-list').innerHTML=(R.indicacoes||[]).map(r=>linhaGen('indicacoes',r,r.titulo||'',(r.orgao||'')+' · '+fmtD(r.created_at),r.status)).join('')||'<p class="d">Nenhuma indicação ainda.</p>';
- $('org-list').innerHTML=(R.orgaos||[]).slice(0,60).map(r=>{ const nl=(R.licitacoes||[]).filter(l=>(l.orgao_nome||'').toLowerCase().includes((r.nome||'').toLowerCase().slice(0,18))).length; return `<div class="sq-card" style="cursor:pointer" onclick="abrirOrgao('${esc(r.id)}')"><div class="sq-top"><span class="tag">${esc(r.uf||'')}</span>${nl?`<span class="tag gold">${nl} licitações</span>`:''}</div><div class="sq-tit">${r.nome||r.codigo||''}</div><div class="sq-sub">${r.esfera||r.tipo||''}</div><div class="sq-foot">Abrir painel do órgão →</div></div>`; }).join('')||'<p class="d">Sem órgãos.</p>';
+ const _ol=$('org-list'); if(_ol) _ol.innerHTML=(R.orgaos||[]).slice(0,60).map(r=>{ const nl=(R.licitacoes||[]).filter(l=>(l.orgao_nome||'').toLowerCase().includes((r.nome||'').toLowerCase().slice(0,18))).length; return `<div class="sq-card" style="cursor:pointer" onclick="abrirOrgao('${esc(r.id)}')"><div class="sq-top"><span class="tag">${esc(r.uf||'')}</span>${nl?`<span class="tag gold">${nl} licitações</span>`:''}</div><div class="sq-tit">${r.nome||r.codigo||''}</div><div class="sq-sub">${r.esfera||r.tipo||''}</div><div class="sq-foot">Abrir painel do órgão →</div></div>`; }).join('')||'<p class="d">Sem órgãos.</p>';
  $('contrato-list').innerHTML='<div class="card-grid">'+(R.contratos||[]).map(r=>{ const ob=(D.obras||[]).find(o=>String(o.contrato||'')===String(r.numero||r.codigo||'')); return `<div class="sq-card" onclick="abrirContrato('${esc(r.id)}')"><div class="sq-top"><span class="sq-code">${r.numero||r.codigo||'Contrato'}</span><span class="tag ${tagCls(r.status)}" title="${esc(r.status||'')}">${(r.status||'—').length>30?(r.status||'').slice(0,30)+'…':(r.status||'—')}</span></div><div class="sq-title">${r.titulo||r.contraparte||''}</div><div class="sq-meta"><b>${fmt(r.valor_atual||r.valor)}</b> · vigência até ${fmtD(r.vigencia_fim)}</div><div class="sq-foot"><span>${ob?'Obra ativa vinculada':'Contrato'}</span><span>Abrir contrato →</span></div></div>`;}).join('')+'</div>'||'<p class="d">Sem contratos.</p>';
 
  paginar('obr-list',(R.obrigacoes||[]).filter(o=>!C360.ehLic(o)&&!(window.ehCert&&ehCert(o))),8,r=>linhaGen('obrigacoes',r,corta(r.descricao||r.item||'',110),'Vencimento: '+fmtD(r.vencimento)+' · '+(r.responsavel||''),r.status));
@@ -3051,9 +3068,9 @@ async function abrirSetor(nome){ if(nome==='Administração') nome='Administrati
  const doSetor=Object.entries(mods).filter(([k,m])=>m.setor===nome&&m.rows&&m.rows.length&&k!=='clientes');
  const LP='Licitações e propostas', CP='Contratos e pós-venda', RM='Relacionamento e mercado';
  const atalhos={
- 'Comercial':[['Trilho do certame e licitações',"irTab('comercial')",LP],['Esteira de triagem',"irTab('comercial');setTimeout(function(){var e=document.getElementById('tipologia-cards');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},250)",LP],['Propostas e fila de envio',"irTab('comercial');setTimeout(function(){var e=document.getElementById('fila-envio');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},250)",LP],['Buscar no PNCP',"irTab('comercial');setTimeout(function(){var e=document.getElementById('pncp-res');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},250)",LP],
+ 'Comercial':[['Trilho do certame e licitações',"irTab('comercial')",LP],['Participações',"irTab('comercial');setTimeout(function(){var e=document.getElementById('cz-participacoes');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},250)",LP],['Próximas sessões',"irTab('comercial');setTimeout(function(){var e=document.getElementById('fila-envio');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},250)",LP],['Buscar no PNCP',"irTab('comercial');setTimeout(function(){var e=document.getElementById('pncp-res');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},250)",LP],
   ['Contratos e obras',"irTab('contratos')",CP],
-  ['Clientes e órgãos',"irTab('comercial');setTimeout(function(){var e=document.getElementById('org-list');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},250)",RM],['Concorrentes e parceiros',"irTab('gestao')",RM],['Notícias e leis',"irTab('noticias')",RM]],
+  ['Licitações · cadastro completo',"irTab('comercial');setTimeout(function(){var e=document.getElementById('lic-list');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},250)",RM],['Concorrentes e parceiros',"irTab('gestao')",RM],['Notícias e leis',"irTab('noticias')",RM]],
  'Engenharia':[['Obras dentro dos contratos',"irTab('contratos')",'Obras e contratos']],
  'Financeiro':[['Financeiro da operação',"abrirAdm('fin')",'Financeiro']],
  'Administrativo':[['Obrigações',"abrirAdm('obrig')",'Administrativo'],['Certidões',"abrirCertidoes()",'Administrativo']],
@@ -3062,7 +3079,7 @@ async function abrirSetor(nome){ if(nome==='Administração') nome='Administrati
   ['Propostas',"abrirPropostasGestao()",'Diretoria e plataforma'],['Painel da diretoria',"irTab('gestao')",'Diretoria e plataforma'],['Relatórios',"irTab('relatorios')",'Diretoria e plataforma'],['Consultas',"irTab('consultas')",'Diretoria e plataforma'],['Usuários e acessos',"irTab('usuarios')",'Diretoria e plataforma'],['Editor de tabelas',"irTab('tabelas')",'Diretoria e plataforma'],['Logs',"irTab('logs')",'Diretoria e plataforma'],['Configurações',"irTab('config')",'Diretoria e plataforma']]};
  const R=(D&&D.raw)||{}; const hoje=new Date(); hoje.setHours(0,0,0,0);
  const PREV={'Comercial — trilho do certame':[((R.licitacoes||[]).filter(l=>/sess/i.test(l.fase||'')).length)+' em sessão · '+(R.licitacoes||[]).length+' licitações','#F59E0B'],'Engenharia — contratos e obras':[((R.obras||[]).length)+' obras · '+(R.contratos||[]).length+' contratos','#334155'],'Administrativo — obrigações e financeiro':[(C360.vencidas().length)+' obrigações vencidas','#DC2626'],'Jurídico — aprovações':[((R.aprovacoes||[]).filter(a=>/pend/i.test(a.status||'')).length)+' aprovações pendentes','#7F1D1D'],'Trilho do certame e licitações':[((R.licitacoes||[]).length)+' licitações no funil','#F59E0B'],'Buscar no PNCP':['Editais novos do Brasil inteiro','#78716C'],'Contratos e obras':[((R.contratos||[]).length)+' contratos · '+(R.obras||[]).length+' obras','#334155'],'Obrigações':[((R.obrigacoes||[]).filter(o=>!C360.ehLic(o)&&!(window.ehCert&&ehCert(o))).length)+' obrigações acompanhadas (sem certidões)','#78716C'],'Certidões':[(window.certResumo?certResumo():'Certidões em planilha, por grupo'),'#166534'],'Financeiro da operação':[((R.lancamentos||[]).length)+' lançamentos no período','#166534'],'Aprovações e recursos':[((R.licitacoes||[]).filter(l=>/recurso/i.test(l.fase||'')).length)+' em recurso','#EA580C'],'Relatórios':['Visão consolidada da operação','#334155'],'Usuários e acessos':[((R.perfis||[]).length)+' usuários cadastrados','#0F766E'],'Documentos':[((R.documentos||[]).length)+' documentos no arquivo','#B45309'],'Editor de tabelas':['Edição direta dos registros','#475569'],'Consultas':['Busca em todas as tabelas','#0369A1'],'Logs':['Auditoria de alterações','#57534E'],'Configurações':['Ajustes do Portal','#1F2937'],'Notícias e leis':['Radar do mercado e normas','#7C2D12'],'Obras e medições a receber':[((R.obras||[]).length)+' obras em acompanhamento','#0284C7']};
- Object.assign(PREV,{'Esteira de triagem':[((R.licitacoes||[]).filter(l=>/triagem/i.test(l.fase||'')).length)+' em triagem agora','#F59E0B'],'Propostas e fila de envio':[((R.licitacoes||[]).filter(l=>/prepara|proposta/i.test(l.fase||'')).length)+' em preparação ou com proposta','#EA580C'],'Contratos e obras':[((R.contratos||[]).length)+' contratos · '+(R.obras||[]).length+' obras dentro deles','#334155'],'Obras dentro dos contratos':[((R.obras||[]).length)+' obras · abra o contrato para ver a obra','#334155'],'Clientes e órgãos':[((R.orgaos||[]).length)+' órgãos','#78716C'],'Concorrentes e parceiros':[((R.parceiros||[]).length)+' empresas','#78716C'],'Aprovações e peças jurídicas':[((R.aprovacoes||[]).filter(a=>/pend/i.test(a.status||'')).length)+' aprovações pendentes','#7F1D1D']});
+ Object.assign(PREV,{'Participações':[((R.licitacoes||[]).filter(l=>/triagem/i.test(l.fase||'')).length)+' em triagem agora','#F59E0B'],'Próximas sessões':[((R.licitacoes||[]).filter(l=>/prepara|proposta/i.test(l.fase||'')).length)+' em preparação ou com proposta','#EA580C'],'Contratos e obras':[((R.contratos||[]).length)+' contratos · '+(R.obras||[]).length+' obras dentro deles','#334155'],'Obras dentro dos contratos':[((R.obras||[]).length)+' obras · abra o contrato para ver a obra','#334155'],'Licitações · cadastro completo':[((R.orgaos||[]).length)+' órgãos','#78716C'],'Concorrentes e parceiros':[((R.parceiros||[]).length)+' empresas','#78716C'],'Aprovações e peças jurídicas':[((R.aprovacoes||[]).filter(a=>/pend/i.test(a.status||'')).length)+' aprovações pendentes','#7F1D1D']});
  const cards=[...(atalhos[nome]||[]).map(([t,a,grp])=>{ const pv=PREV[t]||['Toque para abrir','#F59E0B']; return [grp||'Funções',`<div class="sq-card" style="cursor:pointer;border-top:5px solid ${pv[1]}" onclick="${a}"><div class="sq-top"><span style="width:38px;height:38px;border-radius:11px;background:${pv[1]};color:#fff;display:inline-flex;align-items:center;justify-content:center"><span style="width:20px;height:20px;display:block">${iconeDe(t)}</span></span><span class="tag" style="background:${pv[1]}22;color:${pv[1]}">Função</span></div><div class="sq-tit">${t}</div><div class="sq-sub">${pv[0]}</div><div class="sq-foot">Abrir →</div></div>`]; }),
  ...doSetor.map(([k,m],ix)=>{ const c=(SETOR_META[nome]||{}).c||'#0A1428'; const venc=m.rows.filter(r=>{ const n=C360.dias(r.prazo||r.vencimento); return n!==null&&n<0&&!/conclu|pago|aprov|encerr|arquiv/i.test(r.status||''); }).length; return [m.grupo||'Módulos',`<div class="sq-card" style="cursor:pointer;border-top:5px solid ${c}" onclick="abrirModulo('${k}')"><div class="sq-top"><span style="width:38px;height:38px;border-radius:11px;background:${c};color:#fff;display:inline-flex;align-items:center;justify-content:center"><span style="width:20px;height:20px;display:block">${iconeDe(m.titulo)}</span></span><span class="tag" style="background:${c}22;color:${c}">${m.rows.length} ${m.rows.length===1?'registro':'registros'}</span>${venc?`<span class="tag red">${venc} ${venc===1?'vencido':'vencidos'}</span>`:''}</div><div class="sq-tit">${esc(m.titulo)}</div><div class="sq-sub">${venc?('Atenção: '+venc+(venc===1?' item vencido':' itens vencidos')):'Em dia'}</div><div class="sq-foot">Abrir módulo →</div></div>`]; })];
  const _grp={}; const _ord=[]; cards.forEach(([g,h])=>{ if(!_grp[g]){_grp[g]=[];_ord.push(g);} _grp[g].push(h); }); const _GO=['Licitações e propostas','Contratos e pós-venda','Habilitação e acervo','Relacionamento e mercado','Prospecção e vendas','Obras e contratos','Execução em campo','Projetos e orçamentos','Equipamentos e frota','Administrativo','Financeiro','Jurídico','Pessoas e segurança do trabalho','Diretoria e plataforma']; _ord.sort((a,b)=>{const x=_GO.indexOf(a),y=_GO.indexOf(b);return (x<0?99:x)-(y<0?99:y);});
@@ -3377,7 +3394,7 @@ async function salvarExito(id){ const v=parseFloat(String($('cfg-exito').value).
 
 document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){ e.preventDefault(); abrirBusca(); } if(e.key==='Escape') fecharBusca(); });
 document.querySelectorAll('.sidebar button[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.sidebar button[data-tab]').forEach(x=>x.classList.remove('on'));b.classList.add('on');['painel','tabelas','consultas','comercial','contratos','administrativo','juridico','gestao','usuarios','logs','relatorios','config','noticias'].forEach(t=>{const v=$('tab-'+t); if(v) v.classList.toggle('hidden',t!==b.dataset.tab);});(function(){const e=$('sb-setor'); if(e) e.textContent=b.textContent.trim();})();});
-$('lic-q').oninput=renderLic; $('lic-fase').onchange=renderLic;
+$('lic-q').oninput=renderLic; $('lic-fase').onchange=renderLic; const _lpo=$('lic-portal'), _lso=$('lic-situacao'); if(_lpo)_lpo.onchange=function(){renderLic();licitacoes();}; if(_lso)_lso.onchange=function(){renderLic();licitacoes();};
 async function indicarLicitacao(){
  const titulo=$('ind-titulo').value.trim();
  if(!titulo){ showMsg('ind-msg','Descreva a licitação que você quer indicar.','err'); return; }
@@ -3733,26 +3750,9 @@ function renderComercialExtra(){
  L.forEach(l=>{const f=l.fase||''; if(/triagem/i.test(f))est[1][1]++; else if(/prepara/i.test(f))est[2][1]++; else if(/proposta enviada/i.test(f))est[3][1]++; else if(/sess/i.test(f))est[4][1]++; else if(/recurso/i.test(f))est[5][1]++; else if(/vencida|vencid/i.test(f))est[6][1]++; else if(/perdid/i.test(f))est[7][1]++; else if(/desist|não participar|nao participar/i.test(f))est[8][1]++;});
  const tr=document.getElementById('trilho2');
  if(tr) tr.innerHTML='<div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 4px">Trilho do certame</h3><p class="d" style="margin:0 0 12px">Toque numa estação para filtrar.</p><div class="trilho">'+est.map(e=>'<button class="est" onclick="filtrarFase(\''+(e[0]==='Todas'?'':e[0])+'\')"><span class="est-c" style="border-color:'+e[2]+'">'+e[1]+'</span><b>'+e[0]+'</b></button>').join('')+'</div></div>';
- // Tipologia
- const novas=L.filter(l=>{const c=(det[l.id]||{}).criado_em; return c&&(Date.now()-new Date(c))<3*86400000}).length;
- const part=L.filter(l=>{const x=det[l.id]||{};return (x.assertividade!=null&&x.assertividade>=50)||/alta/i.test(x.aderencia||'')}).length;
- const ress=L.filter(l=>/ressalva|média|media/i.test((det[l.id]||{}).aderencia||'')).length;
- const nao=L.filter(l=>/não participar|nao participar|baixa/i.test((det[l.id]||{}).aderencia||'')||/desist|não participar/i.test(l.fase||'')).length;
- const sem=L.filter(l=>!(det[l.id]||{}).aderencia).length;
- const tc=document.getElementById('tipologia-cards');
- if(tc) tc.innerHTML='<h3 style="margin:0 0 10px">Todos os certames · por tipologia</h3><div class="tipo-grid">'
-  +[['Novas',novas,'incluídas nos últimos 3 dias','#F59E0B'],['Participar',part,'aderência alta na triagem','#16A34A'],['Com ressalvas',ress,'aderência média — atenção','#B45309'],['Não participar',nao,'aderência baixa ou desistência','#DC2626'],['Sem triagem',sem,'edital ainda não analisado','#64748B']].map(c=>'<div class="tipo-card"><b style="color:'+c[3]+'">'+c[1]+'</b><div><b>'+c[0]+'</b><div class="d">'+c[2]+'</div></div></div>').join('')+'</div>'
-  + tipologiaResumo(L,det);
  // Fila de envio 30 dias
  const hoje=new Date(); hoje.setHours(0,0,0,0);
  const fila=L.map(l=>({l,x:det[l.id]||{}})).filter(o=>{const ds=o.x.data_sessao||o.l.data_sessao; if(!ds)return false; const d=new Date(ds); return d>=hoje&&d<=(new Date(hoje.getTime()+30*86400000))}).sort((a,b)=>new Date(a.x.data_sessao||a.l.data_sessao)-new Date(b.x.data_sessao||b.l.data_sessao));
- // Propostas (tela propria do Comercial)
- const pp=document.getElementById('propostas-panel');
- if(pp){ const R=(D.raw&&D.raw.licitacoes)||[]; const props=R.filter(r=>(+r.valor_proposta||0)>0);
-  const tot=props.reduce((a,r)=>a+(+r.valor_proposta||0),0);
-  const inex=props.filter(r=>(+r.valor_estimado||0)>0&&(+r.valor_proposta)/(+r.valor_estimado)<0.75);
-  pp.innerHTML='<div class="panel" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><div><h3 style="margin:0">Propostas</h3><p class="d" style="margin:2px 0 0">'+props.length+' proposta(s) · '+fmt(tot)+' em propostas'+(inex.length?' · <b style="color:#DC2626">'+inex.length+' abaixo de 75% do estimado (risco de inexequível)</b>':'')+'</p></div></div>'
-  +'<div class="cards" style="margin-top:10px">'+props.slice().sort((a,b)=>(+b.valor_proposta||0)-(+a.valor_proposta||0)).slice(0,12).map(r=>{const est=+r.valor_estimado||0, pr=+r.valor_proposta||0; const desc=est?Math.round((1-pr/est)*1000)/10:null; const risco=desc!=null&&desc>25; return '<div class="card" style="cursor:pointer" onclick="abrirCertame(\''+(r.codigo||'')+'\')"><div class="t">'+(r.codigo||'')+' · '+esc((r.orgao_nome||'').slice(0,44))+'</div><div class="d">'+esc(r.fase||'')+' · proposta <b style="color:#EA580C">'+fmt(pr)+'</b>'+(desc!=null?' · desconto '+desc+'%':'')+'</div>'+(risco?'<span class="tag red">risco de inexequível</span>':'<span class="tag green">dentro do piso</span>')+'</div>'}).join('')+'</div></div>'; }
  const fe=document.getElementById('fila-envio');
  if(fe) fe.innerHTML='<div class="panel" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><div><h3 style="margin:0">Fila de envio · próximos 30 dias</h3><p class="d" style="margin:2px 0 0">'+fila.length+' licitação(ões) com sessão no período — do edital lido ao portal</p></div><div class="d">🟢 pronto · 🟡 falta conferir · ⚪ pendente</div></div>'
   +(fila.length?fila.slice(0,8).map(o=>{const d=new Date(o.x.data_sessao||o.l.data_sessao);const dd=Math.ceil((d-hoje)/86400000);const ch=o.x.chips||{};const chip=(ok,t)=>'<span class="chip '+(ok?'ok':'')+'">'+(ok?'●':'○')+' '+t+'</span>';return '<div class="fila-row"><div class="fila-data"><b>'+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'</b><span>'+(dd===0?'hoje':dd===1?'amanhã':'em '+dd+' d')+'</span></div><div style="flex:1;min-width:0"><b>'+esc(o.l.orgao||'')+'</b><div class="d">'+o.l.id+' · '+esc(o.l.numero||'')+'</div></div><div class="fila-chips">'+chip(ch.edital,'Edital lido')+chip(ch.riscos,'Riscos')+chip(ch.planilha,'Planilha')+chip(ch.proposta,'Proposta')+chip(ch.portal,'Portal')+'</div><button class="btn btn-soft" onclick="abrirCertame(\''+o.l.id+'\')">Abrir</button>'+(o.x.portal_link?'<a class="btn btn-soft" href="'+o.x.portal_link+'" target="_blank" rel="noopener">Portal ↗</a>':'')+'</div>'}).join(''):'<p class="d">Nenhuma sessão nos próximos 30 dias.</p>')+'</div>';
@@ -3810,7 +3810,7 @@ document.addEventListener('click',function(e){
   if(/vencid|atras|paralis|suspens|cancel|perdid|inabilit|desclassif|rescis|bloque/.test(s)) return '#DC2626';
   if(/execu|andamento|prepara|sess|recurso|triagem|proposta|lan[cç]ad|a pagar|a receber|confirmar|minuta|iniciar|prospec|pendente de/.test(s)) return '#F59E0B';
   return '#78716C'; };
- const ALVOS=[['org-list',12],['acervo-list',12],['par-list',12],['logs-list',15],['jur-list',12],['contrato-list',12,':scope > .card-grid'],['obra-list',12],['lic-list',12],['ind-list',12],['propostas-panel',6,'.cards'],['dash-contratos',5],['dash-prazos',5],['consulta-out',12],['mod-lista',12]];
+ const ALVOS=[['acervo-list',12],['par-list',12],['logs-list',15],['jur-list',12],['contrato-list',12,':scope > .card-grid'],['obra-list',12],['lic-list',12],['ind-list',12],['dash-contratos',5],['dash-prazos',5],['consulta-out',12],['mod-lista',12]];
  function caixa(el){ return (el._sel&&el.querySelector(el._sel))||el; }
  function aplicar(el){
   const box=caixa(el); const PG=el._n||12; const st=el._pg||(el._pg={p:0,q:''});
@@ -3879,6 +3879,23 @@ document.addEventListener('click',function(e){
  const kpi=(n,t,c)=>`<div class="kpi cz-kpi"><b class="num" style="color:${c||'#0A1428'}!important">${n}</b><span>${t}</span></div>`;
  function caixa(id,antes,html){ const alvo=document.getElementById(antes.split('|')[0]); if(!alvo) return; let el=document.getElementById(id); if(!el){ el=document.createElement('div'); el.id=id; el.className='cz-bloco'; if(antes.endsWith('|fim')) alvo.appendChild(el); else if(antes.endsWith('|ini')) alvo.insertBefore(el,alvo.firstChild); else alvo.parentNode.insertBefore(el,alvo); } el.innerHTML=html; }
  const FIM=/Vencida|Perdida|Desist|Não participar/i;
+
+ function faseFunil(l){ const f=l.fase||''; if(/contrato|assinatura/i.test(f)) return 'Contrato'; if(/homolog|adjudic/i.test(f)) return 'Homologação'; if(/recurso|contrarraz/i.test(f)) return 'Recurso'; if(/habilit/i.test(f)) return 'Habilitação'; if(/julgamento|aceite|dilig/i.test(f)) return 'Julgamento'; return 'Em disputa'; }
+ function garantiaTxt(l,x){ const g=x.garantia||x.garantia_proposta||x.garantia_exigida||l.garantia; if(g===true) return 'Exige garantia — conferir o tipo no edital'; if(g) return String(g); if(/seguro|garantia/i.test((x.obs||'')+' '+((x.atencao||[]).join(' ')))) return 'Exige garantia — conferir o tipo no edital'; return 'a confirmar no edital'; }
+ function ehPrimeiro(l,x){ return /1º|primeiro lugar/i.test((l.fase||'')+' '+(x.resultado||'')+' '+(l.proximo_passo||'')); }
+ function partCard(l){ const x=(window.LICD||{})[l.id]||{}; const ff=faseFunil(l); const d=dd(l.data_sessao); const pri=ehPrimeiro(l,x); const c=pri?'#16A34A':/indeferido|inabilitado|desclassificado/i.test((l.fase||'')+' '+(x.resultado||''))?'#DC2626':(d!=null&&d<=2?'#DC2626':d!=null&&d<=7?'#F59E0B':'#334155'); const portal=l.plataforma||x.plataforma||'Portal'; const link=l.portal_link||x.portal_link||x.pncp_link||''; const sug=l.proximo_passo||'Aguardar o andamento do certame.'; return `<div class="sq-card cz-card" style="--cz-c:${c}"><div class="sq-top"><span class="tag" style="background:${c}1f!important;color:${c}!important">${enc(ff)}</span><span class="tag">${enc(portal)}</span></div><div class="sq-tit">${enc(l.codigo||l.id||'')} · ${enc(l.orgao_nome||'')}</div><div class="sq-sub">${enc((l.objeto||'').slice(0,90))}</div><div class="sq-sub" style="margin-top:6px"><b>Sugestão:</b> ${enc(String(sug).slice(0,120))}</div><div class="sq-sub"><b>Garantia:</b> ${enc(garantiaTxt(l,x))}</div><div class="sq-foot">Sessão ${l.data_sessao?fmtD(l.data_sessao):'—'}${l.valor_estimado?' · <b style="color:#EA580C">'+mi(l.valor_estimado)+'</b>':(l.valor_proposta?' · <b style="color:#EA580C">'+mi(l.valor_proposta)+'</b>':'')}</div><div style="display:flex;gap:6px;margin-top:8px">${link?`<a class="btn btn-soft" style="flex:1;text-align:center" href="${enc(link)}" target="_blank" rel="noopener">Abrir no ${enc(portal)} ↗</a>`:''}<button class="btn" style="flex:1" onclick="pedirVerificacao('${enc(l.codigo||l.id)}')">Pedir verificação</button><button class="btn btn-soft" style="flex:1" onclick="abrirCertame('${enc(l.codigo||l.id)}')">Atualizar</button></div></div>`; }
+ function participacoesHTML(R){
+  const det=window.LICD||{};
+  const parts=(R.licitacoes||[]).filter(l=>!/triagem/i.test(l.fase||'')&&!/perdida|desist|não participar/i.test(l.fase||''));
+  const fases=['Todas','Em disputa','Julgamento','Habilitação','Recurso','Homologação','Contrato'];
+  const sel=window._partFiltro||'Todas';
+  const cont={}; parts.forEach(l=>{const f=faseFunil(l); cont[f]=(cont[f]||0)+1;});
+  const lista=parts.filter(l=>sel==='Todas'||faseFunil(l)===sel);
+  const em1=parts.filter(l=>ehPrimeiro(l,(det[l.id]||{}))).length;
+  return `<h3 style="margin:18px 0 4px">Participações · funil do certame</h3><p class="d" style="margin:0 0 10px">${parts.length} participações ativas · ${em1} em 1º lugar. Filtre pelo status no trilho — cada card traz objeto, status, sugestão, portal e garantia.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">${fases.map(f=>`<button class="btn ${sel===f?'':'btn-soft'}" style="${sel===f?'background:#F59E0B;color:#0A1428':''};height:36px" onclick="filtrarParticipacoes('${f}')">${f} · ${f==='Todas'?parts.length:(cont[f]||0)}</button>`).join('')}</div>${lista.length?`<div class="setor-hub-grid">${lista.map(partCard).join('')}</div>`:'<div class="cz-vazio">Nenhuma participação neste status.</div>'}`;
+ }
+ window.filtrarParticipacoes=function(f){ window._partFiltro=f; if(window.czCruzar) window.czCruzar(); };
+ window.pedirVerificacao=function(cod){ try{ const t=document.getElementById('sup-titulo'); if(t) t.value='Verificação '+cod+' — checar situação, classificação e próximo passo'; if(typeof abrirSuporte==='function'){ abrirSuporte(); return; } }catch(e){} if(typeof abrirCertame==='function') abrirCertame(cod); };
  function comercial(R){
   const L=R.licitacoes||[]; const and=L.filter(l=>!FIM.test(l.fase||''));
   const s7=L.filter(l=>l.data_sessao&&dd(l.data_sessao)>=0&&dd(l.data_sessao)<=7).length;
@@ -3888,6 +3905,7 @@ document.addEventListener('click',function(e){
   const prox=L.filter(l=>l.data_sessao&&dd(l.data_sessao)>=0&&dd(l.data_sessao)<=15&&!FIM.test(l.fase||'')).sort((a,b)=>String(a.data_sessao).localeCompare(String(b.data_sessao)));
   const card=l=>{const d=dd(l.data_sessao); const c=d<=2?'#DC2626':d<=7?'#F59E0B':'#334155'; return `<div class="sq-card cz-card" onclick="abrirCertame('${enc(l.codigo||l.id)}')" style="--cz-c:${c}"><div class="sq-top"><span class="tag" style="background:${c}1f!important;color:${c}!important">${d===0?'Hoje':d===1?'Amanhã':'em '+d+' dias'}</span><span class="tag">${enc(l.fase||'')}</span></div><div class="sq-tit">${enc(l.codigo||'')} · ${enc(l.orgao_nome||'')}</div><div class="sq-sub">${enc((l.objeto||'').slice(0,90))}</div><div class="sq-foot">Sessão ${fmtD(l.data_sessao)}${l.valor_estimado?' · <b style="color:#EA580C">'+mi(l.valor_estimado)+'</b>':''}</div></div>`;};
   caixa('cz-com','trilho2',`<div class="kpis cz-kpis">${kpi(and.length,'certames em andamento','#F59E0B')}${kpi(s7,'sessões nos próximos 7 dias',s7?'#EA580C':'#16A34A')}${kpi(mi(disputa),'em disputa (valor estimado)','#EA580C')}${kpi(tx+'%','taxa de vitória ('+ven+' vencidas × '+per+' perdidas)',tx>=30?'#16A34A':'#DC2626')}</div>`);
+  caixa('cz-participacoes','fila-envio',participacoesHTML(R));
   caixa('cz-sessoes','fila-envio',`<h3 style="margin:18px 0 4px">Próximas sessões · 15 dias</h3><p class="d" style="margin:0 0 10px">${prox.length} sessões. Vermelho até 2 dias, âmbar até 7. Toque para abrir o certame.</p>${prox.length?`<div class="setor-hub-grid">${prox.slice(0,12).map(card).join('')}</div>`:'<div class="cz-vazio">Nenhuma sessão marcada nos próximos 15 dias.</div>'}`);
  }
  function obras(R){
@@ -5105,7 +5123,7 @@ body.sem-neutra #btn-voltar-empresas{display:none!important}
  function obras(){ const L=(typeof D!=='undefined'&&D.obras)||RAW().obras||[]; montar('obra-list',{id:'obras',rows:L,filtros:[2,3],cols:[{t:'Código',v:r=>r.codigo||''},{t:'Obra',w:1,v:r=>r.nome||r.objeto||''},{t:'Cidade',v:r=>r.cidade||''},{t:'Situação',v:r=>r.status||'',h:r=>sit(r.status)},{t:'Contrato',v:r=>r.contrato||''},{t:'Valor contratado',v:r=>money(r.valor_contratado||r.valor)}],clic:r=>`abrirObraPanel('${String(r.codigo||'').replace(/'/g,'')}')`,vazio:'Sem obras.'}); }
  // ---- Comercial ----
  function licitacoes(){ const el=document.getElementById('lic-list'); if(!el||!document.getElementById('lic-q')) return; const q=(document.getElementById('lic-q').value||'').toLowerCase(), f=document.getElementById('lic-fase').value; const det=window.LICD||{};
-  const L=(D.licitacoes||[]).filter(l=>(!f||l.fase===f)&&(!q||JSON.stringify(l).toLowerCase().includes(q))); const RL=RAW().licitacoes||[];
+  const L=filtroLicLista(D.licitacoes||[]); const RL=RAW().licitacoes||[];
   montar('lic-list',{id:'lic',rows:L,semBarra:1,cols:[{t:'Código',v:r=>{ const x=RL.find(y=>y.id===r.id); return (x&&x.codigo)||r.id||''; }},{t:'Órgão',w:1,v:r=>r.orgao||''},{t:'Objeto',w:1,v:r=>r.objeto||''},{t:'Fase',v:r=>r.fase||'',h:r=>sit(r.fase)},{t:'Sessão',v:r=>fD(r.data_sessao),h:r=>r.data_sessao?prazo(r.data_sessao):''},{t:'Estimado',v:r=>money(r.valor_estimado)},{t:'Assertividade',v:r=>{ const x=det[r.id]||{}; return x.assertividade!=null?x.assertividade+'%':''; }},{t:'Aderência',v:r=>(det[r.id]||{}).aderencia||''}],clic:r=>`abrirCertame('${String(r.id).replace(/'/g,'')}')`,vazio:'Nenhuma licitação encontrada.'}); }
  // ---- Gestão ----
  function logs(){ const R=RAW(); montar('logs-list',{id:'logs',rows:(R.auditoria||[]).slice(0,500),filtros:[1,2],cols:[{t:'Quando',v:r=>{ const d=r.criado_em||r.created_at; return d?new Date(d).toLocaleString('pt-BR'):''; }},{t:'Ação',v:r=>r.acao||r.operacao||'Registro'},{t:'Tabela',v:r=>r.tabela||r.entidade||''},{t:'Usuário',v:r=>r.usuario_nome||r.autor_email||r.autor||'sistema'}],vazio:'Sem registros de auditoria visíveis ainda.'}); }
