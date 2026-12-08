@@ -1371,17 +1371,17 @@ body.ja-aberta #ja-host{pointer-events:auto}body.ja-aberta .ja-fundo{opacity:1}b
 <div class="panel" id="painel-exito" style="margin-top:14px;display:none"><h3 style="margin:0 0 10px">Livro de êxito (2,5%)</h3><div id="exito-list"></div></div>
    </div>
    <div class="panel hidden" id="tab-comercial">
-    <!-- Captação no topo — ordem aprovada por Lucas 08/12/2026 -->
-<div class="panel" style="margin-bottom:14px">
-     <h3 style="margin:0 0 4px">Buscar oportunidades no PNCP</h3>
-     <p class="d" style="margin:0 0 12px">Busca oficial em tempo real nos editais publicados. Ao encontrar um edital, envie para triagem com um clique.</p>
-     <div style="display:flex;gap:10px;flex-wrap:wrap"><input id="pncp-q" placeholder="Ex.: pavimentação, ponte, aeroporto…" style="flex:1;min-width:220px"><button class="btn" style="height:44px" onclick="buscarPNCP()">Buscar no PNCP</button></div>
-     <div id="pncp-res" style="margin-top:12px"></div>
-    </div>
-<div class="panel" style="margin-top:16px">
-     <h3 style="margin:0 0 6px">Indicar uma licitação</h3>
-     <p style="color:var(--ink2);font-size:13px;margin:0 0 12px">Viu um edital que quer disputar? Indique aqui: a equipe Certame360 faz a triagem e retorna com a recomendação.</p>
-     <div style="display:grid;gap:8px">
+    <!-- Captação — barra fina (Lucas 08/12 15:22): primeira vista é o funil e o trilho -->
+<div class="panel" style="margin-bottom:14px;padding:10px 14px">
+     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <b style="font-size:13px">Captação</b>
+      <input id="pncp-q" placeholder="Buscar no PNCP: pavimentação, ponte, aeroporto…" style="flex:1;min-width:200px;height:38px">
+      <button class="btn" style="height:38px" onclick="buscarPNCP()">Buscar no PNCP</button>
+      <button class="btn" style="height:38px;background:#EEF1F7;color:#33415C;border:1px solid #D5DBE8" onclick="var f=document.getElementById('ind-form');f.style.display=(f.style.display==='none')?'grid':'none'">Indicar uma licitação</button>
+      <button class="btn" style="height:38px;background:#EEF1F7;color:#33415C;border:1px solid #D5DBE8" onclick="var f=document.getElementById('ind-box');f.style.display=(f.style.display==='none')?'block':'none'">Indicações em triagem</button>
+     </div>
+     <div id="pncp-res" style="margin-top:10px"></div>
+     <div id="ind-form" style="display:none;gap:8px;margin-top:10px">
       <input class="search" id="ind-titulo" placeholder="Título ou objeto da licitação">
       <input class="search" id="ind-orgao" placeholder="Órgão (ex.: Prefeitura de… / DNIT)">
       <input class="search" id="ind-link" placeholder="Link do edital ou do PNCP (opcional)">
@@ -1389,9 +1389,10 @@ body.ja-aberta #ja-host{pointer-events:auto}body.ja-aberta .ja-fundo{opacity:1}b
       <button class="btn" onclick="indicarLicitacao()">Enviar indicação para triagem</button>
       <p class="msg" id="ind-msg"></p>
      </div>
+     <div id="ind-box" style="display:none;margin-top:10px">
+      <div class="tbl-head"><span>Indicação</span><span>Status</span></div><div id="ind-list"></div>
+     </div>
     </div>
-<h3 style="margin:20px 0 4px">Indicações em triagem</h3>
-    <div class="tbl-head"><span>Indicação</span><span>Status</span></div><div id="ind-list"></div>
     <div id="trilho2"></div><div id="funil" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px"></div><div id="fila-envio"></div>
     <h3 style="margin:0 0 10px">Licitações</h3>
     <div class="filters">
