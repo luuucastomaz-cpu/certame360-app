@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261208192714">
+<meta name="c360-build" content="20261208192944">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -5127,7 +5127,7 @@ body.sem-neutra #btn-voltar-empresas{display:none!important}
  // ---- Comercial ----
  function licitacoes(){ const el=document.getElementById('lic-list'); if(!el||!document.getElementById('lic-q')) return; const q=(document.getElementById('lic-q').value||'').toLowerCase(), f=document.getElementById('lic-fase').value; const det=window.LICD||{};
   const L=filtroLicLista(D.licitacoes||[]); const RL=RAW().licitacoes||[];
-  montar('lic-list',{id:'lic',rows:L,semBarra:1,cols:[{t:'Código',v:r=>{ const x=RL.find(y=>y.id===r.id); return (x&&x.codigo)||r.id||''; }},{t:'Órgão',w:1,v:r=>r.orgao||''},{t:'Objeto',w:1,v:r=>r.objeto||''},{t:'Fase',v:r=>r.fase||'',h:r=>{ const _s=window.czSit?czSit(r):null; return _s&&_s.k!=='f'?'<span title="'+_s.rot+'" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+_s.cor+';margin-right:6px"></span>'+sit(r.fase):sit(r.fase); }},{t:'Sessão',v:r=>fD(r.data_sessao),h:r=>r.data_sessao?prazo(r.data_sessao):''},{t:'Estimado',v:r=>money(r.valor_estimado)},{t:'Assertividade',v:r=>{ const x=det[r.id]||{}; return x.assertividade!=null?x.assertividade+'%':''; }},{t:'Aderência',v:r=>(det[r.id]||{}).aderencia||''}],clic:r=>`abrirCertame('${String(r.id).replace(/'/g,'')}')`,vazio:'Nenhuma licitação encontrada.'}); }
+  montar('lic-list',{id:'lic',rows:L,semBarra:1,cols:[{t:'Código',v:r=>{ const x=RL.find(y=>y.id===r.id); return (x&&x.codigo)||r.id||''; }},{t:'Órgão',w:1,v:r=>r.orgao||''},{t:'Objeto',w:1,v:r=>r.objeto||''},{t:'Fase',v:r=>r.fase||'',h:r=>{ const _s=window.czSit?czSit(r):null; return _s&&_s.k!=='f'?'<span title="'+_s.rot+'" style="white-space:nowrap;font-weight:700;color:#0A1428"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+_s.cor+';margin-right:6px"></span>'+String(r.fase||'').replace(/[<>&]/g,'')+'</span>':sit(r.fase); }},{t:'Sessão',v:r=>fD(r.data_sessao),h:r=>r.data_sessao?prazo(r.data_sessao):''},{t:'Estimado',v:r=>money(r.valor_estimado)},{t:'Assertividade',v:r=>{ const x=det[r.id]||{}; return x.assertividade!=null?x.assertividade+'%':''; }},{t:'Aderência',v:r=>(det[r.id]||{}).aderencia||''}],clic:r=>`abrirCertame('${String(r.id).replace(/'/g,'')}')`,vazio:'Nenhuma licitação encontrada.'}); }
  // ---- Gestão ----
  function logs(){ const R=RAW(); montar('logs-list',{id:'logs',rows:(R.auditoria||[]).slice(0,500),filtros:[1,2],cols:[{t:'Quando',v:r=>{ const d=r.criado_em||r.created_at; return d?new Date(d).toLocaleString('pt-BR'):''; }},{t:'Ação',v:r=>r.acao||r.operacao||'Registro'},{t:'Tabela',v:r=>r.tabela||r.entidade||''},{t:'Usuário',v:r=>r.usuario_nome||r.autor_email||r.autor||'sistema'}],vazio:'Sem registros de auditoria visíveis ainda.'}); }
  // ---- módulos (Ofícios, Avisos, Rotinas, Bancos, Notas fiscais, Peças jurídicas…) ----
