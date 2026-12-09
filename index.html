@@ -6700,13 +6700,13 @@ function portalCurto(p){ p=String(p||'Portal'); const s=p.toLowerCase();
  window.tmCriar=async function(cod){ const g=id=>((document.getElementById(id)||{}).value||'').trim(); const msg=document.getElementById('tm-msg');
   const desc=g('tm-desc'), setor=g('tm-setor'), resp=g('tm-resp'), pz=g('tm-prazo'); const itens=g('tm-itens').split('\n').map(x=>x.trim()).filter(Boolean);
   const falta=[!desc&&'o que precisa ser feito',!resp&&'o responsável',!pz&&'o prazo'].filter(Boolean);
-  if(falta.length){ if(msg) msg.innerHTML='<b style="color:#B91C1C">Falta '+falta.join(', ')+'. Tarefa sem responsável e prazo não é criada.</b>'; return; }
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(pz)){ if(msg) msg.innerHTML='<b style="color:#B91C1C">Prazo inválido.</b>'; return; }
-  const l=licPorCod(cod); if(!l){ if(msg) msg.textContent='Licitação não encontrada.'; return; }
+  if(falta.length){ if(msg){ msg.className='msg err'; } if(msg) msg.innerHTML='<b style="color:#B91C1C">Falta '+falta.join(', ')+'. Tarefa sem responsável e prazo não é criada.</b>'; return; }
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(pz)){ if(msg){ msg.className='msg err'; } if(msg) msg.innerHTML='<b style="color:#B91C1C">Prazo inválido.</b>'; return; }
+  const l=licPorCod(cod); if(!l){ if(msg){ msg.className='msg err'; msg.textContent='Licitação não encontrada.'; } return; }
   const dup=((D.raw&&D.raw.obrigacoes)||[]).some(o=>o.licitacao_id===l.id&&aberta(o)&&String(o.descricao||'').trim().toLowerCase()===(desc+' — '+cod).toLowerCase());
-  if(dup){ if(msg) msg.innerHTML='<b style="color:#B91C1C">Já existe uma tarefa aberta igual nesta licitação.</b>'; return; }
+  if(dup){ if(msg){ msg.className='msg err'; } if(msg) msg.innerHTML='<b style="color:#B91C1C">Já existe uma tarefa aberta igual nesta licitação.</b>'; return; }
   const row=await req('/rest/v1/obrigacoes','POST',{empresa_id:l.empresa_id,licitacao_id:l.id,tipo:'tarefa',status:'Pendente',setor,responsavel:resp,vencimento:pz,descricao:desc+' — '+cod,checklist:itens.length?itens.map(t=>({item:t,feito:false})):undefined,notas:'[Criada por '+quem()+' em '+agora()+']'});
-  if(!row){ if(msg) msg.innerHTML='<b style="color:#B91C1C">Não gravou: '+E(window._tmErro||'')+'</b>'; return; }
+  if(!row){ if(msg){ msg.className='msg err'; } if(msg) msg.innerHTML='<b style="color:#B91C1C">Não gravou: '+E(window._tmErro||'')+'</b>'; return; }
   if(D.raw&&D.raw.obrigacoes) D.raw.obrigacoes.push(row); abrirCertame(cod); certTab('andamento'); };
  window.tmMarcar=async function(id,i){ const o=((D.raw&&D.raw.obrigacoes)||[]).find(x=>x.id===id); if(!o||!Array.isArray(o.checklist)) return;
   const ck=o.checklist.map(x=>Object.assign({},x)); const x=ck[i]; if(!x) return; x.feito=!x.feito; x.em=x.feito?new Date().toISOString():null; x.por=x.feito?quem():null;
