@@ -3406,7 +3406,7 @@ async function salvarExito(id){ const v=parseFloat(String($('cfg-exito').value).
 
 document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){ e.preventDefault(); abrirBusca(); } if(e.key==='Escape') fecharBusca(); });
 document.querySelectorAll('.sidebar button[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.sidebar button[data-tab]').forEach(x=>x.classList.remove('on'));b.classList.add('on');['painel','tabelas','consultas','comercial','contratos','administrativo','juridico','gestao','usuarios','logs','relatorios','config','noticias'].forEach(t=>{const v=$('tab-'+t); if(v) v.classList.toggle('hidden',t!==b.dataset.tab);});(function(){const e=$('sb-setor'); if(e) e.textContent=b.textContent.trim();})();});
-$('lic-q').oninput=renderLic; $('lic-fase').onchange=renderLic; const _lpo=$('lic-portal'), _lso=$('lic-situacao'); if(_lpo)_lpo.onchange=function(){renderLic();licitacoes();}; if(_lso)_lso.onchange=function(){renderLic();licitacoes();}; const _lpe=$('lic-periodo'); if(_lpe)_lpe.onchange=function(){renderLic();licitacoes();};
+$('lic-q').oninput=function(){renderLic()}; $('lic-fase').onchange=function(){renderLic()}; const _lpo=$('lic-portal'), _lso=$('lic-situacao'), _lpe=$('lic-periodo'); [_lpo,_lso,_lpe].forEach(function(e){ if(e) e.onchange=function(){renderLic()}; });
 async function indicarLicitacao(){
  const titulo=$('ind-titulo').value.trim();
  if(!titulo){ showMsg('ind-msg','Descreva a licitação que você quer indicar.','err'); return; }
