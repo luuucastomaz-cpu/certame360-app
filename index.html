@@ -6688,13 +6688,13 @@ function portalCurto(p){ p=String(p||'Portal'); const s=p.toLowerCase();
   const ab=outras.filter(aberta), fe=outras.filter(o=>!aberta(o));
   const lin=x=>linhaGen('obrigacoes',x,(x.descricao||'').slice(0,110),'Vencimento: '+fmtD(x.vencimento)+(x.responsavel?' · '+E(x.responsavel):''),x.status);
   const opts=SETORES.map(s=>'<option>'+s+'</option>').join('');
-  return '<div class="panel" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline"><h3 style="margin:0 0 4px">Tarefas do certame</h3><a href="javascript:tmNovaAbrir()" class="tm-nova-link">+ Nova tarefa</a></div>'
+  return '<div class="panel" style="margin-bottom:14px;display:block"><div class="tm-wrap"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline"><h3 style="margin:0 0 4px">Tarefas do certame</h3><a href="javascript:tmNovaAbrir()" class="tm-nova-link">+ Nova tarefa</a></div>'
   +'<p class="d" style="margin:0 0 10px">Uma tarefa por marco, com checklist. Avançam sozinhas com a fase: sessão realizada encerra a preparação, vitória abre a cadeia do contrato, desistência ou perda arquiva.</p>'
   +'<div id="tm-nova" class="tm-nova" style="display:none"><input id="tm-desc" class="search" placeholder="O que precisa ser feito"><select id="tm-setor" onchange="tmSetor()">'+opts+'</select><input id="tm-resp" class="search" placeholder="Responsável (obrigatório)"><input id="tm-prazo" type="date" title="Prazo (obrigatório)"><textarea id="tm-itens" placeholder="Checklist (opcional): um item por linha"></textarea><button class="btn" onclick="tmCriar(\''+E(r.codigo)+'\')">Criar tarefa</button><p class="msg" id="tm-msg"></p></div>'
   +(marcos.length?'<div class="tm-grid">'+marcos.map(cartao).join('')+'</div>':'<p class="d">Nenhuma tarefa por marco ainda: o Portal cria a do marco atual em alguns instantes.</p>')
   +(ab.length?'<h4 style="margin:14px 0 6px">Outras obrigações em aberto</h4>'+ab.map(lin).join(''):'')
   +(fe.length?'<details style="margin-top:10px"><summary class="d" style="cursor:pointer">Encerradas e arquivadas ('+fe.length+')</summary>'+fe.map(lin).join('')+'</details>':'')
-  +'</div>'; }catch(e){ console.warn('tarefasCertameHTML',e); return ''; } };
+  +'</div></div>'; }catch(e){ console.warn('tarefasCertameHTML',e); return ''; } };
  window.tmNovaAbrir=function(){ const b=document.getElementById('tm-nova'); if(!b) return; b.style.display=b.style.display==='none'?'grid':'none'; tmSetor(); const p=document.getElementById('tm-prazo'); if(p&&!p.value) p.value=iso(du(hoje(),3)); };
  window.tmSetor=function(){ const s=(document.getElementById('tm-setor')||{}).value||'Comercial'; const cod=(window._vistaCert||'').split('|')[1]; const l=(typeof licPorCod==='function'&&cod)?licPorCod(cod):null; const r=document.getElementById('tm-resp'); if(r) r.value=donoPadrao(s,l&&l.id); };
  window.tmCriar=async function(cod){ const g=id=>((document.getElementById(id)||{}).value||'').trim(); const msg=document.getElementById('tm-msg');
@@ -6721,6 +6721,9 @@ function portalCurto(p){ p=String(p||'Portal'); const s=p.toLowerCase();
 })();
 </script>
 <style id="tarefas-marco-css">
+.tm-wrap{display:block!important;width:100%}
+.tm-wrap>h4,.tm-wrap>p{display:block}
+.tm-wrap .row{margin-bottom:6px}
 .tm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(max-width:900px){.tm-grid{grid-template-columns:1fr}}
 .tm-card{background:#fff;border:1px solid #E3E7EF;border-radius:10px;padding:10px 12px;min-width:0}
