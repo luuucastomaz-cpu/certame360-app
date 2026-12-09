@@ -6643,7 +6643,7 @@ function portalCurto(p){ p=String(p||'Portal'); const s=p.toLowerCase();
   for(const m of desejado){ const k=KM(cod,m); if(por[k]) continue; const cfg=MARCOS[m];
    const legs=abertas.filter(o=>{ const sf=sufixo(o,cod); return sf&&!sf.startsWith('M-')&&LEGADO[sf]===m; });
    let venc=prazo(m,l); legs.forEach(o=>{ const v=dia(o.vencimento); if(v&&v<venc) venc=v; });
-   const resp=(legs.find(o=>o.responsavel)||{}).responsavel||donoPadrao(cfg.setor,l.id,OB)||undefined;
+   const resp=donoPadrao(cfg.setor,l.id,OB)||undefined; // dono padrão do setor (plano de saneamento), não o responsável antigo
    const body={empresa_id:l.empresa_id,licitacao_id:l.id,id_origem:k,marco:m,tipo:'tarefa',status:'Pendente',setor:cfg.setor,responsavel:resp,vencimento:iso(venc),
     descricao:cfg.tit+' — '+cod+' '+(l.orgao_nome||''),checklist:cfg.itens.map(t=>({item:t,feito:false})),
     notas:'[Tarefa por marco criada pelo Portal em '+agora()+' · fase '+f+(legs.length?' · substitui: '+legs.map(o=>o.descricao).join(' / '):'')+']'};
@@ -6652,7 +6652,7 @@ function portalCurto(p){ p=String(p||'Portal'); const s=p.toLowerCase();
   // micro-tarefas antigas: arquivadas quando o marco equivalente existe ou a fase já passou delas
   for(const o of abertas){ const sf=sufixo(o,cod); if(!sf||sf.startsWith('M-')||!LEGADO[sf]||!aberta(o)) continue; const m=LEGADO[sf];
    if(desejado.has(m)&&!por[KM(cod,m)]) continue; // marco não gravou: mantém a antiga
-   n+=await fechar(o,'Arquivado',por[KM(cod,m)]?'substituída pela tarefa por marco "'+MARCOS[m].tit+'"':'micro-tarefa antiga; a licitação está em '+f); }
+   n+=await fechar(o,'Arquivado',por[KM(cod,m)]?'substituída pela tarefa por marco "'+MARCOS[m].tit+'"':(CADEIA.includes(m)?'substituída pela cadeia do contrato por marco (esta etapa abre quando a anterior terminar)':'micro-tarefa antiga substituída pelas tarefas por marco; a licitação está em '+f)); }
   return n; }
 
  let rodando=false, ultimo=0;
