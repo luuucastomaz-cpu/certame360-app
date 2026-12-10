@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261210004700">
+<meta name="c360-build" content="20261210010500">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -2863,7 +2863,7 @@ function abrirCertame(cod){
  const chk=chkGet(cod); const okN=chk.filter(c=>c.ok).length; const pct=chk.length?Math.round(okN*100/chk.length):0;
  const circ=2*Math.PI*26; const arco=circ*pct/100;
  const imp=r.data_sessao?diasUteisAntes(new Date(r.data_sessao),3):null;
- const FASES8=['Triagem','Em preparação','Proposta enviada','Sessão','Julgamento','Habilitação','Recurso','Homologação','Contrato','Vencida','Perdida','Desistência','Não participar'];
+ const FASES8=['Triagem','Em preparação','Proposta enviada','Sessão','Julgamento','Habilitação','Recurso','Homologação','Contrato','Suspensa','Vencida','Perdida','Desistência','Não participar'];
  const grupos={}; chk.forEach((c,i)=>{ (grupos[c.grupo]=grupos[c.grupo]||[]).push({c,i}); });
  const tri=X.triagem||{}; const riscos=X.riscos||[]; const planN=X.planilha_itens||0;
  const props=(D.raw&&D.raw.propostas||[]).filter(p=>p.licitacao_id===r.id);
@@ -3160,7 +3160,7 @@ async function pncpTriagem(i){
  if(ok){ alert('Edital enviado para triagem.'); await load(); render(); }
 }
 
-window.FASE_COR={'Triagem':'#F59E0B','Em preparação':'#D97706','Sessão':'#EA580C','Proposta enviada':'#B45309','Recurso':'#C2410C','Vencida':'#16A34A','Perdida':'#DC2626','Desistência':'#78716C','Não participar':'#A8A29E'};
+window.FASE_COR={'Suspensa':'#64748B','Julgamento':'#F59E0B','Habilitação':'#F59E0B','Homologação':'#16A34A','Contrato':'#16A34A','Triagem':'#F59E0B','Em preparação':'#D97706','Sessão':'#EA580C','Proposta enviada':'#B45309','Recurso':'#C2410C','Vencida':'#16A34A','Perdida':'#DC2626','Desistência':'#78716C','Não participar':'#A8A29E'};
 const SETOR_META={
  'Início':{c:'#0A1428',i:'<path d="M3 11.5L12 4l9 7.5M5.5 9.5V20h13V9.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'},
  'Comercial':{c:'#F59E0B',f:'#0A1428',i:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>'},
@@ -3768,7 +3768,7 @@ function voltarEmpresas(){ document.body.classList.remove('setor-aberto'); setTi
 function renderComercialExtra(){
  const L=(D.licitacoes||[]).filter(l=>!window.czRecorte||czRecorte(l)); const det=window.LICD||{};
  // Trilho do comercial (ordem do Lucas 09/12): mês vigente, só EM TRIAGEM (com corte de mês) e PARTICIPANDO (vivas, sem corte)
- const TR=[['Triagem','#F59E0B']], PA=[['Em preparação','#F59E0B'],['Proposta enviada','#F59E0B'],['Em disputa','#F59E0B'],['Julgamento','#F59E0B'],['Habilitação','#F59E0B'],['Recurso','#F59E0B'],['Homologação','#16A34A'],['Contrato','#16A34A']];
+ const TR=[['Triagem','#F59E0B']], PA=[['Em preparação','#F59E0B'],['Proposta enviada','#F59E0B'],['Em disputa','#F59E0B'],['Julgamento','#F59E0B'],['Habilitação','#F59E0B'],['Recurso','#F59E0B'],['Homologação','#16A34A'],['Contrato','#16A34A'],['Suspensa','#64748B']];
  const nT=L.filter(l=>window.czRecorte&&czRecorte(l)==='triagem').length, nP=L.length-nT;
  const nFora=((D.licitacoes||[]).length)-L.length; const mesTxt=window.czMesTxt?czMesTxt():'';
  const cnt=f=>L.filter(l=>window.czEtapa&&czEtapa(l)===f).length;
@@ -3918,12 +3918,12 @@ document.addEventListener('click',function(e){
  function participacoesHTML(R){
   const det=window.LICD||{};
    const parts=(R.licitacoes||[]).filter(l=>window.czRecorte?czRecorte(l)==='participando':(!/triagem/i.test(l.fase||'')&&!/perdida|desist|não participar/i.test(l.fase||'')));
-  const fases=['Todas','Em preparação','Proposta enviada','Em disputa','Julgamento','Habilitação','Recurso','Homologação','Contrato'];
+  const fases=['Todas','Em preparação','Proposta enviada','Em disputa','Julgamento','Habilitação','Recurso','Homologação','Contrato','Suspensa'];
   const sel=window._partFiltro||'Todas';
   const cont={}; parts.forEach(l=>{const f=faseFunil(l); cont[f]=(cont[f]||0)+1;});
   const nSusp=parts.filter(l=>window.czSusp&&czSusp(l)).length; const _ps=window._partSit||''; const lista=parts.filter(l=>(sel==='Todas'||(sel==='Suspensas'?(window.czSusp&&czSusp(l)):faseFunil(l)===sel))&&(!_ps||(window.czSit&&czSit(l).k===_ps)));
   const em1=parts.filter(l=>ehPrimeiro(l,(det[l.id]||{}))).length;
-  return `<h3 style="margin:18px 0 4px">Participações · funil do certame</h3><p class="d" style="margin:0 0 10px">${parts.length} participações · <b style="color:#177245">${parts.filter(l=>window.czSit&&czSit(l).k==='g').length} ganhando</b> · <b style="color:#9A6A00">${parts.filter(l=>window.czSit&&czSit(l).k==='a').length} aguardando</b> · <b style="color:#B3261E">${parts.filter(l=>window.czSit&&czSit(l).k==='r').length} atenção</b> · ${parts.filter(l=>faseFunil(l)==='Contrato').length} vencidas até o contrato. Verde ganhando, âmbar aguardando, vermelho atenção.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">${fases.map(f=>`<button class="btn ${sel===f?'':'btn-soft'}" style="${sel===f?'background:#F59E0B;color:#0A1428':''};height:36px" onclick="filtrarParticipacoes('${f}')">${f} · ${f==='Todas'?parts.length:(cont[f]||0)}</button>`).join('')}<button class="btn ${sel==='Suspensas'?'':'btn-soft'}" style="${sel==='Suspensas'?'background:#334155;color:#fff':''};height:36px" onclick="filtrarParticipacoes('Suspensas')">Suspensas · ${nSusp}</button></div>${lista.length?`<div class="setor-hub-grid">${lista.map(partCard).join('')}</div>`:'<div class="cz-vazio">Nenhuma participação neste status.</div>'}`;
+  return `<h3 style="margin:18px 0 4px">Participações · funil do certame</h3><p class="d" style="margin:0 0 10px">${parts.length} participações · <b style="color:#177245">${parts.filter(l=>window.czSit&&czSit(l).k==='g').length} ganhando</b> · <b style="color:#9A6A00">${parts.filter(l=>window.czSit&&czSit(l).k==='a').length} aguardando</b> · <b style="color:#B3261E">${parts.filter(l=>window.czSit&&czSit(l).k==='r').length} atenção</b> · ${parts.filter(l=>faseFunil(l)==='Contrato').length} vencidas até o contrato. Verde ganhando, âmbar aguardando, vermelho atenção.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">${fases.map(f=>`<button class="btn ${sel===f?'':'btn-soft'}" style="${sel===f?'background:#F59E0B;color:#0A1428':''};height:36px" onclick="filtrarParticipacoes('${f}')">${f} · ${f==='Todas'?parts.length:(cont[f]||0)}</button>`).join('')}</div>${lista.length?`<div class="setor-hub-grid">${lista.map(partCard).join('')}</div>`:'<div class="cz-vazio">Nenhuma participação neste status.</div>'}`;
  }
  window.filtrarParticipacoes=function(f){ window._partFiltro=f; if(window.czCruzar) window.czCruzar(); };
  window.pedirVerificacao=function(cod){ try{ const t=document.getElementById('sup-titulo'); if(t) t.value='Verificação '+cod+' — checar situação, classificação e próximo passo'; if(typeof abrirSuporte==='function'){ abrirSuporte(); return; } }catch(e){} if(typeof abrirCertame==='function') abrirCertame(cod); };
@@ -4440,7 +4440,7 @@ body.sem-neutra #btn-voltar-empresas{display:none!important}
 (function(){
  const DESDE=window.C360R_DESDE||'2026-12-07T13:39:00Z';
  const RESERVA_COD=233; // L-191..233 foram propostos na auditoria de pastas: códigos novos começam depois
- const FASES=['Triagem','Em preparação','Proposta enviada','Sessão','Julgamento','Habilitação','Recurso','Homologação','Contrato','Vencida','Perdida','Desistência','Não participar'];
+ const FASES=['Triagem','Em preparação','Proposta enviada','Sessão','Julgamento','Habilitação','Recurso','Homologação','Contrato','Suspensa','Vencida','Perdida','Desistência','Não participar'];
  const FIM=/^(Perdida|Desistência|Não participar)$/;
  const E=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const enc=encodeURIComponent;
@@ -4556,7 +4556,7 @@ body.sem-neutra #btn-voltar-empresas{display:none!important}
       await garantirObr(K(l,'habilitacao'),Object.assign(base(l),{descricao:'Enviar habilitação e proposta readequada — '+l.codigo+hm(pz),setor:'Licitações',vencimento:iso(pzd)}),origem);
     } else if(e.marco==='convocada_assinatura'||e.marco==='homologada'){ fase=e.marco==='homologada'?(avanca('Homologação')||l.fase):'Contrato'; passo=e.marco==='homologada'?'Homologada para a Rota — contrato e obra':'Convocada para assinar'; await pacoteContrato(l,e.marco==='convocada_assinatura'?pz:null,origem);
     } else if(e.marco==='homologada_outra'){ fase='Perdida'; passo='Homologada para outra empresa';
-    } else if(e.marco==='suspensa'){ passo='SUSPENSA'+(e.acao?' — '+String(e.acao).slice(0,120):''); }
+    } else if(e.marco==='suspensa'){ fase='Suspensa'; passo='SUSPENSA'+(e.acao?' — '+String(e.acao).slice(0,120):''); }
     const campos={}; if(fase&&fase!==l.fase) campos.fase=fase; if(passo) campos.proximo_passo=passo; if(prazoPasso) campos.prazo_proximo_passo=prazoPasso;
     await patchLic(l,campos,'Marco aplicado: '+e.marco+(e.resultado?' · '+e.resultado:'')+(campos.fase?' → fase '+campos.fase:''),e);
    }
@@ -6467,9 +6467,9 @@ body.sm-aberto{overflow:hidden}
    return 'participando'; }
   function recorte(){ return lista().filter(czRecorte); }
   // Etapa real do funil (Lucas via Muse 09/12 20:52): vem da fase da ficha; "Sessão" com a data já passada conta como Julgamento (sessão realizada), não como disputa
-  const ETAPAS=['Triagem','Em preparação','Proposta enviada','Em disputa','Julgamento','Habilitação','Recurso','Homologação','Contrato'];
+  const ETAPAS=['Triagem','Em preparação','Proposta enviada','Em disputa','Julgamento','Habilitação','Recurso','Homologação','Contrato','Suspensa'];
   function czEtapa(l){ const r=mapa()[(l&&(l.codigo||l.id))||'']||l||{}; const f=String(r.fase||'');
-   if(/triagem/i.test(f)) return 'Triagem'; if(/prepara/i.test(f)) return 'Em preparação'; if(/proposta enviada/i.test(f)) return 'Proposta enviada';
+   if(/triagem/i.test(f)) return 'Triagem'; if(/suspens/i.test(f)) return 'Suspensa'; if(/prepara/i.test(f)) return 'Em preparação'; if(/proposta enviada/i.test(f)) return 'Proposta enviada';
    if(/homolog|adjudic/i.test(f)) return 'Homologação'; if(/habilit/i.test(f)) return 'Habilitação'; if(/recurso|contrarraz/i.test(f)) return 'Recurso';
    if(/julgamento|aceite|dilig/i.test(f)) return 'Julgamento'; if(/vencid|contrato|assinatura/i.test(f)) return 'Contrato';
    if(/sess/i.test(f)) return 'Em disputa'; // classificação única (Lucas 09/12 21:28): selo, aba e fase são o mesmo campo
@@ -6654,6 +6654,7 @@ function portalCurto(p){ p=String(p||'Portal'); const s=p.toLowerCase();
   const meus=O.filter(o=>o.licitacao_id===l.id||sufixo(o,cod)!==null); const abertas=meus.filter(aberta);
   // (c) desistência / perda: arquiva as tarefas da licitação (automáticas e manuais do tipo tarefa)
   if(ENC.test(f)){ for(const o of abertas) if(sufixo(o,cod)!==null||o.tipo==='tarefa') n+=await fechar(o,'Arquivado','licitação encerrada ('+f+')'); return n; }
+  if(/suspens/i.test(f)) return n; // suspensa: tarefas ficam como estão até a retomada
   const s=dia(l.data_sessao), sessPassou=!!(s&&s<hoje());
   const desejado=new Set();
   if(/triagem/i.test(f)){ if(!sessPassou) desejado.add('triagem'); }
@@ -6784,11 +6785,11 @@ function portalCurto(p){ p=String(p||'Portal'); const s=p.toLowerCase();
  const raw=()=>(typeof D!=='undefined'&&D&&D.raw&&D.raw.licitacoes)||[];
  const rowOf=l=>{ const k=(l&&(l.codigo||l.id))||''; return raw().find(x=>x&&(x.codigo===k||x.id===k))||l||{}; };
  const quem=()=>{ try{ return (typeof PERFIL!=='undefined'&&PERFIL&&(PERFIL.nome||PERFIL.email))||'Portal'; }catch(e){ return 'Portal'; } };
- const FASES=['Triagem','Em preparação','Proposta enviada','Sessão','Julgamento','Habilitação','Recurso','Homologação','Contrato','Vencida','Perdida','Desistência','Não participar'];
- const MARCOS=[['','— nenhum —','','',''],['arrematou','Sessão encerrada: arrematamos (1º)','sessao_encerrada','arrematou','Julgamento'],['classificada','Sessão encerrada: Rota em Nº lugar','sessao_encerrada','classificada','Julgamento'],['conv_hab','Convocada para habilitação','convocada_habilitacao','','Habilitação'],['perdeu','Perdemos a disputa','sessao_encerrada','perdeu','Recurso'],['desclassificada','Desclassificada / inabilitada','sessao_encerrada','desclassificada','Recurso'],['homologada','Homologada para a Rota','homologada','','Homologação'],['conv_ass','Convocada para assinar o contrato','convocada_assinatura','','Contrato'],['homol_outra','Homologada para outra empresa','homologada_outra','','Perdida'],['fracassada','Fracassada / deserta','sessao_encerrada','fracassada','Perdida'],['suspensa','Suspensa','suspensa','','']];
+ const FASES=['Triagem','Em preparação','Proposta enviada','Sessão','Julgamento','Habilitação','Recurso','Homologação','Contrato','Suspensa','Vencida','Perdida','Desistência','Não participar'];
+ const MARCOS=[['','— nenhum —','','',''],['arrematou','Sessão encerrada: arrematamos (1º)','sessao_encerrada','arrematou','Julgamento'],['classificada','Sessão encerrada: Rota em Nº lugar','sessao_encerrada','classificada','Julgamento'],['conv_hab','Convocada para habilitação','convocada_habilitacao','','Habilitação'],['perdeu','Perdemos a disputa','sessao_encerrada','perdeu','Recurso'],['desclassificada','Desclassificada / inabilitada','sessao_encerrada','desclassificada','Recurso'],['homologada','Homologada para a Rota','homologada','','Homologação'],['conv_ass','Convocada para assinar o contrato','convocada_assinatura','','Contrato'],['homol_outra','Homologada para outra empresa','homologada_outra','','Perdida'],['fracassada','Fracassada / deserta','sessao_encerrada','fracassada','Perdida'],['suspensa','Suspensa pelo órgão','suspensa','','Suspensa']];
 
  function czAtual(l){ return String(rowOf(l).proximo_passo||'').split(/\s\|\|?\s/)[0].trim(); }
- function czSusp(l){ const t=czAtual(l); return /\bsuspens[ao]\b/i.test(t)&&!/retomad|reabert|revogad|cancelad/i.test(t); }
+ function czSusp(l){ if(/suspens/i.test(rowOf(l).fase||'')) return true; const t=czAtual(l); return /\bsuspens[ao]\b/i.test(t)&&!/retomad|reabert|revogad|cancelad/i.test(t); }
  function czPos(l){ const t=czAtual(l); const lotes=[]; let m; const re=/lote\s*0?(\d{1,2})\b[^|;]{0,90}?\brota\s+(?:\([^)]*\)\s+)?(?:segue\s+|ficou\s+|est[áa]\s+)?(?:em\s+)?(\d{1,2})\s*[ºª°]/gi;
   while((m=re.exec(t))&&lotes.length<4) lotes.push('L'+m[1]+' '+m[2]+'º');
   if(lotes.length>1) return lotes.join(' · ');
