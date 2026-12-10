@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261210041200">
+<meta name="c360-build" content="20261210060000">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -3948,7 +3948,7 @@ document.addEventListener('click',function(e){
   if(window.czSitBar) czSitBar();
   caixa('cz-fila-atual','fila-envio',window.czFilaHTML?czFilaHTML(R):'');
   caixa('cz-participacoes','fila-envio',participacoesHTML(R));
-  caixa('cz-sessoes','fila-envio',`<h3 style="margin:18px 0 4px">Agenda do Comercial · notificações</h3><p class="d" style="margin:0 0 10px">As notificações de licitação ficam só aqui. Sessões: só participação ativa (em preparação, proposta enviada, em disputa). ${OL.length} tarefa(s) de licitação vencida(s) ou vencendo em 7 dias.</p>${OL.length?'<div style="margin:0 0 12px">'+(window.agendaAgrupada?agendaAgrupada(OL,R,linO):OL.slice(0,10).map(linO).join(''))+'</div>':''}<h4 style="margin:6px 0">Próximas sessões · 15 dias</h4><p class="d" style="margin:0 0 10px">${prox.length} sessões. Vermelho até 2 dias, âmbar até 7. Toque para abrir o certame.</p>${prox.length?`<div class="setor-hub-grid">${prox.slice(0,12).map(card).join('')}</div>`:'<div class="cz-vazio">Nenhuma sessão marcada nos próximos 15 dias.</div>'}`);
+  caixa('cz-sessoes','fila-envio',`<h3 style="margin:18px 0 4px">Agenda do Comercial · notificações</h3><p class="d" style="margin:0 0 10px">As notificações de licitação ficam só aqui. Sessões: só participação ativa (em preparação, proposta enviada, em disputa). ${OL.length} tarefa(s) de licitação vencida(s) ou vencendo em 7 dias, uma por obrigação, agrupadas por licitação. Sessão já realizada vira um aviso só: registrar desfecho.</p>${(OL.length||window.agendaAgrupada)?'<div style="margin:0 0 12px">'+(window.agendaAgrupada?agendaAgrupada(OL,R,linO):OL.slice(0,10).map(linO).join(''))+'</div>':''}<h4 style="margin:6px 0">Próximas sessões · 15 dias</h4><p class="d" style="margin:0 0 10px">${prox.length} sessões. Vermelho até 2 dias, âmbar até 7. Toque para abrir o certame.</p>${prox.length?`<div class="setor-hub-grid">${prox.slice(0,12).map(card).join('')}</div>`:'<div class="cz-vazio">Nenhuma sessão marcada nos próximos 15 dias.</div>'}`);
  }
  function obras(R){
   const O=R.obras||[], RD=R.rdos||[], C=R.contratos||[], LA=R.lancamentos||[];
@@ -6592,8 +6592,11 @@ function portalCurto(p){ p=String(p||'Portal'); const s=p.toLowerCase();
  if(/weblic/.test(s)) return 'WebLic';
  if(/equiplano/.test(s)) return 'Equiplano';
  if(/pncp/.test(s)) return 'PNCP';
- const t=p.replace(/https?:\/\/\S*/g,'').replace(/\([^)]*\)/g,'').replace(/www\.\S*/g,'').trim();
- return (t||'Portal').slice(0,22); }
+ if(/amm ?licita/.test(s)) return 'AMM Licita';
+ if(/br ?conectado/.test(s)) return 'BR Conectado';
+ if(/cota[çc][ãa]o eletr/.test(s)) return 'Cotação Eletrônica';
+ const t=p.replace(/https?:\/\/\S*/g,'').replace(/\([^)]*\)/g,'').replace(/www\.\S*/g,'').replace(/[\s\-–—·,;:]+$/,'').trim();
+ return (t||'Portal').slice(0,22).replace(/[\s\-–—·,;:]+$/,''); }
 </script>
 <script id="tarefas-marco">
 /* Tarefas por marco (ordem do Lucas 09/12/2026, plano de saneamento aprovado 09/12 19:04).
@@ -7049,7 +7052,14 @@ function portalCurto(p){ p=String(p||'Portal'); const s=p.toLowerCase();
 
  // ---------- agenda agrupada (uma obrigação = um item; agrupado por licitação) ----------
  window.agendaAgrupada=function(OL,R,linO){ const g={}; OL.forEach(o=>{ const l=(R.licitacoes||[]).find(x=>x.id===o.licitacao_id); const k=l?l.codigo+' · '+(l.cidade||l.orgao_nome||''):((String(o.descricao||'').match(/\bL-\d{3}\b/)||['Outros'])[0]); (g[k]=g[k]||[]).push(o); });
-  return Object.entries(g).sort((a,b)=>b[1].length-a[1].length).map(([k,arr])=>arr.length===1?linO(arr[0]):'<details class="l3-grp"><summary>'+E(k)+' — '+arr.length+' avisos</summary>'+arr.map(linO).join('')+'</details>').join(''); };
+  // sessão já realizada sem desfecho: um único aviso "registrar desfecho" no lugar das tarefas daquela licitação
+  const hoje=new Date(); hoje.setHours(0,0,0,0);
+  const PRE=/^(em prepara|proposta enviada|sess[ãa]o|em disputa)/i;
+  const semDesf=(R.licitacoes||[]).filter(l=>l.data_sessao&&new Date(String(l.data_sessao).slice(0,10)+'T12:00:00')<hoje&&PRE.test(l.fase||'')&&(!window.czRecorte||czRecorte(l)));
+  const desfHTML=l=>{ const dt=String(l.data_sessao).slice(0,10).split('-').reverse().slice(0,2).join('/'); return '<div class="notif-item" style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #EEF2F7;cursor:pointer" onclick="abrirAtualizar(\''+E(l.codigo)+'\')"><span style="font-size:12.5px"><b>'+E(l.codigo)+'</b> · '+E(l.cidade||l.orgao_nome||'')+' — sessão realizada em '+dt+': <b>registrar desfecho</b></span><b style="color:#DC2626;white-space:nowrap">Atualizar</b></div>'; };
+  const codDesf=new Set(semDesf.map(l=>l.codigo));
+  const ents=Object.entries(g).filter(([k])=>!codDesf.has(k.split(' · ')[0]));
+  return semDesf.map(desfHTML).join('')+ents.sort((a,b)=>b[1].length-a[1].length).map(([k,arr])=>arr.length===1?linO(arr[0]):'<details class="l3-grp"><summary>'+E(k)+' — '+arr.length+' avisos</summary>'+arr.map(linO).join('')+'</details>').join(''); };
 
  // ---------- regra da Perdida ----------
  window._temHomolOutra=function(r){ const h=Array.isArray(r&&r.historico)?r.historico:[]; return h.some(e=>e&&(e.marco==='homologada_outra'||(e.marco==='sessao_encerrada'&&e.resultado==='fracassada'))); };
