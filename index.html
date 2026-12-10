@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261210013500">
+<meta name="c360-build" content="20261210041200">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -2888,7 +2888,7 @@ function abrirCertame(cod){
     <div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0"><span class="d">Impugnação até</span><b>${imp?fmtD(imp.toISOString()):'—'}</b></div>
     <div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0"><span class="d">Documentação</span><b style="color:${pct===100?'#16A34A':'#EA580C'}">${pct}% · ${okN} de ${chk.length}</b></div>
     <div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0"><span class="d">Valor estimado</span><b>${fmt(r.valor_estimado)}</b></div>
-    <div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0"><span class="d">Valor da proposta</span><b>${r.valor_proposta?fmt(r.valor_proposta):(r.valor_estimado?'<span style="color:#9A6A00">não registrada · estimado '+fmt(r.valor_estimado)+'</span>':'—')}</b></div>
+    <div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0"><span class="d">Valor da proposta <button class="btn btn-soft" style="padding:1px 8px;font-size:11.5px" onclick="abrirAtualizar('${cod}')">Editar</button></span><b>${r.valor_proposta?fmt(r.valor_proposta):(r.valor_estimado?'<span style="color:#9A6A00">não registrada · estimado '+fmt(r.valor_estimado)+'</span>':'—')}</b></div>
    </div></div>
    <div style="margin-top:12px"><div class="d" style="margin-bottom:6px">FASE (clique para mudar — pede confirmação e observação)</div><div style="display:flex;gap:6px;flex-wrap:wrap">${FASES8.map(f=>`<button class="btn ${f===r.fase?'':'btn-soft'}" style="padding:5px 11px;font-size:12px;${f===r.fase?'background:#D97706;color:#fff':''}" onclick="faseSet('${esc(r.id)}','${cod}','${f}')">${f}</button>`).join('')}</div></div>
    ${`<div style="margin-top:12px;background:rgba(217,119,6,.12);border:1px solid rgba(217,119,6,.35);border-radius:10px;padding:10px 12px"><span class="d">Próximo passo</span> <button class="btn btn-soft" style="padding:2px 10px;font-size:12px;margin-left:6px" onclick="abrirAtualizar('${cod}')">Editar</button><br><b>${esc(r.proximo_passo||'Sem próximo passo registrado.')}</b>${r.prazo_proximo_passo?`<br><span style="color:#DC2626;font-size:12.5px">Prazo ${fmtD(r.prazo_proximo_passo)}</span>`:''}</div>`}
@@ -6829,22 +6829,26 @@ function portalCurto(p){ p=String(p||'Portal'); const s=p.toLowerCase();
   +'<label>Fase</label><select id="fa-fase">'+FASES.map(f=>'<option'+(f===(pre.fase||r.fase)?' selected':'')+'>'+f+'</option>').join('')+'</select>'
   +'<label>Marco (opcional)</label><select id="fa-marco" onchange="faMarco()">'+MARCOS.map(m=>'<option value="'+m[0]+'"'+(m[0]===(pre.marco||'')?' selected':'')+'>'+enc(m[1])+'</option>').join('')+'</select>'
   +'<div id="fa-pos-w" style="display:'+(pre.marco==='classificada'?'block':'none')+'"><label>Posição da Rota</label><input id="fa-pos" type="number" min="1" value="'+enc(pre.pos||'')+'"></div>'
+  +'<label>Valor da proposta da Rota (R$) — atual: '+(r.valor_proposta?mi(r.valor_proposta):'não registrado')+'</label><input id="fa-valor" inputmode="decimal" placeholder="ex.: 554.078,72 (vazio mantém)" value="'+enc(pre.valor||'')+'">'
   +'<label>Novo próximo passo (deixe vazio para manter o atual)</label><textarea id="fa-passo" rows="3" placeholder="'+enc(czFrase(czAtual(r),160))+'">'+enc(pre.passo||'')+'</textarea>'
   +'<label>Prazo do próximo passo (opcional)</label><input id="fa-prazo" type="date" value="'+enc(pre.prazo||'')+'">'
   +'<label>Observação (obrigatória: o que foi conferido, onde)</label><textarea id="fa-obs" rows="2">'+enc(pre.obs||'')+'</textarea>'
   +'<p id="fa-err" class="fa-err"></p><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button class="btn btn-soft" onclick="faFechar()">Cancelar</button><button class="btn" onclick="faRevisar()">Revisar</button></div>'; }
- function ler(){ const g=id=>(document.getElementById(id)||{}).value||''; return {fase:g('fa-fase'),marco:g('fa-marco'),pos:g('fa-pos'),passo:g('fa-passo').trim(),prazo:g('fa-prazo'),obs:g('fa-obs').trim()}; }
+ function ler(){ const g=id=>(document.getElementById(id)||{}).value||''; return {fase:g('fa-fase'),marco:g('fa-marco'),pos:g('fa-pos'),passo:g('fa-passo').trim(),prazo:g('fa-prazo'),obs:g('fa-obs').trim(),valor:g('fa-valor').trim()}; }
+ const numBR=t=>{ t=String(t||'').replace(/[R$\s]/g,''); if(!t) return null; if(/,\d{1,2}$/.test(t)) t=t.replace(/\./g,'').replace(',','.'); else t=t.replace(/,/g,''); const n=Number(t); return isFinite(n)&&n>0?Math.round(n*100)/100:NaN; };
  window.faMarco=function(){ const k=(document.getElementById('fa-marco')||{}).value||''; const m=MARCOS.find(x=>x[0]===k); if(m&&m[4]){ const s=document.getElementById('fa-fase'); if(s) s.value=m[4]; } const w=document.getElementById('fa-pos-w'); if(w) w.style.display=k==='classificada'?'block':'none'; };
  window.faFechar=fechar;
  window.faRevisar=function(){ const v=ler(); const er=document.getElementById('fa-err'); const r=_st.r;
   if(!v.obs){ er.textContent='Escreva a observação: o que foi conferido e onde.'; return; }
   if(v.marco==='classificada'&&!v.pos){ er.textContent='Informe a posição da Rota.'; return; }
-  if(v.fase===r.fase&&!v.marco&&!v.passo&&!v.prazo){ er.textContent='Nada mudou: escolha outra fase, um marco ou escreva o próximo passo.'; return; }
+  const vn=numBR(v.valor); if(Number.isNaN(vn)){ er.textContent='Valor da proposta inválido. Use o formato 554.078,72.'; return; } v.vnum=vn;
+  if(v.fase===r.fase&&!v.marco&&!v.passo&&!v.prazo&&vn==null){ er.textContent='Nada mudou: escolha outra fase, um marco, o valor ou escreva o próximo passo.'; return; }
   _st.v=v; const m=MARCOS.find(x=>x[0]===v.marco);
   const lin=(a,b)=>'<div><b>'+a+':</b> '+b+'</div>';
   document.getElementById('fa-box').innerHTML='<h3 style="margin:0 0 8px">Confirmar atualização de '+enc(r.codigo)+'</h3><div class="fa-conf">'
    +lin('Fase',v.fase===r.fase?enc(r.fase)+' (sem mudança)':enc(r.fase||'—')+' → <b style="color:#EA580C">'+enc(v.fase)+'</b>')
    +(m&&m[0]?lin('Marco',enc(m[1])+(v.pos?' ('+enc(v.pos)+'º)':'')):'')
+   +(v.vnum!=null?lin('Valor da proposta',(r.valor_proposta?mi(r.valor_proposta)+' → ':'')+'<b style="color:#EA580C">R$ '+v.vnum.toLocaleString('pt-BR',{minimumFractionDigits:2})+'</b>'):'')
    +lin('Próximo passo',v.passo?enc(v.passo):'mantém o atual')+(v.prazo?lin('Prazo',enc(v.prazo.split('-').reverse().join('/'))):'')+lin('Observação',enc(v.obs))+lin('Registrado por',enc(quem()))
    +'</div><p id="fa-err" class="fa-err"></p><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn btn-soft" onclick="faVoltar()">Voltar</button><button class="btn" id="fa-ok" onclick="faGravar()">Confirmar e gravar</button></div>'; };
  window.faVoltar=function(){ document.getElementById('fa-box').innerHTML=form(); };
@@ -6860,9 +6864,10 @@ function portalCurto(p){ p=String(p||'Portal'); const s=p.toLowerCase();
    h.push(e); const body={historico:h}; if(v.fase&&v.fase!==cur.fase) body.fase=v.fase;
    if(texto){ const st=now.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); body.proximo_passo=st+' ('+quem()+'): '+texto+(cur.proximo_passo?' | '+cur.proximo_passo:''); }
    if(v.prazo) body.prazo_proximo_passo=v.prazo;
+   if(v.vnum!=null&&v.vnum!==Number(r.valor_proposta)){ body.valor_proposta=v.vnum; e.acao+=' · valor da proposta '+(r.valor_proposta?'R$ '+Number(r.valor_proposta).toLocaleString('pt-BR',{minimumFractionDigits:2})+' → ':'')+'R$ '+v.vnum.toLocaleString('pt-BR',{minimumFractionDigits:2}); }
    const w=await sb('/rest/v1/licitacoes?id=eq.'+r.id,{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify(body)});
    if(!(w.status>=200&&w.status<300)) throw new Error((typeof sbErro==='function'?sbErro(w.data,'erro '+w.status):'erro '+w.status));
-   Object.assign(r,body); const s=(D.licitacoes||[]).find(x=>x.id===r.codigo||x.codigo===r.codigo); if(s){ if(body.fase) s.fase=body.fase; if(body.proximo_passo) s.proximo_passo=body.proximo_passo; }
+   Object.assign(r,body); const s=(D.licitacoes||[]).find(x=>x.id===r.codigo||x.codigo===r.codigo); if(s){ if(body.valor_proposta) s.valor_proposta=body.valor_proposta; if(body.fase) s.fase=body.fase; if(body.proximo_passo) s.proximo_passo=body.proximo_passo; }
    fechar(); try{ if(typeof renderLic==='function') renderLic(); }catch(x){} try{ if(typeof renderComercialExtra==='function') renderComercialExtra(); }catch(x){} try{ if(window.czCruzar) czCruzar(); }catch(x){}
    if(typeof toast==='function') toast(r.codigo+' atualizada.');
   }catch(x){ const er=document.getElementById('fa-err'); if(er) er.textContent='Não gravou: '+(x.message||x)+'. Nada foi alterado.'; if(b){ b.disabled=false; b.textContent='Confirmar e gravar'; } } };
