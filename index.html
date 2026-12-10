@@ -6484,7 +6484,7 @@ body.sm-aberto{overflow:hidden}
  }
  // Situação: vermelho (ação em até 48 h ou travado) > verde (Rota em 1º) > âmbar (aguardando)
  // verde: o texto atual diz que a ROTA está em 1º (não basta "1º" de outra empresa)
- const RE_PRI=/\brota\s+(?:[a-zà-ú]+\s+){0,2}?(1º|1ª|1o\b|1a\b|primeir[oa]\b)|\b(arrematou|arrematamos)\b|rota (vencedora|adjudicada|homologada)/i;
+ const RE_PRI=/\brota\s+(?:[a-zà-ú]+\s+){0,2}?(1º|1ª|1o\b|1a\b|primeir[oa]\b)|\b(arrematou|arrematamos)\b|rota (vencedora|adjudicada|homologada)|1[ºª°]\s*colocad[oa][^|;]{0,40}\(rota\)/i;
  const RE_NAO_PRI=/\brota\s+(fora|sem|não|nao|perdeu|caiu|deixou)\b/i;
  // vermelho: ação da Rota pendente ou decisão contra (além da sessão em até 48 h)
  const RE_TRAVA=/indeferid|enviar |assinar|assinatura|\bfalta:|rota[^.;|]{0,25}(inabilitad|desclassificad)|dilig[êe]ncia (à|a|para a|da) rota|prazo (final|fatal)|vence (hoje|amanh)|reativar/i;
