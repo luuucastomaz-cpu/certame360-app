@@ -2149,7 +2149,7 @@ function renderSetores(){
  $('exito-list').innerHTML=(R.exito||[]).slice(0,20).map(r=>linhaGen('exito',r,'Recebido '+fmt(r.valor_recebido)+' em '+fmtD(r.recebido_em),(r.descricao||'')+' · Êxito: '+fmt(r.exito_devido),'')).join('')||'<p class="d">Nenhum recebimento lançado no livro de êxito ainda.</p>';
  $('aud-list').innerHTML='<p class="d">A auditoria completa fica no painel administrativo do banco; aqui aparecem as gravações recentes da sua empresa quando houver movimentação.</p>';
 }
-function filtrarEtapa(e){ window._licEtapa=e||''; $('lic-fase').value=''; const pe=document.getElementById('lic-periodo'); if(pe) pe.value='trilho'; renderLic(); if(window.filtrarParticipacoes) filtrarParticipacoes(e&&e!=='Triagem'?e:'Todas'); const el=document.getElementById(e==='Triagem'?'lic-q':'cz-participacoes'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); }
+function filtrarEtapa(e){ if(e&&window._licEtapa===e) e=''; window._licEtapa=e||''; $('lic-fase').value=''; const pe=document.getElementById('lic-periodo'); if(pe) pe.value='trilho'; renderLic(); if(window.filtrarParticipacoes) filtrarParticipacoes(e&&e!=='Triagem'?e:'Todas'); const el=document.getElementById(e==='Triagem'?'lic-q':'cz-participacoes'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); }
 function filtrarFase(f){ window._licEtapa=''; $('lic-fase').value=f; renderLic(); const _mp={'':'Todas','Sessão':'Em disputa','Recurso':'Recurso','Vencida':'Contrato','Proposta enviada':'Julgamento','Em preparação':'Em disputa','Triagem':'Todas','Perdida':'Todas','Desistência':'Todas'}; if(window.filtrarParticipacoes) filtrarParticipacoes(_mp[f]||'Todas'); document.querySelector('.sidebar button[data-tab="comercial"]').click(); window.scrollTo(0,0); }
 const MAT3D={parede:"#ECE4D2",ornamento:"#9B1C1F",telha:"#B4552F",cumeeira:"#8C3B20",zinco:"#9FA8B2",madeira:"#8A5A35",janela:"#6F90B2",porta:"#7A4B2A",piso:"#8F8B84",concreto:"#BDB6AA",metal:"#6B7280",louca:"#F2F2EE",agua:"#334155",luz:"#FFE7A3",tapume:"#D5DBE3",placa:"#1F4FA8",vidro:"#9CC3E6",grama:"#7DA857",areia:"#D8BE8A",verde:"#3E9A4A",amarelo:"#E8C23A",asfalto:"#3A3F47",terra:"#9A6B45"};
 const OPAC3D={tapume:.6,vidro:.6,agua:.85};
@@ -2831,7 +2831,7 @@ function chkGet(cod){ const rows=CHK_DB[cod]||[]; return CHK_MODELO.map(x=>{ con
 function declGet(cod){ const rows=DECL_DB[cod]||[]; return DECL_MODELO.map(t=>{ const row=rows.find(y=>y.declaracao===t); return {t,ok:!!row&&!!row.marcada,_id:row?row.id:null}; }); }
 async function chkToggle(cod,i){ const r=licPorCod(cod); if(!r) return; const x=chkGet(cod)[i]; const res=await certGravar('certame_checklist',x._id,x._id?{status:x.ok?'pendente':'sim'}:{empresa_id:empresaDaLic(r),licitacao_id:r.id,grupo:x.grupo,item:x.item,status:'sim'}); if(!res){ alert('Não foi possível salvar o item no banco: '+(window._certErro||'')); return; } await certCarregar(cod); abrirCertame(cod); certTab('resumo'); }
 async function declToggle(cod,i){ const r=licPorCod(cod); if(!r) return; const x=declGet(cod)[i]; const res=await certGravar('certame_declaracoes',x._id,x._id?{marcada:!x.ok}:{empresa_id:empresaDaLic(r),licitacao_id:r.id,declaracao:x.t,marcada:true}); if(!res){ alert('Não foi possível salvar a declaração no banco: '+(window._certErro||'')); return; } await certCarregar(cod); abrirCertame(cod); certTab('montar'); }
-async function faseSet(id,cod,f){ const {status}=await sb('/rest/v1/licitacoes?id=eq.'+id,{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({fase:f})}); if(status>=200&&status<300){ const r=(D.raw.licitacoes||[]).find(x=>x.id===id); if(r) r.fase=f; abrirCertame(cod); certTab('resumo'); } else alert('Não foi possível mudar a fase agora.'); }
+async function faseSet(id,cod,f){ if(window.abrirAtualizar&&!faseSet._direto) return abrirAtualizar(cod,{fase:f}); const {status}=await sb('/rest/v1/licitacoes?id=eq.'+id,{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({fase:f})}); if(status>=200&&status<300){ const r=(D.raw.licitacoes||[]).find(x=>x.id===id); if(r) r.fase=f; abrirCertame(cod); certTab('resumo'); } else alert('Não foi possível mudar a fase agora.'); }
 function diasUteisAntes(d,n){ const x=new Date(d); let c=0; while(c<n){ x.setDate(x.getDate()-1); const ds=x.getDay(); if(ds!==0&&ds!==6) c++; } return x; }
 function certTab(t){ window.CERT_ABA=t; document.querySelectorAll('.cert-aba').forEach(e=>e.classList.add('hidden')); const el=$('cert-aba-'+t); if(el) el.classList.remove('hidden'); document.querySelectorAll('.cert-tab').forEach(b=>b.classList.toggle('gold',b.dataset.t===t)); }
 function gerarPacote(cod){ const r=(D.raw.licitacoes||[]).find(x=>x.codigo===cod); if(!r) return; const props=(D.raw.propostas||[]).filter(p=>p.licitacao_id===r.id); const decl=declGet(cod).filter(d=>d.ok); const chk=chkGet(cod); const hoje=new Date().toLocaleDateString('pt-BR');
@@ -2887,7 +2887,7 @@ function abrirCertame(cod){
     <div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0"><span class="d">Valor estimado</span><b>${fmt(r.valor_estimado)}</b></div>
     <div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0"><span class="d">Valor da proposta</span><b>${fmt(r.valor_proposta)}</b></div>
    </div></div>
-   <div style="margin-top:12px"><div class="d" style="margin-bottom:6px">FASE (clique para mudar — grava na hora)</div><div style="display:flex;gap:6px;flex-wrap:wrap">${FASES8.map(f=>`<button class="btn ${f===r.fase?'':'btn-soft'}" style="padding:5px 11px;font-size:12px;${f===r.fase?'background:#D97706;color:#fff':''}" onclick="faseSet('${esc(r.id)}','${cod}','${f}')">${f}</button>`).join('')}</div></div>
+   <div style="margin-top:12px"><div class="d" style="margin-bottom:6px">FASE (clique para mudar — pede confirmação e observação)</div><div style="display:flex;gap:6px;flex-wrap:wrap">${FASES8.map(f=>`<button class="btn ${f===r.fase?'':'btn-soft'}" style="padding:5px 11px;font-size:12px;${f===r.fase?'background:#D97706;color:#fff':''}" onclick="faseSet('${esc(r.id)}','${cod}','${f}')">${f}</button>`).join('')}</div></div>
    ${r.proximo_passo?`<div style="margin-top:12px;background:rgba(217,119,6,.12);border:1px solid rgba(217,119,6,.35);border-radius:10px;padding:10px 12px"><span class="d">Próximo passo</span><br><b>${esc(r.proximo_passo)}</b>${r.prazo_proximo_passo?`<br><span style="color:#DC2626;font-size:12.5px">Prazo ${fmtD(r.prazo_proximo_passo)}</span>`:''}</div>`:''}
   </div>
   <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Checklist de habilitação e proposta</h3>
@@ -3772,7 +3772,7 @@ function renderComercialExtra(){
  const nT=L.filter(l=>window.czRecorte&&czRecorte(l)==='triagem').length, nP=L.length-nT;
  const nFora=((D.licitacoes||[]).length)-L.length; const mesTxt=window.czMesTxt?czMesTxt():'';
  const cnt=f=>L.filter(l=>window.czEtapa&&czEtapa(l)===f).length;
- const btn=e=>'<button class="est" onclick="filtrarEtapa(\''+e[0]+'\')" onmouseenter="trilhoPrev(\''+e[0]+'\')" onmouseleave="trilhoPrevHide()"><span class="est-c" style="border-color:'+e[1]+'!important">'+cnt(e[0])+'</span><b>'+(e[0]==='Contrato'?'Contrato<br><small style="font-weight:600;color:#64748B">vencida, até assinar</small>':e[0])+'</b></button>';
+ const btn=e=>'<button class="est'+(window._licEtapa===e[0]?' est-sel':'')+'" onclick="filtrarEtapa(\''+e[0]+'\')" onmouseenter="trilhoPrev(\''+e[0]+'\')" onmouseleave="trilhoPrevHide()"><span class="est-c" style="border-color:'+e[1]+'!important">'+cnt(e[0])+'</span><b>'+(e[0]==='Contrato'?'Contrato<br><small style="font-weight:600;color:#64748B">vencida, até assinar</small>':e[0])+'</b></button>';
  const _bar='<div id="cz-sitbar"></div>'; const tr=document.getElementById('trilho2');
  if(tr) tr.innerHTML='<div class="panel" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px"><h3 style="margin:0 0 4px">Trilho do certame · '+mesTxt+'</h3><a href="javascript:filtrarEtapa(\'\')" class="tr-todas">'+L.length+' no trilho · ver todas</a></div><p class="d" style="margin:0 0 12px">Mês vigente. Triagem com corte de mês; participações vivas ficam até o contrato ou o encerramento. '+nFora+' licitações fora do trilho seguem no banco: busque na lista Licitações escolhendo o mês.</p>'+_bar
   +'<div class="tr-grupos"><div class="tr-grupo"><div class="tr-gcab"><b>EM TRIAGEM</b><span>'+nT+' · corte: '+mesTxt+'</span></div><div class="trilho">'+TR.map(btn).join('')+'</div></div>'
@@ -3909,18 +3909,21 @@ document.addEventListener('click',function(e){
  const FIM=/Vencida|Perdida|Desist|Não participar/i;
 
  function faseFunil(l){ if(window.czEtapa){ const e=czEtapa(l); if(e) return e; } const f=l.fase||''; if(/contrato|assinatura|vencid/i.test(f)) return 'Contrato'; if(/homolog|adjudic/i.test(f)) return 'Homologação'; if(/recurso|contrarraz/i.test(f)) return 'Recurso'; if(/habilit/i.test(f)) return 'Habilitação'; if(/julgamento|aceite|dilig/i.test(f)) return 'Julgamento'; return 'Em disputa'; }
- function garantiaTxt(l,x){ const g=x.garantia||x.garantia_proposta||x.garantia_exigida||l.garantia; if(g===true) return 'Exige garantia — conferir o tipo no edital'; if(g) return String(g); if(/seguro|garantia/i.test((x.obs||'')+' '+((x.atencao||[]).join(' ')))) return 'Exige garantia — conferir o tipo no edital'; return 'a confirmar no edital'; }
+ function garantiaTxt(l,x){ const g=x.garantia||x.garantia_proposta||x.garantia_exigida||l.garantia; if(g===true) return 'Exige garantia — conferir o tipo no edital'; if(g) return String(g); return ''; } // só quando existe de verdade (Lucas 09/12 21:28)
  function ehPrimeiro(l,x){ return window.czSit?czSit(l).pri:false; }
- function partCard(l){ const x=(window.LICD||{})[l.id]||{}; const ff=faseFunil(l); const d=dd(l.data_sessao); const pri=ehPrimeiro(l,x); const c=window.czCor?czCor(l):'#334155'; const portal=l.plataforma||x.plataforma||'Portal'; const link=l.portal_link||x.portal_link||x.pncp_link||''; const sug=l.proximo_passo||'Aguardar o andamento do certame.'; return `<div class="sq-card cz-card" style="--cz-c:${c}"><div class="sq-top"><span class="tag" style="background:${c}1f!important;color:${c}!important">${pri?'1º · ':''}${enc(ff)}</span><span class="tag">${enc(portalCurto(portal))}</span></div><div class="sq-tit">${enc(l.codigo||l.id||'')} · ${enc(l.orgao_nome||'')}</div><div class="sq-sub">${enc((l.objeto||'').slice(0,90))}</div><div class="sq-sub" style="margin-top:6px"><b>Sugestão:</b> ${enc(String(sug).slice(0,120))}</div><div class="sq-sub"><b>Garantia:</b> ${enc(garantiaTxt(l,x))}</div><div class="sq-foot">Sessão ${l.data_sessao?fmtD(l.data_sessao):'—'}${l.valor_estimado?' · <b style="color:#EA580C">'+mi(l.valor_estimado)+'</b>':(l.valor_proposta?' · <b style="color:#EA580C">'+mi(l.valor_proposta)+'</b>':'')}</div><div style="display:flex;gap:6px;margin-top:8px">${link?`<a class="btn btn-soft" style="flex:1;text-align:center" href="${enc(link)}" target="_blank" rel="noopener">Abrir ↗</a>`:''}<button class="btn" style="flex:1" onclick="pedirVerificacao('${enc(l.codigo||l.id)}')">Pedir verificação</button><button class="btn btn-soft" style="flex:1" onclick="abrirCertame('${enc(l.codigo||l.id)}')">Atualizar</button></div></div>`; }
+ function partCard(l){ const x=(window.LICD||{})[l.codigo||l.id]||(window.LICD||{})[l.id]||{}; const ff=faseFunil(l); const c=window.czCor?czCor(l):'#334155'; const portal=l.plataforma||x.plataforma||'Portal'; const link=l.portal_link||x.portal_link||x.pncp_link||''; const cod=l.codigo||l.id||'';
+  const at=window.czAtual?czAtual(l):String(l.proximo_passo||''); const pos=window.czPos?czPos(l):''; const susp=window.czSusp&&czSusp(l); const g=garantiaTxt(l,x); const fr=window.czFrase?czFrase(at||'Aguardar o andamento do certame.',230):at;
+  const vp=Number(l.valor_proposta)||0, ve=Number(l.valor_estimado)||0;
+  return `<div class="sq-card cz-card" style="--cz-c:${c}"><div class="sq-top"><span class="tag" style="background:${c}1f!important;color:${c}!important">${pos?enc(pos)+' · ':''}${enc(ff)}</span>${susp?'<span class="tag" style="background:#E2E8F0!important;color:#334155!important;font-weight:800">SUSPENSA</span>':''}<span class="tag">${enc(portalCurto(portal))}</span></div><div class="sq-tit">${enc(cod)} · ${enc(l.orgao_nome||'')}</div><div class="sq-sub">${enc((l.objeto||'').slice(0,90))}</div><div class="sq-sub" style="margin-top:6px" title="${enc(at)}"><b>Próximo passo:</b> ${enc(fr)}</div>${g?`<div class="sq-sub"><b>Garantia:</b> ${enc(g)}</div>`:''}<div class="sq-foot" style="display:block"><div><b>Sessão:</b> ${l.data_sessao?fmtD(l.data_sessao):'sem data registrada'}</div><div><b>Estimado:</b> ${ve?mi(ve):'—'} · <b>Proposta da Rota:</b> <b style="color:#EA580C">${vp?mi(vp):'não registrada'}</b></div></div><div style="display:flex;gap:6px;margin-top:8px">${link?`<a class="btn btn-soft" style="flex:1;text-align:center" href="${enc(link)}" target="_blank" rel="noopener">Abrir ↗</a>`:''}<button class="btn" style="flex:1" onclick="abrirAtualizar('${enc(cod)}')">Atualizar</button><button class="btn btn-soft" style="flex:1" onclick="abrirCertame('${enc(cod)}')">Ficha</button></div></div>`; }
  function participacoesHTML(R){
   const det=window.LICD||{};
    const parts=(R.licitacoes||[]).filter(l=>window.czRecorte?czRecorte(l)==='participando':(!/triagem/i.test(l.fase||'')&&!/perdida|desist|não participar/i.test(l.fase||'')));
   const fases=['Todas','Em preparação','Proposta enviada','Em disputa','Julgamento','Habilitação','Recurso','Homologação','Contrato'];
   const sel=window._partFiltro||'Todas';
   const cont={}; parts.forEach(l=>{const f=faseFunil(l); cont[f]=(cont[f]||0)+1;});
-  const _ps=window._partSit||''; const lista=parts.filter(l=>(sel==='Todas'||faseFunil(l)===sel)&&(!_ps||(window.czSit&&czSit(l).k===_ps)));
+  const nSusp=parts.filter(l=>window.czSusp&&czSusp(l)).length; const _ps=window._partSit||''; const lista=parts.filter(l=>(sel==='Todas'||(sel==='Suspensas'?(window.czSusp&&czSusp(l)):faseFunil(l)===sel))&&(!_ps||(window.czSit&&czSit(l).k===_ps)));
   const em1=parts.filter(l=>ehPrimeiro(l,(det[l.id]||{}))).length;
-  return `<h3 style="margin:18px 0 4px">Participações · funil do certame</h3><p class="d" style="margin:0 0 10px">${parts.length} participações · <b style="color:#177245">${parts.filter(l=>window.czSit&&czSit(l).k==='g').length} ganhando</b> · <b style="color:#9A6A00">${parts.filter(l=>window.czSit&&czSit(l).k==='a').length} aguardando</b> · <b style="color:#B3261E">${parts.filter(l=>window.czSit&&czSit(l).k==='r').length} atenção</b> · ${parts.filter(l=>faseFunil(l)==='Contrato').length} vencidas até o contrato. Verde ganhando, âmbar aguardando, vermelho atenção.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">${fases.map(f=>`<button class="btn ${sel===f?'':'btn-soft'}" style="${sel===f?'background:#F59E0B;color:#0A1428':''};height:36px" onclick="filtrarParticipacoes('${f}')">${f} · ${f==='Todas'?parts.length:(cont[f]||0)}</button>`).join('')}</div>${lista.length?`<div class="setor-hub-grid">${lista.map(partCard).join('')}</div>`:'<div class="cz-vazio">Nenhuma participação neste status.</div>'}`;
+  return `<h3 style="margin:18px 0 4px">Participações · funil do certame</h3><p class="d" style="margin:0 0 10px">${parts.length} participações · <b style="color:#177245">${parts.filter(l=>window.czSit&&czSit(l).k==='g').length} ganhando</b> · <b style="color:#9A6A00">${parts.filter(l=>window.czSit&&czSit(l).k==='a').length} aguardando</b> · <b style="color:#B3261E">${parts.filter(l=>window.czSit&&czSit(l).k==='r').length} atenção</b> · ${parts.filter(l=>faseFunil(l)==='Contrato').length} vencidas até o contrato. Verde ganhando, âmbar aguardando, vermelho atenção.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">${fases.map(f=>`<button class="btn ${sel===f?'':'btn-soft'}" style="${sel===f?'background:#F59E0B;color:#0A1428':''};height:36px" onclick="filtrarParticipacoes('${f}')">${f} · ${f==='Todas'?parts.length:(cont[f]||0)}</button>`).join('')}<button class="btn ${sel==='Suspensas'?'':'btn-soft'}" style="${sel==='Suspensas'?'background:#334155;color:#fff':''};height:36px" onclick="filtrarParticipacoes('Suspensas')">Suspensas · ${nSusp}</button></div>${lista.length?`<div class="setor-hub-grid">${lista.map(partCard).join('')}</div>`:'<div class="cz-vazio">Nenhuma participação neste status.</div>'}`;
  }
  window.filtrarParticipacoes=function(f){ window._partFiltro=f; if(window.czCruzar) window.czCruzar(); };
  window.pedirVerificacao=function(cod){ try{ const t=document.getElementById('sup-titulo'); if(t) t.value='Verificação '+cod+' — checar situação, classificação e próximo passo'; if(typeof abrirSuporte==='function'){ abrirSuporte(); return; } }catch(e){} if(typeof abrirCertame==='function') abrirCertame(cod); };
@@ -3937,6 +3940,7 @@ document.addEventListener('click',function(e){
   caixa('cz-com','trilho2',(window.czKpis?czKpis():''));
   caixa('cz-atencao','trilho2',(window.atencaoHTML?atencaoHTML():''));
   if(window.czSitBar) czSitBar();
+  caixa('cz-fila-atual','fila-envio',window.czFilaHTML?czFilaHTML(R):'');
   caixa('cz-participacoes','fila-envio',participacoesHTML(R));
   caixa('cz-sessoes','fila-envio',`<h3 style="margin:18px 0 4px">Agenda do Comercial · notificações</h3><p class="d" style="margin:0 0 10px">As notificações de licitação ficam só aqui. Sessões: só participação ativa (em preparação, proposta enviada, em disputa). ${OL.length} tarefa(s) de licitação vencida(s) ou vencendo em 7 dias.</p>${OL.length?'<div style="margin:0 0 12px">'+OL.slice(0,10).map(linO).join('')+(OL.length>10?'<p class="d">+ '+(OL.length-10)+' na Minha central</p>':'')+'</div>':''}<h4 style="margin:6px 0">Próximas sessões · 15 dias</h4><p class="d" style="margin:0 0 10px">${prox.length} sessões. Vermelho até 2 dias, âmbar até 7. Toque para abrir o certame.</p>${prox.length?`<div class="setor-hub-grid">${prox.slice(0,12).map(card).join('')}</div>`:'<div class="cz-vazio">Nenhuma sessão marcada nos próximos 15 dias.</div>'}`);
  }
@@ -6468,8 +6472,8 @@ body.sm-aberto{overflow:hidden}
    if(/triagem/i.test(f)) return 'Triagem'; if(/prepara/i.test(f)) return 'Em preparação'; if(/proposta enviada/i.test(f)) return 'Proposta enviada';
    if(/homolog|adjudic/i.test(f)) return 'Homologação'; if(/habilit/i.test(f)) return 'Habilitação'; if(/recurso|contrarraz/i.test(f)) return 'Recurso';
    if(/julgamento|aceite|dilig/i.test(f)) return 'Julgamento'; if(/vencid|contrato|assinatura/i.test(f)) return 'Contrato';
-   if(/sess/i.test(f)){ const d=dd(r.data_sessao); return (d!=null&&d<0)?'Julgamento':'Em disputa'; }
-   return ''; }
+   if(/sess/i.test(f)) return 'Em disputa'; // classificação única (Lucas 09/12 21:28): selo, aba e fase são o mesmo campo
+   return f?'Em disputa':''; }
 
  // Registro completo de uma licitação: aceita a linha do resumo (id = código) ou a linha da tabela
  function czRec(l){
@@ -6499,7 +6503,7 @@ body.sm-aberto{overflow:hidden}
   const k=pri?'g':urg?'r':'a'; // a favor da Rota é sempre verde (Lucas 09/12)
   return {k,cor:COR[k],rot:TXT[k],pri,urg,d,dp,c};
  }
-  function ativos(){ return recorte(); } // mesmo universo das estações do trilho (Lucas 09/12 21:11)
+  function ativos(){ const e=window._licEtapa||''; return e?recorte().filter(l=>czEtapa(l)===e):recorte(); } // mesmo universo das estações do trilho (Lucas 09/12 21:11)
  function participando(){ return recorte().filter(l=>czRecorte(l)==='participando'); }
  function contar(L){ const o={g:0,a:0,r:0,vg:0,va:0,vr:0,L:[]}; L.forEach(l=>{ const s=czSit(l); if(!o[s.k]&&o[s.k]!==0) return; o[s.k]++; o['v'+s.k]+=s.c.valor_estimado; o.L.push(s); }); return o; }
 
@@ -6530,7 +6534,7 @@ body.sm-aberto{overflow:hidden}
   const segs=tt?partes.filter(p=>p[0]>0).map(p=>{ const len=p[0]*100/tt; const s='<circle cx="21" cy="21" r="15.9155" fill="none" stroke="'+p[1]+'" stroke-width="6" stroke-dasharray="'+len+' '+(100-len)+'" stroke-dashoffset="'+(-off)+'" pathLength="100" transform="rotate(-90 21 21)"/>'; off+=len; return s; }).join(''):'';
   return '<svg width="62" height="62" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="15.9155" fill="none" stroke="#EEF2F7" stroke-width="6"/>'+segs+(centro?'<text x="21" y="24.5" text-anchor="middle" font-size="9.5" font-weight="900" fill="#0A1428">'+centro+'</text>':'')+'</svg>'; }
  function czKpis(){ try{
-   const L=recorte(); const o=contar(ativos()); const n=o.g+o.a+o.r; const op=contar(participando());
+   const L=ativos(); const o=contar(ativos()); const n=o.g+o.a+o.r; const op=contar(participando().filter(l=>!window._licEtapa||czEtapa(l)===window._licEtapa));
   // sessões por dia (hoje + 6)
   const SEM=['dom','seg','ter','qua','qui','sex','sáb']; const dias=[]; let mx=1, s7=0;
   for(let i=0;i<7;i++){ const c=L.filter(l=>!FIM.test(l.fase||'')&&dd(czRec(l).data_sessao)===i&&(!window.sessaoNotifica||sessaoNotifica(l))).length; s7+=c; dias.push(c); if(c>mx) mx=c; }
@@ -6539,7 +6543,7 @@ body.sm-aberto{overflow:hidden}
   const stack='<div class="cd-stack"><div style="background:#16A34A;width:'+(op.vg*100/vt)+'%"></div><div style="background:#F59E0B;width:'+(op.va*100/vt)+'%"></div><div style="background:#DC2626;width:'+(op.vr*100/vt)+'%"></div></div>';
    const LM=lista().filter(l=>String(l.data_sessao||'').slice(0,7)===mesVig()); const ven=LM.filter(l=>/vencid|homolog|^contrato$/i.test(l.fase||'')).length, per=LM.filter(l=>/Perdida/i.test(l.fase||'')).length; const tx=(ven+per)?Math.round(ven*100/(ven+per)):0;
    return '<div class="cd-kpis">'
-  +'<div class="cd-kpi" onclick="czIr(\'cz-participacoes\')">'+anel([[o.g,COR.g],[o.a,COR.a],[o.r,COR.r]])+'<div style="min-width:0"><div class="cd-num">'+n+'</div><div class="cd-rot">No trilho de '+czMesTxt()+'</div><div class="cd-det"><span class="cd-g">'+o.g+' ganhando</span> · <span class="cd-a">'+o.a+' aguardando</span> · <span class="cd-r">'+o.r+' atenção</span></div></div></div>'
+  +'<div class="cd-kpi" onclick="czIr(\'cz-participacoes\')">'+anel([[o.g,COR.g],[o.a,COR.a],[o.r,COR.r]])+'<div style="min-width:0"><div class="cd-num">'+n+'</div><div class="cd-rot">'+(window._licEtapa?'Estação '+enc(window._licEtapa)+' · '+czMesTxt():'No trilho de '+czMesTxt())+'</div><div class="cd-det"><span class="cd-g">'+o.g+' ganhando</span> · <span class="cd-a">'+o.a+' aguardando</span> · <span class="cd-r">'+o.r+' atenção</span></div></div></div>'
   +'<div class="cd-kpi" onclick="czIr(\'cz-sessoes\')">'+bars+'<div style="min-width:0"><div class="cd-num">'+s7+'</div><div class="cd-rot">Sessões nos próximos 7 dias</div><div class="cd-det">Por dia · vermelho até 48 h</div></div></div>'
   +'<div class="cd-kpi" onclick="czIr(\'cz-participacoes\')"><div style="min-width:0;width:100%"><div class="cd-num" style="color:#EA580C">'+mi(disputa)+'</div><div class="cd-rot">Em disputa (valor estimado)</div>'+stack+'<div class="cd-det"><span class="cd-g">'+p(op.vg)+'% ganhando</span> · <span class="cd-a">'+p(op.va)+'% aguardando</span> · <span class="cd-r">'+p(op.vr)+'% atenção</span></div></div></div>'
   +'<div class="cd-kpi" onclick="filtrarFase(\'Vencida\')">'+anel([[ven,COR.g],[per,COR.r]],tx+'%')+'<div style="min-width:0"><div class="cd-num" style="font-size:19px">Taxa de vitória</div><div class="cd-rot">Sessões de '+czMesTxt()+' já decididas</div><div class="cd-det"><span class="cd-g">'+ven+' vencidas</span> × <span class="cd-r">'+per+' perdidas</span></div></div></div>'
@@ -6761,5 +6765,108 @@ function portalCurto(p){ p=String(p||'Portal'); const s=p.toLowerCase();
 .tm-nova .btn,.tm-nova .msg{grid-column:1/-1}
 @media(max-width:900px){.tm-nova{grid-template-columns:1fr}}
 </style>
+<style id="funil-acomp-css">
+.est.est-sel .est-c{box-shadow:0 0 0 4px #F59E0B55;background:#FFF7E6}
+#fa-ov{position:fixed;inset:0;background:rgba(10,20,40,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}
+#fa-box{background:#fff;border-radius:14px;max-width:620px;width:100%;max-height:92vh;overflow:auto;padding:18px 20px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+#fa-box label{display:block;font-size:12.5px;font-weight:700;color:#33415C;margin:10px 0 4px}
+#fa-box select,#fa-box input,#fa-box textarea{width:100%;box-sizing:border-box;border:1px solid #CBD5E1;border-radius:8px;padding:8px;font:inherit;font-size:13px}
+#fa-box .fa-conf div{padding:6px 0;border-bottom:1px solid #EEF2F7;font-size:13px}
+#fa-box .fa-err{color:#B3261E;font-weight:700;font-size:12.5px;margin-top:8px}
+.fa-fila-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #EEF2F7;font-size:12.5px}
+</style>
+<script id="funil-acomp">
+/* Acompanhamento do funil (sugestões aprovadas pelo Lucas 09/12 21:28): classificação única, atualização no card com confirmação,
+   card completo (proposta, posição, próximo passo inteiro, garantia real, data), selo SUSPENSA e fila "precisa atualizar". */
+(function(){
+ const enc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const mi=v=>{v=Number(v)||0; return v>=1e6?'R$ '+(v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:2})+' mi':'R$ '+v.toLocaleString('pt-BR',{maximumFractionDigits:0});};
+ const raw=()=>(typeof D!=='undefined'&&D&&D.raw&&D.raw.licitacoes)||[];
+ const rowOf=l=>{ const k=(l&&(l.codigo||l.id))||''; return raw().find(x=>x&&(x.codigo===k||x.id===k))||l||{}; };
+ const quem=()=>{ try{ return (typeof PERFIL!=='undefined'&&PERFIL&&(PERFIL.nome||PERFIL.email))||'Portal'; }catch(e){ return 'Portal'; } };
+ const FASES=['Triagem','Em preparação','Proposta enviada','Sessão','Julgamento','Habilitação','Recurso','Homologação','Contrato','Vencida','Perdida','Desistência','Não participar'];
+ const MARCOS=[['','— nenhum —','','',''],['arrematou','Sessão encerrada: arrematamos (1º)','sessao_encerrada','arrematou','Julgamento'],['classificada','Sessão encerrada: Rota em Nº lugar','sessao_encerrada','classificada','Julgamento'],['conv_hab','Convocada para habilitação','convocada_habilitacao','','Habilitação'],['perdeu','Perdemos a disputa','sessao_encerrada','perdeu','Recurso'],['desclassificada','Desclassificada / inabilitada','sessao_encerrada','desclassificada','Recurso'],['homologada','Homologada para a Rota','homologada','','Homologação'],['conv_ass','Convocada para assinar o contrato','convocada_assinatura','','Contrato'],['homol_outra','Homologada para outra empresa','homologada_outra','','Perdida'],['fracassada','Fracassada / deserta','sessao_encerrada','fracassada','Perdida'],['suspensa','Suspensa','suspensa','','']];
+
+ function czAtual(l){ return String(rowOf(l).proximo_passo||'').split(/\s\|\|?\s/)[0].trim(); }
+ function czSusp(l){ const t=czAtual(l); return /\bsuspens[ao]\b/i.test(t)&&!/retomad|reabert|revogad|cancelad/i.test(t); }
+ function czPos(l){ const t=czAtual(l); const lotes=[]; let m; const re=/lote\s*0?(\d{1,2})\b[^|;]{0,90}?\brota\s+(?:\([^)]*\)\s+)?(?:segue\s+|ficou\s+|est[áa]\s+)?(?:em\s+)?(\d{1,2})\s*[ºª°]/gi;
+  while((m=re.exec(t))&&lotes.length<4) lotes.push('L'+m[1]+' '+m[2]+'º');
+  if(lotes.length>1) return lotes.join(' · ');
+  if(window.czSit){ try{ if(czSit(l).pri&&!/homolog|contrato|vencid/i.test(rowOf(l).fase||'')) return '1º'; }catch(e){} }
+  m=t.match(/\brota\s+(?:\([^)]*\)\s+)?(?:segue\s+|ficou\s+|est[áa]\s+|continua\s+)?(?:em\s+)?(\d{1,2})\s*[ºª°]/i)||t.match(/(\d{1,2})\s*[ºª°]\s*(?:lugar|colocad[oa])[^|;]{0,40}\(rota\)/i);
+  if(m) return m[1]+'º'; if(lotes.length) return lotes[0]; return ''; }
+ function czFrase(t,max){ t=String(t||''); if(t.length<=max) return t; const c=t.slice(0,max); const i=Math.max(c.lastIndexOf('. '),c.lastIndexOf('; '),c.lastIndexOf(' — '),c.lastIndexOf(' – ')); return (i>60?c.slice(0,i+1):c.slice(0,c.lastIndexOf(' ')))+' …'; }
+ // data da última conferência: 1ª data dd/mm do próximo passo atual; senão, último registro do histórico
+ function conferidoEm(r){ const t=czAtual(r); const m=t.match(/\b(\d{2})\/(\d{2})(?:\/(\d{2,4}))?\b/); const hj=new Date();
+  if(m){ let y=m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):hj.getFullYear(); const d=new Date(y,+m[2]-1,+m[1]); if(d-hj>40*864e5) d.setFullYear(y-1); return d; }
+  const h=(Array.isArray(r.historico)?r.historico:[]).filter(e=>e&&e.em&&!/autom[áa]tico/i.test(e.por||'')).map(e=>new Date(e.em)).filter(d=>!isNaN(d)).sort((a,b)=>b-a); return h[0]||null; }
+ const KW=[[/\bHABILITA[ÇC][ÃA]O\b/,'Habilitação'],[/\bJULGAMENTO\b|aguardando julgamento/i,'Julgamento'],[/\bHOMOLOGA[ÇC][ÃA]O\b|\bHOMOLOGAD[OA]\b/,'Homologação'],[/\bRECURSO\b/,'Recurso']];
+ function divergencia(r){ const t=czAtual(r); const et=window.czEtapa?czEtapa(r):''; const ds=r.data_sessao?new Date(r.data_sessao):null; const hj=new Date(); hj.setHours(0,0,0,0);
+  if(et==='Em disputa'&&ds&&ds<hj) return 'sessão de '+ds.toLocaleDateString('pt-BR')+' já passou e a fase segue Em disputa';
+  if(et==='Em disputa'&&!ds) return 'em disputa sem data de sessão';
+  for(const [re,f] of KW) if(re.test(t)){ if(f!==et&&!(f==='Recurso'&&/julgamento|habilita/i.test(et))) return 'o próximo passo diz '+f.toUpperCase()+' e a fase está '+et; break; }
+  return ''; }
+ function czFilaHTML(R){ try{
+  const parts=(R.licitacoes||[]).filter(l=>window.czRecorte&&czRecorte(l)==='participando');
+  const hj=new Date(); const L=parts.map(r=>{ const motivos=[]; const dv=divergencia(r); if(dv) motivos.push(dv); const c=conferidoEm(r); const dias=c?Math.floor((hj-c)/864e5):null;
+    if(dias==null) motivos.push('sem registro de conferência'); else if(dias>=3) motivos.push('sem conferência há '+dias+' dias');
+    return {r,motivos,val:Number(r.valor_proposta)||Number(r.valor_estimado)||0}; }).filter(o=>o.motivos.length).sort((a,b)=>b.val-a.val);
+  const aberto=window._faFilaAberta; const mostra=aberto?L:L.slice(0,6);
+  const row=o=>'<div class="fa-fila-row"><div><b>'+enc(o.r.codigo)+' · '+enc(String(o.r.orgao_nome||'').slice(0,40))+'</b> · '+enc(window.czEtapa?czEtapa(o.r):o.r.fase)+(o.val?' · <b style="color:#EA580C">'+mi(o.val)+'</b>':'')+'<br><span style="color:#B3261E">'+enc(o.motivos.join(' · '))+'</span></div><button class="btn" style="height:32px" onclick="abrirAtualizar(\''+enc(o.r.codigo)+'\')">Atualizar</button></div>';
+  return '<div class="panel" style="margin:14px 0"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px"><h3 style="margin:0">Precisa atualizar · '+L.length+'</h3><span class="d">Participações com fase divergente do status real ou sem conferência há 3 dias ou mais. Maior valor primeiro.</span></div>'
+   +(L.length?mostra.map(row).join('')+(L.length>6?'<p style="margin:8px 0 0"><a href="javascript:void(0)" onclick="window._faFilaAberta=!window._faFilaAberta;czCruzar()" style="color:#EA580C;font-weight:700">'+(aberto?'mostrar menos':'ver todas ('+L.length+')')+'</a></p>':''):'<p class="d">Tudo em dia.</p>')+'</div>';
+ }catch(e){ console.warn('czFilaHTML',e); return ''; } }
+
+ // ---------- Atualizar no card: formulário → confirmação → grava ----------
+ let _st=null;
+ function fechar(){ const o=document.getElementById('fa-ov'); if(o) o.remove(); _st=null; }
+ function form(){ const r=_st.r; const pre=_st.v;
+  return '<h3 style="margin:0 0 2px">Atualizar '+enc(r.codigo)+'</h3><div class="d" style="font-size:12.5px">'+enc(r.orgao_nome||'')+' · fase atual: <b>'+enc(r.fase||'—')+'</b></div>'
+  +'<label>Fase</label><select id="fa-fase">'+FASES.map(f=>'<option'+(f===(pre.fase||r.fase)?' selected':'')+'>'+f+'</option>').join('')+'</select>'
+  +'<label>Marco (opcional)</label><select id="fa-marco" onchange="faMarco()">'+MARCOS.map(m=>'<option value="'+m[0]+'"'+(m[0]===(pre.marco||'')?' selected':'')+'>'+enc(m[1])+'</option>').join('')+'</select>'
+  +'<div id="fa-pos-w" style="display:'+(pre.marco==='classificada'?'block':'none')+'"><label>Posição da Rota</label><input id="fa-pos" type="number" min="1" value="'+enc(pre.pos||'')+'"></div>'
+  +'<label>Novo próximo passo (deixe vazio para manter o atual)</label><textarea id="fa-passo" rows="3" placeholder="'+enc(czFrase(czAtual(r),160))+'">'+enc(pre.passo||'')+'</textarea>'
+  +'<label>Prazo do próximo passo (opcional)</label><input id="fa-prazo" type="date" value="'+enc(pre.prazo||'')+'">'
+  +'<label>Observação (obrigatória: o que foi conferido, onde)</label><textarea id="fa-obs" rows="2">'+enc(pre.obs||'')+'</textarea>'
+  +'<p id="fa-err" class="fa-err"></p><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button class="btn btn-soft" onclick="faFechar()">Cancelar</button><button class="btn" onclick="faRevisar()">Revisar</button></div>'; }
+ function ler(){ const g=id=>(document.getElementById(id)||{}).value||''; return {fase:g('fa-fase'),marco:g('fa-marco'),pos:g('fa-pos'),passo:g('fa-passo').trim(),prazo:g('fa-prazo'),obs:g('fa-obs').trim()}; }
+ window.faMarco=function(){ const k=(document.getElementById('fa-marco')||{}).value||''; const m=MARCOS.find(x=>x[0]===k); if(m&&m[4]){ const s=document.getElementById('fa-fase'); if(s) s.value=m[4]; } const w=document.getElementById('fa-pos-w'); if(w) w.style.display=k==='classificada'?'block':'none'; };
+ window.faFechar=fechar;
+ window.faRevisar=function(){ const v=ler(); const er=document.getElementById('fa-err'); const r=_st.r;
+  if(!v.obs){ er.textContent='Escreva a observação: o que foi conferido e onde.'; return; }
+  if(v.marco==='classificada'&&!v.pos){ er.textContent='Informe a posição da Rota.'; return; }
+  if(v.fase===r.fase&&!v.marco&&!v.passo&&!v.prazo){ er.textContent='Nada mudou: escolha outra fase, um marco ou escreva o próximo passo.'; return; }
+  _st.v=v; const m=MARCOS.find(x=>x[0]===v.marco);
+  const lin=(a,b)=>'<div><b>'+a+':</b> '+b+'</div>';
+  document.getElementById('fa-box').innerHTML='<h3 style="margin:0 0 8px">Confirmar atualização de '+enc(r.codigo)+'</h3><div class="fa-conf">'
+   +lin('Fase',v.fase===r.fase?enc(r.fase)+' (sem mudança)':enc(r.fase||'—')+' → <b style="color:#EA580C">'+enc(v.fase)+'</b>')
+   +(m&&m[0]?lin('Marco',enc(m[1])+(v.pos?' ('+enc(v.pos)+'º)':'')):'')
+   +lin('Próximo passo',v.passo?enc(v.passo):'mantém o atual')+(v.prazo?lin('Prazo',enc(v.prazo.split('-').reverse().join('/'))):'')+lin('Observação',enc(v.obs))+lin('Registrado por',enc(quem()))
+   +'</div><p id="fa-err" class="fa-err"></p><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn btn-soft" onclick="faVoltar()">Voltar</button><button class="btn" id="fa-ok" onclick="faGravar()">Confirmar e gravar</button></div>'; };
+ window.faVoltar=function(){ document.getElementById('fa-box').innerHTML=form(); };
+ const PASSO={arrematou:'Arrematou em 1º — acompanhar julgamento e habilitação',classificada:p=>'Classificada em '+p+'º lugar — aguardar julgamento/convocação',conv_hab:'Convocada — enviar habilitação e proposta readequada',perdeu:'Perdemos a disputa — decidir se recorre',desclassificada:'Rota desclassificada/inabilitada — decidir se recorre',homologada:'Homologada para a Rota — contrato e obra',conv_ass:'Convocada para assinar o contrato',homol_outra:'Homologada para outra empresa',fracassada:'Licitação fracassada/deserta',suspensa:'SUSPENSA'};
+ window.faGravar=async function(){ const v=_st.v, r=_st.r; const b=document.getElementById('fa-ok'); if(b){ b.disabled=true; b.textContent='Gravando…'; }
+  try{
+   const fr=await sb('/rest/v1/licitacoes?select=historico,proximo_passo,fase&id=eq.'+r.id+'&limit=1'); const cur=(fr&&fr.data&&fr.data[0])||{};
+   const h=Array.isArray(cur.historico)?cur.historico.slice():[]; const now=new Date(); const m=MARCOS.find(x=>x[0]===v.marco);
+   const pd=m&&m[0]?(typeof PASSO[m[0]]==='function'?PASSO[m[0]](v.pos):PASSO[m[0]]):'';
+   const texto=v.passo||(pd?pd+(m[0]==='suspensa'?' — '+v.obs:''):'');
+   const e={em:now.toISOString(),por:quem(),acao:'Atualização pelo card do funil'+(v.fase!==cur.fase?': fase '+(cur.fase||'—')+' → '+v.fase:'')+(m&&m[0]?' · marco '+m[1]+(v.pos?' ('+v.pos+'º)':''):'')+(texto?' · próximo passo: '+texto:''),obs:v.obs,fonte:'Portal · card do funil',aplicado_em:now.toISOString()};
+   if(m&&m[0]){ e.marco=m[2]; if(m[3]) e.resultado=m[3]; if(v.pos) e.posicao=+v.pos; if(v.prazo) e.prazo=v.prazo; }
+   h.push(e); const body={historico:h}; if(v.fase&&v.fase!==cur.fase) body.fase=v.fase;
+   if(texto){ const st=now.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); body.proximo_passo=st+' ('+quem()+'): '+texto+(cur.proximo_passo?' | '+cur.proximo_passo:''); }
+   if(v.prazo) body.prazo_proximo_passo=v.prazo;
+   const w=await sb('/rest/v1/licitacoes?id=eq.'+r.id,{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify(body)});
+   if(!(w.status>=200&&w.status<300)) throw new Error((typeof sbErro==='function'?sbErro(w.data,'erro '+w.status):'erro '+w.status));
+   Object.assign(r,body); const s=(D.licitacoes||[]).find(x=>x.id===r.codigo||x.codigo===r.codigo); if(s){ if(body.fase) s.fase=body.fase; if(body.proximo_passo) s.proximo_passo=body.proximo_passo; }
+   fechar(); try{ if(typeof renderLic==='function') renderLic(); }catch(x){} try{ if(typeof renderComercialExtra==='function') renderComercialExtra(); }catch(x){} try{ if(window.czCruzar) czCruzar(); }catch(x){}
+   if(typeof toast==='function') toast(r.codigo+' atualizada.');
+  }catch(x){ const er=document.getElementById('fa-err'); if(er) er.textContent='Não gravou: '+(x.message||x)+'. Nada foi alterado.'; if(b){ b.disabled=false; b.textContent='Confirmar e gravar'; } } };
+ window.abrirAtualizar=function(cod,pre){ const r=raw().find(x=>x&&(x.codigo===cod||x.id===cod)); if(!r) return; fechar(); _st={r,v:Object.assign({},pre||{})};
+  const o=document.createElement('div'); o.id='fa-ov'; o.innerHTML='<div id="fa-box">'+form()+'</div>'; o.addEventListener('click',ev=>{ if(ev.target===o) fechar(); }); document.body.appendChild(o); };
+ Object.assign(window,{czAtual,czSusp,czPos,czFrase,czFilaHTML});
+})();
+</script>
+
 </body>
 </html>
