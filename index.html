@@ -2898,7 +2898,7 @@ function abrirCertame(cod){
   <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Checklist de habilitação e proposta</h3>
    ${Object.entries(grupos).map(([g,arr])=>`<div style="margin-bottom:10px"><div class="d" style="font-weight:700;margin-bottom:4px">${g}</div>${arr.map(({c,i})=>`<label style="display:flex;gap:8px;align-items:flex-start;padding:4px 0;cursor:pointer"><input type="checkbox" ${c.ok?'checked':''} onchange="chkToggle('${cod}',${i})" style="margin-top:3px"><span style="${c.ok?'color:#16A34A':''}">${esc(c.item)}</span></label>`).join('')}</div>`).join('')}
   </div>
-  <div class="panel"><h3 style="margin:0 0 10px">Ficha do certame</h3>${Object.entries(r).filter(([k])=>!['id','empresa_id','id_origem','orgao_id','tri'].includes(k)).map(([k,v])=>campo(k,v)).join('')}</div>
+  ${r.tri&&window.triCardL3?'<div class="panel"><h3 style="margin:0 0 10px">Triagem</h3>'+triCardL3(r)+'</div>':''}<div class="panel"><h3 style="margin:0 0 10px">Ficha do certame</h3>${Object.entries(r).filter(([k])=>!['id','empresa_id','id_origem','orgao_id','tri'].includes(k)).map(([k,v])=>campo(k,v)).join('')}</div>
  </div>
  <div class="cert-aba hidden" id="cert-aba-triagem">${window.triFichaHTML?triFichaHTML(r):''}<div class="panel">
    ${tri.recomendacao?`<p style="margin:0 0 8px"><b>Recomendação:</b> ${esc(tri.recomendacao)}</p>`:''}
