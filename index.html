@@ -6495,7 +6495,7 @@ body.sm-aberto{overflow:hidden}
   const t=c.atual+' '+c.resultado+' '+c.fase;
   const d=dd(c.data_sessao), dp=dd(c.prazo);
   const pri=FAV||(RE_PRI.test(t)&&!RE_NAO_PRI.test(c.atual));
-  const urg=(d!=null&&d>=0&&d<=2)||RE_TRAVA.test(c.atual+' '+c.fase);
+  const urg=(d!=null&&d>=0&&d<=2&&/prepara|proposta enviada|^sess/i.test(c.fase)&&(!window.sessaoNotifica||sessaoNotifica(c.r||c)))||RE_TRAVA.test(c.atual+' '+c.fase);
   const k=pri?'g':urg?'r':'a'; // a favor da Rota é sempre verde (Lucas 09/12)
   return {k,cor:COR[k],rot:TXT[k],pri,urg,d,dp,c};
  }
@@ -6516,7 +6516,7 @@ body.sm-aberto{overflow:hidden}
  function atencaoHTML(){ try{
   const L=ativos().map(l=>czSit(l)).filter(s=>s.k==='r').sort((a,b)=>{ const u=s=>(s.d!=null&&s.d>=0?s.d:99); return u(a)-u(b)||String(a.c.codigo).localeCompare(String(b.c.codigo)); });
   if(!L.length) return '';
-  const card=s=>{ const c=s.c; const val=c.valor_proposta||c.valor_estimado; const quando=s.d!=null&&s.d>=0&&s.d<=2?(s.d===0?'Sessão HOJE':s.d===1?'Sessão AMANHÃ':'Sessão em 2 dias'):'Ação pendente';
+  const card=s=>{ const c=s.c; const val=c.valor_proposta||c.valor_estimado; const quando=s.d!=null&&s.d>=0&&s.d<=2&&/prepara|proposta enviada|^sess/i.test(c.fase)?(s.d===0?'Sessão HOJE':s.d===1?'Sessão AMANHÃ':'Sessão em 2 dias'):'Ação pendente';
    return '<div class="cd-at-card" onclick="abrirCertame(\''+enc(c.codigo)+'\')"><div style="display:flex;justify-content:space-between;gap:6px"><b style="font-size:12.5px">'+enc(c.codigo)+' · '+enc(c.orgao_nome)+'</b><b class="cd-chip" style="background:#FDE2E2;color:#B3261E">'+quando+'</b></div>'
    +'<div style="font-size:11.5px;color:#5A6B8C;margin-top:2px">'+enc(c.objeto.slice(0,80))+'</div>'
    +'<div style="font-size:11.5px;color:#33415C;margin-top:3px">'+enc(portalCurto(c.plataforma))+(val?' · <b>'+mi(val)+'</b>':'')+'</div>'
@@ -6533,7 +6533,7 @@ body.sm-aberto{overflow:hidden}
    const L=recorte(); const o=contar(ativos()); const n=o.g+o.a+o.r; const op=contar(participando());
   // sessões por dia (hoje + 6)
   const SEM=['dom','seg','ter','qua','qui','sex','sáb']; const dias=[]; let mx=1, s7=0;
-  for(let i=0;i<7;i++){ const c=L.filter(l=>!FIM.test(l.fase||'')&&dd(czRec(l).data_sessao)===i).length; s7+=c; dias.push(c); if(c>mx) mx=c; }
+  for(let i=0;i<7;i++){ const c=L.filter(l=>!FIM.test(l.fase||'')&&dd(czRec(l).data_sessao)===i&&(!window.sessaoNotifica||sessaoNotifica(l))).length; s7+=c; dias.push(c); if(c>mx) mx=c; }
   const h0=H(); const bars='<div class="cd-dias">'+dias.map((c,i)=>{ const dt=new Date(h0.getTime()+i*864e5); return '<div class="cd-dia" title="'+c+' sessão(ões) '+dt.toLocaleDateString('pt-BR')+'"><em>'+(c||'')+'</em><i style="height:'+(c?Math.max(6,Math.round(c*40/mx)):3)+'px;background:'+(c?(i<=2?'#DC2626':'#F59E0B'):'#E2E8F0')+'"></i><small>'+(i===0?'hoje':SEM[dt.getDay()])+'</small></div>'; }).join('')+'</div>';
   const disputa=op.vg+op.va+op.vr; const vt=Math.max(1,disputa); const p=v=>Math.round(v*100/vt);
   const stack='<div class="cd-stack"><div style="background:#16A34A;width:'+(op.vg*100/vt)+'%"></div><div style="background:#F59E0B;width:'+(op.va*100/vt)+'%"></div><div style="background:#DC2626;width:'+(op.vr*100/vt)+'%"></div></div>';
