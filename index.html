@@ -7117,5 +7117,43 @@ function portalCurto(p){ p=String(p||'Portal'); const s=p.toLowerCase();
 })();
 </script>
 
+<script id="empresas-dinamicas">
+/* Empresas do Dash (16/12): além do card fixo da Rota, mostra cada empresa cliente cadastrada na tabela empresas.
+   Empresa sem portal próprio aparece como "Em implantação" (não abre os dados da Rota). */
+(function(){
+ const ROTA_ID='572a46b2-ba42-480d-9e01-980ef671fb49';
+ const escE=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function grade(){ const h=document.getElementById('sec-empresas'); let g=h&&h.nextElementSibling; return (g&&g.classList.contains('grid'))?g:null; }
+ function renderEmpresasDin(){
+  try{
+   const g=grade(); if(!g) return;
+   const raw=(typeof D!=='undefined'&&D&&D.raw)||null; if(!raw||!Array.isArray(raw.empresas)) return;
+   const L=raw.empresas.filter(e=>e&&e.id!==ROTA_ID&&String(e.tipo||'').toLowerCase()==='cliente'&&!/^rota$/i.test(e.codigo||''));
+   const cards=g.querySelectorAll('.emp'); const prox=cards[cards.length-1];
+   L.forEach(e=>{
+    const n=k=>(raw[k]||[]).filter(r=>r&&r.empresa_id===e.id);
+    const lic=n('licitacoes').length, obr=n('obras').length;
+    const venc=n('obrigacoes').filter(o=>{ try{ return typeof vencida==='function'&&vencida(o); }catch(x){ return false; } }).length;
+    const sub=[e.razao_social&&e.razao_social!==e.nome?e.razao_social:'', e.cnpj?'CNPJ '+e.cnpj:'CNPJ a confirmar', [e.cidade,e.uf].filter(Boolean).join('/')].filter(Boolean).join(' · ');
+    const html='<span class="badge soon">EM IMPLANTAÇÃO</span><h3>'+escE(e.nome||e.codigo)+'</h3>'+
+     '<p class="d" style="color:var(--ink2);font-size:13px;margin:6px 0 14px">'+escE(sub)+'</p>'+
+     '<div class="kpis" style="margin:0 0 14px"><div class="kpi" style="padding:10px"><b class="num">'+lic+'</b><span>licitações</span></div>'+
+     '<div class="kpi" style="padding:10px"><b class="num">'+obr+'</b><span>obras</span></div>'+
+     '<div class="kpi'+(venc?' alert':'')+'" style="padding:10px"><b class="num">'+venc+'</b><span>obrigações vencidas</span></div></div>'+
+     '<button class="btn btn-soft full" style="margin-top:0;cursor:default" disabled title="O portal desta empresa ainda está em implantação">Portal em implantação</button>';
+    let c=g.querySelector('.emp[data-emp="'+e.id+'"]');
+    if(!c){ c=document.createElement('div'); c.className='emp'; c.dataset.emp=e.id; if(prox&&!prox.dataset.emp) g.insertBefore(c,prox); else g.appendChild(c); }
+    if(c.dataset.h!==html){ c.innerHTML=html; c.dataset.h=html; }
+   });
+   g.querySelectorAll('.emp[data-emp]').forEach(c=>{ if(!L.some(e=>e.id===c.dataset.emp)) c.remove(); });
+  }catch(err){ console.error('empresas-dinamicas',err); }
+ }
+ window.renderEmpresasDin=renderEmpresasDin;
+ if(typeof renderTelaNeutra==='function'){ const _rt=renderTelaNeutra; renderTelaNeutra=function(){ const r=_rt.apply(this,arguments); try{renderEmpresasDin();}catch(e){} return r; }; }
+ const iv=setInterval(renderEmpresasDin,1500); setTimeout(()=>clearInterval(iv),60000);
+ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) renderEmpresasDin(); });
+})();
+</script>
+
 </body>
 </html>
