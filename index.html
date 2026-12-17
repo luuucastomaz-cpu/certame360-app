@@ -1161,6 +1161,14 @@ body.ja-aberta #ja-host{pointer-events:auto}body.ja-aberta .ja-fundo{opacity:1}b
 /* transições 150–200 ms em tudo que é clicável */
 .sq-card,.dcard,.mc-card,.kpi,.row,.btn,button,.est,.ho-pill,.cz-linha,.sb-sec,.ja-bt{transition-duration:.17s!important}
 </style>
+<style id="hub-sistemas-css">
+.hub-sis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 26px}
+.hub-card{background:#fff;border-radius:16px;padding:16px 16px 14px;box-shadow:0 8px 24px rgba(10,20,40,.08);display:flex;flex-direction:column;gap:6px;text-align:left}
+.hub-card b{font-size:22px;color:#0A1428;letter-spacing:.5px}.hub-sub{font-weight:700;color:#334155;font-size:13px}.hub-card small{color:#475569;font-size:12.5px;line-height:1.4}
+.hub-card .btn{margin-top:auto}.hub-st{display:inline-block;align-self:flex-start;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;margin-right:4px}
+.hub-st.ok{background:#DCFCE7;color:#166534}.hub-st.obra{background:#FEF3C7;color:#92400E}.hub-st.demo{background:#E0F2FE;color:#075985}.hub-nota{color:#B91C1C!important}.hub-nota:empty{display:none}
+@media(max-width:900px){.hub-sis{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <div class="marca-agua hidden" id="marca-agua" aria-hidden="true"><img src="icone.png" alt=""><div class="empresa-ma">ROTA<small>ENGENHARIA E AEROPORTOS</small></div></div>
@@ -1236,6 +1244,7 @@ body.ja-aberta #ja-host{pointer-events:auto}body.ja-aberta .ja-fundo{opacity:1}b
     <div style="display:flex;align-items:center;gap:9px;padding:2px 8px 12px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:12px"><span style="width:26px;height:26px;border-radius:8px;background:#F59E0B;color:#0A1428;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:13px">C</span><span style="color:#fff;font-weight:800;font-size:12px;letter-spacing:.09em">GESTÃO CERTAME360</span></div>
     <nav style="display:flex;flex-direction:column;gap:5px">
      <button class="gmenu" onclick="document.getElementById('sec-inicio').scrollIntoView({behavior:'smooth'})"><span class="gchip" style="background:#F59E0B">⌂</span>Início</button>
+     <button class="gmenu" onclick="document.getElementById('sec-sistemas').scrollIntoView({behavior:'smooth'})"><span class="gchip" style="background:#0EA5E9">◈</span>Sistemas</button>
      <button class="gmenu" onclick="document.getElementById('sec-propostas').scrollIntoView({behavior:'smooth'})"><span class="gchip" style="background:#7C3AED">▤</span>Propostas</button>
      <button class="gmenu" onclick="document.getElementById('sec-contratos').scrollIntoView({behavior:'smooth'})"><span class="gchip" style="background:#16A34A">✎</span>Contratos das empresas</button>
      <button class="gmenu" onclick="document.getElementById('sec-empresas').scrollIntoView({behavior:'smooth'})"><span class="gchip" style="background:#78716C">▦</span>Empresas</button>
@@ -1270,6 +1279,13 @@ body.ja-aberta #ja-host{pointer-events:auto}body.ja-aberta .ja-fundo{opacity:1}b
     <div class="mc-card" style="border-top:5px solid #16A34A;cursor:default;text-align:left"><b style="font-size:19px;color:#0A1428">Rota Engenharia e Aeroportos</b><span>Cliente ativo · assessoria completa</span><small>Mensalidade do modelo + êxito de 2,5% sobre o recebido</small><small style="color:#16A34A;font-weight:700">Em operação no Portal</small></div>
     <div class="mc-card" style="border-top:5px solid #D97706;cursor:default;text-align:left"><b style="font-size:19px;color:#0A1428">Merun Filmes</b><span>Proposta 002/2026 enviada</span><small>Contrato nasce ao aceitar a proposta</small><small style="color:#DC2626;font-weight:700">Validade até 09/12/2026</small></div>
     <div class="mc-card" style="border-top:5px solid #D97706;cursor:default;text-align:left"><b style="font-size:19px;color:#0A1428">Merun Labs</b><span>Proposta 003/2026 enviada</span><small>Contrato nasce ao aceitar a proposta</small><small style="color:#DC2626;font-weight:700">Validade até 09/12/2026</small></div>
+   </div>
+   <h3 id="sec-sistemas" style="margin:4px 0 4px">Sistemas do ecossistema</h3>
+   <p style="color:var(--ink2);font-size:13px;margin:0 0 12px">Acesso direto aos três sistemas. Esta tela é restrita a Lucas e Gabriel.</p>
+   <div class="hub-sis" id="hub-sistemas">
+    <div class="hub-card" style="border-top:5px solid #0A1428"><span class="hub-st ok">NO AR</span><b>DASH</b><span class="hub-sub">Portal Certame360 · a operação</span><small>Comercial, Financeiro, Jurídico, Administrativo, Engenharia e Gestão.</small><button class="btn btn-dark full" onclick="hubAbrir('dash')">Abrir DASH</button></div>
+    <div class="hub-card" style="border-top:5px solid #0E7490"><span class="hub-st ok">NO AR</span><span class="hub-st demo">DEMONSTRAÇÃO DISPONÍVEL</span><b>ECOMONIT</b><span class="hub-sub">Gestão e fiscalização de obras de saneamento</span><small>Prova de campo por trecho, gate pré-reaterro e trava campo × medido. Obra de demonstração carregável.</small><button class="btn btn-dark full" onclick="hubAbrir('ecomonit')">Abrir ECOMONIT</button><small class="hub-nota" id="hub-eco-nota"></small></div>
+    <div class="hub-card" style="border-top:5px solid #B45309"><span class="hub-st obra">EM CONSTRUÇÃO</span><span class="hub-st demo">DEMONSTRAÇÃO DISPONÍVEL</span><b>PRUMO</b><span class="hub-sub">Municípios e PCA</span><small>Base documental, triagem do plano, ofertas, execução M0–M8 e fábrica de documentos de pregões e dispensas. Município de demonstração "Vale do Exemplo".</small><button class="btn btn-dark full" onclick="hubAbrir('prumo')">Abrir PRUMO</button></div>
    </div>
    <h3 id="sec-empresas" style="margin:4px 0 12px">Empresas</h3>
    <div class="grid">
@@ -7156,5 +7172,16 @@ function portalCurto(p){ p=String(p||'Portal'); const s=p.toLowerCase();
 </script>
 
 <script src="ecomonit.js?v=20261217c"></script>
+<script src="prumo.js?v=20261217a"></script>
+<script id="hub-sistemas">
+function hubAbrir(k){
+ if(k==='dash'){ abrirEmpresa('rota'); return; }
+ if(k==='prumo'){ if(window.PRUMO) PRUMO.abrir(); return; }
+ if(k==='ecomonit'){ const R=(typeof D!=='undefined'&&D&&D.raw)?D.raw:{}; const es=(R.empresas||[]).filter(e=>e&&!/^rota$/i.test(e.codigo||'')&&!/rota engenharia/i.test(e.nome||e.razao_social||'')&&(!e.tipo||String(e.tipo).toLowerCase()==='cliente'));
+  const s=es.find(e=>/sanesul/i.test(e.nome||e.razao_social||''))||es[0]; const n=document.getElementById('hub-eco-nota');
+  if(!s||!window.ECOMONIT){ if(n) n.textContent='Carregando a lista de empresas… tente de novo em instantes.'; return; } if(n) n.textContent='';
+  ECOMONIT.abrir(s.id,s.nome||s.razao_social||'Empresa'); }
+}
+</script>
 </body>
 </html>
