@@ -1058,7 +1058,7 @@ async function importarPacote(entrada,opt={}){ const m=exigeMun(); const R={erro
  R.rel.push(opsL.length+' necessidade(s) ('+opsL.filter(o=>o.tipo==='nova').length+' nova(s)), '+nF+' fonte(s) em '+orgs.size+' órgão(s)');
  if(R.erros.length||opt.simular) return R;
  if(est.fonte||est.link) await registrar('base_dados',{mun:m.id,campos:{estrutura_fonte:String(est.fonte||''),estrutura_link:String(est.link||'')}},{mun:m.id});
- if(osi.length){ const at=(m.base.dados.orgaos_sem_incidencia||[]).filter(a=>!osi.some(o=>norm(o.orgao)===norm(a.orgao))); await registrar('base_dados',{mun:m.id,campos:{orgaos_sem_incidencia:[...at,...osi]}},{mun:m.id}); }
+ if(osi.length){ const at=pk.substituir_sem_incidencia?[]:(m.base.dados.orgaos_sem_incidencia||[]).filter(a=>!osi.some(o=>norm(o.orgao)===norm(a.orgao))); await registrar('base_dados',{mun:m.id,campos:{orgaos_sem_incidencia:[...at,...osi]}},{mun:m.id}); }
  for(const o of opsU) await registrar('base_unidade',{mun:m.id,id:o.id,campos:o.campos},{mun:m.id});
  for(const o of opsL){ if(o.tipo==='nova') await registrar('lacuna_registrada',{mun:m.id,...o.d},{mun:m.id}); else await registrar('lacuna_atualizada',{mun:m.id,id:o.id,campos:o.campos},{mun:m.id}); }
  await registrar('pacote_importado',{mun:m.id,id:uid('PK-'),origem:String(pk.origem||'pacote'),versao:pk.versao||1,resumo:{unidades:opsU.length,novas:opsU.filter(o=>o.nova).length,com_competencia:nComp,necessidades:opsL.length,fontes:nF,orgaos:orgs.size}},{mun:m.id});
