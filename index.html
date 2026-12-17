@@ -7233,7 +7233,7 @@ function portalCurto(p){ p=String(p||'Portal'); const s=p.toLowerCase();
 })();
 </script>
 
-<script src="ecomonit.js?v=20261217c"></script>
+<script src="ecomonit.js?v=20261217d"></script>
 <script src="prumo.js?v=20261217g"></script>
 <script id="entrada-v2-js">
 /* Tela neutra v2 (Lucas 17/12 09:55): a entrada tem só Sistemas, Minha central e Recado.
@@ -7285,6 +7285,7 @@ function portalCurto(p){ p=String(p||'Portal'); const s=p.toLowerCase();
 function hubAbrir(k){
  if(k==='dash'){ if(window.neutraInterna){ neutraInterna('empresas'); return; } abrirEmpresa('rota'); return; }
  if(k==='prumo'){ if(window.PRUMO) PRUMO.abrir(); return; }
+ if(k==='ecomonit'&&window.ECOMONIT&&ECOMONIT.inicio){ ECOMONIT.inicio(); return; }
  if(k==='ecomonit'){ const R=(typeof D!=='undefined'&&D&&D.raw)?D.raw:{}; const es=(R.empresas||[]).filter(e=>e&&!/^rota$/i.test(e.codigo||'')&&!/rota engenharia/i.test(e.nome||e.razao_social||'')&&(!e.tipo||String(e.tipo).toLowerCase()==='cliente'));
   const s=es.find(e=>/sanesul/i.test(e.nome||e.razao_social||''))||es[0]; const n=document.getElementById('hub-eco-nota');
   if(!s||!window.ECOMONIT){ if(n) n.textContent='Carregando a lista de empresas… tente de novo em instantes.'; return; } if(n) n.textContent='';
