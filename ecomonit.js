@@ -377,9 +377,13 @@ async function abrir(empId,empNome){ ECO.emp=empId; ECO.empNome=empNome||'Empres
 function fechar(){ const v=$e('view-eco'); if(v) v.style.display='none'; if(ECO.mapa){ try{ ECO.mapa.remove(); }catch(e){} ECO.mapa=null; } try{ if(location.hash==='#ecomonit') history.replaceState(null,'',location.pathname+location.search); }catch(e){} }
 
 /* Card na tela de empresas: uma por empresa cadastrada que não seja a ROTA (a ROTA segue intocada). */
-function empresasEco(){ const R=(typeof D!=='undefined'&&D&&D.raw)?D.raw:{}; return (R.empresas||[]).filter(e=>!/rota/i.test(e.nome||e.razao_social||e.nome_fantasia||'')); }
+const ROTA_ID='572a46b2-ba42-480d-9e01-980ef671fb49';
+function empresasEco(){ const R=(typeof D!=='undefined'&&D&&D.raw)?D.raw:{}; return (R.empresas||[]).filter(e=>e&&e.id!==ROTA_ID&&!/^rota$/i.test(e.codigo||'')&&!/rota engenharia/i.test(e.nome||e.razao_social||'')&&(!e.tipo||String(e.tipo).toLowerCase()==='cliente')); }
 function nomeEmp(e){ return e.nome_fantasia||e.nome||e.razao_social||'Empresa'; }
-function pintarCards(){ const h=$e('sec-empresas'); if(!h) return; const grid=h.nextElementSibling; if(!grid) return; empresasEco().forEach(e=>{ if(grid.querySelector('[data-eco="'+e.id+'"]')) return; const d=document.createElement('div'); d.className='emp'; d.dataset.eco=e.id; const selo=e.status||e.situacao||e.fase||'em implantação';
+function pintarCards(){ const h=$e('sec-empresas'); if(!h) return; const grid=h.nextElementSibling; if(!grid) return; empresasEco().forEach(e=>{
+  const deles=grid.querySelector('.emp[data-emp="'+e.id+'"]'); const meu=grid.querySelector('[data-eco="'+e.id+'"]');
+  if(deles){ if(meu) meu.remove(); if(!deles.querySelector('.eco-abrir')){ const bt=document.createElement('button'); bt.className='btn btn-dark full eco-abrir'; bt.style.marginTop='8px'; bt.textContent='Abrir ECOMONIT'; bt.onclick=()=>abrir(e.id,nomeEmp(e)); deles.appendChild(bt); } return; }
+  if(meu) return; const d=document.createElement('div'); d.className='emp'; d.dataset.eco=e.id; const selo=e.status||e.situacao||e.fase||'em implantação';
   d.innerHTML=`<span class="badge soon">${E(String(selo).toUpperCase())}</span><h3>${E(nomeEmp(e))}</h3><p class="d" style="color:var(--ink2);font-size:13px;margin:6px 0 14px">ECOMONIT: obras de saneamento por trecho, prova de campo georreferenciada, gate pré-reaterro e trava campo × medido.</p><button class="btn btn-dark full" style="margin-top:0">Abrir ECOMONIT</button>`; d.querySelector('button').onclick=()=>abrir(e.id,nomeEmp(e)); grid.insertBefore(d,grid.children[1]||null); }); }
 setInterval(()=>{ try{ pintarCards(); }catch(e){} },1500);
 // Atalho direto: app.certame360.com.br/#ecomonit abre o módulo na primeira empresa não-ROTA (SANESUL)
