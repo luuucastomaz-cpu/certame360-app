@@ -1038,7 +1038,8 @@ function sinaisMun(m){ const cfg=P.st.cfg; const es=esteira(m); const e0=e0De(m)
   if(dec.length) pv.push('PCA '+dec.join(' e ')+': só declaração, sem itens');
   const fr=es&&es.triagem&&es.triagem.d.resumo&&es.triagem.d.resumo.fraco; if(fr&&fr.fraco) pv.push(fr.motivo);
   const nl=e0.normas_locais; if(nl&&/n[aã]o localizado/i.test(String(nl.ato_pca||''))) pv.push('Ato de aprovação do PCA não localizado');
-  if(pv.length) add('pca',num||(aus.length?'PCA ausente em '+aus.length+' exercício'+(aus.length>1?'s':''):pv.length+' problemas'),pv,es&&es.triagem?'triagem seq '+es.triagem.seq:''); else if(!anos.length) pend.pca=1; }
+  const rng=aus.map(a=>String(Y[a].fonte||'').match(/\{(\d{4})\.\.(\d{4})\}/)).find(Boolean);
+  if(pv.length) add('pca',num||(rng?'Sem PCA no PNCP de '+rng[1]+' a '+rng[2]:aus.length?'PCA ausente em '+aus.length+' exercício'+(aus.length>1?'s':''):pv.length+' problemas'),pv,es&&es.triagem?'triagem seq '+es.triagem.seq:''); else if(!anos.length) pend.pca=1; }
  // 2. Fracionamento
  if(pp&&pp.objetos_repetidos){ const rep=(pp.objetos_repetidos.principais||[]).filter(x=>(x.modalidades||[]).length&&(x.modalidades||[]).every(md=>/dispensa/i.test(md))&&+x.n>=2&&!/emergenc|humanit|calamidad|desastre/i.test(x.objeto||''));
   const F=rep.map(x=>{ const eng=/obra|reforma|engenharia|paviment|constru/i.test(x.objeto||''); const teto=eng?cfg.teto_eng:cfg.teto_dispensa; const s=+x.valor_estimado_soma||0; const md=s/(+x.n||1); const an={}; (x.processos||[]).forEach(p=>{ const a=anoProc(p); if(a) an[a]=(an[a]||0)+1; }); return {...x,teto,soma:s,media:md,pct:md/teto,anos:an,sec:secObj(x.objeto)}; }).filter(x=>x.soma>x.teto);
