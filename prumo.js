@@ -978,6 +978,10 @@ function css(){ if($e('pr-css')) return; const s=document.createElement('style')
 @media(max-width:1100px){.nv-g3{grid-template-columns:1fr 1fr}.nv-g3 .nv-heroi{grid-column:1/-1}.nv-so{grid-template-columns:1fr}.nv-oferta{position:static}}
 @media(max-width:900px){.nv-g3,.nv-pg{grid-template-columns:1fr}.nv-bento{grid-template-columns:repeat(2,minmax(0,1fr))}.nv-money,.nv-sig,.nv-rank,.nv-est{grid-column:span 2;grid-row:auto}.nv-small,.nv-art{grid-column:span 1}.nv-steps{grid-template-columns:repeat(4,minmax(0,1fr))}.nv-al-b{padding-left:16px}}
 @media(max-width:520px){.nv-bento{grid-template-columns:1fr}.nv-money,.nv-sig,.nv-small,.nv-art,.nv-rank,.nv-est{grid-column:auto}.nv-al>summary{grid-template-columns:auto 1fr}.nv-al-n{grid-column:1/-1;text-align:left;max-width:none}.nv-donut{flex-direction:column}}
+#view-prumo section.nv-heroi,#view-prumo section.nv-money{background:#13412E!important;color:#fff}
+#view-prumo section.nv-art{background:#1F5A40!important}
+#view-prumo section.nv-of{background:#FBF5E0!important}
+#view-prumo aside.nv-oferta{background:#13412E!important}
 `; document.head.appendChild(s); }
 const ABAS_F=[['municipio','1 · Município e base'],['pca','2 · PCA e triagem'],['ofertas','3 · Ofertas e proposta'],['radar','4 · Radar de lacunas'],['painel','5 · Painel']];
 const ABAS_E=[['m0','M0 Contrato'],['m1','M1 Diagnóstico'],['m2','M2 DFDs'],['m3','M3 Consolidação'],['m4','M4 Aprovação'],['m5','M5 Publicação'],['m6','M6 Capacitação'],['m7','M7 Medição'],['m8','M8 Plano vivo'],['fabrica','Fábrica de documentos'],['docs','Documentos']];
@@ -1787,7 +1791,7 @@ function relLote(R){ return relPacote(R).replace('Pacote com erro','Lote com err
 function lotePreset(k){ const l=LOTES[k]; const t=$e('lt-json'); if(!l||!t) return; const {t:_,...j}=l; t.value=JSON.stringify(j,null,1); loteConferir(); }
 async function loteConferir(){ const R=await importarLote(val('lt-json'),{simular:true}); const d=$e('lt-rel'); if(d) d.innerHTML=relLote(R); return R; }
 async function loteCarregar(){ const R=await importarLote(val('lt-json')); const d=$e('lt-rel'); if(d) d.innerHTML=relLote(R); if(R.gravado){ aviso('Lote carregado: '+R.rel.join(' · '),'ok'); P.aba='lista'; P.mun=null; render(); } else if(R.erros.length) render(); return R; }
-const regiaoTags=d=>(d.regiao_planejamento?`<span class="dz-tag" style="background:#EDE9FE;color:#5B21B6" title="${E(d.regiao_planejamento)}">SEPLAN · Médio Mearim${d.polo_regiao?' · polo':''}</span>`:'')+(d.regiao?`<span class="dz-tag" title="${E(d.regiao)}">${E(d.regiao.replace(/\s*\(IBGE\)\s*/,'').replace(/^Microrregião d[aeo]s? /,'Micro '))}</span>`:'');
+const regiaoTags=d=>(d.regiao_planejamento?`<span class="dz-tag" style="background:#E4EFE7;color:#13412E" title="${E(d.regiao_planejamento)}">SEPLAN · Médio Mearim${d.polo_regiao?' · polo':''}</span>`:'')+(d.regiao?`<span class="dz-tag" title="${E(d.regiao)}">${E(d.regiao.replace(/\s*\(IBGE\)\s*/,'').replace(/^Microrregião d[aeo]s? /,'Micro '))}</span>`:'');
 
 /* ---------- M0 ---------- */
 async function salvarContrato(cobj){ const m=exigeMun(); if(!m) return; let c=cobj;
