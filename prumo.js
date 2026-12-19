@@ -1040,13 +1040,13 @@ function sinaisMun(m){ const cfg=P.st.cfg; const es=esteira(m); const e0=e0De(m)
   const nl=e0.normas_locais; if(nl&&/n[aã]o localizado/i.test(String(nl.ato_pca||''))) pv.push('Ato de aprovação do PCA não localizado');
   if(pv.length) add('pca',num||(aus.length?'PCA ausente em '+aus.length+' exercício'+(aus.length>1?'s':''):pv.length+' problemas'),pv,es&&es.triagem?'triagem seq '+es.triagem.seq:''); else if(!anos.length) pend.pca=1; }
  // 2. Fracionamento
- if(pp&&pp.objetos_repetidos){ const rep=(pp.objetos_repetidos.principais||[]).filter(x=>(x.modalidades||[]).length&&(x.modalidades||[]).every(md=>/dispensa/i.test(md))&&+x.n>=2);
+ if(pp&&pp.objetos_repetidos){ const rep=(pp.objetos_repetidos.principais||[]).filter(x=>(x.modalidades||[]).length&&(x.modalidades||[]).every(md=>/dispensa/i.test(md))&&+x.n>=2&&!/emergenc|humanit|calamidad|desastre/i.test(x.objeto||''));
   const F=rep.map(x=>{ const eng=/obra|reforma|engenharia|paviment|constru/i.test(x.objeto||''); const teto=eng?cfg.teto_eng:cfg.teto_dispensa; const s=+x.valor_estimado_soma||0; const md=s/(+x.n||1); const an={}; (x.processos||[]).forEach(p=>{ const a=anoProc(p); if(a) an[a]=(an[a]||0)+1; }); return {...x,teto,soma:s,media:md,pct:md/teto,anos:an,sec:secObj(x.objeto)}; }).filter(x=>x.soma>x.teto);
   if(F.length){ const ss=soma(F,x=>x.soma); const porSec={}; F.forEach(x=>{ if(x.sec) porSec[x.sec]=(porSec[x.sec]||0)+1; });
    add('fracionamento',F.length+' objetos · '+fmtCurto(ss),[...F.map(x=>String(x.objeto||'').slice(0,90)+'…: '+x.n+' dispensas ('+Object.entries(x.anos).map(([a,n])=>n+' em '+a).join(', ')+'), soma '+fmtR(x.soma)+', média '+fmtR(x.media)+' por processo = '+fmtN(x.pct*100,0)+'% do teto de '+fmtR(x.teto)+(x.sec?' · '+x.sec:'')),
     Object.keys(porSec).length?'Padrão por secretaria: '+Object.entries(porSec).map(([s,n])=>s+' ('+n+')').join(', '):'Secretaria não identificada no texto do objeto',
     pp.por_modalidade&&pp.por_modalidade.Dispensa?'Contexto: '+pp.por_modalidade.Dispensa.n+' dispensas no período, '+fmtR(pp.por_modalidade.Dispensa.v)+' estimados':'',
-    'Alerta, não conclusão: confirmar no processo se é o mesmo objeto, no mesmo exercício e na mesma unidade (art. 75, § 1º, da Lei 14.133/2021)'],'perfil PNCP (triagem seq '+es.triagem.seq+')'); } }
+    'Alerta, não conclusão: confirmar no processo se é o mesmo objeto, no mesmo exercício e na mesma unidade (art. 75, § 1º, da Lei 14.133/2021). Compras ligadas a emergência ficam no sinal de emergências'],'perfil PNCP (triagem seq '+es.triagem.seq+')'); } }
  else pend.fracionamento=1;
  // 3. Emergências
  { const cd=e0.compdec||{}; const decs=String(cd.emergencias||'').match(/\d{3}\/\d{4}/g)||[]; const emRep=pp&&pp.objetos_repetidos?(pp.objetos_repetidos.principais||[]).filter(x=>/emergenc|humanit|calamidad|desastre/i.test(x.objeto||'')):[];
@@ -1054,7 +1054,7 @@ function sinaisMun(m){ const cfg=P.st.cfg; const es=esteira(m); const e0=e0De(m)
   else if(!cd.emergencias&&!pp) pend.emergencial=1; }
  // 4. Defesa Civil
  { const cd=e0.compdec; if(cd){ const it=[['Lei de criação',cd.lei_criacao],['CNPJ da COMPDEC',cd.cnpj_compdec],['Coordenador',cd.coordenador],['Conselho',cd.conselho],['Plano de contingência',cd.plano_contingencia],['Mapeamento de áreas de risco',cd.areas_risco],['Fundo municipal de defesa civil',cd.fundo],['Situação no S2iD',cd.s2id]];
-   const falta=it.filter(([,v])=>!v||/pendente|n[aã]o localizado|n[aã]o verific/i.test(String(v))); if(falta.length) add('defesa_civil','Falta: '+falta.map(([k])=>k.toLowerCase()).join(' e '),it.map(([k,v])=>((!v||/pendente|n[aã]o localizado|n[aã]o verific/i.test(String(v)))?'✗ ':'✓ ')+k+': '+(v||'não registrado')),'E0 (triagem seq '+es.triagem.seq+')'); }
+   const falta=it.filter(([,v])=>!v||/pendente|n[aã]o localizado|n[aã]o verific/i.test(String(v))); if(falta.length) add('defesa_civil','Falta: '+falta.map(([k])=>k.charAt(0).toLowerCase()+k.slice(1)).join(' e '),it.map(([k,v])=>((!v||/pendente|n[aã]o localizado|n[aã]o verific/i.test(String(v)))?'✗ ':'✓ ')+k+': '+(v||'não registrado')),'E0 (triagem seq '+es.triagem.seq+')'); }
   else { const an=es&&es.analise; const L=an?[...(an.d.lacunas||[]),...(an.d.achados||[])].filter(t=>/compdec|defesa civil/i.test(t)):[]; if(L.length) add('defesa_civil','Defesa Civil a estruturar',L,'Análise do Plano seq '+an.seq); else pend.defesa_civil=1; } }
  // 5. DFDs e ETPs
  { const an=es&&es.analise; const L=an?[...(an.d.lacunas||[]),...(an.d.achados||[])].filter(t=>/\bDFD|\bETP/i.test(t)):[]; if(L.length) add('dfd_etp',L.length+' apontamento'+(L.length>1?'s':''),[...L,'DFDs lançados no painel: '+Object.keys(m.dfds).length],'Análise do Plano seq '+an.seq); else pend.dfd_etp=1; }
