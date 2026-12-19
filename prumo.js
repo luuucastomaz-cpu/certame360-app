@@ -987,6 +987,10 @@ function css(){ if($e('pr-css')) return; const s=document.createElement('style')
 .nv-fn{display:block;line-height:1.1}.nv-fn .nv-n1{display:block;font-size:34px;font-weight:700;letter-spacing:-.02em}.nv-fn .nv-n2{font-size:13px;font-weight:600}.nv-fn .nv-n3{font-size:15px;font-weight:700}
 .nv-fs.crit .nv-fn{color:#C62E2E}.nv-fs.alto .nv-fn{color:#B86E0C}.nv-fs.med .nv-fn{color:#8A6D1A}
 .nv-al-n{max-width:240px;display:flex;flex-direction:column;align-items:flex-end}.nv-al-n .nv-n1{font-size:clamp(30px,3.2vw,44px);font-weight:700;line-height:1;letter-spacing:-.02em}.nv-al-n .nv-n2{font-size:13px;font-weight:600;line-height:1.3;margin-top:2px}.nv-al-n .nv-n3{font-size:17px;font-weight:700;line-height:1.2}
+#view-prumo .nv-faixa{grid-template-columns:repeat(5,minmax(0,1fr))}
+#view-prumo .nv-steps b{color:#10281C}#view-prumo .nv-steps .on b{color:#8A6D1A}
+@media(max-width:1100px){#view-prumo .nv-faixa{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){#view-prumo .nv-faixa{grid-template-columns:repeat(2,minmax(0,1fr))}}
 `; document.head.appendChild(s); }
 const ABAS_F=[['municipio','1 · Município e base'],['pca','2 · PCA e triagem'],['ofertas','3 · Ofertas e proposta'],['radar','4 · Radar de lacunas'],['painel','5 · Painel']];
 const ABAS_E=[['m0','M0 Contrato'],['m1','M1 Diagnóstico'],['m2','M2 DFDs'],['m3','M3 Consolidação'],['m4','M4 Aprovação'],['m5','M5 Publicação'],['m6','M6 Capacitação'],['m7','M7 Medição'],['m8','M8 Plano vivo'],['fabrica','Fábrica de documentos'],['docs','Documentos']];
