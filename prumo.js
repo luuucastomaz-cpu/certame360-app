@@ -2113,7 +2113,7 @@ function dkDinheiro(m){ const es=esteira(m); const st=es&&es.ult('confronto_dinh
  if(best){ if(!o.refs.parado||best.x.seq>o.refs.parado.seq){ o.parado=Math.round(soma(best.v)*100)/100; o.refs.parado=dkRef(best.x,'soma dos valores "a desembolsar"'); } o.inst=(best.x.d.consultas||[]).map(c=>({t:c.fonte,r:c.resultado})); o.conclusao=best.x.d.conclusao||''; o.instRef=best.x.seq; }
  { const l=L.filter(x=>/^(a liberar|parado|a desembolsar)/i.test(x.rot)&&dkMoney(x.res)!=null).pop(); if(l&&(!o.refs.parado||l.seq>o.refs.parado.seq)){ o.parado=dkMoney(l.res); o.refs.parado=dkRef(l.x,'linha "'+l.rot+'"'); } }
  return o; }
-function dkHabitacao(m){ const vf=dkVF(m); const corrigidos={}; vf.forEach(x=>{ if(x.d.refere) corrigidos[x.d.refere]=x.seq; }); const L=dkLinhas(m);
+function dkHabitacao(m){ const vf=dkVF(m); const corrigidos={}; vf.forEach(x=>{ if(x.d.refere&&(x.d.consultas||[]).some(c=>/habita|mcmv|fnhis|\bfar\b/i.test(String(c.fonte||'')))) corrigidos[x.d.refere]=x.seq; }); const L=dkLinhas(m);
  const H=L.filter(l=>/habita|mcmv|fnhis|\bfar\b/i.test(l.rot)).map(l=>({...l,corrigidoPor:corrigidos[l.seq]||null}));
  const outros=L.filter(l=>/^repasses autom|^sa[uú]de/i.test(l.rot)).map(l=>({t:l.rot,r:l.res,seq:l.seq}));
  if(!H.length) return {achou:false,outros};
