@@ -7082,7 +7082,7 @@ function portalCurto(p){ p=String(p||'Portal'); const s=p.toLowerCase();
   if(d&&d.getTime()>hj) d=new Date(hj);
   const fs=o=>d?d.toLocaleString('pt-BR',Object.assign({timeZone:'America/Sao_Paulo'},o)):'';
   const dias=d?Math.floor((hj-d.getTime())/864e5):null;
-  return {d,dia:fs({day:'2-digit',month:'2-digit'}),hora:fs({hour:'2-digit',minute:'2-digit'}),fonte:fonte||'ficha',tipo,dias,velha:dias==null||dias>=3||tipo!=='Conferido'}; // gravação sem histórico não é conferência }
+  return {d,dia:fs({day:'2-digit',month:'2-digit'}),hora:fs({hour:'2-digit',minute:'2-digit'}),fonte:fonte||'ficha',tipo,dias,velha:dias==null||dias>=3||tipo!=='Conferido' /* gravação sem histórico não é conferência */}; }
  window.czConferencia=conferencia;
  function carimbo(r){ const c=conferencia(r);
   if(c.velha) return '<div class="l3-old">'+(c.d?'Último registro: '+c.dia+' às '+c.hora+' — há '+c.dias+' dia'+(c.dias===1?'':'s')+'. Precisa verificar.':'Sem registro de conferência. Precisa verificar.')+'</div>';
