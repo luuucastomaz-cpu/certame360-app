@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261228110000">
+<meta name="c360-build" content="20261228111500">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -7284,7 +7284,7 @@ function portalCurto(p){ p=String(p||'Portal'); const s=p.toLowerCase();
  function corpo(r){ const cod=r.codigo, d=dados(cod), L=lista(cod);
   const bts=`<button class="btn btn-soft it-b" onclick="itensBuscar('${E(cod)}')">${L.length?'Atualizar pelo PNCP':'Buscar itens no PNCP'}</button> <button class="btn btn-soft it-b" onclick="itensEditar('${E(cod)}',-1)">Incluir item</button>`;
   if(!L.length) return `<h3 style="margin:0 0 6px">Itens e lotes</h3><p class="d" style="margin:0 0 10px">${d&&d.sem?'<b>Sem itens publicados na fonte.</b> '+E(d.sem.motivo||'')+' '+E([d.sem.fonte?'Fonte: '+d.sem.fonte:'',d.sem.em?'conferido em '+fmtD(d.sem.em):''].filter(Boolean).join(', '))+'.':'Itens a confirmar: ainda não foram lidos no portal de origem.'}</p>${bts}<div class="it-msg d"></div><div class="it-form"></div>`;
-  const tot=L.reduce((s,i)=>s+(+i.vt||0),0), est=+r.valor_estimado||0, dif=tot&&est?est-tot:0, diverge=Math.abs(dif)>1, ate=window._itTudo===cod?L.length:15;
+  const tot=L.reduce((s,i)=>s+(+i.vt||0),0), est=+r.valor_estimado||0, dif=tot>1&&est?est-tot:0, diverge=Math.abs(dif)>1, ate=window._itTudo===cod?L.length:15;
   return `<h3 style="margin:0 0 4px">Itens e lotes (${L.length})</h3><p class="d" style="margin:0 0 10px">${d.fonte?'Como publicado: '+E(d.fonte)+(d.lido_em?', lido em '+fmtDH(d.lido_em):'')+'. ':''}${tot?'Soma dos itens: '+fmt(tot)+'. ':''}${d.anulados?d.anulados+' anulado(s) no portal, fora da lista.':''}</p>${diverge?`<p class="d" style="margin:0 0 10px;color:#9A6A00"><b>Estimado da ficha ${fmt(est)} e soma dos itens ${fmt(tot)}: diferença de ${fmt(Math.abs(dif))}.</b> Vale o valor do edital ou do termo de referência.</p>`:''}${bts}<div class="it-msg d"></div><div class="it-form"></div>
    <div class="it-t"><div class="it-l it-h"><div>Item</div><div>Objeto do item</div><div>Valor do item</div><div>Rota no item</div></div>${L.slice(0,ate).map((i,ix)=>linha(cod,r,d,i,ix)).join('')}</div>${L.length>ate?`<button class="btn btn-soft" style="margin-top:10px" onclick="itensTudo('${E(cod)}')">Ver todos os ${L.length} itens</button>`:''}`; }
  window.itensFichaHTML=r=>{ try{ return `<div class="panel" id="itens-ficha-box" style="margin-bottom:14px">${corpo(r)}</div>`; }catch(e){ console.error('itens da ficha',e); return ''; } };
