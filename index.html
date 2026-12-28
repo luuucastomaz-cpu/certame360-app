@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261228030000">
+<meta name="c360-build" content="20261228040000">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -4913,7 +4913,7 @@ body.sem-neutra #btn-voltar-empresas{display:none!important}
  window.cgDono=async function(i){ const s=(window._CG||{}).S[i]; if(!s) return; const nome=prompt('Quem fica na sala de '+s.cod+' ('+hhmm(s.quando)+')?',s.dono&&!/definir/i.test(s.dono)?s.dono:''); if(nome===null) return;
   await cgLer(); const L=(CG&&CG.linhas)||[]; let x=L.find(y=>y.tipo==='sala'&&y.ref===s.cod); if(!x){ x={tipo:'sala',ref:s.cod,titulo:s.o_que,quando:s.quando,status:'agendada'}; L.push(x); }
   x.dono=nome.trim()||'a definir'; x.autor=quem(); x.em=new Date().toISOString(); if(await cgGravar(L)) controleGeral(); };
- const abrirCod=cod=>{ if(cod&&/^L-\d+/.test(cod)&&typeof abrirCertame==='function'){ abrirCertame(cod.match(/^L-\d+/)[0]); return true; } return false; };
+ const abrirCod=cod=>{ if(cod&&/^L-\d+/.test(cod)&&typeof abrirCertame==='function'){ abrirCertame(cod.match(/^L-\d+(?:-\d{2}-\d{4})?/)[0]); return true; } return false; };
  window.cgAbrirSessao=function(i){ const s=(window._CG||{}).S[i]; if(!s) return; if(!abrirCod(s.cod)) c3Lista(s.cod+' · '+hhmm(s.quando),[{t:s.o_que||s.cod,d:(s.fase||'')+(s.dono?' · dono '+s.dono:'')}]); };
  window.cgAbrirDec=function(i){ const x=(window._CG||{}).DEC[i]; if(!x) return; if(x.prep){ c3Lista('Sessão passada, ainda em preparação',x.prep.map(l=>({t:l.codigo+' '+(l.cidade||''),d:'Sessão '+diaBR(l.data_sessao)+' '+hhmm(l.data_sessao),go:()=>abrirCod(l.codigo)})),'Toque para abrir a ficha e registrar o desfecho ou a desistência'); return; } if(x.salas){ const S=(window._CG.S||[]); c3Lista('Salas sem dono',S.map((s,j)=>({t:hhmm(s.quando)+' · '+s.cod+' '+(s.o_que||''),d:s.dono||'sem dono',go:()=>cgDono(j)})),'Toque para definir o dono'); return; }
   if(abrirCod(x.ref)) return; c3Lista(x.t,[{t:x.t,d:[x.area,x.d,x.dono?'dono '+x.dono:'',x.prazo?'prazo '+fmtD(x.prazo):''].filter(Boolean).join(' · '),go:x.idx!=null?()=>cgMarcar(x.idx,'resolvido'):null}],x.idx!=null?'Toque no item para marcar como resolvido':'Item automático: some quando o dado de origem mudar'); };
@@ -7064,6 +7064,13 @@ function portalCurto(p){ p=String(p||'Portal'); const s=p.toLowerCase();
 .l3-old{font-size:12px;margin-top:6px;background:#FDF3D7;color:#7A5B00;border-radius:6px;padding:6px 8px;font-weight:800}
 .l3-bt{display:flex;gap:6px;margin-top:8px}.l3-bt .btn{flex:1;height:32px;font-size:12px}
 .l3-grp summary{cursor:pointer;font-size:12.5px;font-weight:800;padding:6px 0;border-bottom:1px solid #EEF2F7}
+/* 28/12: na ficha (certame, contrato, obra) os botões de contorno ficavam azul-marinho sobre fundo azul-marinho: abas, Voltar e Buscar no PNCP existiam mas não apareciam */
+#view-certame .btn-soft:not(:hover),#view-obra .btn-soft:not(:hover){background-color:#fff!important;color:#0A1428!important}
+#view-certame .cert-tab.gold,#view-certame .cert-tab.gold:hover{background-color:#F59E0B!important;border-color:#F59E0B!important;color:#0A1428!important}
+#news-list .news-card{background:#fff!important;border:1px solid #E2E8F0!important}
+#news-list .news-card p{color:#475569!important}
+#news-list .news-card a{color:#9A3412!important;font-weight:700}
+#tbl-grid td{color:#0A1428!important}
 </style>
 <script id="lote3">
 /* Lote 3 do Comercial (deliberado pelo Lucas 09/12 22:52; modelo visual aprovado). Cards por fase/desfecho, selo verde de 1º,
@@ -7171,7 +7178,7 @@ function portalCurto(p){ p=String(p||'Portal'); const s=p.toLowerCase();
  window.f3Limpar=function(){ window._f3={sit:'',portal:'',valor:''}; window._f3lim=24; window._licEtapa=''; if(typeof filtrarEtapa==='function') filtrarEtapa(''); else if(window.czCruzar) czCruzar(); };
 
  // ---------- agenda agrupada (uma obrigação = um item; agrupado por licitação) ----------
- window.agendaAgrupada=function(OL,R,linO){ const g={}; OL.forEach(o=>{ const l=(R.licitacoes||[]).find(x=>x.id===o.licitacao_id); const k=l?l.codigo+' · '+(l.cidade||l.orgao_nome||''):((String(o.descricao||'').match(/\bL-\d{3}\b/)||['Outros'])[0]); (g[k]=g[k]||[]).push(o); });
+ window.agendaAgrupada=function(OL,R,linO){ const g={}; OL.forEach(o=>{ const l=(R.licitacoes||[]).find(x=>x.id===o.licitacao_id); const k=l?l.codigo+' · '+(l.cidade||l.orgao_nome||''):((String(o.descricao||'').match(/\bL-\d{3}(?:-\d{2}-\d{4})?\b/)||['Outros'])[0]); (g[k]=g[k]||[]).push(o); });
   // sessão já realizada sem desfecho: um único aviso "registrar desfecho" no lugar das tarefas daquela licitação
   const hoje=new Date(); hoje.setHours(0,0,0,0);
   const PRE=/^(em prepara|proposta enviada|sess[ãa]o|em disputa)/i;
