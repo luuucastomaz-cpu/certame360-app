@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="c360-build" content="20261228050000">
+<meta name="c360-build" content="20261228060000">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Certame360 — Acesso</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A1428">
@@ -4686,7 +4686,7 @@ body.sem-neutra #btn-voltar-empresas{display:none!important}
    else if(!/^(Sessão|Julgamento|Habilitação|Homologação)$/.test(f)){ await baixarObr(K(l,'recurso'),'licitação passou para '+f); await baixarObr(K(l,'razoes'),'licitação passou para '+f); }
    if(!/^(Sessão|Julgamento|Habilitação|Homologação|Recurso)$/.test(f)) await baixarObr(K(l,'habilitacao'),'licitação passou para '+f);
    if((f==='Vencida'||f==='Homologação'||f==='Contrato')&&!C.some(c=>c.licitacao_id===l.id)&&!OB.some(o=>o.licitacao_id===l.id)&&(!sess||(Date.now()-sess.getTime())<120*864e5)) await pacoteContrato(l,null,origem); // vitória recente sem contrato/obra ligados
-   if(FIM.test(f)) for(const k of Object.keys(porOrig).filter(k=>k.startsWith('AUTO-'+l.codigo+'-'))) await baixarObr(k,'licitação encerrada: '+f);
+   if(FIM.test(f)) for(const k of Object.keys(porOrig).filter(k=>{ const p='AUTO-'+l.codigo+'-'; return k.startsWith(p)&&!/^\d{2}-\d{4}-/.test(k.slice(p.length)); })) /* L-037 encerrada não baixa a tarefa da L-037-01-2027 */ await baixarObr(k,'licitação encerrada: '+f);
   }
 
   /* CICLO 6 (volta) — decisão do Lucas tomada → a licitação anda sozinha */
