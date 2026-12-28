@@ -1688,6 +1688,8 @@ window.C360={
  obrEmp(){ return C360.obr().filter(o=>!C360.ehLic(o)); }, // obrigações da empresa: base única de todo contador (28/12)
  resumoObr(){ const L=C360.obrEmp(), v=C360.vencidas().length, s=C360.em7().length, c=L.filter(o=>!C360.aberta(o)).length, sd=L.filter(o=>C360.aberta(o)&&C360.dias(o.vencimento)===null).length; return {tot:L.length,venc:v,em7:s,concl:c,semData:sd,emDia:L.length-v-s-c-sd,lic:C360.obr().length-L.length,vencLic:C360.vencidasLic().length}; },
  licFim(l){ return /vencid|perdid|desist|n[ãa]o participar|homolog|^contrato$|suspens|revogad|anulad|fracassad|desert/i.test(String((l&&l.fase)||'')); }, // sem sessão a disputar
+ /* Prazo do passo ATUAL: se o próximo passo foi escrito depois do prazo gravado, aquele prazo era do passo anterior e não conta como vencido (28/12). */
+ prazoPasso(l){ const p=l&&l.prazo_proximo_passo, dp=C360.dia(p); if(!dp) return null; const m=String(l.proximo_passo||'').match(/^\s*(\d{2})\/(\d{2})(?:\/(\d{4}))?\s+\d{1,2}[:h]\d{2}\s*\(/); if(!m) return p; const h=C360.h0(); const e=new Date(m[3]?+m[3]:h.getFullYear(),+m[2]-1,+m[1]); if(!m[3]&&e-h>40*864e5) e.setFullYear(e.getFullYear()-1); return e>dp?null:p; },
  aReceber(l){ return /entrada/i.test((l&&l.tipo)||'')&&!/receb|pago/i.test((l&&l.status)||''); }, // ENTRADA/PAGO é transferência entre contas próprias, não receita a receber (28/12)
  contratoAtivo(c){ return !/encerr|conclu|cancel|hist[óo]ric|executad|rescind/i.test((c&&c.status)||''); },
  em7(){ return C360.obr().filter(o=>C360.vence7(o)&&!C360.ehLic(o)); },
@@ -2955,7 +2957,7 @@ function abrirCertame(cod){
  const obrs=(D.raw&&D.raw.obrigacoes||[]).filter(o=>o.licitacao_id===r.id||(o.descricao||'').includes(cod));
  const aprs=(D.raw&&D.raw.aprovacoes||[]).filter(a=>a.entidade_codigo===cod||a.entidade_id===r.id);
  const chk=chkGet(cod); const okN=chk.filter(c=>c.ok).length; const pct=chk.length?Math.round(okN*100/chk.length):0;
- const encerrada=/vencid|perdid|desist|não participar|nao participar|^contrato$|homolog/i.test(r.fase||''); const avancada=!/triagem|prepara/i.test(r.fase||''); const semChk=!(CHK_DB[cod]||[]).length&&avancada; const passoAtual=String(r.proximo_passo||'').split(/\s\|\|?\s/)[0].trim(), passoAntes=String(r.proximo_passo||'').split(/\s\|\|?\s/).slice(1).map(x=>x.trim()).filter(Boolean); const dPz=C360.dias(r.prazo_proximo_passo); const propSem=chk.filter(c=>c.grupo==='Proposta'&&!c.ok).length;
+ const encerrada=/vencid|perdid|desist|não participar|nao participar|^contrato$|homolog/i.test(r.fase||''); const avancada=!/triagem|prepara/i.test(r.fase||''); const semChk=!(CHK_DB[cod]||[]).length&&avancada; const passoAtual=String(r.proximo_passo||'').split(/\s\|\|?\s/)[0].trim(), passoAntes=String(r.proximo_passo||'').split(/\s\|\|?\s/).slice(1).map(x=>x.trim()).filter(Boolean); const pzAt=C360.prazoPasso(r), dPz=C360.dias(pzAt); const propSem=chk.filter(c=>c.grupo==='Proposta'&&!c.ok).length;
  const circ=2*Math.PI*26; const arco=circ*pct/100;
  const imp=r.data_sessao?diasUteisAntes(new Date(r.data_sessao),3):null;
  const FASES8=['Triagem','Em preparação','Proposta enviada','Sessão','Julgamento','Habilitação','Recurso','Homologação','Contrato','Suspensa','Vencida','Perdida','Desistência','Não participar'];
@@ -2974,7 +2976,7 @@ function abrirCertame(cod){
  </div>
  <div class="cert-aba" id="cert-aba-resumo">
   <div class="panel" style="margin-bottom:14px"><div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center">
-   <div style="position:relative;width:76px;height:76px;flex:none"><svg width="76" height="76"><circle cx="38" cy="38" r="26" stroke="#E2E8F0" stroke-width="7" fill="none"/><circle cx="38" cy="38" r="26" stroke="#16A34A" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="${arco} ${circ}" transform="rotate(-90 38 38)"/><text x="38" y="36" text-anchor="middle" font-size="17" font-weight="800" fill="#0F172A">${ds==null?'?':ds<0?'✓':ds}</text><text x="38" y="52" text-anchor="middle" font-size="8.5" fill="#64748B">${ds==null?'a definir':ds<0?'sessão realizada':'dia(s) p/ sessão'}</text></svg></div>
+   <div style="position:relative;width:76px;height:76px;flex:none"><svg width="76" height="76"><circle cx="38" cy="38" r="26" stroke="#E2E8F0" stroke-width="7" fill="none"/><circle cx="38" cy="38" r="26" stroke="#16A34A" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="${arco} ${circ}" transform="rotate(-90 38 38)"/><text x="38" y="36" text-anchor="middle" font-size="17" font-weight="800" fill="#0F172A">${/suspens/i.test(r.fase||'')?'II':ds==null?'?':ds<0?'✓':ds}</text><text x="38" y="52" text-anchor="middle" font-size="8.5" fill="#64748B">${/suspens/i.test(r.fase||'')?'suspensa':ds==null?'a definir':ds<0?'sessão realizada':'dia(s) p/ sessão'}</text></svg></div>
    <div style="flex:1;min-width:220px">
     <div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0"><span class="d">Sessão</span><b>${fmtDH(r.data_sessao)}${ds!=null&&ds<0?(/suspens/i.test(r.fase||'')?' (suspensa)':' (já realizada)'):''}${r.plataforma?' · '+esc(r.plataforma):''}</b></div>
     <div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0"><span class="d">Impugnação até</span><b>${imp?fmtD(imp.toISOString()):'—'}</b></div>
@@ -2983,7 +2985,7 @@ function abrirCertame(cod){
     <div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0"><span class="d">Valor da proposta <button class="btn btn-soft" style="padding:1px 8px;font-size:11.5px" onclick="abrirAtualizar('${cod}')">Editar</button></span><b>${r.valor_proposta?fmt(r.valor_proposta):(r.valor_estimado?'<span style="color:#9A6A00">não registrada · estimado '+fmt(r.valor_estimado)+'</span>':'—')}</b></div>
    </div></div>
    <div style="margin-top:12px"><div class="d" style="margin-bottom:6px">FASE (clique para mudar — pede confirmação e observação)</div><div style="display:flex;gap:6px;flex-wrap:wrap">${FASES8.map(f=>`<button class="btn ${f===r.fase?'':'btn-soft'}" style="padding:5px 11px;font-size:12px;${f===r.fase?'background:#D97706;color:#fff':''}" onclick="faseSet('${esc(r.id)}','${cod}','${f}')">${f}</button>`).join('')}</div></div>
-   ${`<div style="margin-top:12px;background:rgba(217,119,6,.12);border:1px solid rgba(217,119,6,.35);border-radius:10px;padding:10px 12px"><span class="d">Próximo passo</span> <button class="btn btn-soft" style="padding:2px 10px;font-size:12px;margin-left:6px" onclick="abrirAtualizar('${cod}')">Editar</button><br><b>${esc(passoAtual||'Sem próximo passo registrado.')}</b>${r.prazo_proximo_passo&&!encerrada?`<br><span style="color:${dPz<0?'#DC2626':dPz<=2?'#DC2626':'#9A6A00'};font-size:12.5px">Prazo ${fmtDH(r.prazo_proximo_passo)}${dPz<0?' · vencido há '+(-dPz)+' d: atualizar':dPz===0?' · hoje':''}</span>`:''}${passoAntes.length?`<details style="margin-top:8px"><summary class="d" style="cursor:pointer">Passos anteriores (${passoAntes.length})</summary>${passoAntes.map(x=>`<p class="d" style="margin:6px 0 0">${esc(x)}</p>`).join('')}</details>`:''}</div>`}
+   ${`<div style="margin-top:12px;background:rgba(217,119,6,.12);border:1px solid rgba(217,119,6,.35);border-radius:10px;padding:10px 12px"><span class="d">Próximo passo</span> <button class="btn btn-soft" style="padding:2px 10px;font-size:12px;margin-left:6px" onclick="abrirAtualizar('${cod}')">Editar</button><br><b>${esc(passoAtual||'Sem próximo passo registrado.')}</b>${pzAt&&!encerrada?`<br><span style="color:${dPz<0?'#DC2626':dPz<=2?'#DC2626':'#9A6A00'};font-size:12.5px">Prazo ${fmtDH(pzAt)}${dPz<0?' · vencido há '+(-dPz)+' d: atualizar':dPz===0?' · hoje':''}</span>`:''}${passoAntes.length?`<details style="margin-top:8px"><summary class="d" style="cursor:pointer">Passos anteriores (${passoAntes.length})</summary>${passoAntes.map(x=>`<p class="d" style="margin:6px 0 0">${esc(x)}</p>`).join('')}</details>`:''}</div>`}
   </div>
   <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Checklist de habilitação e proposta</h3>${semChk?'<p class="d" style="margin:0 0 10px">A licitação já passou da preparação e ninguém marcou o checklist aqui. Item sem marca quer dizer sem registro no Portal, não documento faltando. Marque só o que tiver comprovante na pasta.</p>':''}${!semChk&&avancada&&propSem&&+r.valor_proposta?`<p class="d" style="margin:0 0 10px">Proposta de ${fmt(r.valor_proposta)} registrada, com ${propSem} ${propSem===1?'item':'itens'} de proposta sem marca: conferir na pasta e marcar.</p>`:''}
    ${Object.entries(grupos).map(([g,arr])=>`<div style="margin-bottom:10px"><div class="d" style="font-weight:700;margin-bottom:4px">${g}</div>${arr.map(({c,i})=>`<label style="display:flex;gap:8px;align-items:flex-start;padding:4px 0;cursor:pointer"><input type="checkbox" ${c.ok?'checked':''} onchange="chkToggle('${cod}',${i})" style="margin-top:3px"><span style="${c.ok?'color:#16A34A':''}">${esc(c.item)}</span></label>`).join('')}</div>`).join('')}
@@ -4255,8 +4257,8 @@ document.addEventListener('click',function(e){
   const ses=lic.filter(l=>!C360.licFim(l)).map(l=>({l,d:dt(l.data_sessao)})).filter(x=>x.d);
   const futuras=ses.filter(x=>x.d>=new Date(Date.now()-3*3600e3)&&!/vencid|perdid|desist|não partic|nao partic/i.test(x.l.fase||'')).sort((a,b)=>a.d-b.d);
   const prox=futuras[0]; ALVO=prox?prox.d:null;
-  const semana=ses.filter(x=>{const n=dias(x.d); return n>=0&&n<7;});
-  const hojeN=ses.filter(x=>dias(x.d)===0).length;
+  const sem7=ses.filter(x=>{const n=dias(x.d); return n>=0&&n<7;}), conta=x=>!window.sessaoNotifica||sessaoNotifica(x.l), semana=sem7.filter(conta), triSem=sem7.length-semana.length; // mesma conta do Comercial: participação ativa; triagem à parte
+  const hojeN=semana.filter(x=>dias(x.d)===0).length;
   const novas7=lic.filter(l=>{const c=dt(l.created_at); return c&&(Date.now()-c)<=7*DIA;}).length;
   const execN=obras.filter(o=>/execu|andamento/i.test(o.status||'')).length;
   const pend=apr.filter(a=>/pend/i.test(a.status||''));
@@ -4272,7 +4274,7 @@ document.addEventListener('click',function(e){
   <div class="c3-setores">${setores.map(s=>`<button class="c3-set" onclick="${s==='Início'?"irTab('painel')":"c3Setor('"+s+"')"}">${setorIc(s)}<span>${s}</span></button>`).join('')}</div>
   <div class="c3-kpis">
    <div class="kpi c3-k" onclick="irTab('comercial')"><b class="num">${noTrilho.length}</b><span>licitações no trilho</span><em class="c3-var">${lic.length} no banco${novas7?' · +'+novas7+' em 7 dias':''}</em></div>
-   <div class="kpi c3-k" onclick="irTab('comercial')"><b class="num">${semana.length}</b><span>sessões nos próximos 7 dias</span><em class="c3-var">${hojeN} hoje</em></div>
+   <div class="kpi c3-k" onclick="irTab('comercial')"><b class="num">${semana.length}</b><span>sessões nos próximos 7 dias</span><em class="c3-var">${hojeN} hoje${triSem?' · mais '+triSem+' em triagem':''}</em></div>
    <div class="kpi c3-k alert" onclick="abrirVencidas()"><b class="num">${venc.length}</b><span>obrigações vencidas</span><em class="c3-var gold">+${em7.length} vencem em 7d</em></div>
    <div class="kpi c3-k" onclick="irTab('contratos')"><b class="num">${obras.length}</b><span>obras</span><em class="c3-var">${execN} em execução</em></div></div>
   <section class="c3-card c3-part" id="c3-part"><div class="c3-h"><h3>Participações — onde estamos</h3><a onclick="abrirModulo('participacoes')">Ver a fila completa</a></div><p class="d">Carregando…</p></section>
@@ -4490,7 +4492,7 @@ window.participacoesVivas=function(){
  const L=((D&&D.raw&&D.raw.licitacoes)||[]).filter(l=>window.czRecorte&&czRecorte(l)==='participando');
  const SIT={g:'Ganhando',a:'Aguardando',r:'Atenção'}, ORD={r:0,g:1,a:2};
  return L.map(l=>{ const k=window.czSit?czSit(l).k:'a', passo=window.czAtual?czAtual(l):String(l.proximo_passo||'').split(' | ')[0];
-  return {_k:k,codigo:l.codigo,titulo:(l.orgao_nome||'')+(l.numero?' · '+l.numero:''),grupo:window.czEtapa?czEtapa(l):l.fase,status:SIT[k]||'Aguardando',onde_estamos:l.fase||'',proxima_acao:passo||'a confirmar',depende_de:l.responsavel||'a confirmar',prazo:l.prazo_proximo_passo||null,data_sessao:l.data_sessao||null}; })
+  return {_k:k,codigo:l.codigo,titulo:(l.orgao_nome||'')+(l.numero?' · '+l.numero:''),grupo:window.czEtapa?czEtapa(l):l.fase,status:SIT[k]||'Aguardando',onde_estamos:l.fase||'',proxima_acao:passo||'a confirmar',depende_de:l.responsavel||'a confirmar',prazo:C360.prazoPasso(l),data_sessao:l.data_sessao||null}; })
   .sort((a,b)=>ORD[a._k]-ORD[b._k]||String(a.codigo).localeCompare(String(b.codigo))).map(({_k,...x})=>x); };
 window.c3Part=function(){
  const box=document.getElementById('c3-part'); if(!box) return; const L=participacoesVivas();
@@ -6965,7 +6967,7 @@ function portalCurto(p){ p=String(p||'Portal'); const s=p.toLowerCase();
    if(m&&m[0]){ e.marco=m[2]; if(m[3]) e.resultado=m[3]; if(v.pos) e.posicao=+v.pos; if(v.prazo) e.prazo=v.prazo; }
    h.push(e); const body={historico:h}; if(v.fase&&v.fase!==cur.fase) body.fase=v.fase;
    if(texto){ const st=now.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); body.proximo_passo=st+' ('+quem()+'): '+texto+(cur.proximo_passo?' | '+cur.proximo_passo:''); }
-   if(v.prazo) body.prazo_proximo_passo=v.prazo;
+   if(v.prazo) body.prazo_proximo_passo=v.prazo; else if(texto) body.prazo_proximo_passo=null; // passo novo sem prazo não herda o prazo do passo anterior
    if(v.vnum!=null&&v.vnum!==Number(r.valor_proposta)){ body.valor_proposta=v.vnum; e.acao+=' · valor da proposta '+(r.valor_proposta?'R$ '+Number(r.valor_proposta).toLocaleString('pt-BR',{minimumFractionDigits:2})+' → ':'')+'R$ '+v.vnum.toLocaleString('pt-BR',{minimumFractionDigits:2}); }
    const w=await sb('/rest/v1/licitacoes?id=eq.'+r.id,{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify(body)});
    if(!(w.status>=200&&w.status<300)) throw new Error((typeof sbErro==='function'?sbErro(w.data,'erro '+w.status):'erro '+w.status));
