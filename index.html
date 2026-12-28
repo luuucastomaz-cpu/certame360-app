@@ -6904,7 +6904,7 @@ function portalCurto(p){ p=String(p||'Portal'); const s=p.toLowerCase();
   if(m) return m[1]+'º'; if(lotes.length) return lotes[0]; return ''; }
  function czFrase(t,max){ t=String(t||''); if(t.length<=max) return t; const c=t.slice(0,max); const i=Math.max(c.lastIndexOf('. '),c.lastIndexOf('; '),c.lastIndexOf(' — '),c.lastIndexOf(' – ')); return (i>60?c.slice(0,i+1):c.slice(0,c.lastIndexOf(' ')))+' …'; }
  // data da última conferência: a mesma do carimbo do card (último registro do histórico), nunca a data escrita no texto
- function conferidoEm(r){ if(window.czConferencia) return czConferencia(r).d; const t=czAtual(r); const m=t.match(/\b(\d{2})\/(\d{2})(?:\/(\d{2,4}))?\b/); const hj=new Date();
+ function conferidoEm(r){ if(window.czConferencia){ const c=czConferencia(r); return c.tipo==='Conferido'?c.d:null; } const t=czAtual(r); const m=t.match(/\b(\d{2})\/(\d{2})(?:\/(\d{2,4}))?\b/); const hj=new Date();
   if(m){ let y=m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):hj.getFullYear(); const d=new Date(y,+m[2]-1,+m[1]); if(d-hj>40*864e5) d.setFullYear(y-1); return d; }
   const h=(Array.isArray(r.historico)?r.historico:[]).filter(e=>e&&e.em&&!/autom[áa]tico/i.test(e.por||'')).map(e=>new Date(e.em)).filter(d=>!isNaN(d)).sort((a,b)=>b-a); return h[0]||null; }
  const KW=[[/\bHABILITA[ÇC][ÃA]O\b/,'Habilitação'],[/\bJULGAMENTO\b|aguardando julgamento/i,'Julgamento'],[/\bHOMOLOGA[ÇC][ÃA]O\b|\bHOMOLOGAD[OA]\b/,'Homologação'],[/\bRECURSO\b/,'Recurso']];
@@ -7082,7 +7082,7 @@ function portalCurto(p){ p=String(p||'Portal'); const s=p.toLowerCase();
   if(d&&d.getTime()>hj) d=new Date(hj);
   const fs=o=>d?d.toLocaleString('pt-BR',Object.assign({timeZone:'America/Sao_Paulo'},o)):'';
   const dias=d?Math.floor((hj-d.getTime())/864e5):null;
-  return {d,dia:fs({day:'2-digit',month:'2-digit'}),hora:fs({hour:'2-digit',minute:'2-digit'}),fonte:fonte||'ficha',tipo,dias,velha:dias==null||dias>=3}; }
+  return {d,dia:fs({day:'2-digit',month:'2-digit'}),hora:fs({hour:'2-digit',minute:'2-digit'}),fonte:fonte||'ficha',tipo,dias,velha:dias==null||dias>=3||tipo!=='Conferido'}; // gravação sem histórico não é conferência }
  window.czConferencia=conferencia;
  function carimbo(r){ const c=conferencia(r);
   if(c.velha) return '<div class="l3-old">'+(c.d?'Último registro: '+c.dia+' às '+c.hora+' — há '+c.dias+' dia'+(c.dias===1?'':'s')+'. Precisa verificar.':'Sem registro de conferência. Precisa verificar.')+'</div>';
